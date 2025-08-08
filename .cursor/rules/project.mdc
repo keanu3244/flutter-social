@@ -28,6 +28,62 @@ alwaysApply: true
 - **状态管理**: 优先 `GetxController` + `Obx`；避免在 `build` 中发起副作用。
 - **导航**: 使用 `Get.to`/`Get.offAll` 等，统一封装导航工具层，便于埋点与错误处理。
 
+### 目录结构与命名（统一）
+- 总览（仅列关键目录）：
+  - `lib/pages/{name}/`
+    - `{name}_view.dart`（视图，`GetView<{Name}Logic>`）
+    - `{name}_logic.dart`（控制器，`GetxController`）
+    - `{name}_binding.dart`（依赖绑定，`Bindings`）
+    - `widgets/`（可选：局部子组件，页面内私有）
+  - `lib/routes/`
+    - `app_routes.dart`（路由常量）
+    - `app_pages.dart`（集中注册 `GetPage`）
+    - `middlewares/`（如 `auth_middleware.dart`，实现 `GetMiddleware`）
+  - `lib/services/`（全局服务：鉴权/音频/Socket/配置/存储等；通过 Get 依赖注入）
+  - `lib/widgets/`（全局通用组件：按钮/空态/骨架屏/播放器控件等；无副作用）
+  - `lib/core/`
+    - `http/`（`http_client.dart`、`interceptors/`：鉴权/重试/日志）
+    - `error/`（业务异常/错误模型/统一映射）
+    - `utils/`（通用工具与 `extension`，无副作用）
+    - `logger/`（日志封装）
+  - `lib/data/`
+    - `models/`（不可变优先，`fromJson/toJson`）
+    - `providers/remote`（网络数据源；UI 禁止直连）
+    - `providers/local`（本地数据源：`get_storage`/文件/DB）
+    - `repositories/`（聚合多数据源，暴露业务友好接口）
+  - `lib/constants/`（`api_endpoints.dart`、`storage_keys.dart`、`app_constants.dart`）
+  - `lib/theme/`（`app_theme.dart`、`colors.dart`、`text_styles.dart`、`dimens.dart`）
+  - `lib/i18n/`（`translations.dart`、`en_US.dart`、`zh_CN.dart`）
+  - `lib/bindings/initial_binding.dart`（应用级依赖注入，配置于 `GetMaterialApp.initialBinding`）
+  - `assets/`（images/icons/animations/audio/video；`snake_case` 命名，并在 `pubspec.yaml` 声明）
+  - `test/`（优先覆盖 `logic` 与 `services/repositories` 的核心业务逻辑）
+- 命名规范：
+  - 目录与文件使用 `snake_case`；类名使用 `PascalCase`
+  - 控制器：`{Name}Logic`（文件：`{name}_logic.dart`）
+  - 视图：`{Name}View`（文件：`{name}_view.dart`）
+  - 绑定：`{Name}Binding`（文件：`{name}_binding.dart`）
+  - 路由常量：集中 `AppRoutes`（`routes/app_routes.dart`）
+- 路由注册示例：
+  ```dart
+  GetPage(
+    name: AppRoutes.home,
+    page: () => const HomeView(),
+    binding: HomeBinding(),
+    transition: Transition.cupertino,
+  )
+  ```
+- 视图/逻辑/绑定约定：
+  - View 通过 `GetView<Logic>` 获取 `controller`，用 `Obx` 监听 `Rx` 状态
+  - Logic 使用 `Rx` 管理状态；`onInit` 读参与订阅，`onReady` 首帧后拉取数据，`onClose` 释放资源
+  - Binding 使用 `Get.lazyPut(() => Logic())` 注入；页面级默认不 `permanent`
+- 导航约定：
+  - `Get.toNamed(AppRoutes.detail, arguments: {...})`
+  - `Get.back(result: ...)`
+  - `Get.offAllNamed(AppRoutes.home)`
+  - 如需统一埋点/降级，封装导航工具再调用上述 API
+
+
+
 ### UI 适配与组件
 - 在应用入口初始化 `ScreenUtil`，统一使用 `.w/.h/.sp` 做尺寸与字体适配；禁止写死像素值。
   ```dart
