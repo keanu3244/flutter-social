@@ -1,0 +1,44 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+
+import '../../../routes/app_routes.dart';
+import 'home_logic.dart';
+
+class HomeView extends GetView<HomeLogic> {
+  const HomeView({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Home')),
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            const Text('This is HomePage (GetX State Management)'),
+            const SizedBox(height: 12),
+            Obx(
+              () => Text(
+                'Counter: ${controller.counter.value}',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+            ),
+            const SizedBox(height: 12),
+            ElevatedButton(
+              onPressed: controller.increment,
+              child: const Text('Increment'),
+            ),
+            const SizedBox(height: 12),
+            ElevatedButton(
+              onPressed: () => Get.toNamed(
+                AppRoutes.detail,
+                arguments: {'id': controller.counter.value},
+              ),
+              child: const Text('Go to Detail'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
