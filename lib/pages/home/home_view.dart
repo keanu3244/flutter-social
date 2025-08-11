@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../routes/app_routes.dart';
+import '../../core/utils/device_info/device_info_example.dart';
 import 'home_logic.dart';
 
 class HomeView extends GetView<HomeLogic> {
@@ -35,6 +36,13 @@ class HomeView extends GetView<HomeLogic> {
                 arguments: {'id': controller.counter.value},
               ),
               child: const Text('Go to Detail'),
+            ),
+            const SizedBox(height: 12),
+            ElevatedButton(
+              onPressed: () {
+                Get.to(() => DeviceInfoWidget());
+              },
+              child: const Text('Get Device Info'),
             ),
           ],
         ),
