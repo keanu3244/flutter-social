@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:math';
 import 'package:encrypt/encrypt.dart';
+import 'package:inke_1v1_demo/core/logger/app_logger.dart';
 import 'rsa_keys.dart';
 
 /// 加密工具类
@@ -67,7 +68,7 @@ class EncryptUtils {
       final encrypted = _rsaEncrypter.encrypt(_aesKey);
       return encrypted.base64;
     } catch (e) {
-      print('RSA加密失败: $e');
+      appLogger.e('RSA加密失败: $e');
       return null;
     }
   }
@@ -79,7 +80,7 @@ class EncryptUtils {
       final encrypted = _yeeRsaEncrypter.encrypt(data);
       return encrypted.base16; // 返回16进制
     } catch (e) {
-      print('金融RSA加密失败: $e');
+      appLogger.e('金融RSA加密失败: $e');
       return null;
     }
   }
@@ -114,7 +115,7 @@ class EncryptUtils {
       final encrypted = encrypter.encrypt(json.encode(parseMessage), iv: iv);
       return encrypted.base64;
     } catch (e) {
-      print('AES加密失败: $e');
+      appLogger.e('AES加密失败: $e');
       return '';
     }
   }
@@ -139,7 +140,7 @@ class EncryptUtils {
       final decrypted = encrypter.decrypt(encrypted, iv: iv);
       return decrypted;
     } catch (e) {
-      print('AES解密失败: $e');
+      appLogger.e('AES解密失败: $e');
       return '';
     }
   }
@@ -151,7 +152,7 @@ class EncryptUtils {
       final bytes = utf8.encode(data);
       return base64.encode(bytes);
     } catch (e) {
-      print('Base64编码失败: $e');
+      appLogger.e('Base64编码失败: $e');
       return '';
     }
   }
@@ -162,7 +163,7 @@ class EncryptUtils {
       final bytes = base64.decode(encoded);
       return utf8.decode(bytes);
     } catch (e) {
-      print('Base64解码失败: $e');
+      appLogger.e('Base64解码失败: $e');
       return '';
     }
   }

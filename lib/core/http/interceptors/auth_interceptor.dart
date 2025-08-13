@@ -22,14 +22,14 @@ class AuthInterceptor extends Interceptor {
         DeviceInfoUtils.allDeviceInfo?.deviceModel;
     options.queryParameters['osversion'] =
         'ios_${DeviceInfoUtils.allDeviceInfo?.iosInfo?.systemVersion}';
-    options.queryParameters['uuid'] = DeviceInfoUtils.allDeviceInfo?.udid;
+    // options.queryParameters['uuid'] = DeviceInfoUtils.allDeviceInfo?.udid;
     options.queryParameters['ik_appid'] = 'aXBhcnR5Ok1PVE9NRUVU';
-    options.queryParameters['sid'] =
-        '20aqIugW5HEXesdgyzOFlftj3cQ64Xi2HaG2vjh7JjrR8a7FfUi3';
+    // options.queryParameters['sid'] =
+    //     '20aqIugW5HEXesdgyzOFlftj3cQ64Xi2HaG2vjh7JjrR8a7FfUi3';
     options.queryParameters['_t'] = DateTime.now().millisecondsSinceEpoch;
     options.queryParameters['cc'] = 'TG000009999';
-    options.queryParameters['uid'] = '403908';
-    options.queryParameters['id'] = '403908';
+    // options.queryParameters['uid'] = '403908';
+    // options.queryParameters['id'] = '403908';
     options.queryParameters['_search'] = '';
 
     // 添加Securitykey头，使用RSA加密AES密钥

@@ -1,26 +1,10 @@
 class LoginRequest {
   final String deviceId;
-  final String secret;
-  final String simCountry;
-  final String simOper;
-  final String timezone;
 
-  LoginRequest({
-    required this.deviceId,
-    required this.secret,
-    required this.simCountry,
-    required this.simOper,
-    required this.timezone,
-  });
+  LoginRequest({required this.deviceId});
 
   Map<String, dynamic> toJson() {
-    return {
-      'device_id': deviceId,
-      'secret': secret,
-      'sim_country': simCountry,
-      'sim_oper': simOper,
-      'timezone': timezone,
-    };
+    return {'device_id': deviceId};
   }
 }
 

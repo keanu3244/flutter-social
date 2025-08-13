@@ -43,13 +43,9 @@ class LoginLogic extends GetxController {
       // 构建登录请求
       final request = LoginRequest(
         deviceId: DeviceInfoUtils.allDeviceInfo?.udid ?? '',
-        secret: encryptUtils.encryptWithRSA() ?? '',
-        simCountry: "",
-        simOper: "",
-        timezone: timezone,
       );
 
-      final apiResponse = await UserRequest.uuidLogin(request);
+      final apiResponse = await UserRequest.singleLogin(request);
 
       if (apiResponse.isSuccess && apiResponse.data?.token != null) {
         // 保存token

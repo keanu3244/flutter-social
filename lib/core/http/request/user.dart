@@ -5,11 +5,11 @@ import '../http_client.dart';
 class UserRequest {
   static final HttpClient _httpClient = HttpClient();
 
-  static const String uuidLoginApi = '/api/user/account/uuid_login';
+  static const String singleLoginApi = '/api/user/account/single_login';
 
   /// 快速登录
-  static Future<ApiResponse<LoginResponse>> uuidLogin(LoginRequest data) async {
-    final response = await _httpClient.post(uuidLoginApi, data: data.toJson());
+  static Future<ApiResponse<LoginResponse>> singleLogin(LoginRequest data) async {
+    final response = await _httpClient.post(singleLoginApi, data: data.toJson());
     return ApiResponse.fromJson(
       response.data,
       (data) => LoginResponse.fromJson(data as Map<String, dynamic>),
