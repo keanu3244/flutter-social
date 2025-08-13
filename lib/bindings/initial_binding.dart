@@ -1,0 +1,10 @@
+import 'package:get/get.dart';
+import '../i18n/translation_service.dart';
+
+class InitialBinding extends Bindings {
+  @override
+  void dependencies() {
+    // 注入全局服务，使用permanent保持常驻
+    Get.put<TranslationService>(TranslationService(), permanent: true);
+  }
+}

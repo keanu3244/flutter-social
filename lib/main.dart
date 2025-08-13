@@ -4,7 +4,9 @@ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 
+import 'bindings/initial_binding.dart';
 import 'core/utils/device_info/index.dart';
+import 'i18n/app_translations.dart';
 import 'routes/app_pages.dart';
 import 'routes/app_routes.dart';
 
@@ -30,6 +32,10 @@ class MyApp extends StatelessWidget {
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
           useMaterial3: true,
         ),
+        translations: AppTranslations(),
+        locale: Get.deviceLocale,
+        fallbackLocale: const Locale('en', 'US'),
+        initialBinding: InitialBinding(),
         initialRoute: AppRoutes.login,
         getPages: AppPages.pages,
         builder: FlutterSmartDialog.init(),

@@ -1,4 +1,6 @@
 import 'package:dio/dio.dart';
+import 'package:get/get.dart';
+import '../../i18n/index.dart';
 
 class AppException implements Exception {
   final String message;
@@ -27,22 +29,17 @@ class ServerException extends AppException {
 
 class UnauthorizedException extends AppException {
   UnauthorizedException({String? message})
-      : super(message: message ?? 'Unauthorized access', code: 'UNAUTHORIZED', statusCode: 401);
+      : super(message: message ?? TranslationKeys.unauthorized.tr, code: 'UNAUTHORIZED', statusCode: 401);
 }
 
 class ForbiddenException extends AppException {
   ForbiddenException({String? message})
-      : super(message: message ?? 'Access forbidden', code: 'FORBIDDEN', statusCode: 403);
+      : super(message: message ?? TranslationKeys.forbidden.tr, code: 'FORBIDDEN', statusCode: 403);
 }
 
 class NotFoundException extends AppException {
   NotFoundException({String? message})
-      : super(message: message ?? 'Resource not found', code: 'NOT_FOUND', statusCode: 404);
-}
-
-class ValidationException extends AppException {
-  ValidationException({String? message})
-      : super(message: message ?? 'Validation failed', code: 'VALIDATION_ERROR', statusCode: 422);
+      : super(message: message ?? TranslationKeys.notFound.tr, code: 'NOT_FOUND', statusCode: 404);
 }
 
 class ExceptionHandler {
@@ -61,22 +58,30 @@ class ExceptionHandler {
   static AppException _handleDioError(DioError error) {
     switch (error.type) {
       case DioErrorType.connectionTimeout:
+        return NetworkException(
+          message: TranslationKeys.httpConnectTimeout.tr,
+          code: 'TIMEOUT',
+        );
       case DioErrorType.sendTimeout:
+        return NetworkException(
+          message: TranslationKeys.httpSendTimeout.tr,
+          code: 'TIMEOUT',
+        );
       case DioErrorType.receiveTimeout:
         return NetworkException(
-          message: '连接超时，请检查网络连接',
+          message: TranslationKeys.httpReceiveTimeout.tr,
           code: 'TIMEOUT',
         );
       
       case DioErrorType.unknown:
         return NetworkException(
-          message: '网络错误，请检查网络连接',
+          message: TranslationKeys.networkError.tr,
           code: 'NETWORK_ERROR',
         );
       
       case DioErrorType.cancel:
         return NetworkException(
-          message: '请求被取消',
+          message: TranslationKeys.httpCancel.tr,
           code: 'CANCELLED',
         );
       
@@ -84,7 +89,7 @@ class ExceptionHandler {
         return _handleStatusCodeError(error);
       
       default:
-        return AppException(message: '发生未知错误');
+        return AppException(message: TranslationKeys.systemError.tr);
     }
   }
 
@@ -94,32 +99,38 @@ class ExceptionHandler {
 
     switch (statusCode) {
       case 400:
-        return ValidationException(message: message ?? '请求参数错误');
+        return ServerException(
+          message: message ?? TranslationKeys.requestFailed.tr,
+          statusCode: statusCode,
+        );
       
       case 401:
-        return UnauthorizedException(message: message ?? '未授权访问');
+        return UnauthorizedException(message: message);
       
       case 403:
-        return ForbiddenException(message: message ?? '访问被禁止');
+        return ForbiddenException(message: message);
       
       case 404:
-        return NotFoundException(message: message ?? '资源未找到');
+        return NotFoundException(message: message);
       
       case 422:
-        return ValidationException(message: message ?? '数据验证失败');
+        return ServerException(
+          message: message ?? TranslationKeys.requestFailed.tr,
+          statusCode: statusCode,
+        );
       
       case 500:
       case 502:
       case 503:
       case 504:
         return ServerException(
-          message: message ?? '服务器错误，请稍后重试',
+          message: message ?? TranslationKeys.internalServerError.tr,
           statusCode: statusCode,
         );
       
       default:
         return ServerException(
-          message: message ?? '发生未知错误',
+          message: message ?? TranslationKeys.systemError.tr,
           statusCode: statusCode,
         );
     }

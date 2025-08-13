@@ -53,7 +53,7 @@ alwaysApply: true
     - `repositories/`（聚合多数据源，暴露业务友好接口）
   - `lib/constants/`（`api_endpoints.dart`、`storage_keys.dart`、`app_constants.dart`）
   - `lib/theme/`（`app_theme.dart`、`colors.dart`、`text_styles.dart`、`dimens.dart`）
-  - `lib/i18n/`（`translations.dart`、`en_US.dart`、`zh_CN.dart`）
+  - `lib/i18n/`（国际化相关：`translation_keys.dart`、`app_translations.dart`、`translation_service.dart`、`en_us.dart`、`zh_cn.dart`、`index.dart`）
   - `lib/bindings/initial_binding.dart`（应用级依赖注入，配置于 `GetMaterialApp.initialBinding`）
   - `assets/`（images/icons/animations/audio/video；`snake_case` 命名，并在 `pubspec.yaml` 声明）
   - `test/`（优先覆盖 `logic` 与 `services/repositories` 的核心业务逻辑）
@@ -170,6 +170,50 @@ alwaysApply: true
 - 全局错误页与空态组件统一；
 - 网络波动与权限被拒场景，给出可操作的引导与降级方案。
 
+### 国际化（i18n）
+- **框架选择**: 使用 GetX 内置的国际化支持，配置在 `GetMaterialApp` 中。
+- **目录结构**:
+  - `lib/i18n/translation_keys.dart`：集中管理所有翻译 key 的常量类
+  - `lib/i18n/app_translations.dart`：继承 `Translations` 的主配置类
+  - `lib/i18n/translation_service.dart`：翻译服务类，提供语言切换等功能
+  - `lib/i18n/en_us.dart`：英文翻译文件
+  - `lib/i18n/zh_cn.dart`：中文翻译文件
+  - `lib/i18n/index.dart`：统一导出文件
+- **服务注入**: `TranslationService` 作为全局服务，在 `InitialBinding` 中注入：
+  ```dart
+  class InitialBinding extends Bindings {
+    @override
+    void dependencies() {
+      Get.put<TranslationService>(TranslationService(), permanent: true);
+    }
+  }
+  ```
+- **配置规范**:
+  ```dart
+  GetMaterialApp(
+    translations: AppTranslations(),
+    locale: Get.deviceLocale,
+    fallbackLocale: const Locale('en', 'US'),
+    initialBinding: InitialBinding(),
+    // ... 其他配置
+  );
+  ```
+- **使用规范**:
+  - 所有翻译 key 必须定义在 `TranslationKeys` 类中作为常量
+  - 多语言文件中的 key 也使用常量，避免拼写错误：`TranslationKeys.httpConnectTimeout: '连接超时'`
+  - UI 中使用：`TranslationKeys.loginButton.tr` 或直接 `'login_button'.tr`
+  - 服务调用：`TranslationService.to.changeLocale('zh', 'CN')`
+  - 重点处理网络请求错误的国际化，在 `ExceptionHandler` 中使用翻译
+- **语言支持**:
+  - 默认支持中文（zh_CN）和英文（en_US）
+  - 系统语言优先，不支持时回退到英文
+  - 可通过 `TranslationService` 动态切换语言
+- **维护原则**:
+  - 新增翻译先在 `TranslationKeys` 中定义常量
+  - 同步更新所有语言文件
+  - 网络请求相关错误必须国际化
+  - 避免在代码中硬编码文本
+
 ### 代码风格与质量
 - 遵循 `flutter_lints`（已在 `analysis_options.yaml` 启用）；
 - 命名语义化、函数短小、避免深层嵌套；
@@ -215,5 +259,6 @@ alwaysApply: true
 - 直接在 UI 层发起网络/权限/播放器等重逻辑；
 - 在 `dispose` 遗漏控制器与流的关闭；
 - 在未申请权限就访问相机/麦克风/相册；
-- 将密钥/Token/服务端地址硬编码进仓库。
+- 将密钥/Token/服务端地址硬编码进仓库；
+- 在代码中硬编码用户可见的文本，必须使用国际化。
 

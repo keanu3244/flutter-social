@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:get/get.dart';
+import '../../../i18n/translation_service.dart';
 import '../../storage/storage_service.dart';
 import '../../utils/device_info/index.dart';
 import '../../utils/encrypt/encrypt_utils.dart';
@@ -14,8 +15,8 @@ class AuthInterceptor extends Interceptor {
       options.headers['Authorization'] = 'Bearer $token';
     }
 
-    options.queryParameters['lca_lang'] = 'en';
-    options.queryParameters['lca_coun'] = 'AE';
+    options.queryParameters['lca_lang'] = TranslationService.to.currentLanguage;
+    options.queryParameters['lca_coun'] = TranslationService.to.currentCountry;
     options.queryParameters['cv'] = 'MOTOMEET1.1.00_Iphone';
     options.queryParameters['dev_name'] =
         DeviceInfoUtils.allDeviceInfo?.deviceModel;

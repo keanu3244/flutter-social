@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import '../../i18n/index.dart';
 import 'login_logic.dart';
 
 class LoginView extends GetView<LoginLogic> {
@@ -33,7 +34,7 @@ class LoginView extends GetView<LoginLogic> {
               SizedBox(height: 32.h),
               
               Text(
-                'Inke 1v1',
+                TranslationKeys.appName.tr,
                 style: TextStyle(
                   fontSize: 28.sp,
                   fontWeight: FontWeight.bold,
@@ -43,7 +44,7 @@ class LoginView extends GetView<LoginLogic> {
               SizedBox(height: 8.h),
               
               Text(
-                '一键登录开始视频通话',
+                TranslationKeys.loginWelcome.tr,
                 style: TextStyle(
                   fontSize: 16.sp,
                   color: Colors.grey.shade600,
@@ -77,7 +78,7 @@ class LoginView extends GetView<LoginLogic> {
                           ),
                         )
                       : Text(
-                          '快速登录',
+                          TranslationKeys.loginButton.tr,
                           style: TextStyle(
                             fontSize: 16.sp,
                             fontWeight: FontWeight.w600,
@@ -89,7 +90,7 @@ class LoginView extends GetView<LoginLogic> {
               
               // 提示文本
               Text(
-                '登录即表示同意用户协议和隐私政策',
+                TranslationKeys.loginAgreement.tr,
                 style: TextStyle(
                   fontSize: 12.sp,
                   color: Colors.grey.shade500,
