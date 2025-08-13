@@ -1,0 +1,189 @@
+import 'package:dio/dio.dart';
+import 'package:logger/logger.dart';
+import 'interceptors/auth_interceptor.dart';
+import 'interceptors/retry_interceptor.dart';
+import 'interceptors/log_interceptor.dart';
+import 'interceptors/encrypt_interceptor.dart';
+import '../utils/encrypt/encrypt_utils.dart';
+
+export 'package:dio/dio.dart';
+
+class HttpClient {
+  static final HttpClient _instance = HttpClient._();
+  factory HttpClient() => _instance;
+
+  late final Dio dio;
+  late final Logger logger;
+
+  HttpClient._() {
+    logger = Logger();
+
+    // 初始化加密工具
+    encryptUtils.init();
+
+    dio = Dio(
+      BaseOptions(
+        baseUrl: const String.fromEnvironment(
+          'BASE_URL',
+          defaultValue: 'https://testservice.mottomeet.com',
+        ),
+        connectTimeout: const Duration(seconds: 10),
+        receiveTimeout: const Duration(seconds: 20),
+        sendTimeout: const Duration(seconds: 20),
+        responseType: ResponseType.json,
+        followRedirects: true,
+      ),
+    );
+
+    _setupInterceptors();
+  }
+
+  void _setupInterceptors() {
+    dio.interceptors.addAll([
+      EncryptInterceptor(),
+      AuthInterceptor(),
+      RetryInterceptor(),
+      if (const bool.fromEnvironment('DEBUG', defaultValue: true))
+        CustomLogInterceptor(logger: logger),
+    ]);
+  }
+
+  Future<Response<T>> get<T>(
+    String path, {
+    Object? data,
+    Map<String, dynamic>? queryParameters,
+    Options? options,
+    CancelToken? cancelToken,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    try {
+      return await dio.get<T>(
+        path,
+        data: data,
+        queryParameters: queryParameters,
+        options: options,
+        cancelToken: cancelToken,
+        onReceiveProgress: onReceiveProgress,
+      );
+    } catch (e) {
+      logger.e('GET request failed: $path - $e');
+      rethrow;
+    }
+  }
+
+  Future<Response<T>> post<T>(
+    String path, {
+    Object? data,
+    Map<String, dynamic>? queryParameters,
+    Options? options,
+    CancelToken? cancelToken,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    try {
+      return await dio.post<T>(
+        path,
+        data: data,
+        queryParameters: queryParameters,
+        options: options,
+        cancelToken: cancelToken,
+        onSendProgress: onSendProgress,
+        onReceiveProgress: onReceiveProgress,
+      );
+    } catch (e) {
+      logger.e('POST request failed: $path - $e');
+      rethrow;
+    }
+  }
+
+  Future<Response<T>> put<T>(
+    String path, {
+    Object? data,
+    Map<String, dynamic>? queryParameters,
+    Options? options,
+    CancelToken? cancelToken,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    try {
+      return await dio.put<T>(
+        path,
+        data: data,
+        queryParameters: queryParameters,
+        options: options,
+        cancelToken: cancelToken,
+        onSendProgress: onSendProgress,
+        onReceiveProgress: onReceiveProgress,
+      );
+    } catch (e) {
+      logger.e('PUT request failed: $path - $e');
+      rethrow;
+    }
+  }
+
+  Future<Response<T>> delete<T>(
+    String path, {
+    Object? data,
+    Map<String, dynamic>? queryParameters,
+    Options? options,
+    CancelToken? cancelToken,
+  }) async {
+    try {
+      return await dio.delete<T>(
+        path,
+        data: data,
+        queryParameters: queryParameters,
+        options: options,
+        cancelToken: cancelToken,
+      );
+    } catch (e) {
+      logger.e('DELETE request failed: $path - $e');
+      rethrow;
+    }
+  }
+
+  Future<Response> download(
+    String urlPath,
+    dynamic savePath, {
+    ProgressCallback? onReceiveProgress,
+    Map<String, dynamic>? queryParameters,
+    CancelToken? cancelToken,
+    bool deleteOnError = true,
+    String lengthHeader = Headers.contentLengthHeader,
+    Object? data,
+    Options? options,
+  }) async {
+    try {
+      return await dio.download(
+        urlPath,
+        savePath,
+        onReceiveProgress: onReceiveProgress,
+        queryParameters: queryParameters,
+        cancelToken: cancelToken,
+        deleteOnError: deleteOnError,
+        lengthHeader: lengthHeader,
+        data: data,
+        options: options,
+      );
+    } catch (e) {
+      logger.e('Download failed: $urlPath - $e');
+      rethrow;
+    }
+  }
+
+  void cancelRequests([CancelToken? cancelToken]) {
+    if (cancelToken != null) {
+      cancelToken.cancel('Request cancelled');
+    } else {
+      dio.close(force: true);
+    }
+  }
+
+  void updateBaseUrl(String baseUrl) {
+    dio.options.baseUrl = baseUrl;
+  }
+
+  void updateHeaders(Map<String, dynamic> headers) {
+    dio.options.headers.addAll(headers);
+  }
+}

@@ -111,7 +111,7 @@ class EncryptUtils {
         AES(keyBytes, mode: AESMode.cbc, padding: 'PKCS7'),
       );
 
-      final encrypted = encrypter.encrypt(parseMessage, iv: iv);
+      final encrypted = encrypter.encrypt(json.encode(parseMessage), iv: iv);
       return encrypted.base64;
     } catch (e) {
       print('AES加密失败: $e');

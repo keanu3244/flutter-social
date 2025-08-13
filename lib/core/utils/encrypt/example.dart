@@ -44,6 +44,6 @@ void demonstrateEncryptUtils() {
   // 7. 大数字JSON处理示例
   final bigNumber = BigInt.parse('123456789012345678901234567890');
   final jsonWithBigInt = {'bigNumber': bigNumber, 'name': 'test'};
-  final bigIntJson = encryptUtils.jsonBigStringify(jsonWithBigInt);
-  print('大数字JSON: $bigIntJson');
+  // final bigIntJson = encryptUtils.jsonBigStringify(jsonWithBigInt);
+  // print('大数字JSON: $bigIntJson');
 }
