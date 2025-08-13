@@ -21,7 +21,7 @@ class AuthInterceptor extends Interceptor {
     options.queryParameters['dev_name'] =
         DeviceInfoUtils.allDeviceInfo?.deviceModel;
     options.queryParameters['osversion'] =
-        'ios_15.4${DeviceInfoUtils.allDeviceInfo?.iosInfo?.systemVersion}';
+        'ios_${DeviceInfoUtils.allDeviceInfo?.iosInfo?.systemVersion}';
     options.queryParameters['uuid'] = DeviceInfoUtils.allDeviceInfo?.udid;
     options.queryParameters['ik_appid'] = 'aXBhcnR5Ok1PVE9NRUVU';
     options.queryParameters['sid'] =
@@ -30,6 +30,7 @@ class AuthInterceptor extends Interceptor {
     options.queryParameters['cc'] = 'TG000009999';
     options.queryParameters['uid'] = '403908';
     options.queryParameters['id'] = '403908';
+    options.queryParameters['_search'] = '';
 
     // 添加Securitykey头，使用RSA加密AES密钥
     final securityKey = encryptUtils.encryptWithRSA();

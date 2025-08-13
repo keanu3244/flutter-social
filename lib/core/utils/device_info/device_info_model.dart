@@ -164,15 +164,6 @@ class DeviceInfo {
     return 'Unknown';
   }
 
-  String get systemVersion {
-    if (androidInfo != null) {
-      return androidInfo!.fullSystemVersion;
-    } else if (iosInfo != null) {
-      return iosInfo!.fullSystemVersion;
-    }
-    return 'Unknown';
-  }
-
   bool get isPhysicalDevice {
     if (androidInfo != null) {
       return androidInfo!.isPhysicalDevice;
@@ -180,10 +171,5 @@ class DeviceInfo {
       return iosInfo!.isPhysicalDevice;
     }
     return false;
-  }
-
-  @override
-  String toString() {
-    return 'DeviceInfo(platform: $platform, deviceModel: $deviceModel, systemVersion: $systemVersion, appVersion: ${appInfo.fullVersion})';
   }
 }
