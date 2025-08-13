@@ -6,6 +6,8 @@ class UserRequest {
   static final HttpClient _httpClient = HttpClient();
 
   static const String uuidLoginApi = '/api/user/account/uuid_login';
+
+  /// 快速登录
   static Future<ApiResponse<LoginResponse>> uuidLogin(LoginRequest data) async {
     final response = await _httpClient.post(uuidLoginApi, data: data.toJson());
     return ApiResponse.fromJson(

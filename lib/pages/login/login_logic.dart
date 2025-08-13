@@ -1,21 +1,17 @@
 import 'dart:io';
 import 'package:device_info_plus/device_info_plus.dart';
-import 'package:dio/dio.dart';
 import 'package:flutter_native_timezone_updated_gradle/flutter_native_timezone.dart';
 import 'package:flutter_udid/flutter_udid.dart';
 import 'package:get/get.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
-import '../../constants/api_endpoints.dart';
 import '../../core/http/http_client.dart';
-import '../../core/http/request/user.dart';
+import '../../core/http/request/index.dart';
 import '../../core/storage/storage_service.dart';
 import '../../core/utils/device_info/index.dart';
 import '../../core/utils/encrypt/encrypt_utils.dart';
-import '../../data/models/api_response.dart';
 import '../../data/models/login_models.dart';
 
 class LoginLogic extends GetxController {
-  final HttpClient _httpClient = HttpClient();
   final StorageService _storage = StorageService();
 
   final RxBool isLoading = false.obs;
