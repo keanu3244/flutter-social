@@ -9,7 +9,9 @@ import '../../core/http/request/index.dart';
 import '../../core/storage/storage_service.dart';
 import '../../core/utils/device_info/index.dart';
 import '../../core/utils/encrypt/encrypt_utils.dart';
+import '../../core/logger/app_logger.dart';
 import '../../data/models/login_models.dart';
+import '../../routes/app_routes.dart';
 
 class LoginLogic extends GetxController {
   final StorageService _storage = StorageService();
@@ -18,10 +20,14 @@ class LoginLogic extends GetxController {
 
   @override
   void onInit() {
-    print('LoginLogic onInit');
-    UserRequest.getUserInfo(403908).then((value) {
-      print('getUserInfo: ${value.data}');
-    });
+    appLogger.d('LoginLogic onInit');
+    UserRequest.getUserInfo(403908)
+        .then((value) {
+          appLogger.d('getUserInfo: $value');
+        })
+        .catchError((error) {
+          appLogger.e('Error caught in LoginLogic: $error');
+        });
     super.onInit();
   }
 
@@ -52,14 +58,14 @@ class LoginLogic extends GetxController {
         SmartDialog.showToast('登录成功');
 
         // 跳转到首页
-        Get.offAllNamed('/home');
+        Get.offAllNamed(AppRoutes.home);
       } else {
         SmartDialog.showToast(
           apiResponse.errorMsg.isNotEmpty ? apiResponse.errorMsg : '登录失败',
         );
       }
     } catch (e) {
-      print('登录失败: $e');
+      appLogger.e('登录失败: $e');
       String errorMsg = '登录失败';
 
       if (e is DioError) {
@@ -124,7 +130,7 @@ class LoginLogic extends GetxController {
         };
       }
     } catch (e) {
-      print('获取设备信息失败: $e');
+      appLogger.e('获取设备信息失败: $e');
       return {
         'device_id': 'unknown_device',
         'sim_country': 'CN',

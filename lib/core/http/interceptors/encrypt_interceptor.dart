@@ -55,8 +55,7 @@ class EncryptInterceptor extends Interceptor {
               try {
                 // 尝试解析为JSON对象
                 final decodedData = jsonDecode(decryptedData);
-                responseData['data'] = decodedData;
-                response.data = responseData;
+                response.data = decodedData;
               } catch (e) {
                 // 如果不是JSON格式，保持原始字符串
                 responseData['data'] = decryptedData;

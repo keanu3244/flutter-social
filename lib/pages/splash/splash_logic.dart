@@ -1,13 +1,14 @@
 import 'package:get/get.dart';
 import '../../core/storage/storage_service.dart';
 import '../../routes/app_routes.dart';
+import '../../core/logger/app_logger.dart';
 
 class SplashLogic extends GetxController {
   final StorageService _storage = StorageService();
 
   @override
   void onInit() {
-    print('SplashLogic onInit');
+    appLogger.d('SplashLogic onInit');
     _checkLoginStatus();
     super.onInit();
   }
@@ -25,7 +26,7 @@ class SplashLogic extends GetxController {
         Get.offAllNamed(AppRoutes.login);
       }
     } catch (e) {
-      print('启动页检查登录状态失败: $e');
+      appLogger.e('启动页检查登录状态失败: $e');
       // 如果检查失败，默认跳转到登录页
       Get.offAllNamed(AppRoutes.login);
     }

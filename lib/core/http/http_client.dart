@@ -1,10 +1,12 @@
 import 'package:dio/dio.dart';
-import 'package:logger/logger.dart';
 import 'interceptors/auth_interceptor.dart';
 import 'interceptors/retry_interceptor.dart';
 import 'interceptors/log_interceptor.dart';
 import 'interceptors/encrypt_interceptor.dart';
+import 'interceptors/error_interceptor.dart';
+import 'interceptors/curl_interceptor.dart';
 import '../utils/encrypt/encrypt_utils.dart';
+import '../logger/app_logger.dart';
 
 export 'package:dio/dio.dart';
 
@@ -13,11 +15,8 @@ class HttpClient {
   factory HttpClient() => _instance;
 
   late final Dio dio;
-  late final Logger logger;
 
   HttpClient._() {
-    logger = Logger();
-
     // 初始化加密工具
     encryptUtils.init();
 
@@ -43,8 +42,11 @@ class HttpClient {
       EncryptInterceptor(),
       AuthInterceptor(),
       RetryInterceptor(),
-      if (const bool.fromEnvironment('DEBUG', defaultValue: true))
-        CustomLogInterceptor(logger: logger),
+      ErrorInterceptor(),
+      if (const bool.fromEnvironment('DEBUG', defaultValue: true)) ...[
+        CurlInterceptor(printCurl: true),
+        CustomLogInterceptor(logger: appLogger.logger),
+      ],
     ]);
   }
 
@@ -66,7 +68,7 @@ class HttpClient {
         onReceiveProgress: onReceiveProgress,
       );
     } catch (e) {
-      logger.e('GET request failed: $path - $e');
+      appLogger.e('GET request failed: $path - $e');
       rethrow;
     }
   }
@@ -91,7 +93,7 @@ class HttpClient {
         onReceiveProgress: onReceiveProgress,
       );
     } catch (e) {
-      logger.e('POST request failed: $path - $e');
+      appLogger.e('POST request failed: $path - $e');
       rethrow;
     }
   }
@@ -116,7 +118,7 @@ class HttpClient {
         onReceiveProgress: onReceiveProgress,
       );
     } catch (e) {
-      logger.e('PUT request failed: $path - $e');
+      appLogger.e('PUT request failed: $path - $e');
       rethrow;
     }
   }
@@ -137,7 +139,7 @@ class HttpClient {
         cancelToken: cancelToken,
       );
     } catch (e) {
-      logger.e('DELETE request failed: $path - $e');
+      appLogger.e('DELETE request failed: $path - $e');
       rethrow;
     }
   }
@@ -166,7 +168,7 @@ class HttpClient {
         options: options,
       );
     } catch (e) {
-      logger.e('Download failed: $urlPath - $e');
+      appLogger.e('Download failed: $urlPath - $e');
       rethrow;
     }
   }
@@ -185,5 +187,23 @@ class HttpClient {
 
   void updateHeaders(Map<String, dynamic> headers) {
     dio.options.headers.addAll(headers);
+  }
+
+  /// 生成curl命令字符串
+  String getCurlCommand(String method, String path, {
+    Object? data,
+    Map<String, dynamic>? queryParameters,
+    Map<String, dynamic>? headers,
+  }) {
+    final options = RequestOptions(
+      method: method,
+      path: path,
+      baseUrl: dio.options.baseUrl,
+      data: data,
+      queryParameters: queryParameters ?? {},
+      headers: {...dio.options.headers, ...(headers ?? {})},
+    );
+    
+    return CurlInterceptor.getCurlCommand(options);
   }
 }

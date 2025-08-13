@@ -1,10 +1,9 @@
 import 'package:dio/dio.dart';
-import 'package:logger/logger.dart';
+import '../../logger/app_logger.dart';
 
 class RetryInterceptor extends Interceptor {
   final int maxRetries;
   final Duration retryDelay;
-  final Logger logger = Logger();
 
   RetryInterceptor({
     this.maxRetries = 3,
@@ -22,7 +21,7 @@ class RetryInterceptor extends Interceptor {
     if (_shouldRetry(err) && retryCount < maxRetries) {
       err.requestOptions.extra['retryCount'] = retryCount + 1;
       
-      logger.w('Retrying request (${retryCount + 1}/$maxRetries): ${err.requestOptions.uri}');
+      appLogger.w('Retrying request (${retryCount + 1}/$maxRetries): ${err.requestOptions.uri}');
       
       await Future.delayed(retryDelay * (retryCount + 1));
 
@@ -31,7 +30,7 @@ class RetryInterceptor extends Interceptor {
         handler.resolve(response);
         return;
       } catch (e) {
-        logger.e('Retry failed: $e');
+        appLogger.e('Retry failed: $e');
       }
     }
 

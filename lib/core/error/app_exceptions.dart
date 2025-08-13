@@ -64,19 +64,19 @@ class ExceptionHandler {
       case DioErrorType.sendTimeout:
       case DioErrorType.receiveTimeout:
         return NetworkException(
-          message: 'Connection timeout. Please check your internet connection.',
+          message: '连接超时，请检查网络连接',
           code: 'TIMEOUT',
         );
       
       case DioErrorType.unknown:
         return NetworkException(
-          message: 'Network error. Please check your internet connection.',
+          message: '网络错误，请检查网络连接',
           code: 'NETWORK_ERROR',
         );
       
       case DioErrorType.cancel:
         return NetworkException(
-          message: 'Request was cancelled',
+          message: '请求被取消',
           code: 'CANCELLED',
         );
       
@@ -84,7 +84,7 @@ class ExceptionHandler {
         return _handleStatusCodeError(error);
       
       default:
-        return AppException(message: 'Something went wrong');
+        return AppException(message: '发生未知错误');
     }
   }
 
@@ -94,32 +94,32 @@ class ExceptionHandler {
 
     switch (statusCode) {
       case 400:
-        return ValidationException(message: message ?? 'Bad request');
+        return ValidationException(message: message ?? '请求参数错误');
       
       case 401:
-        return UnauthorizedException(message: message);
+        return UnauthorizedException(message: message ?? '未授权访问');
       
       case 403:
-        return ForbiddenException(message: message);
+        return ForbiddenException(message: message ?? '访问被禁止');
       
       case 404:
-        return NotFoundException(message: message);
+        return NotFoundException(message: message ?? '资源未找到');
       
       case 422:
-        return ValidationException(message: message);
+        return ValidationException(message: message ?? '数据验证失败');
       
       case 500:
       case 502:
       case 503:
       case 504:
         return ServerException(
-          message: message ?? 'Server error. Please try again later.',
+          message: message ?? '服务器错误，请稍后重试',
           statusCode: statusCode,
         );
       
       default:
         return ServerException(
-          message: message ?? 'Something went wrong',
+          message: message ?? '发生未知错误',
           statusCode: statusCode,
         );
     }
