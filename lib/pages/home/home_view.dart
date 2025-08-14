@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:inke_1v1_demo/services/user_service.dart';
 
 import '../../../routes/app_routes.dart';
 import '../../core/utils/device_info/device_info_example.dart';
@@ -16,7 +17,7 @@ class HomeView extends GetView<HomeLogic> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            const Text('This is HomePage (GetX State Management)'),
+            Obx(() => Text(UserService.to.uid.toString())),
             const SizedBox(height: 12),
             Obx(
               () => Text(
