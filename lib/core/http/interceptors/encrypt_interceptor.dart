@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:dio/dio.dart';
+import 'package:inke_1v1_demo/core/logger/index.dart';
 import '../../utils/encrypt/encrypt_utils.dart';
 
 class EncryptInterceptor extends Interceptor {
@@ -8,19 +9,9 @@ class EncryptInterceptor extends Interceptor {
     // 只对POST请求进行数据加密
     if (options.method.toUpperCase() == 'POST' && options.data != null) {
       try {
-        // 将数据转换为JSON字符串进行加密
-        String jsonData;
-        if (options.data is Map || options.data is List) {
-          jsonData = jsonEncode(options.data);
-        } else if (options.data is String) {
-          jsonData = options.data;
-        } else {
-          jsonData = options.data.toString();
-        }
-
         // 使用AES加密POST数据
-        final encryptedData = encryptUtils.aesEncrypt(jsonData);
-        print('加密前的数据: $jsonData');
+        appLogger.d('加密前的body: ${options.data}');
+        final encryptedData = encryptUtils.aesEncrypt(options.data);
         options.data = encryptedData;
 
         // 更新Content-Type为text/plain，因为加密后的数据不再是JSON

@@ -9,18 +9,26 @@ class LoginRequest {
 }
 
 class LoginResponse {
-  final String? token;
-  final UserInfo? userInfo;
+  final int uid;
+  final String session;
+  final bool firstLogin;
 
-  LoginResponse({this.token, this.userInfo});
+  LoginResponse({
+    required this.uid,
+    required this.session,
+    required this.firstLogin,
+  });
 
   factory LoginResponse.fromJson(Map<String, dynamic> json) {
     return LoginResponse(
-      token: json['token'] as String?,
-      userInfo: json['user_info'] != null
-          ? UserInfo.fromJson(json['user_info'] as Map<String, dynamic>)
-          : null,
+      uid: json['uid'] as int,
+      session: json['session'] as String,
+      firstLogin: json['first_login'] as bool,
     );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {'uid': uid, 'session': session, 'first_login': firstLogin};
   }
 }
 

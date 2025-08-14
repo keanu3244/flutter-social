@@ -1,4 +1,5 @@
 class StorageKeys {
   // Authentication keys
-  static const String authToken = 'auth_token';
+  static const String authSession = 'auth_session';
+  static const String userUid = 'user_uid';
 }

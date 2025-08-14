@@ -85,6 +85,19 @@ class EncryptUtils {
     }
   }
 
+  String rsaUuid(String uuid) {
+    try {
+      final publicKey = RSAKeyParser().parse(RSAKeys.uuidRsaPublicKey);
+      final encrypter = Encrypter(
+        RSA(publicKey: publicKey as dynamic, encoding: RSAEncoding.PKCS1),
+      );
+      final encrypted = encrypter.encrypt(uuid); // UTF-8
+      return encrypted.base16;
+    } catch (_) {
+      return '';
+    }
+  }
+
   /// AES加密
   /// 对应JavaScript的aesEncrypt函数
   /// [message] 待加密数据，支持String、Map、List等类型
@@ -94,16 +107,6 @@ class EncryptUtils {
     final encryptKey = key ?? _aesKey;
     final encryptIv = ivKey ?? _aesKey;
 
-    // 处理不同类型的数据
-    String parseMessage;
-    if (message is String) {
-      parseMessage = message;
-    } else if (message is Map || message is List) {
-      parseMessage = jsonEncode(message);
-    } else {
-      parseMessage = message.toString();
-    }
-
     try {
       // 按CryptoJS一致：使用UTF8字节作为Key/IV，CBC + PKCS7
       final keyBytes = Key.fromUtf8(encryptKey);
@@ -112,7 +115,7 @@ class EncryptUtils {
         AES(keyBytes, mode: AESMode.cbc, padding: 'PKCS7'),
       );
 
-      final encrypted = encrypter.encrypt(json.encode(parseMessage), iv: iv);
+      final encrypted = encrypter.encrypt(json.encode(message), iv: iv);
       return encrypted.base64;
     } catch (e) {
       appLogger.e('AES加密失败: $e');
@@ -166,6 +169,16 @@ class EncryptUtils {
       appLogger.e('Base64解码失败: $e');
       return '';
     }
+  }
+}
+
+extension Hexadecimal on List<int> {
+  String toHexString() {
+    final buffer = StringBuffer();
+    for (final byte in this) {
+      buffer.write(byte.toRadixString(16).padLeft(2, '0'));
+    }
+    return buffer.toString();
   }
 }
 

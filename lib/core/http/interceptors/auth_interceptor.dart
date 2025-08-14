@@ -1,35 +1,36 @@
 import 'package:dio/dio.dart';
 import 'package:get/get.dart';
-import '../../../i18n/translation_service.dart';
+import '../../../constants/storage_keys.dart';
 import '../../storage/storage_service.dart';
 import '../../utils/device_info/index.dart';
 import '../../utils/encrypt/encrypt_utils.dart';
+import '../../../services/user_service.dart';
 
 class AuthInterceptor extends Interceptor {
   final StorageService _storage = StorageService();
 
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
-    final token = _storage.authToken;
-    if (token != null) {
-      options.headers['Authorization'] = 'Bearer $token';
+    final session = UserService.to.session;
+    final isLoggedIn = UserService.to.isLoggedIn;
+    if (isLoggedIn) {
+      options.queryParameters['sid'] = session;
+      options.queryParameters['uid'] = UserService.to.uid;
+      options.queryParameters['id'] = UserService.to.uid;
     }
 
-    options.queryParameters['lca_lang'] = TranslationService.to.currentLanguage;
-    options.queryParameters['lca_coun'] = TranslationService.to.currentCountry;
+    options.queryParameters['lca_lang'] = 'en';
+    options.queryParameters['lca_coun'] = 'US';
     options.queryParameters['cv'] = 'MOTOMEET1.1.00_Iphone';
     options.queryParameters['dev_name'] =
         DeviceInfoUtils.allDeviceInfo?.deviceModel;
     options.queryParameters['osversion'] =
         'ios_${DeviceInfoUtils.allDeviceInfo?.iosInfo?.systemVersion}';
-    // options.queryParameters['uuid'] = DeviceInfoUtils.allDeviceInfo?.udid;
+    options.queryParameters['uuid'] = DeviceInfoUtils.allDeviceInfo?.udid;
     options.queryParameters['ik_appid'] = 'aXBhcnR5Ok1PVE9NRUVU';
-    // options.queryParameters['sid'] =
-    //     '20aqIugW5HEXesdgyzOFlftj3cQ64Xi2HaG2vjh7JjrR8a7FfUi3';
+
     options.queryParameters['_t'] = DateTime.now().millisecondsSinceEpoch;
     options.queryParameters['cc'] = 'TG000009999';
-    // options.queryParameters['uid'] = '403908';
-    // options.queryParameters['id'] = '403908';
     options.queryParameters['_search'] = '';
 
     // 添加Securitykey头，使用RSA加密AES密钥
@@ -50,7 +51,11 @@ class AuthInterceptor extends Interceptor {
   }
 
   void _handleUnauthorized() {
-    _storage.removeAuthToken();
+    if (Get.isRegistered<UserService>()) {
+      Get.find<UserService>().clearAuth();
+    } else {
+      _storage.remove(StorageKeys.authSession);
+    }
 
     Get.offAllNamed('/login');
   }

@@ -1,33 +1,22 @@
-import 'dart:io';
-import 'package:device_info_plus/device_info_plus.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter_native_timezone_updated_gradle/flutter_native_timezone.dart';
-import 'package:flutter_udid/flutter_udid.dart';
 import 'package:get/get.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
-import '../../core/http/http_client.dart';
+import '../../core/http/request/im.dart';
 import '../../core/http/request/index.dart';
-import '../../core/storage/storage_service.dart';
 import '../../core/utils/device_info/index.dart';
 import '../../core/utils/encrypt/encrypt_utils.dart';
 import '../../core/logger/app_logger.dart';
 import '../../data/models/login_models.dart';
 import '../../routes/app_routes.dart';
+import '../../services/user_service.dart';
 
 class LoginLogic extends GetxController {
-  final StorageService _storage = StorageService();
-
   final RxBool isLoading = false.obs;
 
   @override
   void onInit() {
     appLogger.d('LoginLogic onInit');
-    UserRequest.getUserInfo(403908)
-        .then((value) {
-          appLogger.d('getUserInfo: $value');
-        })
-        .catchError((error) {
-          appLogger.e('Error caught in LoginLogic: $error');
-        });
     super.onInit();
   }
 
@@ -38,20 +27,30 @@ class LoginLogic extends GetxController {
       isLoading.value = true;
       SmartDialog.showLoading(msg: '登录中...');
 
-      final timezone = await FlutterNativeTimezone.getLocalTimezone();
+      final encrypt = encryptUtils.rsaUuid(
+        DeviceInfoUtils.allDeviceInfo?.udid ?? '',
+      );
 
       // 构建登录请求
-      final request = LoginRequest(
-        deviceId: DeviceInfoUtils.allDeviceInfo?.udid ?? '',
-      );
+      final request = LoginRequest(deviceId: encrypt);
 
       final apiResponse = await UserRequest.singleLogin(request);
 
-      if (apiResponse.isSuccess && apiResponse.data?.token != null) {
-        // 保存token
-        await _storage.setAuthToken(apiResponse.data!.token!);
+      if (apiResponse.isSuccess && apiResponse.data?.session != null) {
+        await UserService.to.setAuth(
+          uid: apiResponse.data!.uid,
+          session: apiResponse.data!.session,
+        );
 
         SmartDialog.showToast('登录成功');
+
+        ImRequest.contactFetch(size: 100, versionId: 0, lastBusType: null)
+            .then((value) {
+              appLogger.d('会话列表: $value');
+            })
+            .catchError((error) {
+              appLogger.e('Error caught in LoginLogic: $error');
+            });
 
         // 跳转到首页
         Get.offAllNamed(AppRoutes.home);
@@ -96,43 +95,5 @@ class LoginLogic extends GetxController {
     }
   }
 
-  Future<Map<String, String>> _getDeviceInfo() async {
-    try {
-      final deviceInfo = DeviceInfoPlugin();
-      final udid = await FlutterUdid.udid;
-
-      if (Platform.isAndroid) {
-        await deviceInfo.androidInfo;
-        return {
-          'device_id': udid,
-          'sim_country': 'CN', // 可以通过其他方式获取SIM卡国家码
-          'sim_oper': 'China Mobile', // 可以通过其他方式获取运营商信息
-          'timezone': DateTime.now().timeZoneName,
-        };
-      } else if (Platform.isIOS) {
-        await deviceInfo.iosInfo;
-        return {
-          'device_id': udid,
-          'sim_country': 'CN',
-          'sim_oper': 'China Mobile',
-          'timezone': DateTime.now().timeZoneName,
-        };
-      } else {
-        return {
-          'device_id': udid,
-          'sim_country': 'CN',
-          'sim_oper': 'Unknown',
-          'timezone': DateTime.now().timeZoneName,
-        };
-      }
-    } catch (e) {
-      appLogger.e('获取设备信息失败: $e');
-      return {
-        'device_id': 'unknown_device',
-        'sim_country': 'CN',
-        'sim_oper': 'Unknown',
-        'timezone': 'Asia/Shanghai',
-      };
-    }
-  }
+  // 保留必要的登录逻辑，移除未使用的方法以通过静态检查
 }

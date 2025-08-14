@@ -6,7 +6,6 @@ import '../pages/home/home_binding.dart';
 import '../pages/home/home_view.dart';
 import '../pages/login/login_binding.dart';
 import '../pages/login/login_view.dart';
-import '../pages/splash/splash_binding.dart';
 import '../pages/splash/splash_view.dart';
 import 'app_routes.dart';
 
@@ -17,7 +16,6 @@ class AppPages {
     GetPage(
       name: AppRoutes.splash,
       page: () => const SplashView(),
-      binding: SplashBinding(),
       transition: Transition.cupertino,
     ),
     GetPage(

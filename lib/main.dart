@@ -36,11 +36,12 @@ class MyApp extends StatelessWidget {
         locale: Get.deviceLocale,
         fallbackLocale: const Locale('en', 'US'),
         initialBinding: InitialBinding(),
-        initialRoute: AppRoutes.login,
+        initialRoute: AppRoutes.splash,
         getPages: AppPages.pages,
         builder: FlutterSmartDialog.init(),
         navigatorObservers: [FlutterSmartDialog.observer],
         defaultTransition: Transition.cupertino,
+        navigatorKey: Get.key,
       ),
     );
   }

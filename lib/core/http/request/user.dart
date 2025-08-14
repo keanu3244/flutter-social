@@ -8,8 +8,13 @@ class UserRequest {
   static const String singleLoginApi = '/api/user/account/single_login';
 
   /// 快速登录
-  static Future<ApiResponse<LoginResponse>> singleLogin(LoginRequest data) async {
-    final response = await _httpClient.post(singleLoginApi, data: data.toJson());
+  static Future<ApiResponse<LoginResponse>> singleLogin(
+    LoginRequest data,
+  ) async {
+    final response = await _httpClient.post(
+      singleLoginApi,
+      data: data.toJson(),
+    );
     return ApiResponse.fromJson(
       response.data,
       (data) => LoginResponse.fromJson(data as Map<String, dynamic>),
