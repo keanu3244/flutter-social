@@ -45,6 +45,11 @@ class HomeView extends GetView<HomeLogic> {
               },
               child: const Text('Get Device Info'),
             ),
+            const SizedBox(height: 12),
+            ElevatedButton(
+              onPressed: () => Get.toNamed(AppRoutes.videoCall),
+              child: const Text('视频通话'),
+            ),
           ],
         ),
       ),

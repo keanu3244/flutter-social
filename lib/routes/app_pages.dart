@@ -7,6 +7,8 @@ import '../pages/home/home_view.dart';
 import '../pages/login/login_binding.dart';
 import '../pages/login/login_view.dart';
 import '../pages/splash/splash_view.dart';
+import '../pages/video_call/video_call_binding.dart';
+import '../pages/video_call/video_call_view.dart';
 import 'app_routes.dart';
 
 class AppPages {
@@ -34,6 +36,12 @@ class AppPages {
       name: AppRoutes.detail,
       page: () => const DetailView(),
       binding: DetailBinding(),
+      transition: Transition.cupertino,
+    ),
+    GetPage(
+      name: AppRoutes.videoCall,
+      page: () => const VideoCallView(),
+      binding: VideoCallBinding(),
       transition: Transition.cupertino,
     ),
   ];
