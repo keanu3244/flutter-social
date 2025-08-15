@@ -4,7 +4,6 @@ import 'package:get/get.dart';
 import '../../core/logger/app_logger.dart';
 import '../../routes/app_routes.dart';
 import '../../services/user_service.dart';
-import 'splash_logic.dart';
 
 class SplashView extends StatefulWidget {
   const SplashView({super.key});
