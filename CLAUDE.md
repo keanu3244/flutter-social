@@ -1,8 +1,3 @@
----
-alwaysApply: true
----
-
-
 ### 技术栈与版本
 - **Dart/Flutter**: Dart >= 3.8.1, Flutter >= 3.29.0（以 `pubspec.lock` 为准）
 - **主要依赖（直连）**:
@@ -69,7 +64,6 @@ alwaysApply: true
     name: AppRoutes.home,
     page: () => const HomeView(),
     binding: HomeBinding(),
-    transition: Transition.cupertino,
   )
   ```
 - 视图/逻辑/绑定约定：
