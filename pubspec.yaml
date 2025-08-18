@@ -64,6 +64,7 @@ dependencies:
   svgaplayer_flutter_rhr: 2.2.1 #  svg动画
   encrypt: 5.0.3 # 加密
   flutter_native_timezone_updated_gradle: 2.0.3 # 时区
+  flutter_inappwebview: ^6.0.0
 
 dev_dependencies:
   flutter_test:

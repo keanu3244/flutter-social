@@ -43,7 +43,7 @@ class SocketService extends GetxService {
   }
 
   Future<void> init() async {
-    _connectSocket();
+    // _connectSocket();
   }
 
   /// 退出socket

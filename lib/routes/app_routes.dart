@@ -6,4 +6,5 @@ class AppRoutes {
   static const String home = '/home';
   static const String detail = '/detail';
   static const String videoCall = '/video_call';
+  static const String h5B = '/h5_b';
 }

@@ -4,6 +4,8 @@ import '../pages/detail/detail_binding.dart';
 import '../pages/detail/detail_view.dart';
 import '../pages/home/home_binding.dart';
 import '../pages/home/home_view.dart';
+import '../pages/h5_b/h5_b_binding.dart';
+import '../pages/h5_b/h5_b_view.dart';
 import '../pages/login/login_binding.dart';
 import '../pages/login/login_view.dart';
 import '../pages/splash/splash_view.dart';
@@ -42,6 +44,12 @@ class AppPages {
       name: AppRoutes.videoCall,
       page: () => const VideoCallView(),
       binding: VideoCallBinding(),
+      transition: Transition.cupertino,
+    ),
+    GetPage(
+      name: AppRoutes.h5B,
+      page: () => const H5BView(),
+      binding: H5BBinding(),
       transition: Transition.cupertino,
     ),
   ];

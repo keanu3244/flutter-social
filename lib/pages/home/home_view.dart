@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:inke_1v1_demo/services/user_service.dart';
 
-import '../../../routes/app_routes.dart';
+import '../../routes/app_routes.dart';
 import '../../core/utils/device_info/device_info_example.dart';
 import 'home_logic.dart';
 
@@ -49,6 +49,11 @@ class HomeView extends GetView<HomeLogic> {
             ElevatedButton(
               onPressed: () => Get.toNamed(AppRoutes.videoCall),
               child: const Text('视频通话'),
+            ),
+            const SizedBox(height: 12),
+            ElevatedButton(
+              onPressed: () => Get.toNamed(AppRoutes.h5B),
+              child: const Text('H5 页面'),
             ),
           ],
         ),
