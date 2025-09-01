@@ -24,10 +24,10 @@ class UserRequest {
   static const String getUserInfoApi = '/api/user/info/get';
 
   /// 获取用户信息
-  static Future<ApiResponse<dynamic>> getUserInfo(int? uid) async {
+  static Future<ApiResponse<dynamic>> getUserInfo(int? getUid) async {
     final response = await _httpClient.get(
       getUserInfoApi,
-      queryParameters: {"get_uid": uid},
+      queryParameters: {"get_uid": getUid},
     );
     return ApiResponse.fromJson(response.data, (data) => data);
   }
