@@ -3,20 +3,20 @@ import 'package:logger/logger.dart';
 class AppLogger {
   static final AppLogger _instance = AppLogger._();
   factory AppLogger() => _instance;
-  
+
   late final Logger _logger;
-  
+
   AppLogger._() {
     _logger = Logger(
-      filter: _AppLogFilter(),
-      printer: PrettyPrinter(
-        methodCount: 2,
-        errorMethodCount: 8,
-        lineLength: 120,
-        colors: true,
-        printEmojis: true,
-        printTime: true,
-      ),
+      // filter: _AppLogFilter(),
+      // printer: PrettyPrinter(
+      //   methodCount: 2,
+      //   errorMethodCount: 8,
+      //   lineLength: 120,
+      //   colors: true,
+      //   printEmojis: true,
+      //   printTime: true,
+      // ),
     );
   }
 
