@@ -1,5 +1,3 @@
-import 'package:dio/dio.dart';
-import 'package:flutter_native_timezone_updated_gradle/flutter_native_timezone.dart';
 import 'package:get/get.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import '../../core/http/request/im.dart';
@@ -34,19 +32,19 @@ class LoginLogic extends GetxController {
       // 构建登录请求
       final request = LoginRequest(deviceId: encrypt);
 
-      final apiResponse = await UserRequest.singleLogin(request);
+      final loginData = await UserRequest.singleLogin(request);
 
-      if (apiResponse.isSuccess && apiResponse.data?.session != null) {
+      if (loginData.session.isNotEmpty) {
         await UserService.to.setAuth(
-          uid: apiResponse.data!.uid,
-          session: apiResponse.data!.session,
+          uid: loginData.uid,
+          session: loginData.session,
         );
 
         SmartDialog.showToast('登录成功');
 
         ImRequest.contactFetch(size: 100, versionId: 0, lastBusType: null)
-            .then((value) {
-              appLogger.d('会话列表: $value');
+            .then((data) {
+              appLogger.d('会话列表: $data');
             })
             .catchError((error) {
               appLogger.e('Error caught in LoginLogic: $error');
@@ -54,41 +52,10 @@ class LoginLogic extends GetxController {
 
         // 跳转到首页
         Get.offAllNamed(AppRoutes.home);
-      } else {
-        SmartDialog.showToast(
-          apiResponse.errorMsg.isNotEmpty ? apiResponse.errorMsg : '登录失败',
-        );
       }
     } catch (e) {
       appLogger.e('登录失败: $e');
-      String errorMsg = '登录失败';
-
-      if (e is DioError) {
-        switch (e.type) {
-          case DioErrorType.connectionTimeout:
-          case DioErrorType.receiveTimeout:
-          case DioErrorType.sendTimeout:
-            errorMsg = '网络超时，请重试';
-            break;
-          case DioErrorType.badResponse:
-            if (e.response?.statusCode == 401) {
-              errorMsg = '认证失败';
-            } else if (e.response?.statusCode == 500) {
-              errorMsg = '服务器错误';
-            } else {
-              errorMsg = '请求失败';
-            }
-            break;
-          case DioErrorType.cancel:
-            errorMsg = '请求已取消';
-            break;
-          default:
-            errorMsg = '网络连接失败';
-            break;
-        }
-      }
-
-      SmartDialog.showToast(errorMsg);
+      SmartDialog.showToast('登录失败');
     } finally {
       isLoading.value = false;
       SmartDialog.dismiss();

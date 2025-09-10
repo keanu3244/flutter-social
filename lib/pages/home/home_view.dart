@@ -19,12 +19,21 @@ class HomeView extends GetView<HomeLogic> {
           children: <Widget>[
             Obx(() => Text(UserService.to.uid.toString())),
             const SizedBox(height: 12),
+            Obx(() => Text('Anchors: \\${controller.anchors.length}')),
+            const SizedBox(height: 12),
             Obx(
               () => Text(
                 'Counter: ${controller.counter.value}',
                 style: Theme.of(context).textTheme.titleLarge,
               ),
             ),
+            const SizedBox(height: 12),
+            Obx(() => controller.loading.value
+                ? const CircularProgressIndicator()
+                : ElevatedButton(
+                    onPressed: () => controller.fetchRecommendList(page: 0),
+                    child: const Text('加载推荐列表'),
+                  )),
             const SizedBox(height: 12),
             ElevatedButton(
               onPressed: controller.increment,

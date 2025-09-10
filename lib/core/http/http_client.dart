@@ -1,4 +1,6 @@
 import 'package:dio/dio.dart';
+import '../../data/models/api_response.dart';
+import 'api_response_ext.dart';
 import 'interceptors/auth_interceptor.dart';
 import 'interceptors/retry_interceptor.dart';
 import 'interceptors/log_interceptor.dart';
@@ -9,6 +11,7 @@ import '../utils/encrypt/encrypt_utils.dart';
 import '../logger/app_logger.dart';
 
 export 'package:dio/dio.dart';
+export 'api_response_ext.dart';
 
 class HttpClient {
   static final HttpClient _instance = HttpClient._();
@@ -41,13 +44,179 @@ class HttpClient {
     dio.interceptors.addAll([
       EncryptInterceptor(),
       AuthInterceptor(),
-      RetryInterceptor(),
+      RetryInterceptor(dio: dio),
       ErrorInterceptor(),
       if (const bool.fromEnvironment('DEBUG', defaultValue: true)) ...[
         CurlInterceptor(printCurl: true),
         CustomLogInterceptor(logger: appLogger.logger),
       ],
     ]);
+  }
+
+  // 统一封装：直接获取 ApiResponse，并按需解析 data
+  Future<ApiResponse<R>> getApi<R>(
+    String path, {
+    Map<String, dynamic>? queryParameters,
+    Options? options,
+    CancelToken? cancelToken,
+    ProgressCallback? onReceiveProgress,
+    R Function(dynamic)? fromJson,
+  }) async {
+    final res = await dio.request<Map<String, dynamic>>(
+      path,
+      queryParameters: queryParameters,
+      options: (options ?? Options()).copyWith(method: 'GET'),
+      cancelToken: cancelToken,
+      onReceiveProgress: onReceiveProgress,
+    );
+    return ApiResponse.fromJson(res.data ?? <String, dynamic>{}, fromJson);
+  }
+
+  Future<ApiResponse<R>> postApi<R>(
+    String path, {
+    Object? data,
+    Map<String, dynamic>? queryParameters,
+    Options? options,
+    CancelToken? cancelToken,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+    R Function(dynamic)? fromJson,
+  }) async {
+    final res = await dio.request<Map<String, dynamic>>(
+      path,
+      data: data,
+      queryParameters: queryParameters,
+      options: (options ?? Options()).copyWith(method: 'POST'),
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+    return ApiResponse.fromJson(res.data ?? <String, dynamic>{}, fromJson);
+  }
+
+  // Convenience: directly return parsed data or throw on business error
+  Future<R> getDataOrThrow<R>(
+    String path, {
+    Map<String, dynamic>? queryParameters,
+    Options? options,
+    CancelToken? cancelToken,
+    ProgressCallback? onReceiveProgress,
+    R Function(dynamic)? fromJson,
+  }) async {
+    final res = await getApi<R>(
+      path,
+      queryParameters: queryParameters,
+      options: options,
+      cancelToken: cancelToken,
+      onReceiveProgress: onReceiveProgress,
+      fromJson: fromJson,
+    );
+    return res.requireData();
+  }
+
+  Future<R> postDataOrThrow<R>(
+    String path, {
+    Object? data,
+    Map<String, dynamic>? queryParameters,
+    Options? options,
+    CancelToken? cancelToken,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+    R Function(dynamic)? fromJson,
+  }) async {
+    final res = await postApi<R>(
+      path,
+      data: data,
+      queryParameters: queryParameters,
+      options: options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+      fromJson: fromJson,
+    );
+    return res.requireData();
+  }
+
+  Future<R> putDataOrThrow<R>(
+    String path, {
+    Object? data,
+    Map<String, dynamic>? queryParameters,
+    Options? options,
+    CancelToken? cancelToken,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+    R Function(dynamic)? fromJson,
+  }) async {
+    final res = await putApi<R>(
+      path,
+      data: data,
+      queryParameters: queryParameters,
+      options: options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+      fromJson: fromJson,
+    );
+    return res.requireData();
+  }
+
+  Future<R> deleteDataOrThrow<R>(
+    String path, {
+    Object? data,
+    Map<String, dynamic>? queryParameters,
+    Options? options,
+    CancelToken? cancelToken,
+    R Function(dynamic)? fromJson,
+  }) async {
+    final res = await deleteApi<R>(
+      path,
+      data: data,
+      queryParameters: queryParameters,
+      options: options,
+      cancelToken: cancelToken,
+      fromJson: fromJson,
+    );
+    return res.requireData();
+  }
+
+  Future<ApiResponse<R>> putApi<R>(
+    String path, {
+    Object? data,
+    Map<String, dynamic>? queryParameters,
+    Options? options,
+    CancelToken? cancelToken,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+    R Function(dynamic)? fromJson,
+  }) async {
+    final res = await dio.request<Map<String, dynamic>>(
+      path,
+      data: data,
+      queryParameters: queryParameters,
+      options: (options ?? Options()).copyWith(method: 'PUT'),
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+    return ApiResponse.fromJson(res.data ?? <String, dynamic>{}, fromJson);
+  }
+
+  Future<ApiResponse<R>> deleteApi<R>(
+    String path, {
+    Object? data,
+    Map<String, dynamic>? queryParameters,
+    Options? options,
+    CancelToken? cancelToken,
+    R Function(dynamic)? fromJson,
+  }) async {
+    final res = await dio.request<Map<String, dynamic>>(
+      path,
+      data: data,
+      queryParameters: queryParameters,
+      options: (options ?? Options()).copyWith(method: 'DELETE'),
+      cancelToken: cancelToken,
+    );
+    return ApiResponse.fromJson(res.data ?? <String, dynamic>{}, fromJson);
   }
 
   Future<Response<T>> get<T>(

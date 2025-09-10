@@ -1,34 +1,27 @@
-import '../../../data/models/api_response.dart';
 import '../../../data/models/login_models.dart';
 import '../http_client.dart';
+import '../endpoints.dart';
 
 class UserRequest {
   static final HttpClient _httpClient = HttpClient();
 
-  static const String singleLoginApi = '/api/user/account/single_login';
-
-  /// 快速登录
-  static Future<ApiResponse<LoginResponse>> singleLogin(
+  /// 快速登录（返回解析后的数据，失败抛异常）
+  static Future<LoginResponse> singleLogin(
     LoginRequest data,
   ) async {
-    final response = await _httpClient.post(
-      singleLoginApi,
+    return _httpClient.postDataOrThrow<LoginResponse>(
+      UserEndpoints.singleLogin,
       data: data.toJson(),
-    );
-    return ApiResponse.fromJson(
-      response.data,
-      (data) => LoginResponse.fromJson(data as Map<String, dynamic>),
+      fromJson: (d) => LoginResponse.fromJson(d as Map<String, dynamic>),
     );
   }
 
-  static const String getUserInfoApi = '/api/user/info/get';
-
-  /// 获取用户信息
-  static Future<ApiResponse<dynamic>> getUserInfo(int? getUid) async {
-    final response = await _httpClient.get(
-      getUserInfoApi,
+  /// 获取用户信息（返回 data，失败抛异常）
+  static Future<dynamic> getUserInfo(int? getUid) async {
+    return _httpClient.getDataOrThrow<dynamic>(
+      UserEndpoints.getUserInfo,
       queryParameters: {"get_uid": getUid},
+      fromJson: (d) => d,
     );
-    return ApiResponse.fromJson(response.data, (data) => data);
   }
 }
