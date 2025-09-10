@@ -91,9 +91,13 @@ class _AnchorCard extends StatelessWidget {
 
   final AnchorItem item;
 
-  String? get _statusText => (item.clientShow?['show_text'] as String?)?.trim();
+  String? get _statusText {
+    final txt = item.clientShow?.showText;
+    if (txt == null || txt.trim().isEmpty) return null;
+    return txt.trim();
+  }
   Color? get _statusColor {
-    final colorStr = item.clientShow?['status_color'] as String?; // like '#01df85'
+    final colorStr = item.clientShow?.statusColor; // like '#01df85'
     if (colorStr == null || colorStr.isEmpty) return null;
     try {
       final value = int.parse(colorStr.replaceFirst('#', '0xff'));
@@ -103,7 +107,7 @@ class _AnchorCard extends StatelessWidget {
     }
   }
 
-  int? get _status => (item.clientShow?['status'] as num?)?.toInt();
+  ClientShowStatus? get _status => item.clientShow?.status;
 
   @override
   Widget build(BuildContext context) {
@@ -247,12 +251,12 @@ class _AnchorCard extends StatelessWidget {
 
 class _ActionButton extends StatelessWidget {
   const _ActionButton({required this.status});
-  final int? status;
+  final ClientShowStatus? status;
 
   @override
   Widget build(BuildContext context) {
     // status==1 show video-call like; otherwise show chat icon
-    final bool showCall = status == 1;
+    final bool showCall = status == ClientShowStatus.online;
     return InkWell(
       onTap: () {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(showCall ? 'Call' : 'Chat')));

@@ -9,7 +9,7 @@ class AppRequest {
   static Future<GetActivityConfigResponseData> getActivityConfig({required BannerResourceType type}) async {
     return _httpClient.postDataOrThrow<GetActivityConfigResponseData>(
       AppEndpoints.activityConfig,
-      data: {'type': type.value},
+      data: {'type': type.code},
       fromJson: (d) => GetActivityConfigResponseData.fromJson(d as Map<String, dynamic>),
     );
   }

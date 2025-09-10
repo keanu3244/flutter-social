@@ -1,4 +1,5 @@
 import '../../../data/models/login_models.dart';
+import '../../../data/models/user_models.dart' as um;
 import '../http_client.dart';
 import '../endpoints.dart';
 
@@ -14,12 +15,29 @@ class UserRequest {
     );
   }
 
-  /// 获取用户信息（返回 data，失败抛异常）
-  static Future<dynamic> getUserInfo(int? getUid) async {
-    return _httpClient.getDataOrThrow<dynamic>(
+  /// 获取用户信息（强类型返回 UserInfo，失败抛异常）
+  static Future<um.UserInfo> getUserInfo(int? getUid) async {
+    return _httpClient.getDataOrThrow<um.UserInfo>(
       UserEndpoints.getUserInfo,
       queryParameters: {"get_uid": getUid},
-      fromJson: (d) => d,
+      fromJson: (d) => um.UserInfo.fromJson(d as Map<String, dynamic>),
+    );
+  }
+
+  /// 搜索用户信息（GET）
+  /// 参数：uid（必填，string），cv（可选）
+  /// 返回：GetUserInfoSearchResponseData
+  static Future<um.GetUserInfoSearchResponseData> searchUserInfo({
+    required String uid,
+    String? cv,
+  }) async {
+    return _httpClient.getDataOrThrow<um.GetUserInfoSearchResponseData>(
+      UserEndpoints.userInfoSearch,
+      queryParameters: {
+        'uid': uid,
+        if (cv != null) 'cv': cv,
+      },
+      fromJson: (d) => um.GetUserInfoSearchResponseData.fromJson(d as Map<String, dynamic>),
     );
   }
 }

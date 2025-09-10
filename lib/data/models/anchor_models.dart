@@ -1,44 +1,132 @@
 // Models converted from provided TypeScript types for Anchor APIs
 
 // Enums
-enum BlackOptStatusType { block, unblock }
+// 拉黑操作类型（增强枚举）
+enum BlackOptStatusType {
+  block(1),
+  unblock(2);
 
-extension BlackOptStatusTypeX on BlackOptStatusType {
-  int get value => this == BlackOptStatusType.block ? 1 : 2;
-  static BlackOptStatusType from(int v) => v == 1 ? BlackOptStatusType.block : BlackOptStatusType.unblock;
+  final int code;
+  const BlackOptStatusType(this.code);
+
+  static BlackOptStatusType fromCode(int v) {
+    switch (v) {
+      case 1:
+        return BlackOptStatusType.block;
+      case 2:
+      default:
+        return BlackOptStatusType.unblock;
+    }
+  }
 }
 
 enum BannerResourceType {
-  homeBanner,
-  voiceRoomFloatingBanner,
-  anchorDataBanner,
-  messageListBanner,
-  homePopup,
-  roomGiftBanner,
-  roomTopRightBanner,
-  voiceRoomIconSlot,
-  voiceRoomRightIconSlot,
+  homeBanner(1),
+  voiceRoomFloatingBanner(2),
+  anchorDataBanner(3),
+  messageListBanner(4),
+  homePopup(5),
+  roomGiftBanner(6),
+  roomTopRightBanner(7),
+  voiceRoomIconSlot(8),
+  voiceRoomRightIconSlot(9);
+
+  final int code;
+  const BannerResourceType(this.code);
+
+  static BannerResourceType fromCode(int v) {
+    if (v <= 1) return BannerResourceType.homeBanner;
+    switch (v) {
+      case 2:
+        return BannerResourceType.voiceRoomFloatingBanner;
+      case 3:
+        return BannerResourceType.anchorDataBanner;
+      case 4:
+        return BannerResourceType.messageListBanner;
+      case 5:
+        return BannerResourceType.homePopup;
+      case 6:
+        return BannerResourceType.roomGiftBanner;
+      case 7:
+        return BannerResourceType.roomTopRightBanner;
+      case 8:
+        return BannerResourceType.voiceRoomIconSlot;
+      default:
+        return BannerResourceType.voiceRoomRightIconSlot; // >=9 归为最后一项
+    }
+  }
 }
 
-extension BannerResourceTypeX on BannerResourceType {
-  int get value => index + 1;
-  static BannerResourceType from(int v) =>
-      BannerResourceType.values[(v - 1).clamp(0, BannerResourceType.values.length - 1)];
-}
+enum AreaType {
+  defaultArea(0),
+  english(1),
+  arabic(2);
 
-enum AreaType { defaultArea, english, arabic }
+  final int code; // 0=默认,1=英语,2=阿语
+  const AreaType(this.code);
 
-extension AreaTypeX on AreaType {
-  int get value => index; // 0=默认,1=英语,2=阿语
-  static AreaType from(int v) => AreaType.values[v.clamp(0, AreaType.values.length - 1)];
+  static AreaType fromCode(int v) {
+    if (v <= 0) return AreaType.defaultArea;
+    if (v == 1) return AreaType.english;
+    return AreaType.arabic; // >=2 归为阿语
+  }
 }
 
 // Activity config
-enum ActivityJumpType { none, h5, appPage, game }
+enum ActivityJumpType {
+  none(1),
+  h5(2),
+  appPage(3),
+  game(4);
 
-extension ActivityJumpTypeX on ActivityJumpType {
-  int get value => index + 1; // 1..4
-  static ActivityJumpType from(int v) => ActivityJumpType.values[(v - 1).clamp(0, ActivityJumpType.values.length - 1)];
+  final int code; // 1..4
+  const ActivityJumpType(this.code);
+
+  static ActivityJumpType fromCode(int v) {
+    if (v <= 1) return ActivityJumpType.none;
+    switch (v) {
+      case 2:
+        return ActivityJumpType.h5;
+      case 3:
+        return ActivityJumpType.appPage;
+      default:
+        return ActivityJumpType.game; // >=4 归为 game
+    }
+  }
+}
+
+// Client show status（增强枚举，显式携带后端数值）
+enum ClientShowStatus {
+  online(1),
+  inCall(2),
+  busy(3),
+  justActive(4),
+  activeOneDayAgo(5),
+  activeTowDayAgo(6),
+  other(7);
+
+  final int code;
+  const ClientShowStatus(this.code);
+
+  static ClientShowStatus fromCode(int v) {
+    switch (v) {
+      case 1:
+        return ClientShowStatus.online;
+      case 2:
+        return ClientShowStatus.inCall;
+      case 3:
+        return ClientShowStatus.busy;
+      case 4:
+        return ClientShowStatus.justActive;
+      case 5:
+        return ClientShowStatus.activeOneDayAgo;
+      case 6:
+        return ClientShowStatus.activeTowDayAgo;
+      case 7:
+      default:
+        return ClientShowStatus.other;
+    }
+  }
 }
 
 class ActivityEntranceData {
@@ -68,7 +156,7 @@ class ActivityEntranceData {
     id: json['id'] as num? ?? 0,
     entranceName: (json['entrance_name'] ?? '') as String,
     entrancePic: (json['entrance_pic'] ?? '') as String,
-    jmpType: ActivityJumpTypeX.from((json['jmp_type'] as num? ?? 1).toInt()),
+    jmpType: ActivityJumpType.fromCode((json['jmp_type'] as num? ?? 1).toInt()),
     jmpUrl: (json['jmp_url'] ?? '') as String,
     priority: json['priority'] as num? ?? 0,
     startTime: json['start_time'] as num? ?? 0,
@@ -80,7 +168,7 @@ class ActivityEntranceData {
     'id': id,
     'entrance_name': entranceName,
     'entrance_pic': entrancePic,
-    'jmp_type': jmpType.value,
+    'jmp_type': jmpType.code,
     'jmp_url': jmpUrl,
     'priority': priority,
     'start_time': startTime,
@@ -220,7 +308,7 @@ class AnchorItem {
   final num uid;
   final Vehicle? vehicle;
   final WealthLevel? wealthLevel;
-  final Map<String, dynamic>? clientShow; // StatusClientShow not provided
+  final StatusClientShow? clientShow; // 客户端展示状态
 
   AnchorItem({
     required this.age,
@@ -289,7 +377,9 @@ class AnchorItem {
     wealthLevel: json['wealth_level'] == null
         ? null
         : WealthLevel.fromJson(json['wealth_level'] as Map<String, dynamic>),
-    clientShow: json['client_show'] as Map<String, dynamic>?,
+    clientShow: json['client_show'] == null
+        ? null
+        : StatusClientShow.fromJson(json['client_show'] as Map<String, dynamic>),
   );
 
   Map<String, dynamic> toJson() => {
@@ -320,8 +410,53 @@ class AnchorItem {
     'uid': uid,
     'vehicle': vehicle?.toJson(),
     'wealth_level': wealthLevel?.toJson(),
-    'client_show': clientShow,
+    'client_show': clientShow?.toJson(),
   };
+}
+
+/// 客户端展示状态（由 TS 接口转换）
+/// 对应字段：
+/// - is_callable: 是否可呼叫
+/// - show_text: 展示文案
+/// - show_text_color: 文案颜色
+/// - status: 状态码（1=online 2=in_call 3=busy 4=just_active 5=active_one_day_ago 6=active_tow_day_ago 7=other）
+/// - status_bg_color: 背景色
+/// - status_color: 状态点颜色
+class StatusClientShow {
+  final bool isCallable;
+  final String showText;
+  final String showTextColor;
+  /// 1=online 2=in_call 3=busy 4=just_active 5=active_one_day_ago 6=active_tow_day_ago 7=other
+  final ClientShowStatus status;
+  final String statusBgColor;
+  final String statusColor;
+
+  const StatusClientShow({
+    required this.isCallable,
+    required this.showText,
+    required this.showTextColor,
+    required this.status,
+    required this.statusBgColor,
+    required this.statusColor,
+  });
+
+  factory StatusClientShow.fromJson(Map<String, dynamic> json) => StatusClientShow(
+        isCallable: (json['is_callable'] ?? false) as bool,
+        showText: (json['show_text'] ?? '') as String,
+        showTextColor: (json['show_text_color'] ?? '') as String,
+        status: ClientShowStatus.fromCode((json['status'] as num? ?? 7).toInt()),
+        statusBgColor: (json['status_bg_color'] ?? '') as String,
+        statusColor: (json['status_color'] ?? '') as String,
+      );
+
+  Map<String, dynamic> toJson() => {
+        'is_callable': isCallable,
+        'show_text': showText,
+        'show_text_color': showTextColor,
+        'status': status.code,
+        'status_bg_color': statusBgColor,
+        'status_color': statusColor,
+      };
 }
 
 class BackgroundWall {

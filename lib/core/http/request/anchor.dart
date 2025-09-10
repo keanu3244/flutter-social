@@ -45,7 +45,7 @@ class AnchorRequest {
   }) async {
     return _httpClient.postDataOrThrow<dynamic>(
       AnchorEndpoints.blockUser,
-      data: {'from': from, 'target_uid_list': targetUidList, 'user_black_opt_status': userBlackOptStatus.value},
+      data: {'from': from, 'target_uid_list': targetUidList, 'user_black_opt_status': userBlackOptStatus.code},
       fromJson: (d) => d,
     );
   }

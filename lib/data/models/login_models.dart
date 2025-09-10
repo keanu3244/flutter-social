@@ -28,18 +28,4 @@ class LoginResponse {
   }
 }
 
-class UserInfo {
-  final String? userId;
-  final String? username;
-  final String? avatar;
-
-  UserInfo({this.userId, this.username, this.avatar});
-
-  factory UserInfo.fromJson(Map<String, dynamic> json) {
-    return UserInfo(
-      userId: json['user_id'] as String?,
-      username: json['username'] as String?,
-      avatar: json['avatar'] as String?,
-    );
-  }
-}
+// 移除本地 UserInfo，占用名改由 user_models.dart 提供更完整的用户资料模型。
