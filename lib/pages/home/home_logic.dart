@@ -7,8 +7,14 @@ class HomeLogic extends GetxController {
   final RxInt counter = 0.obs;
   final RxBool loading = false.obs;
   final RxList<AnchorItem> anchors = <AnchorItem>[].obs;
+  final RxInt selectedTabIndex = 0.obs;
 
   void increment() => counter.value++;
+
+  void onTabSelected(int index) {
+    if (index == selectedTabIndex.value) return;
+    selectedTabIndex.value = index;
+  }
 
   @override
   void onInit() {
