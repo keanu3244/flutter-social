@@ -14,7 +14,7 @@ const Map<String, String> zhCN = {
   TranslationKeys.notFound: '资源未找到',
   TranslationKeys.requestFailed: '请求失败',
   TranslationKeys.internalServerError: '服务器内部错误',
-  
+
   // 登录相关
   TranslationKeys.appName: 'Inke 1v1 演示',
   TranslationKeys.loginWelcome: '欢迎回来',

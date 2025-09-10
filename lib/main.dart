@@ -3,6 +3,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+// easy_refresh: 全局无需包装配置，按页面使用即可
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'bindings/initial_binding.dart';
 import 'core/utils/device_info/index.dart';
@@ -26,22 +28,23 @@ class MyApp extends StatelessWidget {
       designSize: const Size(375, 812),
       minTextAdapt: true,
       builder: (_, __) => GetMaterialApp(
-        title: 'Inke 1v1 Demo',
-        debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-          useMaterial3: true,
-        ),
-        translations: AppTranslations(),
-        locale: Get.deviceLocale,
-        fallbackLocale: const Locale('en', 'US'),
-        initialBinding: InitialBinding(),
-        initialRoute: AppRoutes.splash,
-        getPages: AppPages.pages,
-        builder: FlutterSmartDialog.init(),
-        navigatorObservers: [FlutterSmartDialog.observer],
-        defaultTransition: Transition.cupertino,
-        navigatorKey: Get.key,
+          title: 'Inke 1v1 Demo',
+          debugShowCheckedModeBanner: false,
+          theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple), useMaterial3: true),
+          translations: AppTranslations(),
+          locale: Get.deviceLocale,
+          fallbackLocale: const Locale('en', 'US'),
+          initialBinding: InitialBinding(),
+          initialRoute: AppRoutes.splash,
+          getPages: AppPages.pages,
+          builder: FlutterSmartDialog.init(),
+          navigatorObservers: [FlutterSmartDialog.observer],
+          defaultTransition: Transition.cupertino,
+          navigatorKey: Get.key,
+          localizationsDelegates: const [
+            GlobalWidgetsLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+          ],
       ),
     );
   }

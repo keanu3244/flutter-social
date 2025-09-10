@@ -7,12 +7,7 @@ class CustomLogInterceptor extends Interceptor {
   final bool logResponse;
   final bool logError;
 
-  CustomLogInterceptor({
-    required this.logger,
-    this.logRequest = true,
-    this.logResponse = true,
-    this.logError = true,
-  });
+  CustomLogInterceptor({required this.logger, this.logRequest = true, this.logResponse = true, this.logError = true});
 
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {

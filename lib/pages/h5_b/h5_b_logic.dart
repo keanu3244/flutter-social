@@ -11,8 +11,7 @@ class H5BLogic extends GetxController {
   final RxBool isLoading = false.obs;
   final RxInt progress = 0.obs;
 
-  String get systemVersion =>
-      DeviceInfoUtils.allDeviceInfo?.iosInfo?.systemVersion ?? '';
+  String get systemVersion => DeviceInfoUtils.allDeviceInfo?.iosInfo?.systemVersion ?? '';
 
   String get uuid => DeviceInfoUtils.allDeviceInfo?.udid ?? '';
 

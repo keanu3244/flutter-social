@@ -49,7 +49,7 @@ PODS:
     - FlutterMacOS
   - wakelock_plus (0.0.1):
     - Flutter
-  - zego_express_engine (3.21.0):
+  - zego_express_engine (3.22.0):
     - Flutter
 
 DEPENDENCIES:
@@ -145,7 +145,7 @@ SPEC CHECKSUMS:
   url_launcher_ios: 694010445543906933d732453a59da0a173ae33d
   video_player_avfoundation: 2cef49524dd1f16c5300b9cd6efd9611ce03639b
   wakelock_plus: fd58c82b1388f4afe3fe8aa2c856503a262a5b03
-  zego_express_engine: 1164f43c703759f55e0751377425f660d15b2904
+  zego_express_engine: e81024e004a282760ab48584aa4fe74ecdb5ee03
 
 PODFILE CHECKSUM: f6561bc6edfb19b8c0b4feff6562e47e7358572b
 

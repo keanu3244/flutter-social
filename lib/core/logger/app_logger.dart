@@ -21,10 +21,7 @@ class AppLogger {
         printTime: true,
       ),
       // Duplicate to developer.log to surface in all runners (web/IDE)
-      output: MultiOutput([
-        ConsoleOutput(),
-        _DeveloperLogOutput(),
-      ]),
+      output: MultiOutput([ConsoleOutput(), _DeveloperLogOutput()]),
     );
   }
 

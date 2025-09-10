@@ -5,8 +5,7 @@ import 'package:flutter_udid/flutter_udid.dart';
 import 'device_info_model.dart';
 
 class DeviceInfoUtils {
-  static final device_info.DeviceInfoPlugin _deviceInfo =
-      device_info.DeviceInfoPlugin();
+  static final device_info.DeviceInfoPlugin _deviceInfo = device_info.DeviceInfoPlugin();
 
   /// 所有设备信息
   static DeviceInfo? allDeviceInfo;
@@ -44,12 +43,7 @@ class DeviceInfoUtils {
           timestamp: DateTime.now(),
         );
       } else {
-        return DeviceInfo(
-          platform: Platform.operatingSystem,
-          udid: udid,
-          appInfo: appInfo,
-          timestamp: DateTime.now(),
-        );
+        return DeviceInfo(platform: Platform.operatingSystem, udid: udid, appInfo: appInfo, timestamp: DateTime.now());
       }
     } catch (e) {
       rethrow;
@@ -108,9 +102,7 @@ class DeviceInfoUtils {
     );
   }
 
-  static AndroidDeviceInfo _buildAndroidInfo(
-    device_info.AndroidDeviceInfo android,
-  ) {
+  static AndroidDeviceInfo _buildAndroidInfo(device_info.AndroidDeviceInfo android) {
     return AndroidDeviceInfo(
       brand: android.brand,
       device: android.device,

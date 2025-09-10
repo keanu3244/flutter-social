@@ -24,12 +24,7 @@ class ImRequest {
   }) async {
     return _httpClient.postDataOrThrow<dynamic>(
       ImEndpoints.contactFetch,
-      data: {
-        'size': size,
-        'version_id': versionId,
-        'direction': direction.index,
-        'last_bus_type': lastBusType,
-      },
+      data: {'size': size, 'version_id': versionId, 'direction': direction.index, 'last_bus_type': lastBusType},
       fromJson: (d) => d,
     );
   }

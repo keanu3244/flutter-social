@@ -14,7 +14,7 @@ const Map<String, String> enUS = {
   TranslationKeys.notFound: 'Resource not found',
   TranslationKeys.requestFailed: 'Request failed',
   TranslationKeys.internalServerError: 'Internal server error',
-  
+
   // Login related
   TranslationKeys.appName: 'Inke 1v1 Demo',
   TranslationKeys.loginWelcome: 'Welcome Back',

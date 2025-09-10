@@ -22,10 +22,8 @@ class AuthInterceptor extends Interceptor {
     options.queryParameters['lca_lang'] = 'en';
     options.queryParameters['lca_coun'] = 'US';
     options.queryParameters['cv'] = 'MOTOMEET1.1.00_Iphone';
-    options.queryParameters['dev_name'] =
-        DeviceInfoUtils.allDeviceInfo?.deviceModel;
-    options.queryParameters['osversion'] =
-        'ios_${DeviceInfoUtils.allDeviceInfo?.iosInfo?.systemVersion}';
+    options.queryParameters['dev_name'] = DeviceInfoUtils.allDeviceInfo?.deviceModel;
+    options.queryParameters['osversion'] = 'ios_${DeviceInfoUtils.allDeviceInfo?.iosInfo?.systemVersion}';
     options.queryParameters['uuid'] = DeviceInfoUtils.allDeviceInfo?.udid;
     options.queryParameters['ik_appid'] = 'aXBhcnR5Ok1PVE9NRUVU';
 

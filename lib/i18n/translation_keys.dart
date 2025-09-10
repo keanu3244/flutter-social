@@ -12,7 +12,7 @@ class TranslationKeys {
   static const String notFound = 'not_found';
   static const String requestFailed = 'request_failed';
   static const String internalServerError = 'internal_server_error';
-  
+
   // 登录相关（保留登录页面使用的）
   static const String appName = 'app_name';
   static const String loginWelcome = 'login_welcome';

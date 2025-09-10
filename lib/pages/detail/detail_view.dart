@@ -17,9 +17,7 @@ class DetailView extends GetView<DetailLogic> {
     // );
     return Scaffold(
       appBar: AppBar(title: const Text('Detail')),
-      body: Center(
-        child: Obx(() => Text('Detail args: ${controller.args.value}')),
-      ),
+      body: Center(child: Obx(() => Text('Detail args: ${controller.args.value}'))),
     );
   }
 }

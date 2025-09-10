@@ -17,11 +17,7 @@ class AppPages {
   AppPages._();
 
   static final List<GetPage<dynamic>> pages = <GetPage<dynamic>>[
-    GetPage(
-      name: AppRoutes.splash,
-      page: () => const SplashView(),
-      transition: Transition.cupertino,
-    ),
+    GetPage(name: AppRoutes.splash, page: () => const SplashView(), transition: Transition.cupertino),
     GetPage(
       name: AppRoutes.login,
       page: () => const LoginView(),
@@ -46,11 +42,6 @@ class AppPages {
       binding: VideoCallBinding(),
       transition: Transition.cupertino,
     ),
-    GetPage(
-      name: AppRoutes.h5B,
-      page: () => const H5BView(),
-      binding: H5BBinding(),
-      transition: Transition.cupertino,
-    ),
+    GetPage(name: AppRoutes.h5B, page: () => const H5BView(), binding: H5BBinding(), transition: Transition.cupertino),
   ];
 }

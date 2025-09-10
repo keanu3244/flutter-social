@@ -13,8 +13,7 @@ class UserService extends GetxService {
 
   int? get uid => _uid.value;
   String? get session => _session.value;
-  bool get isLoggedIn =>
-      _uid.value != null && (_session.value?.isNotEmpty ?? false);
+  bool get isLoggedIn => _uid.value != null && (_session.value?.isNotEmpty ?? false);
 
   @override
   void onInit() {

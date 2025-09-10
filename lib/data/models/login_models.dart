@@ -13,11 +13,7 @@ class LoginResponse {
   final String session;
   final bool firstLogin;
 
-  LoginResponse({
-    required this.uid,
-    required this.session,
-    required this.firstLogin,
-  });
+  LoginResponse({required this.uid, required this.session, required this.firstLogin});
 
   factory LoginResponse.fromJson(Map<String, dynamic> json) {
     return LoginResponse(

@@ -27,6 +27,7 @@
 - 页面遵循 GetX 三件套命名：`home_view.dart`、`home_logic.dart`、`home_binding.dart`
 - 避免使用 `print`；统一使用 `appLogger` 与 HTTP 拦截器输出日志
 - 组件尽量小而精；优先使用 `const` 构造函数
+- 使用中文注释
 
 ## 测试规范
 - 测试放在 `test/` 下，并镜像 `lib/` 目录结构
@@ -76,3 +77,6 @@
   - Tab 索引状态存放在所属页面的 GetX Logic 中（如 `HomeLogic.selectedTabIndex`）。
 
 说明：路由级页面维持既有三件套结构，放置于 `lib/pages/<feature>/`，并在 `routes/app_pages.dart` 中集中注册。
+
+## 对话
+- 使用中文对话

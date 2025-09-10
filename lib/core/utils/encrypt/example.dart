@@ -23,11 +23,7 @@ void demonstrateEncryptUtils() {
   print('解密是否正确: ${testData == decryptedData}');
 
   // 4. AES加密JSON数据
-  final jsonData = {
-    'userId': 12345,
-    'username': 'testUser',
-    'timestamp': DateTime.now().millisecondsSinceEpoch,
-  };
+  final jsonData = {'userId': 12345, 'username': 'testUser', 'timestamp': DateTime.now().millisecondsSinceEpoch};
   final encryptedJson = aesEncrypt(jsonData);
   print('JSON加密后: $encryptedJson');
 

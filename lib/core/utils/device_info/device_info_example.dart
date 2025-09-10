@@ -42,8 +42,7 @@ class DeviceInfoExample {
   /// 获取Android设备信息示例
   static Future<void> getAndroidDeviceInfoExample() async {
     try {
-      final AndroidDeviceInfo? androidInfo =
-          await DeviceInfoUtils.getAndroidDeviceInfo();
+      final AndroidDeviceInfo? androidInfo = await DeviceInfoUtils.getAndroidDeviceInfo();
       if (androidInfo != null) {
         debugPrint('Android设备信息: $androidInfo');
         debugPrint('设备型号: ${androidInfo.deviceModel}');
@@ -131,10 +130,7 @@ class _DeviceInfoWidgetState extends State<DeviceInfoWidget> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text('获取设备信息失败: $error'),
-                  ElevatedButton(
-                    onPressed: _loadDeviceInfo,
-                    child: const Text('重试'),
-                  ),
+                  ElevatedButton(onPressed: _loadDeviceInfo, child: const Text('重试')),
                 ],
               ),
             )
@@ -147,14 +143,8 @@ class _DeviceInfoWidgetState extends State<DeviceInfoWidget> {
                   _buildInfoItem('平台', deviceInfo!.platform),
                   _buildInfoItem('设备ID', deviceInfo!.udid),
                   _buildInfoItem('设备型号', deviceInfo!.deviceModel),
-                  _buildInfoItem(
-                    '系统版本',
-                    deviceInfo!.iosInfo?.systemVersion ?? '',
-                  ),
-                  _buildInfoItem(
-                    '是否真机',
-                    deviceInfo!.isPhysicalDevice ? '是' : '否',
-                  ),
+                  _buildInfoItem('系统版本', deviceInfo!.iosInfo?.systemVersion ?? ''),
+                  _buildInfoItem('是否真机', deviceInfo!.isPhysicalDevice ? '是' : '否'),
 
                   const SizedBox(height: 20),
                   _buildSectionTitle('应用信息'),
@@ -169,39 +159,21 @@ class _DeviceInfoWidgetState extends State<DeviceInfoWidget> {
                     const SizedBox(height: 20),
                     _buildSectionTitle('Android设备详情'),
                     _buildInfoItem('品牌', deviceInfo!.androidInfo!.brand),
-                    _buildInfoItem(
-                      '制造商',
-                      deviceInfo!.androidInfo!.manufacturer,
-                    ),
+                    _buildInfoItem('制造商', deviceInfo!.androidInfo!.manufacturer),
                     _buildInfoItem('产品', deviceInfo!.androidInfo!.product),
                     _buildInfoItem('硬件', deviceInfo!.androidInfo!.hardware),
-                    _buildInfoItem(
-                      'SDK版本',
-                      deviceInfo!.androidInfo!.sdkInt.toString(),
-                    ),
-                    _buildInfoItem(
-                      'Android ID',
-                      deviceInfo!.androidInfo!.androidId,
-                    ),
+                    _buildInfoItem('SDK版本', deviceInfo!.androidInfo!.sdkInt.toString()),
+                    _buildInfoItem('Android ID', deviceInfo!.androidInfo!.androidId),
                   ],
 
                   if (deviceInfo!.iosInfo != null) ...[
                     const SizedBox(height: 20),
                     _buildSectionTitle('iOS设备详情'),
                     _buildInfoItem('设备名称', deviceInfo!.iosInfo!.name),
-                    _buildInfoItem(
-                      '本地化型号',
-                      deviceInfo!.iosInfo!.localizedModel,
-                    ),
-                    _buildInfoItem(
-                      '机器类型',
-                      deviceInfo!.iosInfo!.utsname.machine,
-                    ),
+                    _buildInfoItem('本地化型号', deviceInfo!.iosInfo!.localizedModel),
+                    _buildInfoItem('机器类型', deviceInfo!.iosInfo!.utsname.machine),
                     if (deviceInfo!.iosInfo!.identifierForVendor != null)
-                      _buildInfoItem(
-                        '供应商标识',
-                        deviceInfo!.iosInfo!.identifierForVendor!,
-                      ),
+                      _buildInfoItem('供应商标识', deviceInfo!.iosInfo!.identifierForVendor!),
                   ],
 
                   const SizedBox(height: 20),
@@ -214,10 +186,7 @@ class _DeviceInfoWidgetState extends State<DeviceInfoWidget> {
                 ],
               ),
             ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _loadDeviceInfo,
-        child: const Icon(Icons.refresh),
-      ),
+      floatingActionButton: FloatingActionButton(onPressed: _loadDeviceInfo, child: const Icon(Icons.refresh)),
     );
   }
 
@@ -226,11 +195,7 @@ class _DeviceInfoWidgetState extends State<DeviceInfoWidget> {
       padding: const EdgeInsets.only(bottom: 12),
       child: Text(
         title,
-        style: const TextStyle(
-          fontSize: 18,
-          fontWeight: FontWeight.bold,
-          color: Colors.blue,
-        ),
+        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.blue),
       ),
     );
   }
@@ -245,10 +210,7 @@ class _DeviceInfoWidgetState extends State<DeviceInfoWidget> {
             width: 100,
             child: Text(
               '$label:',
-              style: const TextStyle(
-                fontWeight: FontWeight.w500,
-                color: Colors.grey,
-              ),
+              style: const TextStyle(fontWeight: FontWeight.w500, color: Colors.grey),
             ),
           ),
           Expanded(child: Text(value, style: const TextStyle(fontSize: 14))),
@@ -302,10 +264,7 @@ class DeviceInfoCollector {
     }
 
     if (deviceInfo.iosInfo != null) {
-      final iosPayload = {
-        'ios_name': deviceInfo.iosInfo!.name,
-        'ios_machine': deviceInfo.iosInfo!.utsname.machine,
-      };
+      final iosPayload = {'ios_name': deviceInfo.iosInfo!.name, 'ios_machine': deviceInfo.iosInfo!.utsname.machine};
 
       if (deviceInfo.iosInfo!.identifierForVendor != null) {
         iosPayload['ios_vendor_id'] = deviceInfo.iosInfo!.identifierForVendor!;

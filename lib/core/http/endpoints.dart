@@ -19,4 +19,3 @@ class AnchorEndpoints {
   static const String blockUser = '/api/relation/v1/user_set_black';
   static const String checkBlock = '/api/relation/v1/check_black_target';
 }
-

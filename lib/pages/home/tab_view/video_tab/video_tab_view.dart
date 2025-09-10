@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:extended_image/extended_image.dart';
+import 'package:easy_refresh/easy_refresh.dart';
+
+import '../../../../data/models/anchor_models.dart';
 import 'video_tab_logic.dart';
 
 class VideoTabView extends StatefulWidget {
@@ -27,9 +31,266 @@ class _VideoTabViewState extends State<VideoTabView> {
 
   @override
   Widget build(BuildContext context) {
+    final logic = Get.find<VideoTabLogic>(tag: _tag);
     return Scaffold(
-      appBar: AppBar(title: const Text('Video')),
-      body: const SizedBox.expand(),
+      appBar: AppBar(title: const Text('Trending')),
+      body: Obx(() {
+          // 读取 RxList 以触发刷新（切换到 EasyRefresh）
+          final List<AnchorItem> items = List<AnchorItem>.from(logic.anchors);
+          return EasyRefresh(
+            header: const ClassicHeader(),
+            footer: const ClassicFooter(),
+            onRefresh: logic.refresh,
+            onLoad: logic.loadMore,
+            child: CustomScrollView(
+              slivers: [
+                if (items.isEmpty)
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(vertical: 48),
+                      child: const _EmptyPlaceholder(),
+                    ),
+                  )
+                else ...[
+                  const SliverToBoxAdapter(child: SizedBox(height: 12)),
+                  SliverPadding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    sliver: SliverGrid(
+                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 2,
+                        crossAxisSpacing: 12,
+                        mainAxisSpacing: 12,
+                        childAspectRatio: 332 / 458,
+                      ),
+                      delegate: SliverChildBuilderDelegate(
+                        // 使用 builder 懒加载子项
+                        (context, index) => _AnchorCard(item: items[index]),
+                        childCount: items.length,
+                        // 性能优化：不需要为无状态子项保活，减少元素树开销
+                        addAutomaticKeepAlives: false,
+                        // 保持重绘边界，避免整网格重绘
+                        addRepaintBoundaries: true,
+                        // 语义索引关闭，略微减少构建开销
+                        addSemanticIndexes: false,
+                      ),
+                    ),
+                  ),
+                  const SliverToBoxAdapter(child: SizedBox(height: 12)),
+                ],
+              ],
+            ),
+          );
+        }),
+    );
+  }
+}
+
+class _AnchorCard extends StatelessWidget {
+  const _AnchorCard({required this.item});
+
+  final AnchorItem item;
+
+  String? get _statusText => (item.clientShow?['show_text'] as String?)?.trim();
+  Color? get _statusColor {
+    final colorStr = item.clientShow?['status_color'] as String?; // like '#01df85'
+    if (colorStr == null || colorStr.isEmpty) return null;
+    try {
+      final value = int.parse(colorStr.replaceFirst('#', '0xff'));
+      return Color(value);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  int? get _status => (item.clientShow?['status'] as num?)?.toInt();
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () {
+        // Placeholder for navigation to user home
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Open profile: ${item.nick} (${item.uid})')));
+      },
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(12),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            // Cover image
+            if (item.portrait.isNotEmpty)
+              ExtendedImage.network(
+                item.portrait,
+                fit: BoxFit.cover,
+                cache: true,
+                // 性能：失败/加载态使用轻量占位
+                loadStateChanged: (state) {
+                  switch (state.extendedImageLoadState) {
+                    case LoadState.loading:
+                      return const _ImagePlaceholder();
+                    case LoadState.failed:
+                      return const _ImagePlaceholder();
+                    case LoadState.completed:
+                      return null; // 返回默认图片
+                  }
+                },
+              )
+            else
+              const _ImagePlaceholder(),
+
+            // Top-left status chip
+            Positioned(
+              top: 8,
+              left: 8,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: Colors.black.withValues(alpha: 0.3),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (_statusColor != null)
+                      Container(
+                        width: 8,
+                        height: 8,
+                        decoration: BoxDecoration(color: _statusColor, shape: BoxShape.circle),
+                      ),
+                    if (_statusText != null) ...[
+                      const SizedBox(width: 6),
+                      Text(_statusText!, style: const TextStyle(color: Colors.white, fontSize: 12)),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+
+            // Bottom gradient info bar
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: Container(
+                padding: const EdgeInsets.all(12),
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.bottomCenter,
+                    end: Alignment.topCenter,
+                    colors: [Color.fromARGB(180, 0, 0, 0), Color.fromARGB(0, 0, 0, 0)],
+                  ),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            item.nick,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w500),
+                          ),
+                          const SizedBox(height: 6),
+                          Row(
+                            children: [
+                              // Country flag placeholder (as small square image if provided)
+                              if (item.countryFlag.isNotEmpty)
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(2),
+                                  child: ExtendedImage.network(
+                                    item.countryFlag,
+                                    width: 16,
+                                    height: 16,
+                                    fit: BoxFit.cover,
+                                    cache: true,
+                                    loadStateChanged: (state) {
+                                      if (state.extendedImageLoadState == LoadState.failed) {
+                                        return const SizedBox.shrink();
+                                      }
+                                      return null;
+                                    },
+                                  ),
+                                )
+                              else
+                                const Icon(Icons.flag_outlined, size: 14, color: Colors.white70),
+                              const SizedBox(width: 6),
+                              Expanded(
+                                child: Text(
+                                  item.countryName,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(color: Colors.white70, fontSize: 12),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    // Placeholder for call/chat icon depending on status
+                    _ActionButton(status: _status),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ActionButton extends StatelessWidget {
+  const _ActionButton({required this.status});
+  final int? status;
+
+  @override
+  Widget build(BuildContext context) {
+    // status==1 show video-call like; otherwise show chat icon
+    final bool showCall = status == 1;
+    return InkWell(
+      onTap: () {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(showCall ? 'Call' : 'Chat')));
+      },
+      child: Container(
+        width: 40,
+        height: 40,
+        decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.9), shape: BoxShape.circle),
+        child: Icon(showCall ? Icons.videocam : Icons.call, color: Colors.black87, size: 22),
+      ),
+    );
+  }
+}
+
+class _ImagePlaceholder extends StatelessWidget {
+  const _ImagePlaceholder();
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: const Color(0xFFEFEFEF),
+      child: const Center(child: Icon(Icons.image_outlined, color: Colors.black26, size: 32)),
+    );
+  }
+}
+
+class _EmptyPlaceholder extends StatelessWidget {
+  const _EmptyPlaceholder();
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: const [
+          Icon(Icons.person_search_outlined, size: 48, color: Colors.black26),
+          SizedBox(height: 8),
+          Text('No data', style: TextStyle(color: Colors.black45)),
+        ],
+      ),
     );
   }
 }

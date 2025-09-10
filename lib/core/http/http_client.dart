@@ -25,10 +25,7 @@ class HttpClient {
 
     dio = Dio(
       BaseOptions(
-        baseUrl: const String.fromEnvironment(
-          'BASE_URL',
-          defaultValue: 'https://testservice.mottomeet.com',
-        ),
+        baseUrl: const String.fromEnvironment('BASE_URL', defaultValue: 'https://testservice.mottomeet.com'),
         connectTimeout: const Duration(seconds: 10),
         receiveTimeout: const Duration(seconds: 20),
         sendTimeout: const Duration(seconds: 20),
@@ -359,7 +356,9 @@ class HttpClient {
   }
 
   /// 生成curl命令字符串
-  String getCurlCommand(String method, String path, {
+  String getCurlCommand(
+    String method,
+    String path, {
     Object? data,
     Map<String, dynamic>? queryParameters,
     Map<String, dynamic>? headers,
@@ -372,7 +371,7 @@ class HttpClient {
       queryParameters: queryParameters ?? {},
       headers: {...dio.options.headers, ...(headers ?? {})},
     );
-    
+
     return CurlInterceptor.getCurlCommand(options);
   }
 }

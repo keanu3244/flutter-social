@@ -35,18 +35,10 @@ class H5BView extends GetView<H5BLogic> {
               onPermissionRequest: (controller, request) async {
                 // 自动允许摄像头和麦克风权限
                 if (request.resources.contains(PermissionResourceType.CAMERA) ||
-                    request.resources.contains(
-                      PermissionResourceType.MICROPHONE,
-                    )) {
-                  return PermissionResponse(
-                    resources: request.resources,
-                    action: PermissionResponseAction.GRANT,
-                  );
+                    request.resources.contains(PermissionResourceType.MICROPHONE)) {
+                  return PermissionResponse(resources: request.resources, action: PermissionResponseAction.GRANT);
                 }
-                return PermissionResponse(
-                  resources: request.resources,
-                  action: PermissionResponseAction.DENY,
-                );
+                return PermissionResponse(resources: request.resources, action: PermissionResponseAction.DENY);
               },
             ),
           ),

@@ -19,25 +19,25 @@ class CurlInterceptor extends Interceptor {
   String _generateCurlCommand(RequestOptions options) {
     final buffer = StringBuffer();
     buffer.write('curl');
-    
+
     // 添加方法
     buffer.write(' -X ${options.method}');
-    
+
     // 添加URL
     final uri = options.uri;
     buffer.write(' "${uri.toString()}"');
-    
+
     // 添加请求头
     options.headers.forEach((key, value) {
       if (value != null) {
         buffer.write(' -H "$key: $value"');
       }
     });
-    
+
     // 添加请求体
     if (options.data != null) {
       String? dataString;
-      
+
       if (options.data is FormData) {
         // 处理FormData
         final formData = options.data as FormData;
@@ -58,14 +58,14 @@ class CurlInterceptor extends Interceptor {
       } else {
         dataString = options.data.toString();
       }
-      
+
       if (dataString != null && dataString.isNotEmpty) {
         // 转义引号
         final escapedData = dataString.replaceAll('"', '\\"');
         buffer.write(' -d "$escapedData"');
       }
     }
-    
+
     return buffer.toString();
   }
 

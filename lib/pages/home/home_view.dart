@@ -29,23 +29,13 @@ class HomeView extends GetView<HomeLogic> {
                 currentIndex: controller.selectedTabIndex.value,
                 onTap: (int index) {
                   controller.onTabSelected(index);
-                  final TabController? tabController =
-                      DefaultTabController.of(innerCtx);
+                  final TabController? tabController = DefaultTabController.of(innerCtx);
                   tabController?.animateTo(index);
                 },
                 items: const <BottomNavigationBarItem>[
-                  BottomNavigationBarItem(
-                    icon: Icon(Icons.videocam_outlined),
-                    label: 'video',
-                  ),
-                  BottomNavigationBarItem(
-                    icon: Icon(Icons.message_outlined),
-                    label: 'message',
-                  ),
-                  BottomNavigationBarItem(
-                    icon: Icon(Icons.person_outline),
-                    label: 'me',
-                  ),
+                  BottomNavigationBarItem(icon: Icon(Icons.videocam_outlined), label: 'video'),
+                  BottomNavigationBarItem(icon: Icon(Icons.message_outlined), label: 'message'),
+                  BottomNavigationBarItem(icon: Icon(Icons.person_outline), label: 'me'),
                 ],
               ),
             );

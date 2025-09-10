@@ -5,8 +5,5 @@ import 'zh_cn.dart';
 
 class AppTranslations extends Translations {
   @override
-  Map<String, Map<String, String>> get keys => {
-        'en_US': enUS,
-        'zh_CN': zhCN,
-      };
+  Map<String, Map<String, String>> get keys => {'en_US': enUS, 'zh_CN': zhCN};
 }

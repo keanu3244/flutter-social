@@ -6,9 +6,7 @@ class UserRequest {
   static final HttpClient _httpClient = HttpClient();
 
   /// 快速登录（返回解析后的数据，失败抛异常）
-  static Future<LoginResponse> singleLogin(
-    LoginRequest data,
-  ) async {
+  static Future<LoginResponse> singleLogin(LoginRequest data) async {
     return _httpClient.postDataOrThrow<LoginResponse>(
       UserEndpoints.singleLogin,
       data: data.toJson(),

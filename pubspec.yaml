@@ -45,8 +45,8 @@ dependencies:
   path_provider: 2.1.2 # 获取文件路径
   logger: 1.4.0 # 打印日志
   image_picker: 0.8.7+5 # 打开手机相册和拍照
-  extended_image: 8.2.0 # 图片扩展库
-  pull_to_refresh: 2.0.0 # 下拉刷新和上拉加载的库
+  extended_image: ^9.0.0 # 图片扩展库（升级以适配新 Flutter/Dart）
+  easy_refresh: ^3.4.0 # 下拉刷新/上拉加载（替换局部页面实现）
   url_launcher: ^6.2.5
   flutter_udid: 2.0.1 # 获取设备udid
   flutter_smart_dialog: 4.9.5+1 # 弹窗
@@ -68,6 +68,8 @@ dependencies:
 
 dev_dependencies:
   flutter_test:
+    sdk: flutter
+  flutter_localizations:
     sdk: flutter
 
   # The "flutter_lints" package below contains a set of recommended lints to

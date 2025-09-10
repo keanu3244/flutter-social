@@ -7,8 +7,7 @@ import '../../services/user_service.dart';
 
 class VideoCallLogic extends GetxController {
   static const int appID = 456299394;
-  static const String appSign =
-      "2ed2fe83f387a86c5fa5bbcbe2470c39bc2c45e2fb4eb8e10aec06c927008c02";
+  static const String appSign = "2ed2fe83f387a86c5fa5bbcbe2470c39bc2c45e2fb4eb8e10aec06c927008c02";
 
   final String roomID = "0001";
   final String streamID = "main_stream-${UserService.to.uid}";
@@ -53,16 +52,15 @@ class VideoCallLogic extends GetxController {
     try {
       // 创建预览视图
       Get.snackbar('调试', '开始创建预览视图');
-      previewViewWidget.value = await ZegoExpressEngine.instance
-          .createCanvasView((viewID) {
-            previewViewID = viewID;
-            // Set the preview canvas
-            ZegoCanvas previewCanvas = ZegoCanvas.view(viewID);
+      previewViewWidget.value = await ZegoExpressEngine.instance.createCanvasView((viewID) {
+        previewViewID = viewID;
+        // Set the preview canvas
+        ZegoCanvas previewCanvas = ZegoCanvas.view(viewID);
 
-            // Start preview
-            ZegoExpressEngine.instance.startPreview(canvas: previewCanvas);
-            Get.snackbar('调试', '预览视图ID: $viewID');
-          });
+        // Start preview
+        ZegoExpressEngine.instance.startPreview(canvas: previewCanvas);
+        Get.snackbar('调试', '预览视图ID: $viewID');
+      });
 
       // 创建播放视图
       Get.snackbar('调试', '开始创建播放视图');
@@ -104,12 +102,7 @@ class VideoCallLogic extends GetxController {
   void _setupCallbacks() {
     // 房间状态更新
     ZegoExpressEngine.onRoomStateUpdate =
-        (
-          String roomID,
-          ZegoRoomState state,
-          int errorCode,
-          Map<String, dynamic> extendedData,
-        ) {
+        (String roomID, ZegoRoomState state, int errorCode, Map<String, dynamic> extendedData) {
           if (state == ZegoRoomState.Connected) {
             isInRoom.value = true;
             connectionStatus.value = "已连接房间";
@@ -121,12 +114,7 @@ class VideoCallLogic extends GetxController {
 
     // 房间流更新
     ZegoExpressEngine.onRoomStreamUpdate =
-        (
-          String roomID,
-          ZegoUpdateType updateType,
-          List<ZegoStream> streamList,
-          Map<String, dynamic> extendedData,
-        ) {
+        (String roomID, ZegoUpdateType updateType, List<ZegoStream> streamList, Map<String, dynamic> extendedData) {
           if (updateType == ZegoUpdateType.Add) {
             for (ZegoStream stream in streamList) {
               if (stream.streamID != streamID) {
@@ -144,12 +132,7 @@ class VideoCallLogic extends GetxController {
 
     // 推流状态更新
     ZegoExpressEngine.onPublisherStateUpdate =
-        (
-          String streamID,
-          ZegoPublisherState state,
-          int errorCode,
-          Map<String, dynamic> extendedData,
-        ) {
+        (String streamID, ZegoPublisherState state, int errorCode, Map<String, dynamic> extendedData) {
           if (state == ZegoPublisherState.Publishing) {
             isPublishing.value = true;
           } else if (state == ZegoPublisherState.NoPublish) {
@@ -159,12 +142,7 @@ class VideoCallLogic extends GetxController {
 
     // 拉流状态更新
     ZegoExpressEngine.onPlayerStateUpdate =
-        (
-          String streamID,
-          ZegoPlayerState state,
-          int errorCode,
-          Map<String, dynamic> extendedData,
-        ) {
+        (String streamID, ZegoPlayerState state, int errorCode, Map<String, dynamic> extendedData) {
           if (state == ZegoPlayerState.Playing) {
             isPlaying.value = true;
           } else if (state == ZegoPlayerState.NoPlay) {
@@ -174,10 +152,7 @@ class VideoCallLogic extends GetxController {
   }
 
   Future<void> _requestPermissions() async {
-    Map<Permission, PermissionStatus> permissions = await [
-      Permission.camera,
-      Permission.microphone,
-    ].request();
+    Map<Permission, PermissionStatus> permissions = await [Permission.camera, Permission.microphone].request();
 
     if (permissions[Permission.camera] != PermissionStatus.granted ||
         permissions[Permission.microphone] != PermissionStatus.granted) {
@@ -263,15 +238,10 @@ class VideoCallLogic extends GetxController {
 
   Future<void> _startPlayingStream(String streamID) async {
     try {
-      playViewWidget.value = await ZegoExpressEngine.instance.createCanvasView((
-        viewID,
-      ) async {
+      playViewWidget.value = await ZegoExpressEngine.instance.createCanvasView((viewID) async {
         playViewID = viewID;
         ZegoCanvas playCanvas = ZegoCanvas.view(playViewID!);
-        await ZegoExpressEngine.instance.startPlayingStream(
-          streamID,
-          canvas: playCanvas,
-        );
+        await ZegoExpressEngine.instance.startPlayingStream(streamID, canvas: playCanvas);
       });
     } catch (e) {
       Get.snackbar('错误', '开始拉流失败: $e');

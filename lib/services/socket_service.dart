@@ -7,8 +7,7 @@ import 'package:socket_io_client/socket_io_client.dart' as IO;
 import 'user_service.dart';
 
 class SocketService extends GetxService {
-  static SocketService get to =>
-      Get.isRegistered<SocketService>() ? Get.find() : Get.put(SocketService());
+  static SocketService get to => Get.isRegistered<SocketService>() ? Get.find() : Get.put(SocketService());
 
   IO.Socket? socket;
 

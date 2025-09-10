@@ -25,9 +25,7 @@ class LoginLogic extends GetxController {
       isLoading.value = true;
       SmartDialog.showLoading(msg: '登录中...');
 
-      final encrypt = encryptUtils.rsaUuid(
-        DeviceInfoUtils.allDeviceInfo?.udid ?? '',
-      );
+      final encrypt = encryptUtils.rsaUuid(DeviceInfoUtils.allDeviceInfo?.udid ?? '');
 
       // 构建登录请求
       final request = LoginRequest(deviceId: encrypt);
@@ -35,10 +33,7 @@ class LoginLogic extends GetxController {
       final loginData = await UserRequest.singleLogin(request);
 
       if (loginData.session.isNotEmpty) {
-        await UserService.to.setAuth(
-          uid: loginData.uid,
-          session: loginData.session,
-        );
+        await UserService.to.setAuth(uid: loginData.uid, session: loginData.session);
 
         SmartDialog.showToast('登录成功');
 

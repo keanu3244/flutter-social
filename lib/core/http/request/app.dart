@@ -6,14 +6,10 @@ import '../endpoints.dart';
 class AppRequest {
   static final HttpClient _httpClient = HttpClient();
 
-  static Future<GetActivityConfigResponseData> getActivityConfig({
-    required BannerResourceType type,
-  }) async {
+  static Future<GetActivityConfigResponseData> getActivityConfig({required BannerResourceType type}) async {
     return _httpClient.postDataOrThrow<GetActivityConfigResponseData>(
       AppEndpoints.activityConfig,
-      data: {
-        'type': type.value,
-      },
+      data: {'type': type.value},
       fromJson: (d) => GetActivityConfigResponseData.fromJson(d as Map<String, dynamic>),
     );
   }

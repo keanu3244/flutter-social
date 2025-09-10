@@ -50,20 +50,13 @@ class _SplashViewState extends State<SplashView> {
             Container(
               width: 120.w,
               height: 120.h,
-              decoration: BoxDecoration(
-                color: Colors.blue.shade100,
-                borderRadius: BorderRadius.circular(60.r),
-              ),
+              decoration: BoxDecoration(color: Colors.blue.shade100, borderRadius: BorderRadius.circular(60.r)),
               child: Icon(Icons.video_call, size: 60.sp, color: Colors.blue),
             ),
             SizedBox(height: 24.h),
             Text(
               'Inke 1v1',
-              style: TextStyle(
-                fontSize: 28.sp,
-                fontWeight: FontWeight.bold,
-                color: Colors.black87,
-              ),
+              style: TextStyle(fontSize: 28.sp, fontWeight: FontWeight.bold, color: Colors.black87),
             ),
             SizedBox(height: 40.h),
             const CircularProgressIndicator(),

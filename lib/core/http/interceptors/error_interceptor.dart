@@ -6,12 +6,12 @@ class ErrorInterceptor extends Interceptor {
   @override
   void onError(DioError err, ErrorInterceptorHandler handler) {
     final exception = ExceptionHandler.handleError(err);
-    
+
     // 根据错误类型决定是否显示toast
     if (_shouldShowToast(exception)) {
       _showErrorToast(exception.message);
     }
-    
+
     super.onError(err, handler);
   }
 
@@ -21,14 +21,11 @@ class ErrorInterceptor extends Interceptor {
     // 2. 401未授权（通常由登录逻辑处理）
     if (exception.code == 'CANCELLED') return false;
     if (exception is UnauthorizedException) return false;
-    
+
     return true;
   }
 
   void _showErrorToast(String message) {
-    SmartDialog.showToast(
-      message,
-      displayType: SmartToastType.onlyRefresh,
-    );
+    SmartDialog.showToast(message, displayType: SmartToastType.onlyRefresh);
   }
 }

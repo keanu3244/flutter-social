@@ -10,7 +10,7 @@ class StorageService {
 
   // Generic methods
   T? read<T>(String key) => _storage.read<T>(key);
-  
+
   Future<void> write(String key, dynamic value) async {
     await _storage.write(key, value);
   }

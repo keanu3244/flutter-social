@@ -6,7 +6,7 @@ library;
 // 核心模型
 export 'device_info_model.dart';
 
-// 核心工具类  
+// 核心工具类
 export 'device_info_utils.dart';
 
 // 使用示例
