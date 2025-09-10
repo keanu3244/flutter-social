@@ -1,55 +1,78 @@
-# Repository Guidelines
+# 仓库规范
 
-## Project Structure & Module Organization
-- `lib/`: application code
-  - `pages/<feature>/`: GetX triad per page: `<feature>_view.dart`, `_logic.dart`, `_binding.dart`
-  - `routes/`: `app_routes.dart` (route names), `app_pages.dart` (GetPage registry)
-  - `core/`: http client, interceptors, utils, logger
-  - `services/`: app-wide services (e.g., user, socket)
-  - `i18n/`, `constants/`, `bindings/`, `widgets/`
-- `test/`: Dart/Flutter tests (`*_test.dart`), mirrors `lib/` layout
-- Platform folders: `android/`, `ios/`, `macos/`, `windows/`, `linux/`, `web/`
+## 项目结构与模块组织
+- `lib/`：应用代码
+  - `pages/<feature>/`：页面（GetX 三件套）：`<feature>_view.dart`、`<feature>_logic.dart`、`<feature>_binding.dart`
+  - `routes/`：`app_routes.dart`（路由常量）、`app_pages.dart`（GetPage 注册）
+  - `core/`：HTTP 客户端、拦截器、工具方法、日志
+  - `services/`：应用级服务（如用户、Socket）
+  - `i18n/`、`constants/`、`bindings/`、`widgets/`
+- `test/`：Dart/Flutter 测试（`*_test.dart`），路径镜像 `lib/`
+- 平台目录：`android/`、`ios/`、`macos/`、`windows/`、`linux/`、`web/`
 
-## Build, Test, and Development Commands
-- Install deps: `flutter pub get`
-- Run analyzer: `flutter analyze` (uses `analysis_options.yaml` with flutter_lints)
-- Format: `dart format .`
-- Unit/widget tests: `flutter test` (coverage: `flutter test --coverage`)
-- Run app: `flutter run -d <device>` (e.g., `-d chrome`, `-d ios`, `-d android`)
-- Release builds: `flutter build apk | ios | macos | web`
-- Configure HTTP/logging: use dart-defines
+## 构建、测试与开发命令
+- 安装依赖：`flutter pub get`
+- 代码检查：`flutter analyze`（使用 `analysis_options.yaml` 与 `flutter_lints`）
+- 格式化：`dart format .`
+- 单元/组件测试：`flutter test`（覆盖率：`flutter test --coverage`）
+- 运行应用：`flutter run -d <device>`（如 `-d chrome`、`-d ios`、`-d android`）
+- 发布构建：`flutter build apk | ios | macos | web`
+- HTTP/日志配置：使用 dart-defines
   - `--dart-define=BASE_URL=https://api.example.com`
   - `--dart-define=DEBUG=false`
 
-## Coding Style & Naming Conventions
-- Dart style, 2-space indentation; follow `flutter_lints`
-- Files: `snake_case.dart`; Classes: `UpperCamelCase`; methods/vars: `lowerCamelCase`
-- Pages follow GetX triad naming: `home_view.dart`, `home_logic.dart`, `home_binding.dart`
-- Avoid `print`; use `appLogger` and interceptors for HTTP logging
-- Keep widgets small; prefer `const` constructors when possible
+## 代码风格与命名约定
+- 遵循 Dart 风格，2 空格缩进；遵循 `flutter_lints`
+- 文件：`snake_case.dart`；类：`UpperCamelCase`；方法/变量：`lowerCamelCase`
+- 页面遵循 GetX 三件套命名：`home_view.dart`、`home_logic.dart`、`home_binding.dart`
+- 避免使用 `print`；统一使用 `appLogger` 与 HTTP 拦截器输出日志
+- 组件尽量小而精；优先使用 `const` 构造函数
 
-## Testing Guidelines
-- Place tests under `test/`, mirroring `lib/` paths
-- Name tests `*_test.dart`; group logically with `group()`
-- Run locally with `flutter test` and ensure passing before PRs
-- Aim to cover core utils (e.g., encrypt), services, and routing logic
+## 测试规范
+- 测试放在 `test/` 下，并镜像 `lib/` 目录结构
+- 测试文件命名为 `*_test.dart`；使用 `group()` 进行逻辑分组
+- 本地执行 `flutter test` 并确保通过后再提交 PR
+- 优先覆盖核心工具（如加解密）、服务、路由逻辑
 
-## Commit & Pull Request Guidelines
-- Use Conventional Commits: `feat:`, `fix:`, `docs:`, `refactor:`, `chore:`
-  - Example: `feat: add H5 page with inappwebview and routing`
-- PRs must include:
-  - Clear description, linked issues (e.g., `Closes #123`)
-  - Screenshots/GIFs for UI changes
-  - Notes on testing and any config changes (`dart-define`, permissions)
+## 提交与 PR 规范
+- 使用 Conventional Commits：`feat:`、`fix:`、`docs:`、`refactor:`、`chore:`
+  - 示例：`feat: add H5 page with inappwebview and routing`
+- PR 必须包含：
+  - 清晰描述与关联 Issue（如 `Closes #123`）
+  - UI 变更需附截图/GIF
+  - 测试说明与配置变更（`dart-define`、系统权限）
 
-## Security & Configuration Tips
-- Do not commit secrets. Move IDs/keys (e.g., Zego `appID`, `appSign`) to `--dart-define` or secure storage
-- Network config reads from `BASE_URL` (see `core/http/http_client.dart`)
-- Platform permissions live in `AndroidManifest.xml` and `Info.plist`—update when accessing camera/mic/storage
+## 安全与配置提示
+- 禁止提交敏感信息。将各类 ID/密钥（如 Zego `appID`、`appSign`）通过 `--dart-define` 或安全存储注入
+- 网络配置通过 `BASE_URL` 读取（见 `core/http/http_client.dart`）
+- 各平台权限在 `AndroidManifest.xml` 与 `Info.plist` 中配置；访问相机/麦克风/存储需相应更新
 
-## Adding a New Page (GetX)
-1) Create `lib/pages/<feature>/{<feature>_view, _logic, _binding}.dart`
-2) Add route name in `routes/app_routes.dart`
-3) Register page in `routes/app_pages.dart` via `GetPage`
-4) Navigate with `Get.toNamed(AppRoutes.<feature>)`
+## 新增页面（GetX）
+1) 创建 `lib/pages/<feature>/{<feature>_view, <feature>_logic, <feature>_binding}.dart`
+2) 在 `routes/app_routes.dart` 中新增路由常量
+3) 在 `routes/app_pages.dart` 中通过 `GetPage` 注册页面
+4) 使用 `Get.toNamed(AppRoutes.<feature>)` 导航
 
+## 组件型 Widget（GetX）规范
+- 适用范围：非路由页面、组件式 UI（例如 Home 的 Tab 内容区），不单独作为路由存在。
+- 目录组织：放在所属页面目录下，按功能模块分组。例如（Home Tabs）：
+  - `lib/pages/home/tab_view/video_tab/video_tab_view.dart`
+  - `lib/pages/home/tab_view/video_tab/video_tab_logic.dart`
+  - `lib/pages/home/tab_view/message_tab/message_tab_view.dart`
+  - `lib/pages/home/tab_view/message_tab/message_tab_logic.dart`
+  - `lib/pages/home/tab_view/me_tab/me_tab_view.dart`
+  - `lib/pages/home/tab_view/me_tab/me_tab_logic.dart`
+- GetX 生命周期管理：
+  - 组件使用 StatefulWidget，自主管理其 GetX Controller 生命周期。
+  - 在 `initState` 中：`Get.put(<Feature>Logic(), tag: _tag)`，其中 `_tag = UniqueKey().toString()`。
+  - 在 `dispose` 中：`Get.delete<<Feature>Logic>(tag: _tag)`。
+  - 组件 Controller 不应注册到全局 Binding，保持组件内聚与可复用。
+- Tab 内容缓存：
+  - 需要在 Tab 切换间保持状态时，用 `KeepAliveWrapper`（见 `lib/widgets/keep_alive_wrapper.dart`）包裹组件。
+  - 在父级 `TabBarView` 中的推荐写法：`KeepAliveWrapper(child: <Feature>TabView())`。
+- Tab 容器（以 Home 为例）：
+  - 使用 `DefaultTabController` + `TabBarView(physics: NeverScrollableScrollPhysics())` 禁止左右滑动。
+  - 通过底部 `BottomNavigationBar` 控制切换，调用 `DefaultTabController.of(context).animateTo(index)`。
+  - Tab 索引状态存放在所属页面的 GetX Logic 中（如 `HomeLogic.selectedTabIndex`）。
+
+说明：路由级页面维持既有三件套结构，放置于 `lib/pages/<feature>/`，并在 `routes/app_pages.dart` 中集中注册。
