@@ -8,8 +8,7 @@ class VideoTabLogic extends GetxController {
   // Paging state
   final RxList<AnchorItem> anchors = <AnchorItem>[].obs;
 
-  // Backend starts pages from 0
-  int _page = 0;
+  int _page = 1;
   bool _loading = false;
 
   // 无限加载模式：不进入 noMore 状态，随时可继续尝试上拉
@@ -19,7 +18,7 @@ class VideoTabLogic extends GetxController {
     if (_loading) return;
     _loading = true;
     try {
-      _page = 0;
+      _page = 1;
       final data = await AnchorRequest.getRecommendList(page: _page);
       anchors.assignAll(data.list);
       // EasyRefresh：Future 完成即结束刷新，无需显式控制器回调
@@ -45,7 +44,7 @@ class VideoTabLogic extends GetxController {
     } catch (e, s) {
       appLogger.e('Load more recommend list failed: $e', e, s);
       // rollback page on failure
-      _page = (_page - 1).clamp(0, _page);
+      _page = (_page - 1).clamp(1, _page);
     } finally {
       _loading = false;
     }

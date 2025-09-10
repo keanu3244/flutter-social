@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:extended_image/extended_image.dart';
 import 'package:easy_refresh/easy_refresh.dart';
+import 'package:inke_1v1_demo/constants/app_colors.dart';
 
 import '../../../../data/models/anchor_models.dart';
 import 'video_tab_logic.dart';
@@ -35,53 +36,54 @@ class _VideoTabViewState extends State<VideoTabView> {
     return Scaffold(
       appBar: AppBar(title: const Text('Trending')),
       body: Obx(() {
-          // 读取 RxList 以触发刷新（切换到 EasyRefresh）
-          final List<AnchorItem> items = List<AnchorItem>.from(logic.anchors);
-          return EasyRefresh(
-            header: const ClassicHeader(),
-            footer: const ClassicFooter(),
-            onRefresh: logic.refresh,
-            onLoad: logic.loadMore,
-            child: CustomScrollView(
-              slivers: [
-                if (items.isEmpty)
-                  SliverFillRemaining(
-                    hasScrollBody: false,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(vertical: 48),
-                      child: const _EmptyPlaceholder(),
-                    ),
-                  )
-                else ...[
-                  const SliverToBoxAdapter(child: SizedBox(height: 12)),
-                  SliverPadding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    sliver: SliverGrid(
-                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 2,
-                        crossAxisSpacing: 12,
-                        mainAxisSpacing: 12,
-                        childAspectRatio: 332 / 458,
-                      ),
-                      delegate: SliverChildBuilderDelegate(
-                        // 使用 builder 懒加载子项
-                        (context, index) => _AnchorCard(item: items[index]),
-                        childCount: items.length,
-                        // 性能优化：不需要为无状态子项保活，减少元素树开销
-                        addAutomaticKeepAlives: false,
-                        // 保持重绘边界，避免整网格重绘
-                        addRepaintBoundaries: true,
-                        // 语义索引关闭，略微减少构建开销
-                        addSemanticIndexes: false,
-                      ),
+        // 读取 RxList 以触发刷新（切换到 EasyRefresh）
+        final List<AnchorItem> items = List<AnchorItem>.from(logic.anchors);
+        return EasyRefresh(
+          header: const ClassicHeader(),
+          footer: const ClassicFooter(),
+          onRefresh: logic.refresh,
+          onLoad: logic.loadMore,
+          child: CustomScrollView(
+            slivers: [
+              if (items.isEmpty)
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 48),
+                    child: const _EmptyPlaceholder(),
+                  ),
+                )
+              else ...[
+                const SliverToBoxAdapter(child: SizedBox(height: 12)),
+                SliverPadding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  sliver: SliverGrid(
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          crossAxisSpacing: 12,
+                          mainAxisSpacing: 12,
+                          childAspectRatio: 332 / 458,
+                        ),
+                    delegate: SliverChildBuilderDelegate(
+                      // 使用 builder 懒加载子项
+                      (context, index) => _AnchorCard(item: items[index]),
+                      childCount: items.length,
+                      // 性能优化：不需要为无状态子项保活，减少元素树开销
+                      addAutomaticKeepAlives: false,
+                      // 保持重绘边界，避免整网格重绘
+                      addRepaintBoundaries: true,
+                      // 语义索引关闭，略微减少构建开销
+                      addSemanticIndexes: false,
                     ),
                   ),
-                  const SliverToBoxAdapter(child: SizedBox(height: 12)),
-                ],
+                ),
+                const SliverToBoxAdapter(child: SizedBox(height: 12)),
               ],
-            ),
-          );
-        }),
+            ],
+          ),
+        );
+      }),
     );
   }
 }
@@ -96,6 +98,7 @@ class _AnchorCard extends StatelessWidget {
     if (txt == null || txt.trim().isEmpty) return null;
     return txt.trim();
   }
+
   Color? get _statusColor {
     final colorStr = item.clientShow?.statusColor; // like '#01df85'
     if (colorStr == null || colorStr.isEmpty) return null;
@@ -107,6 +110,15 @@ class _AnchorCard extends StatelessWidget {
     }
   }
 
+  // 是否在线
+  bool get _isOnline => item.clientShow?.status == ClientShowStatus.online;
+
+  // 是否忙碌
+  bool get _isBusy => item.clientShow?.status == ClientShowStatus.busy;
+
+  // 是否正在通话
+  bool get _isInCall => item.clientShow?.status == ClientShowStatus.inCall;
+
   ClientShowStatus? get _status => item.clientShow?.status;
 
   @override
@@ -114,7 +126,9 @@ class _AnchorCard extends StatelessWidget {
     return GestureDetector(
       onTap: () {
         // Placeholder for navigation to user home
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Open profile: ${item.nick} (${item.uid})')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Open profile: ${item.nick} (${item.uid})')),
+        );
       },
       child: ClipRRect(
         borderRadius: BorderRadius.circular(12),
@@ -149,22 +163,30 @@ class _AnchorCard extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.3),
+                  color: AppColors.opacityColorBlack30,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
+                  spacing: 6,
                   children: [
-                    if (_statusColor != null)
+                    if (_isOnline || _isBusy || _isInCall)
                       Container(
                         width: 8,
                         height: 8,
-                        decoration: BoxDecoration(color: _statusColor, shape: BoxShape.circle),
+                        decoration: BoxDecoration(
+                          color: _statusColor,
+                          shape: BoxShape.circle,
+                        ),
                       ),
-                    if (_statusText != null) ...[
-                      const SizedBox(width: 6),
-                      Text(_statusText!, style: const TextStyle(color: Colors.white, fontSize: 12)),
-                    ],
+                    if (_statusText != null)
+                      Text(
+                        _statusText!,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                        ),
+                      ),
                   ],
                 ),
               ),
@@ -181,7 +203,10 @@ class _AnchorCard extends StatelessWidget {
                   gradient: LinearGradient(
                     begin: Alignment.bottomCenter,
                     end: Alignment.topCenter,
-                    colors: [Color.fromARGB(180, 0, 0, 0), Color.fromARGB(0, 0, 0, 0)],
+                    colors: [
+                      Color.fromARGB(180, 0, 0, 0),
+                      Color.fromARGB(0, 0, 0, 0),
+                    ],
                   ),
                 ),
                 child: Row(
@@ -196,7 +221,11 @@ class _AnchorCard extends StatelessWidget {
                             item.nick,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w500),
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w500,
+                            ),
                           ),
                           const SizedBox(height: 6),
                           Row(
@@ -212,7 +241,8 @@ class _AnchorCard extends StatelessWidget {
                                     fit: BoxFit.cover,
                                     cache: true,
                                     loadStateChanged: (state) {
-                                      if (state.extendedImageLoadState == LoadState.failed) {
+                                      if (state.extendedImageLoadState ==
+                                          LoadState.failed) {
                                         return const SizedBox.shrink();
                                       }
                                       return null;
@@ -220,14 +250,21 @@ class _AnchorCard extends StatelessWidget {
                                   ),
                                 )
                               else
-                                const Icon(Icons.flag_outlined, size: 14, color: Colors.white70),
+                                const Icon(
+                                  Icons.flag_outlined,
+                                  size: 14,
+                                  color: Colors.white70,
+                                ),
                               const SizedBox(width: 6),
                               Expanded(
                                 child: Text(
                                   item.countryName,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(color: Colors.white70, fontSize: 12),
+                                  style: const TextStyle(
+                                    color: Colors.white70,
+                                    fontSize: 12,
+                                  ),
                                 ),
                               ),
                             ],
@@ -259,13 +296,22 @@ class _ActionButton extends StatelessWidget {
     final bool showCall = status == ClientShowStatus.online;
     return InkWell(
       onTap: () {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(showCall ? 'Call' : 'Chat')));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(showCall ? 'Call' : 'Chat')));
       },
       child: Container(
         width: 40,
         height: 40,
-        decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.9), shape: BoxShape.circle),
-        child: Icon(showCall ? Icons.videocam : Icons.call, color: Colors.black87, size: 22),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.9),
+          shape: BoxShape.circle,
+        ),
+        child: Icon(
+          showCall ? Icons.videocam : Icons.call,
+          color: Colors.black87,
+          size: 22,
+        ),
       ),
     );
   }
@@ -277,7 +323,9 @@ class _ImagePlaceholder extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       color: const Color(0xFFEFEFEF),
-      child: const Center(child: Icon(Icons.image_outlined, color: Colors.black26, size: 32)),
+      child: const Center(
+        child: Icon(Icons.image_outlined, color: Colors.black26, size: 32),
+      ),
     );
   }
 }
