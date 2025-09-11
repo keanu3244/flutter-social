@@ -16,7 +16,10 @@ class $AssetsImagesGen {
   String get aGitkeep => 'assets/images/.gitkeep';
 
   /// File path: assets/images/call_btn.png
-  AssetGenImage get callBtn => const AssetGenImage('assets/images/call_btn.png');
+  AssetGenImage get callBtnPng => const AssetGenImage('assets/images/call_btn.png');
+
+  /// File path: assets/images/call_btn.svga
+  String get callBtnSvga => 'assets/images/call_btn.svga';
 
   /// File path: assets/images/chat_btn.png
   AssetGenImage get chatBtn => const AssetGenImage('assets/images/chat_btn.png');
@@ -48,7 +51,8 @@ class $AssetsImagesGen {
   /// List of all assets
   List<dynamic> get values => [
     aGitkeep,
-    callBtn,
+    callBtnPng,
+    callBtnSvga,
     chatBtn,
     emptyIco,
     headBg,

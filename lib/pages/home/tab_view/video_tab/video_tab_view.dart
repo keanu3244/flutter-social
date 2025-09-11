@@ -5,6 +5,7 @@ import 'package:extended_image/extended_image.dart';
 import 'package:easy_refresh/easy_refresh.dart';
 import 'package:inke_1v1_demo/constants/app_colors.dart';
 import 'package:inke_1v1_demo/gen/assets.gen.dart';
+import 'package:svgaplayer_flutter_rhr/svgaplayer_flutter.dart';
 
 import '../../../../data/models/anchor_models.dart';
 import 'video_tab_logic.dart';
@@ -365,7 +366,13 @@ class _ActionButton extends StatelessWidget {
         height: 40,
         child: Center(
           child: showCall
-              ? Assets.images.callBtn.image(width: 40, height: 40)
+              ? SizedBox(
+                  width: 40,
+                  height: 40,
+                  child: SVGASimpleImage(
+                    assetsName: Assets.images.callBtnSvga,
+                  ),
+                )
               : Assets.images.chatBtn.image(width: 40, height: 40),
         ),
       ),
