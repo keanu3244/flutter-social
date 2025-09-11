@@ -11,6 +11,7 @@ import 'core/utils/device_info/index.dart';
 import 'i18n/app_translations.dart';
 import 'routes/app_pages.dart';
 import 'routes/app_routes.dart';
+import 'core/theme/app_theme.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -30,10 +31,7 @@ class MyApp extends StatelessWidget {
       builder: (_, __) => GetMaterialApp(
         title: 'Inke 1v1 Demo',
         debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-          useMaterial3: true,
-        ),
+        theme: AppTheme.light(),
         translations: AppTranslations(),
         locale: Get.deviceLocale,
         fallbackLocale: const Locale('en', 'US'),

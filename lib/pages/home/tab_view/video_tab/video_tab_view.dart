@@ -6,6 +6,7 @@ import 'package:inke_1v1_demo/constants/app_colors.dart';
 
 import '../../../../data/models/anchor_models.dart';
 import 'video_tab_logic.dart';
+import 'widgets/banner_carousel.dart';
 
 class VideoTabView extends StatefulWidget {
   const VideoTabView({super.key});
@@ -16,6 +17,8 @@ class VideoTabView extends StatefulWidget {
 
 class _VideoTabViewState extends State<VideoTabView> {
   late final String _tag;
+  // 轮播交互期间禁用刷新/加载，避免横滑误触发
+  bool _disableRefreshAndLoad = false;
 
   @override
   void initState() {
@@ -41,10 +44,24 @@ class _VideoTabViewState extends State<VideoTabView> {
         return EasyRefresh(
           header: const ClassicHeader(),
           footer: const ClassicFooter(),
-          onRefresh: logic.refresh,
-          onLoad: logic.loadMore,
+          onRefresh: _disableRefreshAndLoad ? null : logic.refresh,
+          onLoad: _disableRefreshAndLoad ? null : logic.loadMore,
           child: CustomScrollView(
             slivers: [
+              // 顶部 Header：轮播图（占位符），随列表一起滚动
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                  child: BannerCarousel(
+                    onInteractionStart: () => setState(() {
+                      _disableRefreshAndLoad = true;
+                    }),
+                    onInteractionEnd: () => setState(() {
+                      _disableRefreshAndLoad = false;
+                    }),
+                  ),
+                ),
+              ),
               if (items.isEmpty)
                 SliverFillRemaining(
                   hasScrollBody: false,
