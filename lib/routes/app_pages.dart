@@ -6,6 +6,10 @@ import '../pages/home/home_binding.dart';
 import '../pages/home/home_view.dart';
 import '../pages/h5_b/h5_b_binding.dart';
 import '../pages/h5_b/h5_b_view.dart';
+import '../pages/settings/settings_binding.dart';
+import '../pages/settings/settings_view.dart';
+import '../pages/language/language_binding.dart';
+import '../pages/language/language_view.dart';
 import '../pages/login/login_binding.dart';
 import '../pages/login/login_view.dart';
 import '../pages/splash/splash_view.dart';
@@ -43,5 +47,17 @@ class AppPages {
       transition: Transition.cupertino,
     ),
     GetPage(name: AppRoutes.h5B, page: () => const H5BView(), binding: H5BBinding(), transition: Transition.cupertino),
+    GetPage(
+      name: AppRoutes.settings,
+      page: () => const SettingsView(),
+      binding: SettingsBinding(),
+      transition: Transition.cupertino,
+    ),
+    GetPage(
+      name: AppRoutes.language,
+      page: () => const LanguageView(),
+      binding: LanguageBinding(),
+      transition: Transition.cupertino,
+    ),
   ];
 }

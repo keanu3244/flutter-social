@@ -73,4 +73,13 @@ const Map<String, String> en = {
   TranslationKeys.waitingOpponent: 'Waiting for the other side...',
   TranslationKeys.preparing: 'Preparing...',
   TranslationKeys.waitingConnection: 'Waiting for connection...',
+
+  // Settings & Language
+  TranslationKeys.language: 'Language',
+  TranslationKeys.languageTitle: 'Choose Language',
+  TranslationKeys.languageFollowSystem: 'Follow System',
+  TranslationKeys.languageEnglish: 'English',
+  TranslationKeys.languageChinese: 'Simplified Chinese',
+  TranslationKeys.languageArabic: 'Arabic',
+  TranslationKeys.languageChanged: 'Language updated',
 };

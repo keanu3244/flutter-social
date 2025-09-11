@@ -73,4 +73,13 @@ const Map<String, String> zh = {
   TranslationKeys.waitingOpponent: '等待对方加入...',
   TranslationKeys.preparing: '准备中...',
   TranslationKeys.waitingConnection: '等待连接...',
+
+  // 设置与语言
+  TranslationKeys.language: '语言',
+  TranslationKeys.languageTitle: '选择语言',
+  TranslationKeys.languageFollowSystem: '跟随系统',
+  TranslationKeys.languageEnglish: '英语',
+  TranslationKeys.languageChinese: '简体中文',
+  TranslationKeys.languageArabic: '阿拉伯语',
+  TranslationKeys.languageChanged: '语言已更新',
 };

@@ -71,4 +71,13 @@ class TranslationKeys {
   static const String waitingOpponent = 'WAITING_OPPONENT';
   static const String preparing = 'PREPARING';
   static const String waitingConnection = 'WAITING_CONNECTION';
+
+  // 设置与语言
+  static const String language = 'LANGUAGE';
+  static const String languageTitle = 'LANGUAGE_TITLE';
+  static const String languageFollowSystem = 'LANGUAGE_FOLLOW_SYSTEM';
+  static const String languageEnglish = 'LANGUAGE_ENGLISH';
+  static const String languageChinese = 'LANGUAGE_CHINESE';
+  static const String languageArabic = 'LANGUAGE_ARABIC';
+  static const String languageChanged = 'LANGUAGE_CHANGED';
 }

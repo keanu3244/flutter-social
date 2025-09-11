@@ -8,6 +8,7 @@ import 'package:inke_1v1_demo/gen/assets.gen.dart';
 import '../../../../services/user_service.dart';
 import '../../../../core/logger/app_logger.dart';
 import '../../../../i18n/index.dart';
+import '../../../../routes/app_routes.dart';
 
 class MeTabView extends StatefulWidget {
   const MeTabView({super.key});
@@ -284,10 +285,7 @@ class _EntryList extends StatelessWidget {
               iconPath: Assets.images.settingIco.path,
               title: TranslationKeys.settings.tr,
               onTap: () {
-                Get.rawSnackbar(
-                  message: TranslationKeys.settingsDeveloping.tr,
-                  duration: const Duration(seconds: 1),
-                );
+                Get.toNamed(AppRoutes.settings);
               },
             ),
           ],
