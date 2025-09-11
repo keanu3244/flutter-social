@@ -8,6 +8,7 @@ import 'tab_view/video_tab/video_tab_view.dart';
 import 'tab_view/message_tab/message_tab_view.dart';
 import 'tab_view/me_tab/me_tab_view.dart';
 import '../../services/im_service.dart';
+import '../../i18n/index.dart';
 
 class HomeView extends GetView<HomeLogic> {
   const HomeView({super.key});
@@ -58,7 +59,7 @@ class HomeView extends GetView<HomeLogic> {
                       width: 40,
                       height: 40,
                     ),
-                    label: 'video',
+                    label: TranslationKeys.tabVideo.tr,
                   ),
                   BottomNavigationBarItem(
                     icon: _MessageTabIcon(
@@ -67,7 +68,7 @@ class HomeView extends GetView<HomeLogic> {
                     activeIcon: _MessageTabIcon(
                       icon: Assets.images.tabbarMessageActive.image(width: 40, height: 40),
                     ),
-                    label: 'message',
+                    label: TranslationKeys.tabMessage.tr,
                   ),
                   BottomNavigationBarItem(
                     icon: Assets.images.tabbarMe.image(width: 40, height: 40),
@@ -75,7 +76,7 @@ class HomeView extends GetView<HomeLogic> {
                       width: 40,
                       height: 40,
                     ),
-                    label: 'me',
+                    label: TranslationKeys.tabMe.tr,
                   ),
                 ],
               ),

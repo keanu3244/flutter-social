@@ -1,21 +1,74 @@
 class TranslationKeys {
-  // 网络请求相关
-  static const String httpConnectTimeout = 'http_connect_timeout';
-  static const String httpReceiveTimeout = 'http_receive_timeout';
-  static const String httpSendTimeout = 'http_send_timeout';
-  static const String httpCancel = 'http_cancel';
-  static const String networkError = 'network_error';
-  static const String systemError = 'system_error';
-  static const String serverError = 'server_error';
-  static const String unauthorized = 'unauthorized';
-  static const String forbidden = 'forbidden';
-  static const String notFound = 'not_found';
-  static const String requestFailed = 'request_failed';
-  static const String internalServerError = 'internal_server_error';
+  // 网络请求相关（键名保持 UPPER_SNAKE_CASE；常量名遵循 Dart lowerCamelCase）
+  static const String httpConnectTimeout = 'HTTP_CONNECT_TIMEOUT';
+  static const String httpReceiveTimeout = 'HTTP_RECEIVE_TIMEOUT';
+  static const String httpSendTimeout = 'HTTP_SEND_TIMEOUT';
+  static const String httpCancel = 'HTTP_CANCEL';
+  static const String networkError = 'NETWORK_ERROR';
+  static const String systemError = 'SYSTEM_ERROR';
+  static const String serverError = 'SERVER_ERROR';
+  static const String unauthorized = 'UNAUTHORIZED';
+  static const String forbidden = 'FORBIDDEN';
+  static const String notFound = 'NOT_FOUND';
+  static const String requestFailed = 'REQUEST_FAILED';
+  static const String internalServerError = 'INTERNAL_SERVER_ERROR';
 
   // 登录相关（保留登录页面使用的）
-  static const String appName = 'app_name';
-  static const String loginWelcome = 'login_welcome';
-  static const String loginButton = 'login_button';
-  static const String loginAgreement = 'login_agreement';
+  static const String appName = 'APP_NAME';
+  static const String loginWelcome = 'LOGIN_WELCOME';
+  static const String loginButton = 'LOGIN_BUTTON';
+  static const String loginAgreement = 'LOGIN_AGREEMENT';
+
+  // 登录过程提示
+  static const String loginLoading = 'LOGIN_LOADING';
+  static const String loginSuccess = 'LOGIN_SUCCESS';
+  static const String loginFailed = 'LOGIN_FAILED';
+
+  // 首页 Tab 与公共
+  static const String tabVideo = 'TAB_VIDEO';
+  static const String tabMessage = 'TAB_MESSAGE';
+  static const String tabMe = 'TAB_ME';
+  static const String noData = 'NO_DATA';
+
+  // 消息页
+  static const String messageTitle = 'MESSAGE_TITLE';
+  static const String noConversations = 'NO_CONVERSATIONS';
+  static const String conversation = 'CONVERSATION';
+  static const String userWithId = 'USER_WITH_ID'; // 带占位：@uid
+  static const String msgTypeImage = 'MSG_TYPE_IMAGE';
+  static const String msgTypeAudio = 'MSG_TYPE_AUDIO';
+  static const String msgTypeGift = 'MSG_TYPE_GIFT';
+  static const String msgTypeTips = 'MSG_TYPE_TIPS';
+  static const String msgTypeCard = 'MSG_TYPE_CARD';
+  static const String msgTypeShareRoom = 'MSG_TYPE_SHARE_ROOM';
+  static const String msgTypeVideoChat = 'MSG_TYPE_VIDEO_CHAT';
+  static const String msgTypeVideo = 'MSG_TYPE_VIDEO';
+  static const String msgTypePrivateVideo = 'MSG_TYPE_PRIVATE_VIDEO';
+  static const String msgTypePrivateImage = 'MSG_TYPE_PRIVATE_IMAGE';
+
+  // 个人页（我）
+  static const String notLoggedIn = 'NOT_LOGGED_IN';
+  static const String idLabel = 'ID_LABEL'; // 带占位：@uid
+  static const String copySuccess = 'COPY_SUCCESS'; // 带占位：@text
+  static const String profileDeveloping = 'PROFILE_DEVELOPING';
+  static const String settingsDeveloping = 'SETTINGS_DEVELOPING';
+  static const String wallet = 'WALLET';
+  static const String helpAndFeedback = 'HELP_AND_FEEDBACK';
+  static const String settings = 'SETTINGS';
+
+  // 视频 Tab 页
+  static const String trending = 'TRENDING';
+  static const String openProfile = 'OPEN_PROFILE'; // 占位：@name, @uid
+  static const String call = 'CALL';
+  static const String chat = 'CHAT';
+
+  // 详情页
+  static const String detailTitle = 'DETAIL_TITLE';
+  static const String detailArgs = 'DETAIL_ARGS'; // 占位：@args
+
+  // 视频通话页
+  static const String videoCallTitle = 'VIDEO_CALL_TITLE';
+  static const String waitingOpponent = 'WAITING_OPPONENT';
+  static const String preparing = 'PREPARING';
+  static const String waitingConnection = 'WAITING_CONNECTION';
 }

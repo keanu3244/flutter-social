@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import 'detail_logic.dart';
+import '../../i18n/index.dart';
 
 class DetailView extends GetView<DetailLogic> {
   const DetailView({super.key});
@@ -16,8 +17,14 @@ class DetailView extends GetView<DetailLogic> {
     //   ),
     // );
     return Scaffold(
-      appBar: AppBar(title: const Text('Detail')),
-      body: Center(child: Obx(() => Text('Detail args: ${controller.args.value}'))),
+      appBar: AppBar(title: Text(TranslationKeys.detailTitle.tr)),
+      body: Center(
+        child: Obx(
+          () => Text(
+            TranslationKeys.detailArgs.trParams({'args': controller.args.value.toString()}),
+          ),
+        ),
+      ),
     );
   }
 }

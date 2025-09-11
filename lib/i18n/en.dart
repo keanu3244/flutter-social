@@ -1,0 +1,76 @@
+import 'translation_keys.dart';
+
+const Map<String, String> en = {
+  // Network request related
+  TranslationKeys.httpConnectTimeout: 'Connection timeout',
+  TranslationKeys.httpReceiveTimeout: 'Receive timeout',
+  TranslationKeys.httpSendTimeout: 'Send timeout',
+  TranslationKeys.httpCancel: 'Request cancelled',
+  TranslationKeys.networkError: 'Network error',
+  TranslationKeys.systemError: 'System error',
+  TranslationKeys.serverError: 'Server error',
+  TranslationKeys.unauthorized: 'Unauthorized access',
+  TranslationKeys.forbidden: 'Access forbidden',
+  TranslationKeys.notFound: 'Resource not found',
+  TranslationKeys.requestFailed: 'Request failed',
+  TranslationKeys.internalServerError: 'Internal server error',
+
+  // Login related
+  TranslationKeys.appName: 'Inke 1v1 Demo',
+  TranslationKeys.loginWelcome: 'Welcome Back',
+  TranslationKeys.loginButton: 'Login',
+  TranslationKeys.loginAgreement: 'By logging in, you agree to the User Agreement and Privacy Policy',
+
+  // Login process prompts
+  TranslationKeys.loginLoading: 'Logging in... ',
+  TranslationKeys.loginSuccess: 'Login successful',
+  TranslationKeys.loginFailed: 'Login failed',
+
+  // Home tabs & common
+  TranslationKeys.tabVideo: 'Video',
+  TranslationKeys.tabMessage: 'Message',
+  TranslationKeys.tabMe: 'Me',
+  TranslationKeys.noData: 'No data',
+
+  // Message page
+  TranslationKeys.messageTitle: 'Message',
+  TranslationKeys.noConversations: 'No conversations',
+  TranslationKeys.conversation: 'Conversation',
+  TranslationKeys.userWithId: 'User@uid',
+  TranslationKeys.msgTypeImage: '[Image]',
+  TranslationKeys.msgTypeAudio: '[Audio]',
+  TranslationKeys.msgTypeGift: '[Gift]',
+  TranslationKeys.msgTypeTips: '[Tips]',
+  TranslationKeys.msgTypeCard: '[Card]',
+  TranslationKeys.msgTypeShareRoom: '[Room Share]',
+  TranslationKeys.msgTypeVideoChat: '[Video Chat]',
+  TranslationKeys.msgTypeVideo: '[Video]',
+  TranslationKeys.msgTypePrivateVideo: '[Private Video]',
+  TranslationKeys.msgTypePrivateImage: '[Private Image]',
+
+  // Me tab
+  TranslationKeys.notLoggedIn: 'Not logged in',
+  TranslationKeys.idLabel: 'ID: @uid',
+  TranslationKeys.copySuccess: 'Copied: @text',
+  TranslationKeys.profileDeveloping: 'Profile center is under development',
+  TranslationKeys.settingsDeveloping: 'Settings page is under development',
+  TranslationKeys.wallet: 'Wallet',
+  TranslationKeys.helpAndFeedback: 'Help & Feedback',
+  TranslationKeys.settings: 'Settings',
+
+  // Video tab
+  TranslationKeys.trending: 'Trending',
+  TranslationKeys.openProfile: 'Open profile: @name (@uid)',
+  TranslationKeys.call: 'Call',
+  TranslationKeys.chat: 'Chat',
+
+  // Detail page
+  TranslationKeys.detailTitle: 'Detail',
+  TranslationKeys.detailArgs: 'Detail args: @args',
+
+  // Video call page
+  TranslationKeys.videoCallTitle: 'Video Call',
+  TranslationKeys.waitingOpponent: 'Waiting for the other side...',
+  TranslationKeys.preparing: 'Preparing...',
+  TranslationKeys.waitingConnection: 'Waiting for connection...',
+};

@@ -86,7 +86,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
           // TODO: 集成游戏打开逻辑（useGame.openGame）
         } else {
           // 内部浏览器（使用 url_launcher 的 in-app 模式）
-          final lang = TranslationService.to.currentLanguage;
+          final lang = TranslationService.currentLanguage;
           final withLang = _appendQueryParameter(url, 'lca_lang', lang);
           await _openInternalBrowser(withLang);
         }

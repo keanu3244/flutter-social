@@ -48,7 +48,7 @@
     - `repositories/`（聚合多数据源，暴露业务友好接口）
   - `lib/constants/`（`api_endpoints.dart`、`storage_keys.dart`、`app_constants.dart`）
   - `lib/theme/`（`app_theme.dart`、`colors.dart`、`text_styles.dart`、`dimens.dart`）
-  - `lib/i18n/`（国际化相关：`translation_keys.dart`、`app_translations.dart`、`translation_service.dart`、`en_us.dart`、`zh_cn.dart`、`index.dart`）
+  - `lib/i18n/`（国际化相关：`translation_keys.dart`、`app_translations.dart`、`translation_service.dart`、`en.dart`、`zh.dart`、`ar.dart`、`index.dart`）
   - `lib/bindings/initial_binding.dart`（应用级依赖注入，配置于 `GetMaterialApp.initialBinding`）
   - `assets/`（images/icons/animations/audio/video；`snake_case` 命名，并在 `pubspec.yaml` 声明）
   - `test/`（优先覆盖 `logic` 与 `services/repositories` 的核心业务逻辑）
@@ -170,8 +170,9 @@
   - `lib/i18n/translation_keys.dart`：集中管理所有翻译 key 的常量类
   - `lib/i18n/app_translations.dart`：继承 `Translations` 的主配置类
   - `lib/i18n/translation_service.dart`：翻译服务类，提供语言切换等功能
-  - `lib/i18n/en_us.dart`：英文翻译文件
-  - `lib/i18n/zh_cn.dart`：中文翻译文件
+  - `lib/i18n/en.dart`：英文翻译文件
+  - `lib/i18n/zh.dart`：中文翻译文件
+  - `lib/i18n/ar.dart`：阿拉伯语翻译文件
   - `lib/i18n/index.dart`：统一导出文件
 - **服务注入**: `TranslationService` 作为全局服务，在 `InitialBinding` 中注入：
   ```dart
@@ -255,4 +256,3 @@
 - 在未申请权限就访问相机/麦克风/相册；
 - 将密钥/Token/服务端地址硬编码进仓库；
 - 在代码中硬编码用户可见的文本，必须使用国际化。
-

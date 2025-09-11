@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'video_call_logic.dart';
+import '../../i18n/index.dart';
 
 class VideoCallView extends GetView<VideoCallLogic> {
   const VideoCallView({super.key});
@@ -37,7 +38,7 @@ class VideoCallView extends GetView<VideoCallLogic> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '视频通话',
+                  TranslationKeys.videoCallTitle.tr,
                   style: TextStyle(color: Colors.white, fontSize: 16.sp, fontWeight: FontWeight.w600),
                 ),
                 Obx(
@@ -76,7 +77,7 @@ class VideoCallView extends GetView<VideoCallLogic> {
           Obx(
             () => controller.playStreamList.isNotEmpty
                 ? _buildRemoteVideoView(controller.playStreamList.first)
-                : _buildPlaceholderView('等待对方加入...'),
+                : _buildPlaceholderView(TranslationKeys.waitingOpponent.tr),
           ),
 
           // 本地视频视图（小窗口）
@@ -105,7 +106,7 @@ class VideoCallView extends GetView<VideoCallLogic> {
             color: Colors.grey[800],
             child: Center(
               child: Text(
-                '准备中...',
+                TranslationKeys.preparing.tr,
                 style: TextStyle(color: Colors.white54, fontSize: 12.sp),
               ),
             ),
@@ -120,7 +121,7 @@ class VideoCallView extends GetView<VideoCallLogic> {
             color: Colors.grey[800],
             child: Center(
               child: Text(
-                '等待连接...',
+                TranslationKeys.waitingConnection.tr,
                 style: TextStyle(color: Colors.white54, fontSize: 14.sp),
               ),
             ),

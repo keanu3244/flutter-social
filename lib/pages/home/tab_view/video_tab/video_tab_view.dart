@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:extended_image/extended_image.dart';
 import 'package:easy_refresh/easy_refresh.dart';
@@ -11,6 +10,7 @@ import 'package:svgaplayer_flutter_rhr/svgaplayer_flutter.dart';
 import '../../../../data/models/anchor_models.dart';
 import 'video_tab_logic.dart';
 import 'widgets/banner_carousel.dart';
+import '../../../../i18n/index.dart';
 
 class VideoTabView extends StatefulWidget {
   const VideoTabView({super.key});
@@ -69,9 +69,9 @@ class _VideoTabViewState extends State<VideoTabView> {
         Scaffold(
           appBar: AppBar(
             centerTitle: false,
-            title: const Text(
-              'Trending',
-              style: TextStyle(
+            title: Text(
+              TranslationKeys.trending.tr,
+              style: const TextStyle(
                 color: Color(0xff333333),
                 fontSize: 20,
                 fontWeight: FontWeight.w600,
@@ -198,7 +198,10 @@ class _AnchorCard extends StatelessWidget {
       onTap: () {
         // Placeholder for navigation to user home
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Open profile: ${item.nick} (${item.uid})')),
+          SnackBar(
+              content: Text(
+            TranslationKeys.openProfile.trParams({'name': item.nick, 'uid': '${item.uid}'}),
+          )),
         );
       },
       child: ClipRRect(
@@ -369,7 +372,7 @@ class _ActionButton extends StatelessWidget {
       onTap: () {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text(showCall ? 'Call' : 'Chat')));
+        ).showSnackBar(SnackBar(content: Text(showCall ? TranslationKeys.call.tr : TranslationKeys.chat.tr)));
       },
       child: SizedBox(
         width: 40,
@@ -406,10 +409,10 @@ class _EmptyPlaceholder extends StatelessWidget {
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
-        children: const [
-          Icon(Icons.person_search_outlined, size: 48, color: Colors.black26),
-          SizedBox(height: 8),
-          Text('No data', style: TextStyle(color: Colors.black45)),
+        children: [
+          const Icon(Icons.person_search_outlined, size: 48, color: Colors.black26),
+          const SizedBox(height: 8),
+          Text(TranslationKeys.noData.tr, style: const TextStyle(color: Colors.black45)),
         ],
       ),
     );

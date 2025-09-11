@@ -8,6 +8,7 @@ import '../../data/models/login_models.dart';
 import '../../routes/app_routes.dart';
 import '../../services/im_service.dart';
 import '../../services/user_service.dart';
+import '../../i18n/index.dart';
 
 class LoginLogic extends GetxController {
   final RxBool isLoading = false.obs;
@@ -23,7 +24,7 @@ class LoginLogic extends GetxController {
 
     try {
       isLoading.value = true;
-      SmartDialog.showLoading(msg: '登录中...');
+      SmartDialog.showLoading(msg: TranslationKeys.loginLoading.tr);
 
       final encrypt = encryptUtils.rsaUuid(
         DeviceInfoUtils.allDeviceInfo?.udid ?? '',
@@ -40,7 +41,7 @@ class LoginLogic extends GetxController {
           session: loginData.session,
         );
 
-        SmartDialog.showToast('登录成功');
+        SmartDialog.showToast(TranslationKeys.loginSuccess.tr);
 
         // 登录成功后初始化 IM 数据
         try {
@@ -54,7 +55,7 @@ class LoginLogic extends GetxController {
       }
     } catch (e) {
       appLogger.e('登录失败: $e');
-      SmartDialog.showToast('登录失败');
+      SmartDialog.showToast(TranslationKeys.loginFailed.tr);
     } finally {
       isLoading.value = false;
       SmartDialog.dismiss();

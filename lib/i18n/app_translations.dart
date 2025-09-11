@@ -1,9 +1,15 @@
 import 'package:get/get.dart';
 
-import 'en_us.dart';
-import 'zh_cn.dart';
+import 'en.dart';
+import 'zh.dart';
+import 'ar.dart';
 
 class AppTranslations extends Translations {
   @override
-  Map<String, Map<String, String>> get keys => {'en_US': enUS, 'zh_CN': zhCN};
+  Map<String, Map<String, String>> get keys => {
+        // 使用语言码（不带国家码）
+        'en': en,
+        'zh': zh,
+        'ar': ar,
+      };
 }

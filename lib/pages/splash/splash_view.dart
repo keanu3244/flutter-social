@@ -5,6 +5,7 @@ import '../../core/logger/app_logger.dart';
 import '../../routes/app_routes.dart';
 import '../../services/user_service.dart';
 import '../../services/im_service.dart';
+import '../../i18n/index.dart';
 
 class SplashView extends StatefulWidget {
   const SplashView({super.key});
@@ -69,7 +70,7 @@ class _SplashViewState extends State<SplashView> {
             ),
             SizedBox(height: 24.h),
             Text(
-              'Inke 1v1',
+              TranslationKeys.appName.tr,
               style: TextStyle(
                 fontSize: 28.sp,
                 fontWeight: FontWeight.bold,

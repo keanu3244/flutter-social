@@ -8,6 +8,7 @@ import 'message_tab_logic.dart';
 import 'package:inke_1v1_demo/gen/assets.gen.dart';
 import '../../../../services/im_service.dart';
 import '../../../../data/models/im_models.dart' as im;
+import '../../../../i18n/index.dart';
 
 class MessageTabView extends StatefulWidget {
   const MessageTabView({super.key});
@@ -64,7 +65,7 @@ class _MessageTabViewState extends State<MessageTabView> {
         Scaffold(
           appBar: AppBar(
             centerTitle: false,
-            title: const Text('Message'),
+            title: Text(TranslationKeys.messageTitle.tr),
             elevation: 0,
             backgroundColor: Colors.transparent,
             surfaceTintColor: Colors.transparent,
@@ -76,9 +77,9 @@ class _MessageTabViewState extends State<MessageTabView> {
             if (list.isEmpty) {
               return ListView(
                 padding: EdgeInsets.zero,
-                children: const [
-                  SizedBox(height: 24),
-                  Center(child: Text('暂无会话')),
+                children: [
+                  const SizedBox(height: 24),
+                  Center(child: Text(TranslationKeys.noConversations.tr)),
                 ],
               );
             }
@@ -102,34 +103,34 @@ class _MessageTabViewState extends State<MessageTabView> {
                       subtitle = last.content?.textContent?.content ?? '';
                       break;
                     case im.ContactsMessageType.image:
-                      subtitle = '[图片]';
+                      subtitle = TranslationKeys.msgTypeImage.tr;
                       break;
                     case im.ContactsMessageType.audio:
-                      subtitle = '[语音]';
+                      subtitle = TranslationKeys.msgTypeAudio.tr;
                       break;
                     case im.ContactsMessageType.gift:
-                      subtitle = '[礼物]';
+                      subtitle = TranslationKeys.msgTypeGift.tr;
                       break;
                     case im.ContactsMessageType.tips:
-                      subtitle = last.content?.tipsContent?.tips ?? '[提示]';
+                      subtitle = last.content?.tipsContent?.tips ?? TranslationKeys.msgTypeTips.tr;
                       break;
                     case im.ContactsMessageType.card:
-                      subtitle = last.content?.cardContent?.title ?? '[卡片]';
+                      subtitle = last.content?.cardContent?.title ?? TranslationKeys.msgTypeCard.tr;
                       break;
                     case im.ContactsMessageType.shareRoom:
-                      subtitle = '[房间分享]';
+                      subtitle = TranslationKeys.msgTypeShareRoom.tr;
                       break;
                     case im.ContactsMessageType.videoChat:
-                      subtitle = '[视频聊天]';
+                      subtitle = TranslationKeys.msgTypeVideoChat.tr;
                       break;
                     case im.ContactsMessageType.video:
-                      subtitle = '[视频]';
+                      subtitle = TranslationKeys.msgTypeVideo.tr;
                       break;
                     case im.ContactsMessageType.privateVideo:
-                      subtitle = '[私密视频]';
+                      subtitle = TranslationKeys.msgTypePrivateVideo.tr;
                       break;
                     case im.ContactsMessageType.privateImage:
-                      subtitle = '[私密图片]';
+                      subtitle = TranslationKeys.msgTypePrivateImage.tr;
                       break;
                     case null:
                       subtitle = '';
@@ -140,7 +141,9 @@ class _MessageTabViewState extends State<MessageTabView> {
                 final avatar = peer?.portrait;
                 final title = peer?.nick?.isNotEmpty == true
                     ? peer!.nick!
-                    : (peer?.uid != null ? '用户${peer!.uid}' : '会话');
+                    : (peer?.uid != null
+                        ? TranslationKeys.userWithId.trParams({'uid': '${peer!.uid}'})
+                        : TranslationKeys.conversation.tr);
 
                 return GestureDetector(
                   onTap: () {

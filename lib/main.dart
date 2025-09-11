@@ -8,7 +8,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'bindings/initial_binding.dart';
 import 'core/utils/device_info/index.dart';
-import 'i18n/app_translations.dart';
+import 'i18n/index.dart';
 import 'routes/app_pages.dart';
 import 'routes/app_routes.dart';
 import 'core/theme/app_theme.dart';
@@ -29,12 +29,13 @@ class MyApp extends StatelessWidget {
       designSize: const Size(375, 812),
       minTextAdapt: true,
       builder: (_, __) => GetMaterialApp(
-        title: 'Inke 1v1 Demo',
+        title: TranslationKeys.appName.tr,
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light(),
         translations: AppTranslations(),
         locale: Get.deviceLocale,
-        fallbackLocale: const Locale('en', 'US'),
+        // 使用语言码作为 Key，回退语言改为不含国家码
+        fallbackLocale: const Locale('en'),
         initialBinding: InitialBinding(),
         initialRoute: AppRoutes.splash,
         getPages: AppPages.pages,

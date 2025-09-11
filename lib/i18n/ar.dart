@@ -1,0 +1,76 @@
+import 'translation_keys.dart';
+
+const Map<String, String> ar = {
+  // Network request related
+  TranslationKeys.httpConnectTimeout: 'انتهت مهلة الاتصال',
+  TranslationKeys.httpReceiveTimeout: 'انتهت مهلة الاستلام',
+  TranslationKeys.httpSendTimeout: 'انتهت مهلة الإرسال',
+  TranslationKeys.httpCancel: 'تم إلغاء الطلب',
+  TranslationKeys.networkError: 'خطأ في الشبكة',
+  TranslationKeys.systemError: 'خطأ في النظام',
+  TranslationKeys.serverError: 'خطأ في الخادم',
+  TranslationKeys.unauthorized: 'وصول غير مصرح به',
+  TranslationKeys.forbidden: 'الوصول محظور',
+  TranslationKeys.notFound: 'المورد غير موجود',
+  TranslationKeys.requestFailed: 'فشل الطلب',
+  TranslationKeys.internalServerError: 'خطأ داخلي في الخادم',
+
+  // Login related
+  TranslationKeys.appName: 'إنكي 1v1 عرض',
+  TranslationKeys.loginWelcome: 'مرحبًا بعودتك',
+  TranslationKeys.loginButton: 'تسجيل الدخول',
+  TranslationKeys.loginAgreement: 'بتسجيل الدخول فإنك توافق على اتفاقية المستخدم وسياسة الخصوصية',
+
+  // Login process prompts
+  TranslationKeys.loginLoading: 'جاري تسجيل الدخول...',
+  TranslationKeys.loginSuccess: 'تم تسجيل الدخول بنجاح',
+  TranslationKeys.loginFailed: 'فشل تسجيل الدخول',
+
+  // Home tabs & common
+  TranslationKeys.tabVideo: 'فيديو',
+  TranslationKeys.tabMessage: 'رسائل',
+  TranslationKeys.tabMe: 'أنا',
+  TranslationKeys.noData: 'لا توجد بيانات',
+
+  // Message page
+  TranslationKeys.messageTitle: 'الرسائل',
+  TranslationKeys.noConversations: 'لا توجد محادثات',
+  TranslationKeys.conversation: 'محادثة',
+  TranslationKeys.userWithId: 'المستخدم@uid',
+  TranslationKeys.msgTypeImage: '[صورة]',
+  TranslationKeys.msgTypeAudio: '[صوت]',
+  TranslationKeys.msgTypeGift: '[هدية]',
+  TranslationKeys.msgTypeTips: '[تنبيه]',
+  TranslationKeys.msgTypeCard: '[بطاقة]',
+  TranslationKeys.msgTypeShareRoom: '[مشاركة غرفة]',
+  TranslationKeys.msgTypeVideoChat: '[مكالمة فيديو]',
+  TranslationKeys.msgTypeVideo: '[فيديو]',
+  TranslationKeys.msgTypePrivateVideo: '[فيديو خاص]',
+  TranslationKeys.msgTypePrivateImage: '[صورة خاصة]',
+
+  // Me tab
+  TranslationKeys.notLoggedIn: 'غير مسجل الدخول',
+  TranslationKeys.idLabel: 'المعرف: @uid',
+  TranslationKeys.copySuccess: 'تم النسخ: @text',
+  TranslationKeys.profileDeveloping: 'مركز الملف الشخصي قيد التطوير',
+  TranslationKeys.settingsDeveloping: 'صفحة الإعدادات قيد التطوير',
+  TranslationKeys.wallet: 'المحفظة',
+  TranslationKeys.helpAndFeedback: 'مساعدة وملاحظات',
+  TranslationKeys.settings: 'الإعدادات',
+
+  // Video tab
+  TranslationKeys.trending: 'الشائع',
+  TranslationKeys.openProfile: 'فتح الملف: @name (@uid)',
+  TranslationKeys.call: 'اتصال',
+  TranslationKeys.chat: 'دردشة',
+
+  // Detail page
+  TranslationKeys.detailTitle: 'التفاصيل',
+  TranslationKeys.detailArgs: 'وسائط التفاصيل: @args',
+
+  // Video call page
+  TranslationKeys.videoCallTitle: 'مكالمة فيديو',
+  TranslationKeys.waitingOpponent: 'في انتظار انضمام الطرف الآخر...',
+  TranslationKeys.preparing: 'جارٍ التحضير...',
+  TranslationKeys.waitingConnection: 'في انتظار الاتصال...',
+};

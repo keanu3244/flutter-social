@@ -7,6 +7,7 @@ import 'me_tab_logic.dart';
 import 'package:inke_1v1_demo/gen/assets.gen.dart';
 import '../../../../services/user_service.dart';
 import '../../../../core/logger/app_logger.dart';
+import '../../../../i18n/index.dart';
 
 class MeTabView extends StatefulWidget {
   const MeTabView({super.key});
@@ -94,7 +95,7 @@ class _UserHeaderCard extends StatelessWidget {
     return Obx(() {
       final info = UserService.to.userInfo;
       final portrait = info?.portrait ?? '';
-      final nick = info?.nick ?? '未登录';
+      final nick = info?.nick ?? TranslationKeys.notLoggedIn.tr;
       final uid =
           info?.uid?.toString() ?? (UserService.to.uid?.toString() ?? '-');
       final isFemale = info?.gender?.code == 1;
@@ -156,7 +157,7 @@ class _UserHeaderCard extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            'ID: $uid',
+                            TranslationKeys.idLabel.trParams({'uid': uid}),
                             style: const TextStyle(
                               fontSize: 12,
                               color: AppColors.textColorText5,
@@ -193,7 +194,7 @@ class _UserHeaderCard extends StatelessWidget {
     try {
       await Clipboard.setData(ClipboardData(text: text));
       Get.rawSnackbar(
-        message: '已复制: $text',
+        message: TranslationKeys.copySuccess.trParams({'text': text}),
         duration: const Duration(seconds: 1),
       );
     } catch (e, s) {
@@ -203,7 +204,7 @@ class _UserHeaderCard extends StatelessWidget {
 
   void _goSelfCenter() {
     // 占位：自中心页面暂未实现
-    Get.rawSnackbar(message: '个人中心开发中', duration: const Duration(seconds: 1));
+    Get.rawSnackbar(message: TranslationKeys.profileDeveloping.tr, duration: const Duration(seconds: 1));
   }
 }
 
@@ -231,8 +232,8 @@ class _WalletCard extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           spacing: 5,
           children: [
-            const Text(
-              'Wallet:',
+            Text(
+              '${TranslationKeys.wallet.tr}:',
               style: TextStyle(
                 fontSize: 12,
                 color: Color(0xFF8A6600),
@@ -273,7 +274,7 @@ class _EntryList extends StatelessWidget {
           children: [
             _entry(
               iconPath: Assets.images.helpIco.path,
-              title: '帮助与反馈',
+              title: TranslationKeys.helpAndFeedback.tr,
               onTap: () {
                 // 进入 H5 容器页（当前为固定 URL）
                 Get.toNamed('/h5_b');
@@ -281,10 +282,10 @@ class _EntryList extends StatelessWidget {
             ),
             _entry(
               iconPath: Assets.images.settingIco.path,
-              title: '设置',
+              title: TranslationKeys.settings.tr,
               onTap: () {
                 Get.rawSnackbar(
-                  message: '设置页开发中',
+                  message: TranslationKeys.settingsDeveloping.tr,
                   duration: const Duration(seconds: 1),
                 );
               },
