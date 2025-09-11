@@ -78,5 +78,19 @@
 
 说明：路由级页面维持既有三件套结构，放置于 `lib/pages/<feature>/`，并在 `routes/app_pages.dart` 中集中注册。
 
+## 静态资源与映射（FlutterGen）
+- 目录与注册：统一存放于 `assets/`（图片默认放在 `assets/images/`）。已在 `pubspec.yaml` 的 `flutter.assets` 中注册：`- assets/`、`- assets/images/`。
+- 生成映射：使用 `build_runner` + `flutter_gen_runner` 自动生成资源映射到 `lib/gen/assets.gen.dart`。
+  - 安装/更新依赖：`flutter pub get`
+  - 一次生成：`flutter pub run build_runner build --delete-conflicting-outputs`
+  - 监听生成：`flutter pub run build_runner watch --delete-conflicting-outputs`
+- 引用规则：严禁在代码中手写字符串路径（如 `Image.asset('assets/images/xxx.png')`）。必须通过生成的映射访问。
+  - 导入：`import 'package:inke_1v1_demo/gen/assets.gen.dart';`
+  - 图片（Widget）：`Assets.images.xxx.image(width: 24, height: 24)`
+  - 图片（路径）：`Assets.images.xxx.path`
+- 命名规范：文件名使用小写下划线（snake_case），示例：`user_avatar.png`、`tab_home_selected.png`。
+- 新增资源：将文件放入 `assets/images/`（或新增子目录如 `assets/icons/`）。如新增顶级目录，请在 `pubspec.yaml` 中登记后，执行代码生成。
+- 可选集成：如需使用 SVG/Lottie，请在依赖中自行引入相应包（例如 `flutter_svg`、`lottie`），然后通过映射文件调用对应扩展 API。
+
 ## 对话
 - 使用中文对话

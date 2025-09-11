@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:extended_image/extended_image.dart';
 import 'package:easy_refresh/easy_refresh.dart';
 import 'package:inke_1v1_demo/constants/app_colors.dart';
+import 'package:inke_1v1_demo/gen/assets.gen.dart';
 
 import '../../../../data/models/anchor_models.dart';
 import 'video_tab_logic.dart';
@@ -36,74 +38,106 @@ class _VideoTabViewState extends State<VideoTabView> {
   @override
   Widget build(BuildContext context) {
     final logic = Get.find<VideoTabLogic>(tag: _tag);
-    return Scaffold(
-      appBar: AppBar(title: const Text('Trending')),
-      body: Obx(() {
-        // 读取 RxList 以触发刷新（切换到 EasyRefresh）
-        final List<AnchorItem> items = List<AnchorItem>.from(logic.anchors);
-        return EasyRefresh(
-          header: const ClassicHeader(),
-          footer: const ClassicFooter(),
-          onRefresh: _disableRefreshAndLoad ? null : logic.refresh,
-          onLoad: _disableRefreshAndLoad ? null : logic.loadMore,
-          child: CustomScrollView(
-            slivers: [
-              // 顶部 Header：轮播图（占位符），随列表一起滚动
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                  child: BannerCarousel(
-                    onInteractionStart: () => setState(() {
-                      _disableRefreshAndLoad = true;
-                    }),
-                    onInteractionEnd: () => setState(() {
-                      _disableRefreshAndLoad = false;
-                    }),
-                  ),
-                ),
-              ),
-              if (items.isEmpty)
-                SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 48),
-                    child: const _EmptyPlaceholder(),
-                  ),
-                )
-              else ...[
-                const SliverToBoxAdapter(child: SizedBox(height: 12)),
-                SliverPadding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  sliver: SliverGrid(
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          crossAxisSpacing: 12,
-                          mainAxisSpacing: 12,
-                          childAspectRatio: 332 / 458,
-                        ),
-                    delegate: SliverChildBuilderDelegate(
-                      // 使用 builder 懒加载子项
-                      (context, index) => _AnchorCard(item: items[index]),
-                      childCount: items.length,
-                      // 性能优化：不需要为无状态子项保活，减少元素树开销
-                      addAutomaticKeepAlives: false,
-                      // 保持重绘边界，避免整网格重绘
-                      addRepaintBoundaries: true,
-                      // 语义索引关闭，略微减少构建开销
-                      addSemanticIndexes: false,
+    // 顶部背景图在 HomeView 外层统一处理
+    final double screenWidth = MediaQuery.of(context).size.width;
+    final double headerHeight = screenWidth * (801 / 1501);
+    return Stack(
+      children: [
+        // 底色（可按需更换为其他颜色）
+        Container(color: Colors.white),
+        // 顶部背景图（在 Scaffold 外层，位于状态栏下方，覆盖到 AppBar 区域后面）
+        Positioned(
+          left: 0,
+          right: 0,
+          child: SizedBox(
+            width: double.infinity,
+            height: headerHeight,
+            child: Assets.images.headBg.image(
+              fit: BoxFit.cover,
+              width: double.infinity,
+              height: headerHeight,
+            ),
+          ),
+        ),
+        // 前景内容
+        Scaffold(
+          appBar: AppBar(
+            title: const Text('Trending'),
+            elevation: 0,
+            backgroundColor: Colors.transparent,
+            surfaceTintColor: Colors.transparent,
+          ),
+          backgroundColor: Colors.transparent,
+          body: Obx(() {
+            // 读取 RxList 以触发刷新（切换到 EasyRefresh）
+            final List<AnchorItem> items = List<AnchorItem>.from(logic.anchors);
+            return EasyRefresh(
+              header: const ClassicHeader(),
+              footer: const ClassicFooter(),
+              onRefresh: _disableRefreshAndLoad ? null : logic.refresh,
+              onLoad: _disableRefreshAndLoad ? null : logic.loadMore,
+              child: CustomScrollView(
+                slivers: [
+                  // 顶部 Header：轮播图（占位符），随列表一起滚动
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                      child: BannerCarousel(
+                        onInteractionStart: () => setState(() {
+                          _disableRefreshAndLoad = true;
+                        }),
+                        onInteractionEnd: () => setState(() {
+                          _disableRefreshAndLoad = false;
+                        }),
+                      ),
                     ),
                   ),
-                ),
-                const SliverToBoxAdapter(child: SizedBox(height: 12)),
-              ],
-            ],
-          ),
-        );
-      }),
+                  if (items.isEmpty)
+                    SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(vertical: 48),
+                        child: const _EmptyPlaceholder(),
+                      ),
+                    )
+                  else ...[
+                    const SliverToBoxAdapter(child: SizedBox(height: 12)),
+                    SliverPadding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      sliver: SliverGrid(
+                        gridDelegate:
+                            const SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: 2,
+                              crossAxisSpacing: 12,
+                              mainAxisSpacing: 12,
+                              childAspectRatio: 332 / 458,
+                            ),
+                        delegate: SliverChildBuilderDelegate(
+                          // 使用 builder 懒加载子项
+                          (context, index) => _AnchorCard(item: items[index]),
+                          childCount: items.length,
+                          // 性能优化：不需要为无状态子项保活，减少元素树开销
+                          addAutomaticKeepAlives: false,
+                          // 保持重绘边界，避免整网格重绘
+                          addRepaintBoundaries: true,
+                          // 语义索引关闭，略微减少构建开销
+                          addSemanticIndexes: false,
+                        ),
+                      ),
+                    ),
+                    const SliverToBoxAdapter(child: SizedBox(height: 12)),
+                  ],
+                ],
+              ),
+            );
+          }),
+        ),
+      ],
     );
   }
 }
+
+// 顶部背景图已移至 HomeView 外层，此处不再需要固定头图委托
 
 class _AnchorCard extends StatelessWidget {
   const _AnchorCard({required this.item});
