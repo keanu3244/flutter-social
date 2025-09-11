@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:extended_image/extended_image.dart';
@@ -79,6 +80,7 @@ class _VideoTabViewState extends State<VideoTabView> {
             elevation: 0,
             backgroundColor: Colors.transparent,
             surfaceTintColor: Colors.transparent,
+            systemOverlayStyle: SystemUiOverlayStyle.dark,
           ),
           backgroundColor: Colors.transparent,
           body: Obx(() {

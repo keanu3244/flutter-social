@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 import '../i18n/translation_service.dart';
 import '../services/socket_service.dart';
 import '../services/user_service.dart';
+import '../services/im_service.dart';
 
 class InitialBinding extends Bindings {
   @override
@@ -10,5 +11,6 @@ class InitialBinding extends Bindings {
     Get.put<TranslationService>(TranslationService(), permanent: true);
     Get.put<UserService>(UserService(), permanent: true);
     Get.put<SocketService>(SocketService(), permanent: true);
+    Get.put<ImService>(ImService(), permanent: true);
   }
 }

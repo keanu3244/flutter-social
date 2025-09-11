@@ -7,6 +7,21 @@ class UserEndpoints {
 
 class ImEndpoints {
   static const String contactFetch = '/api/v1/im/contact/fetch';
+  static const String unreadTotal = '/api/v1/im/contact/unread/total';
+  static const String contactDelete = '/api/v1/im/contact/del';
+  static const String contactDeleteAll = '/api/v1/im/contact/all/del';
+  static const String contactTop = '/api/v1/im/contact/top';
+  static const String unreadClear = '/api/v1/im/contact/unread/clear';
+  static const String messageFetch = '/api/v1/im/message/fetch';
+  static const String unreadAllClear = '/api/v1/im/contact/unread/all/clear';
+  static const String contactClearMessage = '/api/v1/im/contact/clear';
+  static const String peerMessageSend = '/api/v1/im/message/peer/send';
+  static const String contactPeerQuery = '/api/v1/im/contact/peer/query';
+  static const String peer1v1MessageSend = '/api/v1/im/message/peer/1v1/send';
+  static const String peerReadReceipt = '/api/v1/im/message/peer/read_receipt';
+  // 注意：该路径来自 TS 定义
+  static const String videoMessageSend = '/api/v1/im/message/peer/im/message/send';
+  static const String quickMessageQuery = '/api/v1/quick_message/query';
 }
 
 class AppEndpoints {

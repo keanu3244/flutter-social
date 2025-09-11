@@ -24,11 +24,35 @@ class $AssetsImagesGen {
   /// File path: assets/images/chat_btn.png
   AssetGenImage get chatBtn => const AssetGenImage('assets/images/chat_btn.png');
 
+  /// File path: assets/images/coin_card_bg.png
+  AssetGenImage get coinCardBg => const AssetGenImage('assets/images/coin_card_bg.png');
+
+  /// File path: assets/images/copy_ico.png
+  AssetGenImage get copyIco => const AssetGenImage('assets/images/copy_ico.png');
+
   /// File path: assets/images/empty_ico.png
   AssetGenImage get emptyIco => const AssetGenImage('assets/images/empty_ico.png');
 
+  /// File path: assets/images/female_ico.png
+  AssetGenImage get femaleIco => const AssetGenImage('assets/images/female_ico.png');
+
   /// File path: assets/images/head_bg.png
   AssetGenImage get headBg => const AssetGenImage('assets/images/head_bg.png');
+
+  /// File path: assets/images/help_ico.png
+  AssetGenImage get helpIco => const AssetGenImage('assets/images/help_ico.png');
+
+  /// File path: assets/images/left_arrow_ico.png
+  AssetGenImage get leftArrowIco => const AssetGenImage('assets/images/left_arrow_ico.png');
+
+  /// File path: assets/images/male_ico.png
+  AssetGenImage get maleIco => const AssetGenImage('assets/images/male_ico.png');
+
+  /// File path: assets/images/right_arrow_ico.png
+  AssetGenImage get rightArrowIco => const AssetGenImage('assets/images/right_arrow_ico.png');
+
+  /// File path: assets/images/setting_ico.png
+  AssetGenImage get settingIco => const AssetGenImage('assets/images/setting_ico.png');
 
   /// File path: assets/images/tabbar_me.png
   AssetGenImage get tabbarMe => const AssetGenImage('assets/images/tabbar_me.png');
@@ -54,8 +78,16 @@ class $AssetsImagesGen {
     callBtnPng,
     callBtnSvga,
     chatBtn,
+    coinCardBg,
+    copyIco,
     emptyIco,
+    femaleIco,
     headBg,
+    helpIco,
+    leftArrowIco,
+    maleIco,
+    rightArrowIco,
+    settingIco,
     tabbarMe,
     tabbarMeActive,
     tabbarMessage,

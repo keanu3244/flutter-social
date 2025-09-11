@@ -1,12 +1,12 @@
 import 'package:get/get.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
-import '../../core/http/request/im.dart';
 import '../../core/http/request/index.dart';
 import '../../core/utils/device_info/index.dart';
 import '../../core/utils/encrypt/encrypt_utils.dart';
 import '../../core/logger/app_logger.dart';
 import '../../data/models/login_models.dart';
 import '../../routes/app_routes.dart';
+import '../../services/im_service.dart';
 import '../../services/user_service.dart';
 
 class LoginLogic extends GetxController {
@@ -25,7 +25,9 @@ class LoginLogic extends GetxController {
       isLoading.value = true;
       SmartDialog.showLoading(msg: '登录中...');
 
-      final encrypt = encryptUtils.rsaUuid(DeviceInfoUtils.allDeviceInfo?.udid ?? '');
+      final encrypt = encryptUtils.rsaUuid(
+        DeviceInfoUtils.allDeviceInfo?.udid ?? '',
+      );
 
       // 构建登录请求
       final request = LoginRequest(deviceId: encrypt);
@@ -33,17 +35,19 @@ class LoginLogic extends GetxController {
       final loginData = await UserRequest.singleLogin(request);
 
       if (loginData.session.isNotEmpty) {
-        await UserService.to.setAuth(uid: loginData.uid, session: loginData.session);
+        await UserService.to.setAuth(
+          uid: loginData.uid,
+          session: loginData.session,
+        );
 
         SmartDialog.showToast('登录成功');
 
-        ImRequest.contactFetch(size: 100, versionId: 0, lastBusType: null)
-            .then((data) {
-              appLogger.d('会话列表: $data');
-            })
-            .catchError((error) {
-              appLogger.e('Error caught in LoginLogic: $error');
-            });
+        // 登录成功后初始化 IM 数据
+        try {
+          await Future.wait([ImService.to.init(), UserService.to.init()]);
+        } catch (e) {
+          appLogger.w('登录后初始化 IM 数据失败: $e');
+        }
 
         // 跳转到首页
         Get.offAllNamed(AppRoutes.home);
