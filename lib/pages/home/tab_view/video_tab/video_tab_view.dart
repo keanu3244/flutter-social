@@ -67,7 +67,15 @@ class _VideoTabViewState extends State<VideoTabView> {
         // 前景内容
         Scaffold(
           appBar: AppBar(
-            title: const Text('Trending'),
+            centerTitle: false,
+            title: const Text(
+              'Trending',
+              style: TextStyle(
+                color: Color(0xff333333),
+                fontSize: 20,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
             elevation: 0,
             backgroundColor: Colors.transparent,
             surfaceTintColor: Colors.transparent,
@@ -90,7 +98,7 @@ class _VideoTabViewState extends State<VideoTabView> {
                     // 顶部 Header：轮播图（占位符），随列表一起滚动
                     SliverToBoxAdapter(
                       child: Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
                         child: BannerCarousel(
                           onInteractionStart: () => setState(() {
                             _disableRefreshAndLoad = true;
@@ -369,9 +377,7 @@ class _ActionButton extends StatelessWidget {
               ? SizedBox(
                   width: 40,
                   height: 40,
-                  child: SVGASimpleImage(
-                    assetsName: Assets.images.callBtnSvga,
-                  ),
+                  child: SVGASimpleImage(assetsName: Assets.images.callBtnSvga),
                 )
               : Assets.images.chatBtn.image(width: 40, height: 40),
         ),
@@ -386,9 +392,7 @@ class _ImagePlaceholder extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       color: const Color(0xFFEFEFEF),
-      child: Center(
-        child: Assets.images.emptyIco.image(width: 32, height: 32),
-      ),
+      child: Center(child: Assets.images.emptyIco.image(width: 32, height: 32)),
     );
   }
 }
