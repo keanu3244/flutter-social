@@ -26,7 +26,6 @@ class BannerCarousel extends StatefulWidget {
 }
 
 class _BannerCarouselState extends State<BannerCarousel> {
-  static const int _placeholderCount = 3; // 占位图页数
   final PageController _controller = PageController(viewportFraction: 1);
   int _index = 0;
 
@@ -128,7 +127,8 @@ class _BannerCarouselState extends State<BannerCarousel> {
   @override
   Widget build(BuildContext context) {
     final hasData = _banners.isNotEmpty;
-    final pageCount = hasData ? _banners.length : _placeholderCount;
+    if (!hasData) return const SizedBox.shrink();
+    final pageCount = _banners.length;
 
     return AspectRatio(
       aspectRatio: 16 / 4,
@@ -154,27 +154,6 @@ class _BannerCarouselState extends State<BannerCarousel> {
                   itemCount: pageCount,
                   onPageChanged: (i) => setState(() => _index = i),
                   itemBuilder: (context, i) {
-                    if (!hasData) {
-                      // 占位图
-                      final colors = const [
-                        Color(0xFFCCE5FF),
-                        Color(0xFFFFE5CC),
-                        Color(0xFFE5FFCC),
-                      ];
-                      return Container(
-                        color: colors[i % colors.length],
-                        child: Center(
-                          child: Text(
-                            'Banner ${i + 1}',
-                            style: const TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.black54,
-                            ),
-                          ),
-                        ),
-                      );
-                    }
                     final item = _banners[i];
                     final pic = item.entrancePic;
                     return GestureDetector(
