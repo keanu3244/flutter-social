@@ -4,6 +4,7 @@ import '../constants/storage_keys.dart';
 import '../core/storage/storage_service.dart';
 import '../core/logger/app_logger.dart';
 import '../core/http/request/user.dart' as req;
+import '../core/http/request/finance.dart' as financeReq;
 import '../data/models/user_models.dart' as um;
 
 class UserService extends GetxService {
@@ -14,12 +15,17 @@ class UserService extends GetxService {
   final RxnInt _uid = RxnInt();
   final RxnString _session = RxnString();
   final Rxn<um.UserInfo> _userInfo = Rxn<um.UserInfo>();
+  final Rxn<um.GetUserWalletInfoResponseData> _walletInfo = Rxn<um.GetUserWalletInfoResponseData>();
 
   int? get uid => _uid.value;
   String? get session => _session.value;
   bool get isLoggedIn =>
       _uid.value != null && (_session.value?.isNotEmpty ?? false);
   um.UserInfo? get userInfo => _userInfo.value;
+  um.GetUserWalletInfoResponseData? get walletInfo => _walletInfo.value;
+
+  /// 金币显示（从钱包 coinMap.gold 读取，默认 0）
+  String get goldDisplay => '${_walletInfo.value?.coinMap?.gold ?? 0}';
 
   @override
   void onInit() {
@@ -31,17 +37,6 @@ class UserService extends GetxService {
     if (storedSession != null && storedSession.isNotEmpty) {
       _session.value = storedSession;
     }
-    // 应用初始化：若已登录，拉取一次用户资料
-    if (isLoggedIn) {
-      // 不阻塞 onInit，异步刷新
-      Future.microtask(() async {
-        try {
-          await refreshUserInfo();
-        } catch (e, s) {
-          appLogger.e('初始化拉取用户信息失败: $e', e, s);
-        }
-      });
-    }
     super.onInit();
   }
 
@@ -50,12 +45,6 @@ class UserService extends GetxService {
     _session.value = session;
     await _storage.write(StorageKeys.userUid, uid);
     await _storage.write(StorageKeys.authSession, session);
-    // 登录后刷新用户信息
-    try {
-      await refreshUserInfo();
-    } catch (e, s) {
-      appLogger.e('设置登录态后拉取用户信息失败: $e', e, s);
-    }
   }
 
   Future<void> clearAuth() async {
@@ -80,7 +69,21 @@ class UserService extends GetxService {
     }
   }
 
+  /// 刷新并缓存当前用户钱包信息（金币等）
+  Future<void> refreshWalletInfo() async {
+    if (!isLoggedIn) return;
+    try {
+      final data = await financeReq.FinanceRequest.getSwapBalance();
+      _walletInfo.value = data;
+      appLogger.d('钱包信息已更新: uid=${data.uid} gold=${data.coinMap?.gold ?? 0}');
+    } catch (e, s) {
+      appLogger.e('获取钱包信息失败: $e', e, s);
+      rethrow;
+    }
+  }
+
   Future<void> init() async {
     await refreshUserInfo();
+    await refreshWalletInfo();
   }
 }

@@ -213,8 +213,6 @@ class _WalletCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // 目前无钱包接口，先展示 0
-    const gold = 0;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16.0),
       child: Container(
@@ -232,8 +230,8 @@ class _WalletCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.center,
           spacing: 5,
-          children: const [
-            Text(
+          children: [
+            const Text(
               'Wallet:',
               style: TextStyle(
                 fontSize: 12,
@@ -241,16 +239,16 @@ class _WalletCard extends StatelessWidget {
                 fontWeight: FontWeight.w600,
               ),
             ),
-            Text(
-              '$gold',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: AppColors.textColorText9,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
+            Obx(() => Text(
+                  UserService.to.goldDisplay,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textColorText9,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                )),
           ],
         ),
       ),

@@ -35,3 +35,9 @@ class AnchorEndpoints {
   static const String blockUser = '/api/relation/v1/user_set_black';
   static const String checkBlock = '/api/relation/v1/check_black_target';
 }
+
+class FinanceEndpoints {
+  /// 余额查询（GET）
+  /// 要求参数：uid, sid（拦截器已自动附加）
+  static const String swapBalance = '/api/v1/finance/swap/balance';
+}
