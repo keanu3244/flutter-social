@@ -15,11 +15,50 @@ class $AssetsImagesGen {
   /// File path: assets/images/.gitkeep
   String get aGitkeep => 'assets/images/.gitkeep';
 
+  /// File path: assets/images/call_btn.png
+  AssetGenImage get callBtn => const AssetGenImage('assets/images/call_btn.png');
+
+  /// File path: assets/images/chat_btn.png
+  AssetGenImage get chatBtn => const AssetGenImage('assets/images/chat_btn.png');
+
+  /// File path: assets/images/empty_ico.png
+  AssetGenImage get emptyIco => const AssetGenImage('assets/images/empty_ico.png');
+
   /// File path: assets/images/head_bg.png
   AssetGenImage get headBg => const AssetGenImage('assets/images/head_bg.png');
 
+  /// File path: assets/images/tabbar_me.png
+  AssetGenImage get tabbarMe => const AssetGenImage('assets/images/tabbar_me.png');
+
+  /// File path: assets/images/tabbar_me_active.png
+  AssetGenImage get tabbarMeActive => const AssetGenImage('assets/images/tabbar_me_active.png');
+
+  /// File path: assets/images/tabbar_message.png
+  AssetGenImage get tabbarMessage => const AssetGenImage('assets/images/tabbar_message.png');
+
+  /// File path: assets/images/tabbar_message_active.png
+  AssetGenImage get tabbarMessageActive => const AssetGenImage('assets/images/tabbar_message_active.png');
+
+  /// File path: assets/images/tabbar_video.png
+  AssetGenImage get tabbarVideo => const AssetGenImage('assets/images/tabbar_video.png');
+
+  /// File path: assets/images/tabbar_video_active.png
+  AssetGenImage get tabbarVideoActive => const AssetGenImage('assets/images/tabbar_video_active.png');
+
   /// List of all assets
-  List<dynamic> get values => [aGitkeep, headBg];
+  List<dynamic> get values => [
+    aGitkeep,
+    callBtn,
+    chatBtn,
+    emptyIco,
+    headBg,
+    tabbarMe,
+    tabbarMeActive,
+    tabbarMessage,
+    tabbarMessageActive,
+    tabbarVideo,
+    tabbarVideoActive,
+  ];
 }
 
 class Assets {

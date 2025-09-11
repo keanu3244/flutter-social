@@ -21,6 +21,7 @@ class AppColors {
   static const Color textColorText9 = Color(0xFF333333); // ----text-color-text-9
   static const Color textColorText8 = Color(0xFF4D4D4D); // ----text-color-text-8
   static const Color textColorText7 = Color(0xFF666666); // ----text-color-text-7
+  static const Color textColorText6 = Color(0xFF808080); // ----text-color-text-6
   static const Color textColorText5 = Color(0xFF999999); // ----text-color-text-5
   static const Color textColorText4 = Color(0xFFB3B3B3); // ----text-color-text-4
   static const Color textColorText3 = Color(0xFFCCCCCC); // ----text-color-text-3

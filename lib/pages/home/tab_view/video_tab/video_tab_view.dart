@@ -19,6 +19,8 @@ class VideoTabView extends StatefulWidget {
 
 class _VideoTabViewState extends State<VideoTabView> {
   late final String _tag;
+  // 列表滚动控制器（用于 Scrollbar 绑定）
+  late final ScrollController _scrollController;
   // 轮播交互期间禁用刷新/加载，避免横滑误触发
   bool _disableRefreshAndLoad = false;
 
@@ -27,10 +29,12 @@ class _VideoTabViewState extends State<VideoTabView> {
     super.initState();
     _tag = UniqueKey().toString();
     Get.put(VideoTabLogic(), tag: _tag);
+    _scrollController = ScrollController();
   }
 
   @override
   void dispose() {
+    _scrollController.dispose();
     Get.delete<VideoTabLogic>(tag: _tag);
     super.dispose();
   }
@@ -71,63 +75,68 @@ class _VideoTabViewState extends State<VideoTabView> {
           body: Obx(() {
             // 读取 RxList 以触发刷新（切换到 EasyRefresh）
             final List<AnchorItem> items = List<AnchorItem>.from(logic.anchors);
-            return EasyRefresh(
-              header: const ClassicHeader(),
-              footer: const ClassicFooter(),
-              onRefresh: _disableRefreshAndLoad ? null : logic.refresh,
-              onLoad: _disableRefreshAndLoad ? null : logic.loadMore,
-              child: CustomScrollView(
-                slivers: [
-                  // 顶部 Header：轮播图（占位符），随列表一起滚动
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                      child: BannerCarousel(
-                        onInteractionStart: () => setState(() {
-                          _disableRefreshAndLoad = true;
-                        }),
-                        onInteractionEnd: () => setState(() {
-                          _disableRefreshAndLoad = false;
-                        }),
-                      ),
-                    ),
-                  ),
-                  if (items.isEmpty)
-                    SliverFillRemaining(
-                      hasScrollBody: false,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(vertical: 48),
-                        child: const _EmptyPlaceholder(),
-                      ),
-                    )
-                  else ...[
-                    const SliverToBoxAdapter(child: SizedBox(height: 12)),
-                    SliverPadding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      sliver: SliverGrid(
-                        gridDelegate:
-                            const SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: 2,
-                              crossAxisSpacing: 12,
-                              mainAxisSpacing: 12,
-                              childAspectRatio: 332 / 458,
-                            ),
-                        delegate: SliverChildBuilderDelegate(
-                          // 使用 builder 懒加载子项
-                          (context, index) => _AnchorCard(item: items[index]),
-                          childCount: items.length,
-                          // 性能优化：不需要为无状态子项保活，减少元素树开销
-                          addAutomaticKeepAlives: false,
-                          // 保持重绘边界，避免整网格重绘
-                          addRepaintBoundaries: true,
-                          // 语义索引关闭，略微减少构建开销
-                          addSemanticIndexes: false,
+            return Scrollbar(
+              controller: _scrollController,
+              thumbVisibility: true,
+              child: EasyRefresh(
+                header: const ClassicHeader(),
+                footer: const ClassicFooter(),
+                onRefresh: _disableRefreshAndLoad ? null : logic.refresh,
+                onLoad: _disableRefreshAndLoad ? null : logic.loadMore,
+                child: CustomScrollView(
+                  controller: _scrollController,
+                  slivers: [
+                    // 顶部 Header：轮播图（占位符），随列表一起滚动
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                        child: BannerCarousel(
+                          onInteractionStart: () => setState(() {
+                            _disableRefreshAndLoad = true;
+                          }),
+                          onInteractionEnd: () => setState(() {
+                            _disableRefreshAndLoad = false;
+                          }),
                         ),
                       ),
                     ),
-                    const SliverToBoxAdapter(child: SizedBox(height: 12)),
+                    if (items.isEmpty)
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(vertical: 48),
+                          child: const _EmptyPlaceholder(),
+                        ),
+                      )
+                    else ...[
+                      const SliverToBoxAdapter(child: SizedBox(height: 12)),
+                      SliverPadding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        sliver: SliverGrid(
+                          gridDelegate:
+                              const SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 2,
+                                crossAxisSpacing: 12,
+                                mainAxisSpacing: 12,
+                                childAspectRatio: 332 / 458,
+                              ),
+                          delegate: SliverChildBuilderDelegate(
+                            // 使用 builder 懒加载子项
+                            (context, index) => _AnchorCard(item: items[index]),
+                            childCount: items.length,
+                            // 性能优化：不需要为无状态子项保活，减少元素树开销
+                            addAutomaticKeepAlives: false,
+                            // 保持重绘边界，避免整网格重绘
+                            addRepaintBoundaries: true,
+                            // 语义索引关闭，略微减少构建开销
+                            addSemanticIndexes: false,
+                          ),
+                        ),
+                      ),
+                      const SliverToBoxAdapter(child: SizedBox(height: 12)),
+                    ],
                   ],
-                ],
+                ),
               ),
             );
           }),
@@ -351,17 +360,13 @@ class _ActionButton extends StatelessWidget {
           context,
         ).showSnackBar(SnackBar(content: Text(showCall ? 'Call' : 'Chat')));
       },
-      child: Container(
+      child: SizedBox(
         width: 40,
         height: 40,
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.9),
-          shape: BoxShape.circle,
-        ),
-        child: Icon(
-          showCall ? Icons.videocam : Icons.call,
-          color: Colors.black87,
-          size: 22,
+        child: Center(
+          child: showCall
+              ? Assets.images.callBtn.image(width: 40, height: 40)
+              : Assets.images.chatBtn.image(width: 40, height: 40),
         ),
       ),
     );
@@ -374,8 +379,8 @@ class _ImagePlaceholder extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       color: const Color(0xFFEFEFEF),
-      child: const Center(
-        child: Icon(Icons.image_outlined, color: Colors.black26, size: 32),
+      child: Center(
+        child: Assets.images.emptyIco.image(width: 32, height: 32),
       ),
     );
   }

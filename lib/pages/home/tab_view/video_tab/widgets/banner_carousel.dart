@@ -29,7 +29,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
   @override
   Widget build(BuildContext context) {
     return AspectRatio(
-      aspectRatio: 16 / 9,
+      aspectRatio: 16 / 5,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(12),
         child: Stack(
@@ -227,4 +227,3 @@ class _CarouselGestureProxyState extends State<_CarouselGestureProxy> {
     );
   }
 }
-
