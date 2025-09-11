@@ -29,7 +29,9 @@ enum BannerResourceType {
   roomGiftBanner(6),
   roomTopRightBanner(7),
   voiceRoomIconSlot(8),
-  voiceRoomRightIconSlot(9);
+  voiceRoomRightIconSlot(9),
+  // 11: 视频页顶部轮播图（对齐前端 type: 11）
+  videoTabBanner(11);
 
   final int code;
   const BannerResourceType(this.code);
@@ -51,8 +53,13 @@ enum BannerResourceType {
         return BannerResourceType.roomTopRightBanner;
       case 8:
         return BannerResourceType.voiceRoomIconSlot;
+      case 9:
+        return BannerResourceType.voiceRoomRightIconSlot;
+      case 11:
+        return BannerResourceType.videoTabBanner;
       default:
-        return BannerResourceType.voiceRoomRightIconSlot; // >=9 归为最后一项
+        // 未知类型：尽量回退为首页 Banner，以避免崩溃
+        return BannerResourceType.homeBanner;
     }
   }
 }
