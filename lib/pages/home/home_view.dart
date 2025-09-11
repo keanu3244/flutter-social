@@ -7,6 +7,7 @@ import '../../widgets/keep_alive_wrapper.dart';
 import 'tab_view/video_tab/video_tab_view.dart';
 import 'tab_view/message_tab/message_tab_view.dart';
 import 'tab_view/me_tab/me_tab_view.dart';
+import '../../services/im_service.dart';
 
 class HomeView extends GetView<HomeLogic> {
   const HomeView({super.key});
@@ -60,13 +61,11 @@ class HomeView extends GetView<HomeLogic> {
                     label: 'video',
                   ),
                   BottomNavigationBarItem(
-                    icon: Assets.images.tabbarMessage.image(
-                      width: 40,
-                      height: 40,
+                    icon: _MessageTabIcon(
+                      icon: Assets.images.tabbarMessage.image(width: 40, height: 40),
                     ),
-                    activeIcon: Assets.images.tabbarMessageActive.image(
-                      width: 40,
-                      height: 40,
+                    activeIcon: _MessageTabIcon(
+                      icon: Assets.images.tabbarMessageActive.image(width: 40, height: 40),
                     ),
                     label: 'message',
                   ),
@@ -85,5 +84,45 @@ class HomeView extends GetView<HomeLogic> {
         ),
       ),
     );
+  }
+}
+
+class _MessageTabIcon extends StatelessWidget {
+  final Widget icon;
+  const _MessageTabIcon({required this.icon});
+
+  @override
+  Widget build(BuildContext context) {
+    return Obx(() {
+      final unread = ImService.to.totalUnread.value;
+      return Stack(
+        clipBehavior: Clip.none,
+        children: [
+          icon,
+          if (unread > 0)
+            Positioned(
+              right: 2,
+              top: 2,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
+                decoration: BoxDecoration(
+                  color: Colors.redAccent,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                alignment: Alignment.center,
+                child: Text(
+                  unread > 99 ? '99+' : '$unread',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      );
+    });
   }
 }

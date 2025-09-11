@@ -1,6 +1,9 @@
+import 'package:extended_image/extended_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:inke_1v1_demo/core/utils/date/date_time_extensions.dart';
+import '../../../../constants/app_colors.dart';
 import 'message_tab_logic.dart';
 import 'package:inke_1v1_demo/gen/assets.gen.dart';
 import '../../../../services/im_service.dart';
@@ -60,24 +63,8 @@ class _MessageTabViewState extends State<MessageTabView> {
         // 前景内容
         Scaffold(
           appBar: AppBar(
-            title: Obx(() {
-              final unread = ImService.to.totalUnread.value;
-              return Row(
-                children: [
-                  const Text('Message'),
-                  const SizedBox(width: 8),
-                  if (unread > 0)
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                      decoration: BoxDecoration(color: Colors.redAccent, borderRadius: BorderRadius.circular(10)),
-                      child: Text(
-                        unread > 99 ? '99+' : '$unread',
-                        style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
-                      ),
-                    ),
-                ],
-              );
-            }),
+            centerTitle: false,
+            title: const Text('Message'),
             elevation: 0,
             backgroundColor: Colors.transparent,
             surfaceTintColor: Colors.transparent,
@@ -96,15 +83,17 @@ class _MessageTabViewState extends State<MessageTabView> {
               );
             }
 
-            return ListView.separated(
+            return ListView.builder(
               padding: EdgeInsets.zero,
               itemCount: list.length,
-              separatorBuilder: (_, __) => const Divider(height: 1, indent: 72),
+              itemExtent: 80,
               itemBuilder: (context, index) {
                 final item = list[index];
                 final peer = item.peerUser;
                 final last = item.lastMsg;
                 final unread = item.unreadCount ?? 0;
+                // 是否显示背景图
+                final showBg = [0, 100].contains(item.contactBusType);
 
                 String subtitle = '';
                 if (last != null) {
@@ -153,44 +142,111 @@ class _MessageTabViewState extends State<MessageTabView> {
                     ? peer!.nick!
                     : (peer?.uid != null ? '用户${peer!.uid}' : '会话');
 
-                return ListTile(
-                  leading: CircleAvatar(
-                    radius: 22,
-                    backgroundImage: (avatar != null && avatar.isNotEmpty)
-                        ? NetworkImage(avatar)
-                        : null,
-                    child: (avatar == null || avatar.isEmpty)
-                        ? const Icon(Icons.person, color: Colors.white)
-                        : null,
-                  ),
-                  title: Row(
-                    children: [
-                      Expanded(child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis)),
-                      if (item.isOfficial == true)
-                        Padding(
-                          padding: const EdgeInsets.only(left: 6),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                            decoration: BoxDecoration(color: Colors.orangeAccent, borderRadius: BorderRadius.circular(8)),
-                            child: const Text('官方', style: TextStyle(color: Colors.white, fontSize: 10)),
-                          ),
-                        ),
-                    ],
-                  ),
-                  subtitle: Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis),
-                  trailing: unread > 0
-                      ? Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                          decoration: BoxDecoration(color: Colors.redAccent, borderRadius: BorderRadius.circular(10)),
-                          child: Text(
-                            unread > 99 ? '99+' : '$unread',
-                            style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
-                          ),
-                        )
-                      : const SizedBox.shrink(),
+                return GestureDetector(
                   onTap: () {
                     // TODO: 跳转聊天页
                   },
+                  child: Container(
+                    height: 80,
+                    // 显示背景图
+                    decoration: BoxDecoration(
+                      color: Colors.transparent,
+                      image: showBg
+                          ? DecorationImage(
+                              image: Assets.images.conversationListItemBg
+                                  .provider(),
+                              fit: BoxFit.cover,
+                            )
+                          : null,
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        spacing: 12,
+                        children: [
+                          // 头像
+                          ExtendedImage.network(
+                            avatar.toString(),
+                            width: 58,
+                            height: 58,
+                            fit: BoxFit.cover,
+                            cache: true,
+                            borderRadius: BorderRadius.circular(20),
+                            shape: BoxShape.circle,
+                          ),
+                          // 标题 + 副标题
+                          Expanded(
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              spacing: 8,
+                              children: [
+                                Text(
+                                  title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.textColorText9,
+                                  ),
+                                ),
+                                Text(
+                                  subtitle,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    color: AppColors.textColorText7,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          // 右侧：时间 + 未读红点
+                          Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            spacing: 10,
+                            children: [
+                              Text(
+                                item.updateTimeMs!.toSmartDateString(),
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: AppColors.textColorText5,
+                                ),
+                              ),
+                              unread > 0
+                                  ? Container(
+                                      constraints: const BoxConstraints(
+                                        minWidth: 20,
+                                        minHeight: 20,
+                                      ),
+                                      alignment: Alignment.center,
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 6,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: Colors.redAccent,
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                      child: Text(
+                                        unread > 99 ? '99+' : '$unread',
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    )
+                                  : const SizedBox.shrink(),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 );
               },
             );
