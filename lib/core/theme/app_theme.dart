@@ -20,7 +20,9 @@ class AppTheme {
         toolbarHeight: 46.w,
       ),
       scaffoldBackgroundColor: Colors.white,
+      bottomNavigationBarTheme: BottomNavigationBarThemeData(
+        backgroundColor: Colors.white,
+      ),
     );
   }
 }
-
