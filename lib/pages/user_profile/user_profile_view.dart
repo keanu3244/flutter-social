@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 
 import '../../constants/app_colors.dart';
 import '../../data/models/user_models.dart';
+import '../../data/models/status_models.dart';
 import '../../gen/assets.gen.dart';
 import '../../i18n/index.dart';
 import 'user_profile_logic.dart';
@@ -40,6 +41,7 @@ class _UserProfileViewState extends State<UserProfileView> {
       backgroundColor: Colors.white,
       body: Obx(() {
         final info = _logic.user.value;
+        final status = _logic.onlineStatus.value;
         final portrait = info?.portrait ?? '';
         final albums = _logic.albums;
         final screen = MediaQuery.of(context).size;
@@ -143,7 +145,10 @@ class _UserProfileViewState extends State<UserProfileView> {
                     ? Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          _ProfileInfo(userInfo: info),
+                          _ProfileInfo(
+                            userInfo: info,
+                            status: status?.clientShow,
+                          ),
                           Container(
                             padding: const EdgeInsets.only(top: 16),
                             child: _Signature(description: info.description),
@@ -241,8 +246,9 @@ class _CircleIconButton extends StatelessWidget {
 }
 
 class _ProfileInfo extends StatelessWidget {
-  const _ProfileInfo({required this.userInfo});
+  const _ProfileInfo({required this.userInfo, this.status});
   final UserInfo userInfo;
+  final StatusClientShow? status;
 
   @override
   Widget build(BuildContext context) {
@@ -369,28 +375,61 @@ class _ProfileInfo extends StatelessWidget {
               height: 10,
               color: AppColors.fillColorFillGrey3,
             ),
-            Container(
-              height: 16,
-              decoration: BoxDecoration(),
-              child: Row(
-                spacing: 3,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const _OnlineDot(),
-                  Text(
-                    TranslationKeys.online.tr,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      color: Color(0xFF24C18E),
+            if (status != null)
+              Container(
+                height: 16,
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: status!.statusBgColor.isEmpty
+                      ? const Color(0xFF24C18E)
+                      : Color(
+                          int.parse(
+                            status!.statusBgColor.replaceFirst('#', '0xff'),
+                          ),
+                        ),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Row(
+                  spacing: 3,
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    _StatusDot(colorHex: status?.statusColor),
+                    Text(
+                      _statusText,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: _statusColor,
+                        fontWeight: FontWeight.w600,
+                        height: 1,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
           ],
         ),
       ],
     );
+  }
+
+  String get _statusText {
+    final txt = status?.showText;
+    if (txt == null || txt.trim().isEmpty) return TranslationKeys.online.tr;
+    return txt.trim();
+  }
+
+  Color get _statusColor {
+    final colorStr = status?.statusColor;
+    if (colorStr == null || colorStr.isEmpty) return const Color(0xFF24C18E);
+    try {
+      final value = int.parse(colorStr.replaceFirst('#', '0xff'));
+      return Color(value);
+    } catch (_) {
+      return const Color(0xFF24C18E);
+    }
   }
 }
 
@@ -424,17 +463,25 @@ class _Signature extends StatelessWidget {
   }
 }
 
-class _OnlineDot extends StatelessWidget {
-  const _OnlineDot();
+class _StatusDot extends StatelessWidget {
+  const _StatusDot({this.colorHex});
+  final String? colorHex;
   @override
   Widget build(BuildContext context) {
+    Color color;
+    if (colorHex == null || colorHex!.isEmpty) {
+      color = const Color(0xFF24C18E);
+    } else {
+      try {
+        color = Color(int.parse(colorHex!.replaceFirst('#', '0xff')));
+      } catch (_) {
+        color = const Color(0xFF24C18E);
+      }
+    }
     return Container(
       width: 8,
       height: 8,
-      decoration: const BoxDecoration(
-        color: Color(0xFF24C18E),
-        shape: BoxShape.circle,
-      ),
+      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
     );
   }
 }

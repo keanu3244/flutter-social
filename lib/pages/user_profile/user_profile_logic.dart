@@ -1,10 +1,13 @@
 import 'package:get/get.dart';
+import 'dart:async';
 
 import '../../core/logger/app_logger.dart';
 import '../../core/http/request/user.dart';
 import '../../core/http/request/album.dart';
+import '../../core/http/request/online_status.dart';
 import '../../constants/to_user_profile_from.dart';
 import '../../data/models/user_models.dart' as um;
+import '../../data/models/online_status_models.dart' as osm;
 
 class UserProfileLogic extends GetxController {
   final RxnInt uid = RxnInt();
@@ -14,6 +17,9 @@ class UserProfileLogic extends GetxController {
   final Rxn<um.UserInfo> user = Rxn<um.UserInfo>();
   final RxList<um.UserAlbum> albums = <um.UserAlbum>[].obs;
   final RxBool albumLoading = false.obs;
+  final Rxn<osm.OnlineStatusData> onlineStatus = Rxn<osm.OnlineStatusData>();
+
+  Timer? _statusTimer;
 
   @override
   void onInit() {
@@ -21,6 +27,8 @@ class UserProfileLogic extends GetxController {
     _parseArgs();
     _fetch();
     _fetchAlbum();
+    _startStatusTimer();
+    _refreshStatus();
   }
 
   void _parseArgs() {
@@ -65,5 +73,34 @@ class UserProfileLogic extends GetxController {
     } finally {
       albumLoading.value = false;
     }
+  }
+
+  Future<void> _refreshStatus() async {
+    final id = uid.value;
+    if (id == null) return;
+    try {
+      final list = await OnlineStatusRequest.refresh(uids: [id]);
+      if (list.isNotEmpty) {
+        // 取匹配 uid 的项（若后端未保证顺序）
+        final item = list.firstWhere(
+          (e) => e.uid == id,
+          orElse: () => list.first,
+        );
+        onlineStatus.value = item;
+      }
+    } catch (e, s) {
+      appLogger.e('Load online status failed: $e', e, s);
+    }
+  }
+
+  void _startStatusTimer() {
+    _statusTimer?.cancel();
+    _statusTimer = Timer.periodic(const Duration(seconds: 30), (_) => _refreshStatus());
+  }
+
+  @override
+  void onClose() {
+    _statusTimer?.cancel();
+    super.onClose();
   }
 }

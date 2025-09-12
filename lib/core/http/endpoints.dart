@@ -44,3 +44,9 @@ class FinanceEndpoints {
   /// 要求参数：uid, sid（拦截器已自动附加）
   static const String swapBalance = '/api/v1/finance/swap/balance';
 }
+
+/// 在线状态相关接口
+class OnlineStatusEndpoints {
+  /// 刷新在线状态
+  static const String refresh = '/api/v1/online_status/refresh';
+}
