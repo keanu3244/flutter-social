@@ -1,6 +1,7 @@
 import 'package:extended_image/extended_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import '../../../../constants/app_colors.dart';
 import 'me_tab_logic.dart';
@@ -198,9 +199,8 @@ class _UserHeaderCard extends StatelessWidget {
   void _copy(String text) async {
     try {
       await Clipboard.setData(ClipboardData(text: text));
-      Get.rawSnackbar(
-        message: TranslationKeys.copySuccess.trParams({'text': text}),
-        duration: const Duration(seconds: 1),
+      SmartDialog.showToast(
+        TranslationKeys.copySuccess.trParams({'text': text}),
       );
     } catch (e, s) {
       appLogger.e('复制失败: $e', e, s);

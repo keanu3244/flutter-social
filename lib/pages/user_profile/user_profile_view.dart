@@ -1,6 +1,7 @@
 import 'package:extended_image/extended_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 
 import '../../constants/app_colors.dart';
@@ -366,7 +367,15 @@ class _ProfileInfo extends StatelessWidget {
             // copy icon
             GestureDetector(
               onTap: () {
-                Clipboard.setData(ClipboardData(text: userInfo.uid.toString()));
+                Clipboard.setData(
+                  ClipboardData(text: userInfo.uid.toString()),
+                ).then((value) {
+                  SmartDialog.showToast(
+                    TranslationKeys.copySuccess.trParams({
+                      'text': userInfo.uid.toString(),
+                    }),
+                  );
+                });
               },
               child: Assets.images.copyIco.image(
                 width: 16,
