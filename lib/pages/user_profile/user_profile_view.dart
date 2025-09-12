@@ -55,6 +55,20 @@ class _UserProfileViewState extends State<UserProfileView> {
               // 使 AppBar 与其 bottom 固定在顶部
               pinned: true,
               expandedHeight: topHeight,
+              foregroundColor: Colors.white,
+              systemOverlayStyle: SystemUiOverlayStyle.light,
+              iconTheme: IconThemeData(color: Colors.white, size: 24),
+              actions: [
+                IconButton(
+                  onPressed: () {},
+                  icon: Assets.images.moreIco.image(
+                    width: 24,
+                    height: 24,
+                    fit: BoxFit.contain,
+                    matchTextDirection: true,
+                  ),
+                ),
+              ],
               flexibleSpace: FlexibleSpaceBar(
                 background: albums.isNotEmpty
                     ? Stack(
@@ -173,16 +187,19 @@ class _UserProfileViewState extends State<UserProfileView> {
         child: Row(
           spacing: 16,
           children: [
-            _CircleIconButton(
-              icon: Icons.arrow_back_ios_new_rounded,
-              onPressed: Get.back,
+            GestureDetector(
+              child: Assets.images.chatBtn2.image(
+                width: 50,
+                height: 50,
+                fit: BoxFit.contain,
+                matchTextDirection: true,
+              ),
             ),
             Expanded(
               child: Container(
                 width: double.infinity,
-                height: 60,
+                height: 50,
                 alignment: Alignment.center,
-
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
                     colors: [
@@ -195,10 +212,15 @@ class _UserProfileViewState extends State<UserProfileView> {
                   borderRadius: BorderRadius.circular(48),
                 ),
                 child: Row(
-                  spacing: 8,
+                  spacing: 4,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(Icons.video_call, color: Colors.white),
+                    Assets.images.callIco.image(
+                      width: 24,
+                      height: 24,
+                      fit: BoxFit.contain,
+                      matchTextDirection: true,
+                    ),
                     Text(
                       TranslationKeys.video.tr,
                       style: const TextStyle(

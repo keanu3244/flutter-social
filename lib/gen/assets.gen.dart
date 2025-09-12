@@ -21,8 +21,14 @@ class $AssetsImagesGen {
   /// File path: assets/images/call_btn.svga
   String get callBtnSvga => 'assets/images/call_btn.svga';
 
+  /// File path: assets/images/call_ico.png
+  AssetGenImage get callIco => const AssetGenImage('assets/images/call_ico.png');
+
   /// File path: assets/images/chat_btn.png
   AssetGenImage get chatBtn => const AssetGenImage('assets/images/chat_btn.png');
+
+  /// File path: assets/images/chat_btn2.png
+  AssetGenImage get chatBtn2 => const AssetGenImage('assets/images/chat_btn2.png');
 
   /// File path: assets/images/coin_card_bg.png
   AssetGenImage get coinCardBg => const AssetGenImage('assets/images/coin_card_bg.png');
@@ -50,6 +56,9 @@ class $AssetsImagesGen {
 
   /// File path: assets/images/male_ico.png
   AssetGenImage get maleIco => const AssetGenImage('assets/images/male_ico.png');
+
+  /// File path: assets/images/more_ico.png
+  AssetGenImage get moreIco => const AssetGenImage('assets/images/more_ico.png');
 
   /// File path: assets/images/right_arrow_ico.png
   AssetGenImage get rightArrowIco => const AssetGenImage('assets/images/right_arrow_ico.png');
@@ -80,7 +89,9 @@ class $AssetsImagesGen {
     aGitkeep,
     callBtnPng,
     callBtnSvga,
+    callIco,
     chatBtn,
+    chatBtn2,
     coinCardBg,
     conversationListItemBg,
     copyIco,
@@ -90,6 +101,7 @@ class $AssetsImagesGen {
     helpIco,
     leftArrowIco,
     maleIco,
+    moreIco,
     rightArrowIco,
     settingIco,
     tabbarMe,

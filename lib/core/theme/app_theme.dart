@@ -18,6 +18,8 @@ class AppTheme {
         foregroundColor: Colors.black,
         surfaceTintColor: Colors.white,
         toolbarHeight: 46.w,
+        iconTheme: IconThemeData(size: 24),
+        actionsIconTheme: IconThemeData(size: 24),
       ),
       scaffoldBackgroundColor: Colors.white,
       bottomNavigationBarTheme: BottomNavigationBarThemeData(
