@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 
 import '../../constants/app_colors.dart';
 import '../../data/models/user_models.dart';
+import '../../gen/assets.gen.dart';
 import '../../i18n/index.dart';
 import 'user_profile_logic.dart';
 
@@ -137,19 +138,18 @@ class _UserProfileViewState extends State<UserProfileView> {
                   top: 0,
                   bottom: 16,
                 ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    _ProfileInfo(
-                      userName: info?.nick ?? '',
-                      uid: info?.uid.toString() ?? '',
-                    ),
-                    Container(
-                      padding: const EdgeInsets.only(top: 16),
-                      child: _Signature(description: info?.description ?? ''),
-                    ),
-                  ],
-                ),
+                child: info != null
+                    ? Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _ProfileInfo(userInfo: info),
+                          Container(
+                            padding: const EdgeInsets.only(top: 16),
+                            child: _Signature(description: info.description),
+                          ),
+                        ],
+                      )
+                    : const SizedBox.shrink(),
               ),
             ),
           ],
@@ -240,9 +240,8 @@ class _CircleIconButton extends StatelessWidget {
 }
 
 class _ProfileInfo extends StatelessWidget {
-  const _ProfileInfo({required this.userName, required this.uid});
-  final String userName;
-  final String uid;
+  const _ProfileInfo({required this.userInfo});
+  final UserInfo userInfo;
 
   @override
   Widget build(BuildContext context) {
@@ -250,21 +249,72 @@ class _ProfileInfo extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 8,
       children: [
-        Text(
-          userName,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w600,
-            color: Color(0xFF222222),
+        Text.rich(
+          TextSpan(
+            children: [
+              TextSpan(
+                text: userInfo.nick,
+                style: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textColorText10,
+                ),
+              ),
+              WidgetSpan(
+                alignment: PlaceholderAlignment.middle,
+                child: IntrinsicWidth(
+                  child: Container(
+                    height: 16,
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    decoration: BoxDecoration(
+                      color: AppColors.secondaryColorSecondaryRed,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    alignment: Alignment.center,
+                    child: Row(
+                      spacing: 2,
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Image.asset(
+                          userInfo.gender == Gender.female
+                              ? Assets.images.femaleIco.path
+                              : Assets.images.maleIco.path,
+                          width: 12,
+                          height: 12,
+                          fit: BoxFit.contain,
+                          matchTextDirection: true,
+                        ),
+                        Text(
+                          userInfo.age.toString(),
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: AppColors.textColorText0,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ).marginOnly(left: 5),
+              ),
+              WidgetSpan(
+                child: ExtendedImage.network(
+                  userInfo.countryFlag,
+                  width: 16,
+                  fit: BoxFit.contain,
+                  cache: true,
+                ).marginOnly(left: 5),
+              ),
+            ],
           ),
         ),
         Row(
           spacing: 8,
           children: [
             Text(
-              TranslationKeys.idLabel.trParams({'uid': uid}),
+              TranslationKeys.idLabel.trParams({
+                'uid': userInfo.uid.toString(),
+              }),
               style: const TextStyle(fontSize: 13, color: Color(0xFF666666)),
             ),
             const Text('·', style: TextStyle(color: Color(0xFFDDDDDD))),
