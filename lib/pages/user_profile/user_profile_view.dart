@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../constants/app_colors.dart';
+import '../../data/models/user_models.dart';
 import '../../i18n/index.dart';
 import 'user_profile_logic.dart';
 
@@ -46,6 +47,8 @@ class _UserProfileViewState extends State<UserProfileView> {
             SliverAppBar(
               // 下拉内容拉伸
               stretch: true,
+              // 使 AppBar 与其 bottom 固定在顶部
+              pinned: true,
               expandedHeight: topHeight,
               flexibleSpace: FlexibleSpaceBar(
                 background: albums.isNotEmpty
@@ -80,10 +83,11 @@ class _UserProfileViewState extends State<UserProfileView> {
                             Positioned(
                               left: 0,
                               right: 0,
-                              bottom: 10,
+                              bottom: 30,
                               child: _DotsIndicator(
-                                length: albums.length,
-                                index: _pageIndex,
+                                data: albums,
+                                i: _pageIndex,
+                                pageController: _pageController,
                               ),
                             ),
                         ],
@@ -106,30 +110,45 @@ class _UserProfileViewState extends State<UserProfileView> {
                         },
                       ),
               ),
+              // 将“卡片”放在 AppBar 的 bottom 中，并稍微上移以产生重叠
+              bottom: PreferredSize(
+                preferredSize: const Size.fromHeight(140),
+                child: Column(
+                  children: [
+                    Container(
+                      height: 16,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.only(
+                          topLeft: Radius.circular(16),
+                          topRight: Radius.circular(16),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
             SliverToBoxAdapter(
-              child: Transform.translate(
-                // 让下方内容向上覆盖一点 SliverAppBar
-                offset: const Offset(0, -24),
-                child: Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Colors.red,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Column(
-                    children: [
-                      _ProfileInfo(
-                        userName: info?.nick ?? '',
-                        uid: info?.uid.toString() ?? '',
-                      ),
-                      Container(
-                        padding: const EdgeInsets.all(16),
-                        child:
-                            _Signature(description: info?.description ?? ''),
-                      ),
-                    ],
-                  ),
+              child: Container(
+                padding: const EdgeInsets.only(
+                  left: 16,
+                  right: 16,
+                  top: 0,
+                  bottom: 16,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _ProfileInfo(
+                      userName: info?.nick ?? '',
+                      uid: info?.uid.toString() ?? '',
+                    ),
+                    Container(
+                      padding: const EdgeInsets.only(top: 16),
+                      child: _Signature(description: info?.description ?? ''),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -315,30 +334,60 @@ class _ImagePlaceholder extends StatelessWidget {
 }
 
 class _DotsIndicator extends StatelessWidget {
-  const _DotsIndicator({required this.length, required this.index});
-  final int length;
-  final int index;
+  const _DotsIndicator({
+    required this.data,
+    required this.i,
+    required this.pageController,
+  });
+  final List<UserAlbum> data;
+  final int i;
+  final PageController pageController;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: List.generate(length, (i) {
-        final active = i == index;
-        const double dotHeight = 6;
-        final double width = active ? dotHeight * 2 : dotHeight;
-        final double radius = dotHeight / 2;
-        return AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          margin: const EdgeInsets.symmetric(horizontal: 3),
-          width: width,
-          height: dotHeight,
-          decoration: BoxDecoration(
-            color: active ? Colors.white : Colors.white38,
-            borderRadius: BorderRadius.circular(radius),
-          ),
-        );
-      }),
+    return SizedBox(
+      width: double.infinity,
+      height: 36,
+      child: Align(
+        alignment: Alignment.centerRight,
+        child: ListView.builder(
+          itemCount: data.length,
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          shrinkWrap: true,
+          itemBuilder: (context, index) {
+            final active = i == index;
+            final double size = 36;
+            final double radius = 8;
+            final item = data[index];
+            final pic = item.pic;
+            return GestureDetector(
+              onTap: () {
+                pageController.jumpToPage(index);
+              },
+              child: Opacity(
+                opacity: active ? 1 : 0.4,
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  margin: const EdgeInsets.symmetric(horizontal: 3),
+                  width: size,
+                  height: size,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(radius),
+                    border: active
+                        ? Border.all(color: Colors.white, width: 2)
+                        : null,
+                    image: DecorationImage(
+                      image: ExtendedNetworkImageProvider(pic, cache: true),
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
     );
   }
 }
