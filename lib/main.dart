@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 // easy_refresh: 全局无需包装配置，按页面使用即可
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:easy_refresh/easy_refresh.dart';
 
 import 'bindings/initial_binding.dart';
 import 'core/storage/storage_service.dart';
@@ -19,6 +20,27 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await DeviceInfoUtils.init();
   await GetStorage.init();
+  // EasyRefresh 全局 Header/Footer 文案（使用项目 i18n）
+  EasyRefresh.defaultHeaderBuilder = () => ClassicHeader(
+        dragText: TranslationKeys.erHeaderDrag.tr,
+        armedText: TranslationKeys.erHeaderArmed.tr,
+        readyText: TranslationKeys.erHeaderReady.tr,
+        processingText: TranslationKeys.erHeaderProcessing.tr,
+        processedText: TranslationKeys.erHeaderProcessed.tr,
+        failedText: TranslationKeys.erHeaderFailed.tr,
+        noMoreText: TranslationKeys.erHeaderNoMore.tr,
+        messageText: TranslationKeys.erHeaderMessage.tr,
+      );
+  EasyRefresh.defaultFooterBuilder = () => ClassicFooter(
+        dragText: TranslationKeys.erFooterDrag.tr,
+        armedText: TranslationKeys.erFooterArmed.tr,
+        readyText: TranslationKeys.erFooterReady.tr,
+        processingText: TranslationKeys.erFooterProcessing.tr,
+        processedText: TranslationKeys.erFooterProcessed.tr,
+        failedText: TranslationKeys.erFooterFailed.tr,
+        noMoreText: TranslationKeys.erFooterNoMore.tr,
+        messageText: TranslationKeys.erFooterMessage.tr,
+      );
   runApp(const MyApp());
 }
 
@@ -51,6 +73,12 @@ class MyApp extends StatelessWidget {
         localizationsDelegates: const [
           GlobalWidgetsLocalizations.delegate,
           GlobalMaterialLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: const [
+          Locale('en'),
+          Locale('zh'),
+          Locale('ar'),
         ],
       ),
     );

@@ -90,8 +90,6 @@ class _VideoTabViewState extends State<VideoTabView> {
               controller: _scrollController,
               thumbVisibility: true,
               child: EasyRefresh(
-                header: const ClassicHeader(),
-                footer: const ClassicFooter(),
                 onRefresh: _disableRefreshAndLoad ? null : logic.refresh,
                 onLoad: _disableRefreshAndLoad ? null : logic.loadMore,
                 child: CustomScrollView(
@@ -199,9 +197,13 @@ class _AnchorCard extends StatelessWidget {
         // Placeholder for navigation to user home
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-              content: Text(
-            TranslationKeys.openProfile.trParams({'name': item.nick, 'uid': '${item.uid}'}),
-          )),
+            content: Text(
+              TranslationKeys.openProfile.trParams({
+                'name': item.nick,
+                'uid': '${item.uid}',
+              }),
+            ),
+          ),
         );
       },
       child: ClipRRect(
@@ -370,9 +372,13 @@ class _ActionButton extends StatelessWidget {
     final bool showCall = status == ClientShowStatus.online;
     return InkWell(
       onTap: () {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(showCall ? TranslationKeys.call.tr : TranslationKeys.chat.tr)));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              showCall ? TranslationKeys.call.tr : TranslationKeys.chat.tr,
+            ),
+          ),
+        );
       },
       child: SizedBox(
         width: 40,
@@ -410,9 +416,16 @@ class _EmptyPlaceholder extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.person_search_outlined, size: 48, color: Colors.black26),
+          const Icon(
+            Icons.person_search_outlined,
+            size: 48,
+            color: Colors.black26,
+          ),
           const SizedBox(height: 8),
-          Text(TranslationKeys.noData.tr, style: const TextStyle(color: Colors.black45)),
+          Text(
+            TranslationKeys.noData.tr,
+            style: const TextStyle(color: Colors.black45),
+          ),
         ],
       ),
     );

@@ -82,4 +82,23 @@ const Map<String, String> ar = {
   TranslationKeys.languageChinese: 'الصينية المبسطة',
   TranslationKeys.languageArabic: 'العربية',
   TranslationKeys.languageChanged: 'تم تحديث اللغة',
+
+  // EasyRefresh نصوص
+  TranslationKeys.erHeaderDrag: 'اسحب للأسفل للتحديث',
+  TranslationKeys.erHeaderArmed: 'حرر للتحديث',
+  TranslationKeys.erHeaderReady: 'سيتم التحديث قريبًا...',
+  TranslationKeys.erHeaderProcessing: 'جارٍ التحديث...',
+  TranslationKeys.erHeaderProcessed: 'اكتمل التحديث',
+  TranslationKeys.erHeaderFailed: 'فشل التحديث',
+  TranslationKeys.erHeaderNoMore: 'لا مزيد من البيانات',
+  TranslationKeys.erHeaderMessage: 'آخر تحديث: %T',
+
+  TranslationKeys.erFooterDrag: 'اسحب للأعلى لتحميل المزيد',
+  TranslationKeys.erFooterArmed: 'حرر للتحميل',
+  TranslationKeys.erFooterReady: 'سيتم التحميل قريبًا...',
+  TranslationKeys.erFooterProcessing: 'جارٍ التحميل...',
+  TranslationKeys.erFooterProcessed: 'اكتمل التحميل',
+  TranslationKeys.erFooterFailed: 'فشل التحميل',
+  TranslationKeys.erFooterNoMore: 'لا مزيد من البيانات',
+  TranslationKeys.erFooterMessage: 'آخر تحديث: %T',
 };

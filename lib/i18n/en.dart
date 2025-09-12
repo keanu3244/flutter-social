@@ -82,4 +82,23 @@ const Map<String, String> en = {
   TranslationKeys.languageChinese: 'Simplified Chinese',
   TranslationKeys.languageArabic: 'Arabic',
   TranslationKeys.languageChanged: 'Language updated',
+
+  // EasyRefresh texts
+  TranslationKeys.erHeaderDrag: 'Pull down to refresh',
+  TranslationKeys.erHeaderArmed: 'Release to refresh',
+  TranslationKeys.erHeaderReady: 'Refreshing soon...',
+  TranslationKeys.erHeaderProcessing: 'Refreshing...',
+  TranslationKeys.erHeaderProcessed: 'Refresh completed',
+  TranslationKeys.erHeaderFailed: 'Refresh failed',
+  TranslationKeys.erHeaderNoMore: 'No more data',
+  TranslationKeys.erHeaderMessage: 'Last update: %T',
+
+  TranslationKeys.erFooterDrag: 'Pull up to load more',
+  TranslationKeys.erFooterArmed: 'Release to load more',
+  TranslationKeys.erFooterReady: 'Loading soon...',
+  TranslationKeys.erFooterProcessing: 'Loading...',
+  TranslationKeys.erFooterProcessed: 'Load completed',
+  TranslationKeys.erFooterFailed: 'Load failed',
+  TranslationKeys.erFooterNoMore: 'No more data',
+  TranslationKeys.erFooterMessage: 'Last update: %T',
 };

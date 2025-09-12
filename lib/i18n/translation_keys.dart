@@ -80,4 +80,23 @@ class TranslationKeys {
   static const String languageChinese = 'LANGUAGE_CHINESE';
   static const String languageArabic = 'LANGUAGE_ARABIC';
   static const String languageChanged = 'LANGUAGE_CHANGED';
+
+  // EasyRefresh 文案（Header/Footer）
+  static const String erHeaderDrag = 'EASY_REFRESH_HEADER_DRAG';
+  static const String erHeaderArmed = 'EASY_REFRESH_HEADER_ARMED';
+  static const String erHeaderReady = 'EASY_REFRESH_HEADER_READY';
+  static const String erHeaderProcessing = 'EASY_REFRESH_HEADER_PROCESSING';
+  static const String erHeaderProcessed = 'EASY_REFRESH_HEADER_PROCESSED';
+  static const String erHeaderFailed = 'EASY_REFRESH_HEADER_FAILED';
+  static const String erHeaderNoMore = 'EASY_REFRESH_HEADER_NO_MORE';
+  static const String erHeaderMessage = 'EASY_REFRESH_HEADER_MESSAGE';
+
+  static const String erFooterDrag = 'EASY_REFRESH_FOOTER_DRAG';
+  static const String erFooterArmed = 'EASY_REFRESH_FOOTER_ARMED';
+  static const String erFooterReady = 'EASY_REFRESH_FOOTER_READY';
+  static const String erFooterProcessing = 'EASY_REFRESH_FOOTER_PROCESSING';
+  static const String erFooterProcessed = 'EASY_REFRESH_FOOTER_PROCESSED';
+  static const String erFooterFailed = 'EASY_REFRESH_FOOTER_FAILED';
+  static const String erFooterNoMore = 'EASY_REFRESH_FOOTER_NO_MORE';
+  static const String erFooterMessage = 'EASY_REFRESH_FOOTER_MESSAGE';
 }

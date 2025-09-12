@@ -82,4 +82,23 @@ const Map<String, String> zh = {
   TranslationKeys.languageChinese: '简体中文',
   TranslationKeys.languageArabic: '阿拉伯语',
   TranslationKeys.languageChanged: '语言已更新',
+
+  // EasyRefresh 文案
+  TranslationKeys.erHeaderDrag: '下拉可以刷新',
+  TranslationKeys.erHeaderArmed: '释放立即刷新',
+  TranslationKeys.erHeaderReady: '即将刷新...',
+  TranslationKeys.erHeaderProcessing: '正在刷新...',
+  TranslationKeys.erHeaderProcessed: '刷新完成',
+  TranslationKeys.erHeaderFailed: '刷新失败',
+  TranslationKeys.erHeaderNoMore: '没有更多数据',
+  TranslationKeys.erHeaderMessage: '上次更新：%T',
+
+  TranslationKeys.erFooterDrag: '上拉可以加载更多',
+  TranslationKeys.erFooterArmed: '释放立即加载',
+  TranslationKeys.erFooterReady: '即将加载...',
+  TranslationKeys.erFooterProcessing: '正在加载...',
+  TranslationKeys.erFooterProcessed: '加载完成',
+  TranslationKeys.erFooterFailed: '加载失败',
+  TranslationKeys.erFooterNoMore: '没有更多数据',
+  TranslationKeys.erFooterMessage: '上次更新：%T',
 };
