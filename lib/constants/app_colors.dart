@@ -52,6 +52,7 @@ class AppColors {
   static const Color secondaryColorSecondaryBule = Color(0xFF5ECCFF); // ----secondary-color-secondary-bule
   static const Color secondaryColorSecondaryRed = Color(0xFFFF5981); // ----secondary-Color-secondary-red
   static const Color secondaryColorSecondaryPink = Color(0xFFF293F8); // ----secondary-color-secondary-pink
+  static const Color v05BuleV05Bule6 = Color(0xFF00B9F3); // ----secondary-color-secondary-blue
 
   // 透明 / 不透明度（黑/白）
   static const Color opacityColorBlack30 = Color(0x4D000000); // ----opacity-color-black-30 rgba(0,0,0,0.3)

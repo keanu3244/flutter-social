@@ -1,5 +1,6 @@
 import 'package:extended_image/extended_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
 import '../../constants/app_colors.dart';
@@ -267,7 +268,9 @@ class _ProfileInfo extends StatelessWidget {
                     height: 16,
                     padding: const EdgeInsets.symmetric(horizontal: 4),
                     decoration: BoxDecoration(
-                      color: AppColors.secondaryColorSecondaryRed,
+                      color: userInfo.gender == Gender.female
+                          ? AppColors.secondaryColorSecondaryRed
+                          : AppColors.v05BuleV05Bule6,
                       borderRadius: BorderRadius.circular(8),
                     ),
                     alignment: Alignment.center,
@@ -275,6 +278,7 @@ class _ProfileInfo extends StatelessWidget {
                       spacing: 2,
                       mainAxisSize: MainAxisSize.min,
                       mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         Image.asset(
                           userInfo.gender == Gender.female
@@ -297,31 +301,91 @@ class _ProfileInfo extends StatelessWidget {
                   ),
                 ).marginOnly(left: 5),
               ),
-              WidgetSpan(
-                child: ExtendedImage.network(
-                  userInfo.countryFlag,
-                  width: 16,
-                  fit: BoxFit.contain,
-                  cache: true,
-                ).marginOnly(left: 5),
-              ),
+              if (userInfo.countryFlag.isNotEmpty)
+                WidgetSpan(
+                  child: ExtendedImage.network(
+                    userInfo.countryFlag,
+                    width: 16,
+                    fit: BoxFit.contain,
+                    cache: true,
+                  ).marginOnly(left: 5),
+                ),
             ],
           ),
         ),
         Row(
           spacing: 8,
           children: [
-            Text(
-              TranslationKeys.idLabel.trParams({
-                'uid': userInfo.uid.toString(),
-              }),
-              style: const TextStyle(fontSize: 13, color: Color(0xFF666666)),
+            Container(
+              height: 18,
+              decoration: BoxDecoration(
+                color: AppColors.fillColorFillGrey1,
+                borderRadius: BorderRadius.circular(9),
+              ),
+              child: Row(
+                spacing: 3,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 18,
+                    height: 18,
+                    decoration: BoxDecoration(
+                      color: AppColors.primaryColorPrimaryLightDefault,
+                      shape: BoxShape.circle,
+                    ),
+                    alignment: Alignment.center,
+                    child: Text(
+                      "ID",
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: AppColors.primaryColorPrimary,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    userInfo.uid.toString(),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textColorText8,
+                    ),
+                  ).marginOnly(right: 6),
+                ],
+              ),
             ),
-            const Text('·', style: TextStyle(color: Color(0xFFDDDDDD))),
-            const _OnlineDot(),
-            Text(
-              TranslationKeys.online.tr,
-              style: const TextStyle(fontSize: 13, color: Color(0xFF24C18E)),
+            // copy icon
+            GestureDetector(
+              onTap: () {
+                Clipboard.setData(ClipboardData(text: userInfo.uid.toString()));
+              },
+              child: Assets.images.copyIco.image(
+                width: 16,
+                height: 16,
+                fit: BoxFit.contain,
+                matchTextDirection: true,
+              ),
+            ),
+            Container(
+              width: 2,
+              height: 10,
+              color: AppColors.fillColorFillGrey3,
+            ),
+            Container(
+              height: 16,
+              decoration: BoxDecoration(),
+              child: Row(
+                spacing: 3,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const _OnlineDot(),
+                  Text(
+                    TranslationKeys.online.tr,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: Color(0xFF24C18E),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ],
         ),
