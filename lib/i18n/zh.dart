@@ -63,6 +63,9 @@ const Map<String, String> zh = {
   TranslationKeys.openProfile: '打开资料：@name (@uid)',
   TranslationKeys.call: '通话',
   TranslationKeys.chat: '聊天',
+  TranslationKeys.video: '视频',
+  TranslationKeys.personalSignature: '个性签名',
+  TranslationKeys.online: '在线',
 
   // 详情页
   TranslationKeys.detailTitle: '详情',

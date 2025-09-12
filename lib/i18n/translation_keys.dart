@@ -61,6 +61,9 @@ class TranslationKeys {
   static const String openProfile = 'OPEN_PROFILE'; // 占位：@name, @uid
   static const String call = 'CALL';
   static const String chat = 'CHAT';
+  static const String video = 'VIDEO';
+  static const String personalSignature = 'PERSONAL_SIGNATURE';
+  static const String online = 'ONLINE';
 
   // 详情页
   static const String detailTitle = 'DETAIL_TITLE';

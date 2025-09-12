@@ -63,6 +63,9 @@ const Map<String, String> en = {
   TranslationKeys.openProfile: 'Open profile: @name (@uid)',
   TranslationKeys.call: 'Call',
   TranslationKeys.chat: 'Chat',
+  TranslationKeys.video: 'Video',
+  TranslationKeys.personalSignature: 'Personal signature',
+  TranslationKeys.online: 'Online',
 
   // Detail page
   TranslationKeys.detailTitle: 'Detail',

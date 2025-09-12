@@ -2,6 +2,8 @@ import 'package:get/get.dart';
 
 import '../pages/detail/detail_binding.dart';
 import '../pages/detail/detail_view.dart';
+import '../pages/user_profile/user_profile_binding.dart';
+import '../pages/user_profile/user_profile_view.dart';
 import '../pages/home/home_binding.dart';
 import '../pages/home/home_view.dart';
 import '../pages/h5_b/h5_b_binding.dart';
@@ -38,6 +40,12 @@ class AppPages {
       name: AppRoutes.detail,
       page: () => const DetailView(),
       binding: DetailBinding(),
+      transition: Transition.cupertino,
+    ),
+    GetPage(
+      name: AppRoutes.userProfile,
+      page: () => const UserProfileView(),
+      binding: UserProfileBinding(),
       transition: Transition.cupertino,
     ),
     GetPage(

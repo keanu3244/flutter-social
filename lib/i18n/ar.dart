@@ -63,6 +63,9 @@ const Map<String, String> ar = {
   TranslationKeys.openProfile: 'فتح الملف: @name (@uid)',
   TranslationKeys.call: 'اتصال',
   TranslationKeys.chat: 'دردشة',
+  TranslationKeys.video: 'فيديو',
+  TranslationKeys.personalSignature: 'التوقيع الشخصي',
+  TranslationKeys.online: 'متصل',
 
   // Detail page
   TranslationKeys.detailTitle: 'التفاصيل',

@@ -19,13 +19,16 @@ class ImEndpoints {
   static const String contactPeerQuery = '/api/v1/im/contact/peer/query';
   static const String peer1v1MessageSend = '/api/v1/im/message/peer/1v1/send';
   static const String peerReadReceipt = '/api/v1/im/message/peer/read_receipt';
-  // 注意：该路径来自 TS 定义
   static const String videoMessageSend = '/api/v1/im/message/peer/im/message/send';
   static const String quickMessageQuery = '/api/v1/quick_message/query';
 }
 
 class AppEndpoints {
   static const String activityConfig = '/api/app/active/activity_conf/get';
+}
+
+class AlbumEndpoints {
+  static const String getAlbum = '/api/album/get';
 }
 
 class AnchorEndpoints {
