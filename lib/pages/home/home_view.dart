@@ -54,27 +54,42 @@ class HomeView extends GetView<HomeLogic> {
                     icon: Assets.images.tabbarVideo.image(
                       width: 40,
                       height: 40,
+                      matchTextDirection: true,
                     ),
                     activeIcon: Assets.images.tabbarVideoActive.image(
                       width: 40,
                       height: 40,
+                      matchTextDirection: true,
                     ),
                     label: TranslationKeys.tabVideo.tr,
                   ),
                   BottomNavigationBarItem(
                     icon: _MessageTabIcon(
-                      icon: Assets.images.tabbarMessage.image(width: 40, height: 40),
+                      icon: Assets.images.tabbarMessage.image(
+                        width: 40,
+                        height: 40,
+                        matchTextDirection: true,
+                      ),
                     ),
                     activeIcon: _MessageTabIcon(
-                      icon: Assets.images.tabbarMessageActive.image(width: 40, height: 40),
+                      icon: Assets.images.tabbarMessageActive.image(
+                        width: 40,
+                        height: 40,
+                        matchTextDirection: true,
+                      ),
                     ),
                     label: TranslationKeys.tabMessage.tr,
                   ),
                   BottomNavigationBarItem(
-                    icon: Assets.images.tabbarMe.image(width: 40, height: 40),
+                    icon: Assets.images.tabbarMe.image(
+                      width: 40,
+                      height: 40,
+                      matchTextDirection: true,
+                    ),
                     activeIcon: Assets.images.tabbarMeActive.image(
                       width: 40,
                       height: 40,
+                      matchTextDirection: true,
                     ),
                     label: TranslationKeys.tabMe.tr,
                   ),
@@ -94,6 +109,7 @@ class _MessageTabIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool isRtl = Directionality.of(context) == TextDirection.rtl;
     return Obx(() {
       final unread = ImService.to.totalUnread.value;
       return Stack(
@@ -102,8 +118,9 @@ class _MessageTabIcon extends StatelessWidget {
           icon,
           if (unread > 0)
             Positioned(
-              right: 2,
-              top: 2,
+              left: isRtl ? 0 : null,
+              right: isRtl ? null : 0,
+              top: 0,
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                 constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
