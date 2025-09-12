@@ -267,6 +267,7 @@ class _ProfileInfo extends StatelessWidget {
                   color: AppColors.textColorText10,
                 ),
               ),
+              WidgetSpan(child: SizedBox(width: 5)),
               WidgetSpan(
                 alignment: PlaceholderAlignment.middle,
                 child: IntrinsicWidth(
@@ -300,13 +301,15 @@ class _ProfileInfo extends StatelessWidget {
                           style: const TextStyle(
                             fontSize: 12,
                             color: AppColors.textColorText0,
+                            height: 1,
                           ),
                         ),
                       ],
                     ),
                   ),
-                ).marginOnly(left: 5),
+                ),
               ),
+              WidgetSpan(child: SizedBox(width: 5)),
               if (userInfo.countryFlag.isNotEmpty)
                 WidgetSpan(
                   child: ExtendedImage.network(
@@ -314,7 +317,7 @@ class _ProfileInfo extends StatelessWidget {
                     width: 16,
                     fit: BoxFit.contain,
                     cache: true,
-                  ).marginOnly(left: 5),
+                  ),
                 ),
             ],
           ),
@@ -353,8 +356,10 @@ class _ProfileInfo extends StatelessWidget {
                     style: const TextStyle(
                       fontSize: 12,
                       color: AppColors.textColorText8,
+                      height: 1,
                     ),
-                  ).marginOnly(right: 6),
+                  ),
+                  SizedBox(width: 6),
                 ],
               ),
             ),
