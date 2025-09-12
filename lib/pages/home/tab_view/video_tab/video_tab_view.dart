@@ -6,6 +6,7 @@ import 'package:easy_refresh/easy_refresh.dart';
 import 'package:inke_1v1_demo/constants/app_colors.dart';
 import 'package:inke_1v1_demo/gen/assets.gen.dart';
 import 'package:svgaplayer_flutter_rhr/svgaplayer_flutter.dart';
+import '../../../../widgets/rtl_mirror.dart';
 
 import '../../../../data/models/anchor_models.dart';
 import 'video_tab_logic.dart';
@@ -305,6 +306,7 @@ class _AnchorCard extends StatelessWidget {
                           ),
                           const SizedBox(height: 6),
                           Row(
+                            spacing: 6,
                             children: [
                               // Country flag placeholder (as small square image if provided)
                               if (item.countryFlag.isNotEmpty)
@@ -314,7 +316,7 @@ class _AnchorCard extends StatelessWidget {
                                     item.countryFlag,
                                     width: 16,
                                     height: 16,
-                                    fit: BoxFit.cover,
+                                    fit: BoxFit.contain,
                                     cache: true,
                                     loadStateChanged: (state) {
                                       if (state.extendedImageLoadState ==
@@ -324,14 +326,7 @@ class _AnchorCard extends StatelessWidget {
                                       return null;
                                     },
                                   ),
-                                )
-                              else
-                                const Icon(
-                                  Icons.flag_outlined,
-                                  size: 14,
-                                  color: Colors.white70,
                                 ),
-                              const SizedBox(width: 6),
                               Expanded(
                                 child: Text(
                                   item.countryName,
@@ -388,9 +383,18 @@ class _ActionButton extends StatelessWidget {
               ? SizedBox(
                   width: 40,
                   height: 40,
-                  child: SVGASimpleImage(assetsName: Assets.images.callBtnSvga),
+                  // SVGA 不支持 matchTextDirection，这里用 RtlMirror 在 RTL 下自动镜像
+                  child: RtlMirror(
+                    child: SVGASimpleImage(
+                      assetsName: Assets.images.callBtnSvga,
+                    ),
+                  ),
                 )
-              : Assets.images.chatBtn.image(width: 40, height: 40),
+              : Assets.images.chatBtn.image(
+                  width: 40,
+                  height: 40,
+                  matchTextDirection: true,
+                ),
         ),
       ),
     );

@@ -151,6 +151,7 @@ class _UserHeaderCard extends StatelessWidget {
                             width: 18,
                             height: 18,
                             fit: BoxFit.contain,
+                            matchTextDirection: true,
                           ),
                         ],
                       ),
@@ -171,6 +172,7 @@ class _UserHeaderCard extends StatelessWidget {
                               width: 16,
                               height: 16,
                               fit: BoxFit.contain,
+                              matchTextDirection: true,
                             ),
                           ),
                         ],
@@ -178,10 +180,12 @@ class _UserHeaderCard extends StatelessWidget {
                     ],
                   ),
                 ),
+                // 使用 Image.asset 的 matchTextDirection 支持 RTL 自动镜像
                 Assets.images.rightArrowIco.image(
                   width: 18,
                   height: 18,
                   fit: BoxFit.contain,
+                  matchTextDirection: true,
                 ),
               ],
             ),
@@ -205,7 +209,10 @@ class _UserHeaderCard extends StatelessWidget {
 
   void _goSelfCenter() {
     // 占位：自中心页面暂未实现
-    Get.rawSnackbar(message: TranslationKeys.profileDeveloping.tr, duration: const Duration(seconds: 1));
+    Get.rawSnackbar(
+      message: TranslationKeys.profileDeveloping.tr,
+      duration: const Duration(seconds: 1),
+    );
   }
 }
 
@@ -225,6 +232,7 @@ class _WalletCard extends StatelessWidget {
           image: DecorationImage(
             image: Assets.images.coinCardBg.provider(),
             fit: BoxFit.contain,
+            matchTextDirection: true,
           ),
         ),
         padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -241,16 +249,18 @@ class _WalletCard extends StatelessWidget {
                 fontWeight: FontWeight.w600,
               ),
             ),
-            Obx(() => Text(
-                  UserService.to.goldDisplay,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textColorText9,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                )),
+            Obx(
+              () => Text(
+                UserService.to.goldDisplay,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textColorText9,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
           ],
         ),
       ),
@@ -313,11 +323,13 @@ class _EntryList extends StatelessWidget {
                 style: const TextStyle(fontSize: 14, color: Color(0xFF222222)),
               ),
             ),
+            // 使用 Image.asset 的 matchTextDirection 支持 RTL 自动镜像
             Assets.images.rightArrowIco.image(
               width: 18,
               height: 18,
               fit: BoxFit.contain,
               color: AppColors.textColorText5,
+              matchTextDirection: true,
             ),
           ],
         ),
