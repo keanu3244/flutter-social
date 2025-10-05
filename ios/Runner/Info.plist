@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>CADisableMinimumFrameDurationOnPhone</key>
+	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
@@ -24,6 +26,25 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoads</key>
+		<true/>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+	<key>NSCameraUsageDescription</key>
+	<string>需要使用摄像头进行视频通话</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>此应用需要访问本地网络以提供开发调试功能</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>需要使用麦克风进行语音和视频通话</string>
+	<key>NSNetworkUsageDescription</key>
+	<string>此应用需要访问网络以提供视频通话和用户服务</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>需要访问相册以选择头像或分享图片</string>
+	<key>UIApplicationSupportsIndirectInputEvents</key>
+	<true/>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>
@@ -41,34 +62,5 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
-	<key>CADisableMinimumFrameDurationOnPhone</key>
-	<true/>
-	<key>UIApplicationSupportsIndirectInputEvents</key>
-	<true/>
-	
-	<!-- 网络权限配置 -->
-	<key>NSAppTransportSecurity</key>
-	<dict>
-		<key>NSAllowsArbitraryLoads</key>
-		<true/>
-		<key>NSAllowsLocalNetworking</key>
-		<true/>
-	</dict>
-	
-	<!-- 本地网络权限 -->
-	<key>NSLocalNetworkUsageDescription</key>
-	<string>此应用需要访问本地网络以提供开发调试功能</string>
-	
-	<!-- 网络访问权限描述 -->
-	<key>NSNetworkUsageDescription</key>
-	<string>此应用需要访问网络以提供视频通话和用户服务</string>
-	
-	<!-- 设备信息权限 -->
-	<key>NSPhotoLibraryUsageDescription</key>
-	<string>需要访问相册以选择头像或分享图片</string>
-	<key>NSCameraUsageDescription</key>
-	<string>需要使用摄像头进行视频通话</string>
-	<key>NSMicrophoneUsageDescription</key>
-	<string>需要使用麦克风进行语音和视频通话</string>
 </dict>
 </plist>
