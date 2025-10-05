@@ -1,0 +1,190 @@
+/// GENERATED CODE - DO NOT MODIFY BY HAND
+/// *****************************************************
+///  FlutterGen
+/// *****************************************************
+
+// coverage:ignore-file
+// ignore_for_file: type=lint
+// ignore_for_file: directives_ordering,unnecessary_import,implicit_dynamic_list_literal,deprecated_member_use
+
+import 'package:flutter/widgets.dart';
+
+class $AssetsImagesGen {
+  const $AssetsImagesGen();
+
+  /// File path: assets/images/.gitkeep
+  String get aGitkeep => 'assets/images/.gitkeep';
+
+  /// File path: assets/images/call_btn.png
+  AssetGenImage get callBtnPng => const AssetGenImage('assets/images/call_btn.png');
+
+  /// File path: assets/images/call_btn.svga
+  String get callBtnSvga => 'assets/images/call_btn.svga';
+
+  /// File path: assets/images/call_ico.png
+  AssetGenImage get callIco => const AssetGenImage('assets/images/call_ico.png');
+
+  /// File path: assets/images/chat_btn.png
+  AssetGenImage get chatBtn => const AssetGenImage('assets/images/chat_btn.png');
+
+  /// File path: assets/images/chat_btn2.png
+  AssetGenImage get chatBtn2 => const AssetGenImage('assets/images/chat_btn2.png');
+
+  /// File path: assets/images/coin_card_bg.png
+  AssetGenImage get coinCardBg => const AssetGenImage('assets/images/coin_card_bg.png');
+
+  /// File path: assets/images/conversation_list_item_bg.png
+  AssetGenImage get conversationListItemBg => const AssetGenImage('assets/images/conversation_list_item_bg.png');
+
+  /// File path: assets/images/copy_ico.png
+  AssetGenImage get copyIco => const AssetGenImage('assets/images/copy_ico.png');
+
+  /// File path: assets/images/empty_ico.png
+  AssetGenImage get emptyIco => const AssetGenImage('assets/images/empty_ico.png');
+
+  /// File path: assets/images/female_ico.png
+  AssetGenImage get femaleIco => const AssetGenImage('assets/images/female_ico.png');
+
+  /// File path: assets/images/head_bg.png
+  AssetGenImage get headBg => const AssetGenImage('assets/images/head_bg.png');
+
+  /// File path: assets/images/help_ico.png
+  AssetGenImage get helpIco => const AssetGenImage('assets/images/help_ico.png');
+
+  /// File path: assets/images/left_arrow_ico.png
+  AssetGenImage get leftArrowIco => const AssetGenImage('assets/images/left_arrow_ico.png');
+
+  /// File path: assets/images/male_ico.png
+  AssetGenImage get maleIco => const AssetGenImage('assets/images/male_ico.png');
+
+  /// File path: assets/images/more_ico.png
+  AssetGenImage get moreIco => const AssetGenImage('assets/images/more_ico.png');
+
+  /// File path: assets/images/right_arrow_ico.png
+  AssetGenImage get rightArrowIco => const AssetGenImage('assets/images/right_arrow_ico.png');
+
+  /// File path: assets/images/setting_ico.png
+  AssetGenImage get settingIco => const AssetGenImage('assets/images/setting_ico.png');
+
+  /// File path: assets/images/tabbar_me.png
+  AssetGenImage get tabbarMe => const AssetGenImage('assets/images/tabbar_me.png');
+
+  /// File path: assets/images/tabbar_me_active.png
+  AssetGenImage get tabbarMeActive => const AssetGenImage('assets/images/tabbar_me_active.png');
+
+  /// File path: assets/images/tabbar_message.png
+  AssetGenImage get tabbarMessage => const AssetGenImage('assets/images/tabbar_message.png');
+
+  /// File path: assets/images/tabbar_message_active.png
+  AssetGenImage get tabbarMessageActive => const AssetGenImage('assets/images/tabbar_message_active.png');
+
+  /// File path: assets/images/tabbar_video.png
+  AssetGenImage get tabbarVideo => const AssetGenImage('assets/images/tabbar_video.png');
+
+  /// File path: assets/images/tabbar_video_active.png
+  AssetGenImage get tabbarVideoActive => const AssetGenImage('assets/images/tabbar_video_active.png');
+
+  /// List of all assets
+  List<dynamic> get values => [
+    aGitkeep,
+    callBtnPng,
+    callBtnSvga,
+    callIco,
+    chatBtn,
+    chatBtn2,
+    coinCardBg,
+    conversationListItemBg,
+    copyIco,
+    emptyIco,
+    femaleIco,
+    headBg,
+    helpIco,
+    leftArrowIco,
+    maleIco,
+    moreIco,
+    rightArrowIco,
+    settingIco,
+    tabbarMe,
+    tabbarMeActive,
+    tabbarMessage,
+    tabbarMessageActive,
+    tabbarVideo,
+    tabbarVideoActive,
+  ];
+}
+
+class Assets {
+  const Assets._();
+
+  static const $AssetsImagesGen images = $AssetsImagesGen();
+}
+
+class AssetGenImage {
+  const AssetGenImage(this._assetName, {this.size, this.flavors = const {}});
+
+  final String _assetName;
+
+  final Size? size;
+  final Set<String> flavors;
+
+  Image image({
+    Key? key,
+    AssetBundle? bundle,
+    ImageFrameBuilder? frameBuilder,
+    ImageErrorWidgetBuilder? errorBuilder,
+    String? semanticLabel,
+    bool excludeFromSemantics = false,
+    double? scale,
+    double? width,
+    double? height,
+    Color? color,
+    Animation<double>? opacity,
+    BlendMode? colorBlendMode,
+    BoxFit? fit,
+    AlignmentGeometry alignment = Alignment.center,
+    ImageRepeat repeat = ImageRepeat.noRepeat,
+    Rect? centerSlice,
+    bool matchTextDirection = false,
+    bool gaplessPlayback = true,
+    bool isAntiAlias = false,
+    String? package,
+    FilterQuality filterQuality = FilterQuality.medium,
+    int? cacheWidth,
+    int? cacheHeight,
+  }) {
+    return Image.asset(
+      _assetName,
+      key: key,
+      bundle: bundle,
+      frameBuilder: frameBuilder,
+      errorBuilder: errorBuilder,
+      semanticLabel: semanticLabel,
+      excludeFromSemantics: excludeFromSemantics,
+      scale: scale,
+      width: width,
+      height: height,
+      color: color,
+      opacity: opacity,
+      colorBlendMode: colorBlendMode,
+      fit: fit,
+      alignment: alignment,
+      repeat: repeat,
+      centerSlice: centerSlice,
+      matchTextDirection: matchTextDirection,
+      gaplessPlayback: gaplessPlayback,
+      isAntiAlias: isAntiAlias,
+      package: package,
+      filterQuality: filterQuality,
+      cacheWidth: cacheWidth,
+      cacheHeight: cacheHeight,
+    );
+  }
+
+  ImageProvider provider({AssetBundle? bundle, String? package}) {
+    return AssetImage(_assetName, bundle: bundle, package: package);
+  }
+
+  String get path => _assetName;
+
+  String get keyName => _assetName;
+}
