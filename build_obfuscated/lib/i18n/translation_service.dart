@@ -5,22 +5,22 @@ import 'package:cryptography/cryptography.dart' as _obf;
 
 String _obfStr(List<int> nonce, List<int> cipherText, List<int> macBytes) {
   const keyBytes = <int>[
-    229,
-    81,
-    22,
-    110,
-    224,
-    92,
+    186,
+    246,
+    25,
+    220,
+    72,
+    223,
+    67,
+    102,
+    48,
+    145,
+    107,
+    150,
+    154,
+    51,
     181,
-    63,
-    142,
-    115,
-    2,
-    214,
-    214,
-    181,
-    1,
-    9
+    212
   ];
   final algorithm = _obf.AesGcm.with128bits();
   final secretKey = _obf.SecretKeyData(keyBytes);
@@ -36,50 +36,50 @@ String _obfStr(List<int> nonce, List<int> cipherText, List<int> macBytes) {
   return String.fromCharCodes(plain);
 }
 
-class tJbohJtRLM4 {
-  static tJbohJtRLM4 get to => Get.find<tJbohJtRLM4>();
+class t7cIxhwAGpZ {
+  static t7cIxhwAGpZ get to => Get.find<t7cIxhwAGpZ>();
 
   // 切换语言
-  static void changeLocale(String pJRrOccle4ydb, [String? psAx4CbRn4Kf]) {
-    Get.updateLocale(Locale(pJRrOccle4ydb, psAx4CbRn4Kf));
+  static void changeLocale(String pTbTs9bZ86T4, [String? pDj4VTbsIRlH]) {
+    Get.updateLocale(Locale(pTbTs9bZ86T4, pDj4VTbsIRlH));
   }
 
   // 获取当前语言
   static String get currentLanguage {
     return Get.locale?.languageCode ??
         _obfStr(<int>[
-          204,
-          247,
-          207,
-          237,
-          11,
-          3,
-          160,
-          205,
-          203,
-          235,
-          116,
-          15
-        ], <int>[
-          165,
-          239
-        ], <int>[
-          157,
-          35,
-          160,
+          40,
+          70,
+          129,
+          24,
+          5,
+          185,
+          0,
+          155,
+          227,
+          122,
           218,
-          44,
-          115,
-          53,
-          182,
-          69,
-          153,
-          43,
-          108,
-          22,
-          253,
-          39,
-          54
+          70
+        ], <int>[
+          227,
+          231
+        ], <int>[
+          77,
+          237,
+          103,
+          32,
+          62,
+          211,
+          207,
+          152,
+          65,
+          141,
+          104,
+          78,
+          93,
+          203,
+          50,
+          34
         ]);
   }
 }

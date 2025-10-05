@@ -5,21 +5,21 @@ import '../../routes/app_routes.dart';
 import 'settings_logic.dart';
 
 /// 设置页视图
-class t6GC4lb7DVHx extends GetView<tkQDXlc8CqO6> {
-  const t6GC4lb7DVHx({super.key});
+class t0DJbWbhvVTjb extends GetView<tkmWYocU3gH6> {
+  const t0DJbWbhvVTjb({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(t04d77UscPe.settings.tr)),
+      appBar: AppBar(title: Text(tfuIwebYMTlw.settings.tr)),
       backgroundColor: Colors.white,
       body: ListView(
         children: [
           const SizedBox(height: 8),
           ListTile(
-            title: Text(t04d77UscPe.language.tr),
+            title: Text(tfuIwebYMTlw.language.tr),
             trailing: const Icon(Icons.chevron_right),
-            onTap: () => Get.toNamed(tSCXRu63Vob.language),
+            onTap: () => Get.toNamed(t7yBzhbD4Xny.language),
           ),
         ],
       ),

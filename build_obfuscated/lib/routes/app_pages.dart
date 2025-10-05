@@ -19,59 +19,59 @@ import '../pages/video_call/video_call_binding.dart';
 import '../pages/video_call/video_call_view.dart';
 import 'app_routes.dart';
 
-class tGG44NiliNC {
-  tGG44NiliNC._();
+class tHcRZHiHdZy {
+  tHcRZHiHdZy._();
 
   static final List<GetPage<dynamic>> pages = <GetPage<dynamic>>[
     GetPage(
-        name: tSCXRu63Vob.splash,
-        page: () => const tG6zj4aDlR(),
+        name: t7yBzhbD4Xny.splash,
+        page: () => const tx9hVchc2wP(),
         transition: Transition.cupertino),
     GetPage(
-      name: tSCXRu63Vob.login,
-      page: () => const t05XkbIEAkcb(),
-      binding: tA86jOb2VA6fb(),
+      name: t7yBzhbD4Xny.login,
+      page: () => const tNs74abmdVmM(),
+      binding: t8Gjgic5QGAT(),
       transition: Transition.cupertino,
     ),
     GetPage(
-      name: tSCXRu63Vob.home,
-      page: () => const tCs6eXbkPlvN(),
-      binding: tHAQ3sc1kUzcb(),
+      name: t7yBzhbD4Xny.home,
+      page: () => const tYIbkEbSU0TY(),
+      binding: twXPutbFqB8A(),
       transition: Transition.cupertino,
     ),
     GetPage(
-      name: tSCXRu63Vob.detail,
-      page: () => const t54zJOGDfIe(),
-      binding: tSkT0pbQNF71(),
+      name: t7yBzhbD4Xny.detail,
+      page: () => const tseja6NwSDQ(),
+      binding: tvjWlLbh5My6(),
       transition: Transition.cupertino,
     ),
     GetPage(
-      name: tSCXRu63Vob.userProfile,
-      page: () => const tEEgwkc2hOtI(),
-      binding: tsZxLlcRyjLh(),
+      name: t7yBzhbD4Xny.userProfile,
+      page: () => const tjyeMtcgvLFo(),
+      binding: tIHzXucHVG3ab(),
       transition: Transition.cupertino,
     ),
     GetPage(
-      name: tSCXRu63Vob.videoCall,
-      page: () => const tju6CfcTdgHs(),
-      binding: tweyzBbarxLZ(),
+      name: t7yBzhbD4Xny.videoCall,
+      page: () => const t2x3i7bBnKeM(),
+      binding: t8MwYQb3ROxI(),
       transition: Transition.cupertino,
     ),
     GetPage(
-        name: tSCXRu63Vob.h5B,
-        page: () => const tzEvhmcHxgXF(),
-        binding: tLMzoqMpCzy(),
+        name: t7yBzhbD4Xny.h5B,
+        page: () => const tsocjpbosoPcb(),
+        binding: tfxZJv7koxH(),
         transition: Transition.cupertino),
     GetPage(
-      name: tSCXRu63Vob.settings,
-      page: () => const t6GC4lb7DVHx(),
-      binding: tGOb1fbMvEPA(),
+      name: t7yBzhbD4Xny.settings,
+      page: () => const t0DJbWbhvVTjb(),
+      binding: twMiT70lBom(),
       transition: Transition.cupertino,
     ),
     GetPage(
-      name: tSCXRu63Vob.language,
-      page: () => const td6UZMbrQzeab(),
-      binding: twC5N5Pg9Bf(),
+      name: t7yBzhbD4Xny.language,
+      page: () => const tyXWKHbMR1vf(),
+      binding: ttx18BkqbtP(),
       transition: Transition.cupertino,
     ),
   ];

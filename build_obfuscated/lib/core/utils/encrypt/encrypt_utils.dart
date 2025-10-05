@@ -8,22 +8,22 @@ import 'package:cryptography/cryptography.dart' as _obf;
 
 String _obfStr(List<int> nonce, List<int> cipherText, List<int> macBytes) {
   const keyBytes = <int>[
-    229,
-    81,
-    22,
-    110,
-    224,
-    92,
+    186,
+    246,
+    25,
+    220,
+    72,
+    223,
+    67,
+    102,
+    48,
+    145,
+    107,
+    150,
+    154,
+    51,
     181,
-    63,
-    142,
-    115,
-    2,
-    214,
-    214,
-    181,
-    1,
-    9
+    212
   ];
   final algorithm = _obf.AesGcm.with128bits();
   final secretKey = _obf.SecretKeyData(keyBytes);
@@ -41,91 +41,90 @@ String _obfStr(List<int> nonce, List<int> cipherText, List<int> macBytes) {
 
 /// 加密工具类
 /// 提供AES、RSA加密功能，对应JavaScript版本的加密逻辑
-class tJN7OqbPDtpt {
+class ttqCcrcBFA0C {
   /// 单例模式
-  static final tJN7OqbPDtpt _fyDassbQUduQ = tJN7OqbPDtpt._internal();
-  factory tJN7OqbPDtpt() => _fyDassbQUduQ;
-  tJN7OqbPDtpt._internal();
+  static final ttqCcrcBFA0C _fGcGdvb05OhK = ttqCcrcBFA0C._internal();
+  factory ttqCcrcBFA0C() => _fGcGdvb05OhK;
+  ttqCcrcBFA0C._internal();
 
   /// 生成的AES密钥
-  late final String _feDEEZbPgpyA;
-  bool _f9KrAM3AYF0 = false;
+  late final String _fNHlHtbjMFNn;
+  bool _fAP2K6TyLFQ = false;
 
   /// RSA加密器（默认公钥）
-  late final Encrypter _fqmwwicJMKgkb;
+  late final Encrypter _fxCGurbliXd4;
 
   /// RSA加密器（金融公钥）
-  late final Encrypter _f2r9qqbqq2KT;
+  late final Encrypter _fET6FfcNr78gb;
 
   /// 初始化加密工具
   void init() {
-    if (_f9KrAM3AYF0) return;
+    if (_fAP2K6TyLFQ) return;
     // 生成16位随机AES密钥
-    _feDEEZbPgpyA = _mGtR2zSubiu();
+    _fNHlHtbjMFNn = _mPeygf1lvu7();
 
     // 初始化RSA加密器（与JS保持一致，使用PKCS1）
-    final lu8a4bc2A78n = RSAKeyParser().parse(tPnzdbb0cjYZ.rsaPublicKey);
-    _fqmwwicJMKgkb = Encrypter(
-        RSA(publicKey: lu8a4bc2A78n as dynamic, encoding: RSAEncoding.PKCS1));
+    final lyrwn5bRzLQs = RSAKeyParser().parse(tPzptGhjySU.rsaPublicKey);
+    _fxCGurbliXd4 = Encrypter(
+        RSA(publicKey: lyrwn5bRzLQs as dynamic, encoding: RSAEncoding.PKCS1));
 
     // 初始化金融RSA加密器（与JS保持一致，使用PKCS1）
-    final lloSGwQKU1db =
-        RSAKeyParser().parse(tPnzdbb0cjYZ.yeeRsaPublicKeyFiance);
-    _f2r9qqbqq2KT = Encrypter(
-        RSA(publicKey: lloSGwQKU1db as dynamic, encoding: RSAEncoding.PKCS1));
-    _f9KrAM3AYF0 = true;
+    final lPtMJQHC6wj = RSAKeyParser().parse(tPzptGhjySU.yeeRsaPublicKeyFiance);
+    _fET6FfcNr78gb = Encrypter(
+        RSA(publicKey: lPtMJQHC6wj as dynamic, encoding: RSAEncoding.PKCS1));
+    _fAP2K6TyLFQ = true;
   }
 
   /// 获取当前AES密钥
-  String get aesKey => _feDEEZbPgpyA;
+  String get aesKey => _fNHlHtbjMFNn;
 
   /// 生成16位的随机字符串
   /// 对应JavaScript的createAesKey函数
-  String _mGtR2zSubiu() {
-    const int lDYvvnvpFuz = 16;
-    String lc28kRiC2WC = '';
+  String _mPeygf1lvu7() {
+    const int lv7ohXXAyr5 = 16;
+    String lSCUhuktxJcb = '';
 
-    while (lc28kRiC2WC.length < lDYvvnvpFuz) {
+    while (lSCUhuktxJcb.length < lv7ohXXAyr5) {
       // 生成随机字符串，类似JavaScript的Math.random().toString(36).substr(2)
-      final l4YGsKbeO9S9 = Random();
-      final l8LGkfcicaqo = l4YGsKbeO9S9.nextInt(0x7FFFFFFF).toRadixString(36);
-      lc28kRiC2WC += l8LGkfcicaqo;
+      final lBBZ7ubstknC = Random();
+      final l3BQ73bikBtG = lBBZ7ubstknC.nextInt(0x7FFFFFFF).toRadixString(36);
+      lSCUhuktxJcb += l3BQ73bikBtG;
     }
 
-    return lc28kRiC2WC.substring(0, lDYvvnvpFuz);
+    return lSCUhuktxJcb.substring(0, lv7ohXXAyr5);
   }
 
   /// RSA加密AES密钥
   /// 对应JavaScript的encryptWithRSA函数
   String? encryptWithRSA() {
     try {
-      final l52Ho4b6n44U = _fqmwwicJMKgkb.encrypt(_feDEEZbPgpyA);
-      return l52Ho4b6n44U.base64;
+      final lXJvRucaFVYD = _fxCGurbliXd4.encrypt(_fNHlHtbjMFNn);
+      return lXJvRucaFVYD.base64;
     } catch (e) {
-      vSHuVqccsSzm.e('RSA加密失败: $e');
+      vqdF1kc30Sokb.e('RSA加密失败: $e');
       return null;
     }
   }
 
   /// 金融RSA加密指定数据
   /// 对应JavaScript的encryptDataWithRSA函数
-  String? encryptDataWithRSA(String p6YZDL69pvt) {
+  String? encryptDataWithRSA(String pLgrnrrIFA2) {
     try {
-      final lTzkMUmaYEf = _f2r9qqbqq2KT.encrypt(p6YZDL69pvt);
-      return lTzkMUmaYEf.base16; // 返回16进制
+      final l40FwHRy2Ml = _fET6FfcNr78gb.encrypt(pLgrnrrIFA2);
+      return l40FwHRy2Ml.base16; // 返回16进制
     } catch (e) {
-      vSHuVqccsSzm.e('金融RSA加密失败: $e');
+      vqdF1kc30Sokb.e('金融RSA加密失败: $e');
       return null;
     }
   }
 
-  String rsaUuid(String prk4c9AkMrH) {
+  String rsaUuid(String peTr4SwLyvc) {
     try {
-      final lCEYRYbMScMC = RSAKeyParser().parse(tPnzdbb0cjYZ.uuidRsaPublicKey);
-      final lmPTMPbqOI0B = Encrypter(
-          RSA(publicKey: lCEYRYbMScMC as dynamic, encoding: RSAEncoding.PKCS1));
-      final liObKNg2BhT = lmPTMPbqOI0B.encrypt(prk4c9AkMrH); // UTF-8
-      return liObKNg2BhT.base16;
+      final lnoG3MbdSWMc = RSAKeyParser().parse(tPzptGhjySU.uuidRsaPublicKey);
+      final lU6NAPbKSkvI = Encrypter(
+          RSA(publicKey: lnoG3MbdSWMc as dynamic, encoding: RSAEncoding.PKCS1));
+      final lho9SeecX3z = lU6NAPbKSkvI.encrypt(peTr4SwLyvc); // UTF-8
+      return lho9SeecX3z.base16;
     } catch (_) {
       return '';
     }
@@ -133,146 +132,146 @@ class tJN7OqbPDtpt {
 
   /// AES加密
   /// 对应JavaScript的aesEncrypt函数
-  /// [p78TRtc5SnI8] 待加密数据，支持String、Map、List等类型
+  /// [pPY3EpbqlJodb] 待加密数据，支持String、Map、List等类型
   /// [key] 加密密钥，默认使用生成的AES密钥
   /// [ivKey] 初始化向量，默认使用AES密钥
-  String aesEncrypt(dynamic p78TRtc5SnI8, {String? key, String? ivKey}) {
-    final lloyWbbhRQWp = key ?? _feDEEZbPgpyA;
-    final livpYgbwcqdO = ivKey ?? _feDEEZbPgpyA;
+  String aesEncrypt(dynamic pPY3EpbqlJodb, {String? key, String? ivKey}) {
+    final lVazd33thSc = key ?? _fNHlHtbjMFNn;
+    final lESqW0UYIjkb = ivKey ?? _fNHlHtbjMFNn;
 
     try {
       // 按CryptoJS一致：使用UTF8字节作为Key/IV，CBC + PKCS7
-      final ltVHEyuc45hb = Key.fromUtf8(lloyWbbhRQWp);
-      final lq1QgvVI5Cs = IV.fromUtf8(livpYgbwcqdO);
-      final lCvVUjcLgi3hb = Encrypter(AES(ltVHEyuc45hb,
+      final luuekabqRV26 = Key.fromUtf8(lVazd33thSc);
+      final ltxNVIOBV6eb = IV.fromUtf8(lESqW0UYIjkb);
+      final lCoEbtc0YNyab = Encrypter(AES(luuekabqRV26,
           mode: AESMode.cbc,
           padding: _obfStr(<int>[
-            138,
-            102,
-            125,
-            37,
-            4,
-            165,
-            241,
-            174,
-            85,
-            58,
-            123,
-            40
+            129,
+            171,
+            133,
+            182,
+            88,
+            137,
+            114,
+            42,
+            16,
+            119,
+            235,
+            140
           ], <int>[
-            17,
-            1,
-            166,
-            184,
-            138
+            124,
+            77,
+            235,
+            164,
+            80
           ], <int>[
-            255,
-            105,
-            166,
-            181,
-            110,
-            255,
-            0,
-            140,
-            45,
-            66,
+            122,
             173,
-            107,
-            69,
-            18,
-            101,
-            169
+            229,
+            74,
+            137,
+            58,
+            163,
+            204,
+            219,
+            81,
+            175,
+            70,
+            146,
+            114,
+            201,
+            243
           ])));
 
-      final lKYPBlbkXzXg =
-          lCvVUjcLgi3hb.encrypt(json.encode(p78TRtc5SnI8), iv: lq1QgvVI5Cs);
-      return lKYPBlbkXzXg.base64;
+      final ljuN1ubJmEkG =
+          lCoEbtc0YNyab.encrypt(json.encode(pPY3EpbqlJodb), iv: ltxNVIOBV6eb);
+      return ljuN1ubJmEkG.base64;
     } catch (e) {
-      vSHuVqccsSzm.e('AES加密失败: $e');
+      vqdF1kc30Sokb.e('AES加密失败: $e');
       return '';
     }
   }
 
   /// AES解密
   /// 对应JavaScript的aesDecrypt函数
-  /// [pUUmAZ0OGH4] 待解密数据
+  /// [p562YcY52Y5] 待解密数据
   /// [key] 解密密钥，默认使用生成的AES密钥
   /// [ivKey] 初始化向量，默认使用AES密钥
-  String aesDecrypt(String pUUmAZ0OGH4, {String? key, String? ivKey}) {
-    final lJ7KGhcENbXl = key ?? _feDEEZbPgpyA;
-    final lsDXDkbyQ9Uc = ivKey ?? _feDEEZbPgpyA;
+  String aesDecrypt(String p562YcY52Y5, {String? key, String? ivKey}) {
+    final lHzgBtbRGljX = key ?? _fNHlHtbjMFNn;
+    final l3sMviHLeOC = ivKey ?? _fNHlHtbjMFNn;
 
     try {
-      final lDVJ9sc2vccG = Key.fromUtf8(lJ7KGhcENbXl);
-      final lC5nsJbBzPhcb = IV.fromUtf8(lsDXDkbyQ9Uc);
-      final lZ5oIPxSiIv = Encrypter(AES(lDVJ9sc2vccG,
+      final lZHFesc9ZtN7 = Key.fromUtf8(lHzgBtbRGljX);
+      final ln0Jysb8f2Ep = IV.fromUtf8(l3sMviHLeOC);
+      final lySRico6RvC = Encrypter(AES(lZHFesc9ZtN7,
           mode: AESMode.cbc,
           padding: _obfStr(<int>[
-            38,
-            201,
-            116,
-            118,
-            228,
-            56,
-            43,
-            121,
-            30,
-            226,
-            50,
-            159
-          ], <int>[
-            72,
-            85,
-            57,
-            117,
-            226
-          ], <int>[
-            34,
-            108,
-            22,
-            215,
-            206,
-            125,
-            187,
+            194,
             167,
-            57,
+            67,
+            218,
+            234,
+            206,
+            203,
+            52,
+            110,
+            212,
+            228,
+            68
+          ], <int>[
+            226,
+            58,
+            120,
+            189,
+            74
+          ], <int>[
+            47,
+            212,
+            211,
+            200,
+            217,
+            148,
+            116,
+            19,
+            62,
+            216,
+            130,
+            157,
             213,
-            63,
-            122,
-            94,
-            225,
-            91,
-            175
+            111,
+            142,
+            201
           ])));
 
-      final lJQ3Cq9F5Fbb = Encrypted.fromBase64(pUUmAZ0OGH4);
-      final lEHeIobHyPK2 = lZ5oIPxSiIv.decrypt(lJQ3Cq9F5Fbb, iv: lC5nsJbBzPhcb);
-      return lEHeIobHyPK2;
+      final lKRNmebzIKzr = Encrypted.fromBase64(p562YcY52Y5);
+      final l5mWA3b1ULfF = lySRico6RvC.decrypt(lKRNmebzIKzr, iv: ln0Jysb8f2Ep);
+      return l5mWA3b1ULfF;
     } catch (e) {
-      vSHuVqccsSzm.e('AES解密失败: $e');
+      vqdF1kc30Sokb.e('AES解密失败: $e');
       return '';
     }
   }
 
   /// Base64编码
   /// 对应JavaScript的toBase64Encode函数
-  String toBase64Encode(String pn5gNybAMR7z) {
+  String toBase64Encode(String phyL6bcUg0on) {
     try {
-      final lscZkqYHM3b = utf8.encode(pn5gNybAMR7z);
-      return base64.encode(lscZkqYHM3b);
+      final lYh4OCPw2Vdb = utf8.encode(phyL6bcUg0on);
+      return base64.encode(lYh4OCPw2Vdb);
     } catch (e) {
-      vSHuVqccsSzm.e('Base64编码失败: $e');
+      vqdF1kc30Sokb.e('Base64编码失败: $e');
       return '';
     }
   }
 
   /// Base64解码
-  String base64Decode(String peCXzTbSnQgI) {
+  String base64Decode(String pJznDecubJMO) {
     try {
-      final lOFeOrbuYPvu = base64.decode(peCXzTbSnQgI);
-      return utf8.decode(lOFeOrbuYPvu);
+      final lSRfLWbS9wkd = base64.decode(pJznDecubJMO);
+      return utf8.decode(lSRfLWbS9wkd);
     } catch (e) {
-      vSHuVqccsSzm.e('Base64解码失败: $e');
+      vqdF1kc30Sokb.e('Base64解码失败: $e');
       return '';
     }
   }
@@ -280,47 +279,47 @@ class tJN7OqbPDtpt {
 
 extension Hexadecimal on List<int> {
   String toHexString() {
-    final lmM0i8b854yP = StringBuffer();
+    final lkuBPUbO98L = StringBuffer();
     for (final byte in this) {
-      lmM0i8b854yP.write(byte.toRadixString(16).padLeft(
+      lkuBPUbO98L.write(byte.toRadixString(16).padLeft(
           2,
           _obfStr(<int>[
-            221,
-            171,
-            255,
-            16,
-            173,
-            191,
-            53,
-            99,
-            88,
+            133,
+            153,
+            247,
+            62,
+            233,
+            31,
+            179,
+            95,
+            134,
+            76,
+            7,
+            20
+          ], <int>[
+            226
+          ], <int>[
+            105,
+            254,
+            151,
+            57,
+            165,
+            237,
+            93,
+            177,
+            169,
+            91,
+            245,
             35,
-            87,
-            89
-          ], <int>[
-            176
-          ], <int>[
-            117,
-            24,
-            138,
-            232,
-            194,
-            181,
-            23,
-            32,
-            216,
-            71,
             152,
-            10,
-            195,
-            200,
-            121,
-            220
+            80,
+            51,
+            223
           ])));
     }
-    return lmM0i8b854yP.toString();
+    return lkuBPUbO98L.toString();
   }
 }
 
 /// 全局加密工具实例
-final vF6cXTlJoXcb = tJN7OqbPDtpt();
+final vZCcvZxc7R1 = ttqCcrcBFA0C();

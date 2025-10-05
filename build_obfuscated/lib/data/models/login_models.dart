@@ -2,22 +2,22 @@ import 'package:cryptography/cryptography.dart' as _obf;
 
 String _obfStr(List<int> nonce, List<int> cipherText, List<int> macBytes) {
   const keyBytes = <int>[
-    229,
-    81,
-    22,
-    110,
-    224,
-    92,
+    186,
+    246,
+    25,
+    220,
+    72,
+    223,
+    67,
+    102,
+    48,
+    145,
+    107,
+    150,
+    154,
+    51,
     181,
-    63,
-    142,
-    115,
-    2,
-    214,
-    214,
-    181,
-    1,
-    9
+    212
   ];
   final algorithm = _obf.AesGcm.with128bits();
   final secretKey = _obf.SecretKeyData(keyBytes);
@@ -33,142 +33,142 @@ String _obfStr(List<int> nonce, List<int> cipherText, List<int> macBytes) {
   return String.fromCharCodes(plain);
 }
 
-class tUfxKNbWeoHr {
+class tWOcCccO5ru1 {
   final String deviceId;
 
-  tUfxKNbWeoHr({required this.deviceId});
+  tWOcCccO5ru1({required this.deviceId});
 
   Map<String, dynamic> toJson() {
     return {'device_id': deviceId};
   }
 }
 
-class trxgHqCvV5D {
+class tL7SrfYOoQB {
   final int uid;
   final String session;
   final bool firstLogin;
 
-  trxgHqCvV5D(
+  tL7SrfYOoQB(
       {required this.uid, required this.session, required this.firstLogin});
 
-  factory trxgHqCvV5D.fromJson(Map<String, dynamic> pwxUcP02eGv) {
-    return trxgHqCvV5D(
-      uid: pwxUcP02eGv[_obfStr(<int>[
-        83,
-        251,
-        242,
-        171,
-        145,
-        60,
-        125,
-        21,
-        160,
-        252,
-        193,
-        7
-      ], <int>[
-        107,
-        75,
-        198
-      ], <int>[
-        19,
-        231,
-        80,
-        229,
-        111,
-        219,
-        199,
-        151,
-        165,
-        220,
-        132,
-        40,
-        80,
-        60,
-        195,
-        83
-      ])] as int,
-      session: pwxUcP02eGv[_obfStr(<int>[
-        250,
-        32,
-        149,
-        4,
-        27,
-        44,
-        59,
-        1,
-        58,
-        118,
-        238,
-        175
-      ], <int>[
-        208,
-        80,
-        35,
-        36,
-        58,
-        126,
-        220
-      ], <int>[
-        132,
-        246,
-        195,
-        247,
-        213,
-        130,
-        74,
-        38,
-        210,
-        41,
-        238,
-        46,
-        9,
-        33,
-        220,
-        53
-      ])] as String,
-      firstLogin: pwxUcP02eGv[_obfStr(<int>[
-        109,
-        113,
+  factory tL7SrfYOoQB.fromJson(Map<String, dynamic> puMezHsqh5e) {
+    return tL7SrfYOoQB(
+      uid: puMezHsqh5e[_obfStr(<int>[
         93,
-        128,
-        103,
-        205,
-        79,
-        114,
-        142,
-        12,
-        54,
-        9
-      ], <int>[
-        171,
-        105,
-        210,
+        52,
+        182,
+        62,
+        183,
         69,
-        151,
-        60,
-        156,
-        104,
-        54,
-        249,
-        56
+        238,
+        124,
+        178,
+        77,
+        61,
+        162
       ], <int>[
-        134,
-        248,
-        1,
-        32,
-        169,
-        155,
-        244,
-        125,
-        9,
-        248,
-        87,
+        103,
+        180,
+        86
+      ], <int>[
+        157,
+        79,
+        15,
+        156,
         208,
-        109,
-        198,
+        245,
+        184,
+        140,
+        121,
+        38,
+        156,
+        218,
+        120,
+        54,
+        156,
+        72
+      ])] as int,
+      session: puMezHsqh5e[_obfStr(<int>[
+        21,
+        86,
+        119,
+        9,
+        92,
+        37,
+        123,
+        171,
+        148,
+        127,
+        177,
+        141
+      ], <int>[
+        91,
+        89,
+        220,
+        218,
+        68,
+        1,
+        181
+      ], <int>[
+        206,
+        188,
+        54,
+        43,
+        249,
+        214,
+        191,
+        160,
+        41,
+        105,
+        10,
         219,
-        238
+        132,
+        224,
+        197,
+        206
+      ])] as String,
+      firstLogin: puMezHsqh5e[_obfStr(<int>[
+        58,
+        29,
+        119,
+        210,
+        116,
+        225,
+        241,
+        81,
+        213,
+        156,
+        178,
+        232
+      ], <int>[
+        242,
+        181,
+        197,
+        193,
+        72,
+        155,
+        109,
+        250,
+        16,
+        47,
+        155
+      ], <int>[
+        163,
+        183,
+        111,
+        184,
+        183,
+        208,
+        138,
+        55,
+        251,
+        76,
+        107,
+        154,
+        173,
+        67,
+        191,
+        37
       ])] as bool,
     );
   }

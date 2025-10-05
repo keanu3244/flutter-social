@@ -11,22 +11,22 @@ import 'package:cryptography/cryptography.dart' as _obf;
 
 String _obfStr(List<int> nonce, List<int> cipherText, List<int> macBytes) {
   const keyBytes = <int>[
-    229,
-    81,
-    22,
-    110,
-    224,
-    92,
+    186,
+    246,
+    25,
+    220,
+    72,
+    223,
+    67,
+    102,
+    48,
+    145,
+    107,
+    150,
+    154,
+    51,
     181,
-    63,
-    142,
-    115,
-    2,
-    214,
-    214,
-    181,
-    1,
-    9
+    212
   ];
   final algorithm = _obf.AesGcm.with128bits();
   final secretKey = _obf.SecretKeyData(keyBytes);
@@ -42,83 +42,83 @@ String _obfStr(List<int> nonce, List<int> cipherText, List<int> macBytes) {
   return String.fromCharCodes(plain);
 }
 
-class tvxK7CbMcPLg extends GetxController {
+class t5bs6Sbx433k extends GetxController {
   final RxBool isLoading = false.obs;
   final RxInt progress = 0.obs;
 
   String get systemVersion =>
-      t68WxKk1z3K.allDeviceInfo?.iosInfo?.systemVersion ?? '';
+      tCibgebdRx5cb.allDeviceInfo?.iosInfo?.systemVersion ?? '';
 
-  String get uuid => t68WxKk1z3K.allDeviceInfo?.udid ?? '';
+  String get uuid => tCibgebdRx5cb.allDeviceInfo?.udid ?? '';
 
   // String get baseUrl => 'https://testapp5.mottomeet.com/#/';
   String get baseUrl => _obfStr(<int>[
-        0,
-        248,
-        141,
-        92,
-        230,
-        33,
-        31,
-        252,
-        231,
-        119,
-        167,
-        198
-      ], <int>[
-        220,
-        251,
-        157,
-        196,
-        180,
-        237,
+        25,
+        149,
+        213,
         155,
-        117,
-        48,
-        252,
-        112,
-        224,
-        77,
-        114,
-        214,
-        1,
-        240,
-        30,
         80,
-        102,
-        220,
-        127,
-        247,
-        235,
-        35,
-        47,
-        123,
-        220,
-        6,
-        35,
-        109
+        55,
+        24,
+        211,
+        204,
+        37,
+        218,
+        69
       ], <int>[
-        196,
-        59,
-        14,
-        132,
-        205,
-        241,
-        249,
-        19,
-        7,
-        230,
-        56,
-        75,
-        58,
-        168,
-        89,
-        123
+        90,
+        15,
+        232,
+        212,
+        185,
+        85,
+        240,
+        98,
+        169,
+        43,
+        131,
+        102,
+        12,
+        181,
+        191,
+        108,
+        206,
+        99,
+        247,
+        26,
+        171,
+        73,
+        96,
+        178,
+        33,
+        240,
+        101,
+        36,
+        47,
+        93,
+        81
+      ], <int>[
+        5,
+        87,
+        32,
+        83,
+        188,
+        250,
+        254,
+        220,
+        77,
+        109,
+        131,
+        2,
+        142,
+        253,
+        164,
+        91
       ]);
 
   // 固定 URL
   String get fixedUrl =>
-      '$baseUrl?id=${tGzFj3bvSc8k.to.uid}&cc=TG000009999&cv=MOTOMEET1.1.00_Iphone&dev_name=iPhone&osversion=$systemVersion&ik_appid=aXBhcnR5Ok1PVE9NRUVU&uuid=$uuid&sid=${tGzFj3bvSc8k.to.session}&uid=${tGzFj3bvSc8k.to.uid}&is_flutter=1';
+      '$baseUrl?id=${tBx8KGbOZXjG.to.uid}&cc=TG000009999&cv=MOTOMEET1.1.00_Iphone&dev_name=iPhone&osversion=$systemVersion&ik_appid=aXBhcnR5Ok1PVE9NRUVU&uuid=$uuid&sid=${tBx8KGbOZXjG.to.session}&uid=${tBx8KGbOZXjG.to.uid}&is_flutter=1';
 
   late InAppWebViewSettings webViewSettings;
   InAppWebViewController? webViewController;
@@ -126,12 +126,12 @@ class tvxK7CbMcPLg extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    _mcVgsrbXSetD();
-    _mePyKqw9rGX();
+    _my9WGlbuRq9u();
+    _mgjQh8OXSTt();
   }
 
   /// 初始化 WebView 配置选项
-  void _mcVgsrbXSetD() {
+  void _my9WGlbuRq9u() {
     webViewSettings = InAppWebViewSettings(
       mediaPlaybackRequiresUserGesture: false, // 允许自动播放
       allowsInlineMediaPlayback: true, // 允许内联媒体播放
@@ -149,7 +149,7 @@ class tvxK7CbMcPLg extends GetxController {
   }
 
   /// 请求必要权限
-  Future<void> _mePyKqw9rGX() async {
+  Future<void> _mgjQh8OXSTt() async {
     try {
       // 请求摄像头权限
       await Permission.camera.request();
@@ -165,149 +165,149 @@ class tvxK7CbMcPLg extends GetxController {
   }
 
   /// WebView 创建完成回调
-  void onWebViewCreated(InAppWebViewController pHW9MlSwpnkb) {
-    webViewController = pHW9MlSwpnkb;
-    pHW9MlSwpnkb.addJavaScriptHandler(
+  void onWebViewCreated(InAppWebViewController puM93pXwk4f) {
+    webViewController = puM93pXwk4f;
+    puM93pXwk4f.addJavaScriptHandler(
       handlerName: _obfStr(<int>[
-        235,
-        126,
-        177,
-        231,
-        39,
-        68,
-        20,
-        228,
-        219,
-        240,
-        107,
-        106
+        115,
+        1,
+        37,
+        58,
+        98,
+        1,
+        253,
+        49,
+        91,
+        208,
+        142,
+        249
       ], <int>[
-        224,
-        239,
-        46,
-        79,
-        242,
-        248,
-        165,
-        87,
-        164,
-        160,
-        167,
-        222,
-        67
-      ], <int>[
-        170,
-        143,
-        76,
-        217,
-        87,
-        207,
-        187,
-        89,
-        20,
-        181,
-        184,
+        229,
+        122,
+        250,
+        178,
+        133,
+        173,
+        31,
+        105,
         15,
-        240,
-        252,
-        29,
-        126
+        63,
+        24,
+        155,
+        37
+      ], <int>[
+        11,
+        45,
+        117,
+        239,
+        77,
+        32,
+        244,
+        237,
+        242,
+        95,
+        3,
+        102,
+        222,
+        203,
+        86,
+        15
       ]),
-      callback: (pIxJZqcA8LDI) async {
-        vSHuVqccsSzm.d('getPermission data: $pIxJZqcA8LDI');
-        for (var item in pIxJZqcA8LDI) {
+      callback: (pEnzxkcQJjCV) async {
+        vqdF1kc30Sokb.d('getPermission data: $pEnzxkcQJjCV');
+        for (var item in pEnzxkcQJjCV) {
           if (item ==
               _obfStr(<int>[
-                199,
-                190,
-                108,
-                105,
-                89,
-                121,
-                110,
-                87,
-                114,
-                19,
-                129,
+                16,
+                56,
+                92,
+                78,
+                254,
+                230,
+                106,
+                42,
+                24,
+                233,
+                48,
+                142
+              ], <int>[
+                20,
+                251,
+                98,
+                47,
+                9,
+                117
+              ], <int>[
+                229,
+                92,
+                42,
+                76,
+                192,
+                24,
+                11,
+                206,
+                76,
+                241,
+                179,
+                7,
+                27,
+                245,
+                201,
                 126
-              ], <int>[
-                111,
-                129,
-                197,
-                102,
-                242,
-                47
-              ], <int>[
-                21,
-                213,
-                198,
-                190,
-                247,
-                68,
-                130,
-                185,
-                237,
-                45,
-                186,
-                239,
-                213,
-                116,
-                121,
-                251
               ])) {
-            final lWYXDlc1Zbh1 = await Permission.camera.request();
-            vSHuVqccsSzm.d('camera result: $lWYXDlc1Zbh1');
-            if (lWYXDlc1Zbh1.isGranted) {
+            final lGLSyictvkiT = await Permission.camera.request();
+            vqdF1kc30Sokb.d('camera result: $lGLSyictvkiT');
+            if (lGLSyictvkiT.isGranted) {
               return 1;
             } else {
               return 0;
             }
           } else if (item ==
               _obfStr(<int>[
-                94,
-                164,
-                113,
-                144,
-                166,
-                245,
-                98,
-                91,
-                184,
-                210,
                 183,
-                195
+                105,
+                84,
+                23,
+                184,
+                189,
+                49,
+                229,
+                90,
+                248,
+                52,
+                11
               ], <int>[
-                44,
-                59,
-                220,
-                210,
-                33,
-                20,
-                198,
-                213,
-                159,
-                214
-              ], <int>[
-                124,
-                227,
-                127,
-                143,
-                171,
-                6,
+                141,
+                140,
                 225,
-                216,
-                227,
-                153,
-                253,
-                235,
-                17,
-                66,
-                244,
-                192
+                225,
+                204,
+                222,
+                225,
+                9,
+                53,
+                206
+              ], <int>[
+                211,
+                191,
+                222,
+                174,
+                161,
+                231,
+                238,
+                166,
+                11,
+                29,
+                101,
+                30,
+                204,
+                247,
+                207,
+                243
               ])) {
-            final lEuqY88J8s4 = await Permission.microphone.request();
-            vSHuVqccsSzm.d('microphone result: $lEuqY88J8s4');
-            if (lEuqY88J8s4.isGranted) {
+            final lAWq6ra4Wqd = await Permission.microphone.request();
+            vqdF1kc30Sokb.d('microphone result: $lAWq6ra4Wqd');
+            if (lAWq6ra4Wqd.isGranted) {
               return 1;
             } else {
               return 0;
@@ -321,20 +321,20 @@ class tvxK7CbMcPLg extends GetxController {
   }
 
   /// 页面开始加载
-  void onLoadStart(InAppWebViewController p1fjRB3M8HJ, Uri? pebHcNxpby) {
+  void onLoadStart(InAppWebViewController p9izIBebHM3, Uri? pjYdWdNSORh) {
     isLoading.value = true;
     progress.value = 0;
   }
 
   /// 页面加载完成
-  void onLoadStop(InAppWebViewController pE45FNbY3Mxs, Uri? pSpGPlbTkB7F) {
+  void onLoadStop(InAppWebViewController pWlPJ7bJplUt, Uri? pdd3hmbXQPZx) {
     isLoading.value = false;
     progress.value = 100;
   }
 
   /// 加载进度变化
-  void onProgressChanged(InAppWebViewController paXvCxPKJ0p, int pzlf7BajgP8) {
-    this.progress.value = pzlf7BajgP8;
+  void onProgressChanged(InAppWebViewController psXcVJJqYi4, int pXY5BfbvbnAd) {
+    this.progress.value = pXY5BfbvbnAd;
   }
 
   /// 刷新 WebView

@@ -8,13 +8,13 @@ import '../data/models/im_models.dart' as im;
 /// - 负责：
 ///   1) 一次性拉取并缓存全部会话列表
 ///   2) 维护全局总未读数（服务器返回 + 本地更新）
-class twkcqicHgzGk extends GetxService {
-  static twkcqicHgzGk get to => Get.isRegistered<twkcqicHgzGk>()
+class tLrLRscOpOq6 extends GetxService {
+  static tLrLRscOpOq6 get to => Get.isRegistered<tLrLRscOpOq6>()
       ? Get.find()
-      : Get.put(twkcqicHgzGk(), permanent: true);
+      : Get.put(tLrLRscOpOq6(), permanent: true);
 
   /// 会话列表（全量缓存）
-  final RxList<im.tDFXIgbRSL27> conversations = <im.tDFXIgbRSL27>[].obs;
+  final RxList<im.tTRZQkYQ2D0> conversations = <im.tTRZQkYQ2D0>[].obs;
 
   /// 服务器返回的全局未读数
   final RxInt totalUnread = 0.obs;
@@ -30,37 +30,37 @@ class twkcqicHgzGk extends GetxService {
 
     isFetchingConversations.value = true;
     try {
-      final List<im.tDFXIgbRSL27> lE57qhc3Fah5 = [];
+      final List<im.tTRZQkYQ2D0> lFG9xSbkVG5l = [];
 
       // 分页游标
-      int lfBHsLbs0hqb = 0;
-      int? ld9O9k2BETbb;
+      int lVTPKBbrtcBG = 0;
+      int? lVyHjZHi84s;
 
       while (true) {
-        final l6ynyMXi8uk = await req.tXfwIhHcdz1.contactFetch(
+        final lovRjwSHbz3 = await req.ttXZpOektdjb.contactFetch(
           size: pageSize,
-          versionId: lfBHsLbs0hqb,
-          direction: req.ezbgwacOsAfz.evLs6JohLYYu,
-          lastBusType: ld9O9k2BETbb,
+          versionId: lVTPKBbrtcBG,
+          direction: req.edO7SlbaaaOC.evW0EmUQHD78,
+          lastBusType: lVyHjZHi84s,
         );
 
-        if (l6ynyMXi8uk.contacts != null && l6ynyMXi8uk.contacts!.isNotEmpty) {
-          lE57qhc3Fah5.addAll(l6ynyMXi8uk.contacts!);
+        if (lovRjwSHbz3.contacts != null && lovRjwSHbz3.contacts!.isNotEmpty) {
+          lFG9xSbkVG5l.addAll(lovRjwSHbz3.contacts!);
         }
 
         // 更新下次请求的游标
-        lfBHsLbs0hqb = l6ynyMXi8uk.nextVersionId ?? lfBHsLbs0hqb;
-        ld9O9k2BETbb = l6ynyMXi8uk.nextBusType;
+        lVTPKBbrtcBG = lovRjwSHbz3.nextVersionId ?? lVTPKBbrtcBG;
+        lVyHjZHi84s = lovRjwSHbz3.nextBusType;
 
-        final ljU6ivbpljFN =
-            l6ynyMXi8uk.hasMore == im.eIzqXtcLMho5.evQIk2fb8ViIr;
-        if (!ljU6ivbpljFN) break;
+        final ltOGP0bLn3yhb =
+            lovRjwSHbz3.hasMore == im.e4Eb0vbAJYez.evI4YScVzkCcb;
+        if (!ltOGP0bLn3yhb) break;
       }
 
-      conversations.assignAll(lE57qhc3Fah5);
-      vSHuVqccsSzm.i('IM 会话加载完成，共 ${lE57qhc3Fah5.length} 条');
+      conversations.assignAll(lFG9xSbkVG5l);
+      vqdF1kc30Sokb.i('IM 会话加载完成，共 ${lFG9xSbkVG5l.length} 条');
     } catch (e, s) {
-      vSHuVqccsSzm.e('拉取会话列表失败: $e', e, s);
+      vqdF1kc30Sokb.e('拉取会话列表失败: $e', e, s);
       rethrow;
     } finally {
       isFetchingConversations.value = false;
@@ -70,11 +70,11 @@ class twkcqicHgzGk extends GetxService {
   /// 刷新全局总未读数（以服务端为准）
   Future<void> refreshTotalUnread() async {
     try {
-      final llgO64bpEkwN = await req.tXfwIhHcdz1.getUnreadTotal();
-      totalUnread.value = llgO64bpEkwN.num ?? 0;
-      vSHuVqccsSzm.d('刷新总未读数: ${totalUnread.value}');
+      final llzuJdcGADSr = await req.ttXZpOektdjb.getUnreadTotal();
+      totalUnread.value = llzuJdcGADSr.num ?? 0;
+      vqdF1kc30Sokb.d('刷新总未读数: ${totalUnread.value}');
     } catch (e, s) {
-      vSHuVqccsSzm.e('刷新总未读数失败: $e', e, s);
+      vqdF1kc30Sokb.e('刷新总未读数失败: $e', e, s);
       rethrow;
     }
   }
@@ -83,40 +83,40 @@ class twkcqicHgzGk extends GetxService {
   int computeLocalTotalUnread() {
     return conversations.fold<int>(
         0,
-        (pc8k5gcozOx, piQUBAgSVxK) =>
-            pc8k5gcozOx + (piQUBAgSVxK.unreadCount ?? 0));
+        (pmbNGGo1kUO, p77mseyo01F) =>
+            pmbNGGo1kUO + (p77mseyo01F.unreadCount ?? 0));
   }
 
   /// 将某个会话未读数清零（服务端 + 本地状态）
-  Future<void> clearConversationUnread(int pX8APdbWv8FU) async {
+  Future<void> clearConversationUnread(int pLBCVjbQwq0W) async {
     try {
-      await req.tXfwIhHcdz1.clearUnreadCount(contactId: pX8APdbWv8FU);
+      await req.ttXZpOektdjb.clearUnreadCount(contactId: pLBCVjbQwq0W);
       // 本地同步
-      final lVFNJFxZxuG = conversations
-          .indexWhere((pgrscubRfs6D) => pgrscubRfs6D.contactId == pX8APdbWv8FU);
-      if (lVFNJFxZxuG >= 0) {
-        final loBKj1bXiOxeb = conversations[lVFNJFxZxuG];
-        final lCYRTrbDxUEH = loBKj1bXiOxeb.unreadCount ?? 0;
-        conversations[lVFNJFxZxuG] = im.tDFXIgbRSL27(
-          contactId: loBKj1bXiOxeb.contactId,
-          contactType: loBKj1bXiOxeb.contactType,
-          contactBusType: loBKj1bXiOxeb.contactBusType,
-          peerUser: loBKj1bXiOxeb.peerUser,
-          versionId: loBKj1bXiOxeb.versionId,
-          updateTime: loBKj1bXiOxeb.updateTime,
-          updateTimeMs: loBKj1bXiOxeb.updateTimeMs,
-          lastMsg: loBKj1bXiOxeb.lastMsg,
-          unreadGiftCount: loBKj1bXiOxeb.unreadGiftCount,
+      final lDgFccbDzbL3 = conversations
+          .indexWhere((pBtQW9bd8Rpe) => pBtQW9bd8Rpe.contactId == pLBCVjbQwq0W);
+      if (lDgFccbDzbL3 >= 0) {
+        final lSV1cVbDCmnA = conversations[lDgFccbDzbL3];
+        final l3bZcBb544Zf = lSV1cVbDCmnA.unreadCount ?? 0;
+        conversations[lDgFccbDzbL3] = im.tTRZQkYQ2D0(
+          contactId: lSV1cVbDCmnA.contactId,
+          contactType: lSV1cVbDCmnA.contactType,
+          contactBusType: lSV1cVbDCmnA.contactBusType,
+          peerUser: lSV1cVbDCmnA.peerUser,
+          versionId: lSV1cVbDCmnA.versionId,
+          updateTime: lSV1cVbDCmnA.updateTime,
+          updateTimeMs: lSV1cVbDCmnA.updateTimeMs,
+          lastMsg: lSV1cVbDCmnA.lastMsg,
+          unreadGiftCount: lSV1cVbDCmnA.unreadGiftCount,
           unreadCount: 0,
-          unreadContent: loBKj1bXiOxeb.unreadContent,
-          isOfficial: loBKj1bXiOxeb.isOfficial,
+          unreadContent: lSV1cVbDCmnA.unreadContent,
+          isOfficial: lSV1cVbDCmnA.isOfficial,
         );
         // 若服务端未读以服务器为准，这里只做乐观更新
         totalUnread.value =
-            (totalUnread.value - lCYRTrbDxUEH).clamp(0, 1 << 31);
+            (totalUnread.value - l3bZcBb544Zf).clamp(0, 1 << 31);
       }
     } catch (e, s) {
-      vSHuVqccsSzm.e('清空会话未读失败: $e', e, s);
+      vqdF1kc30Sokb.e('清空会话未读失败: $e', e, s);
       rethrow;
     }
   }
@@ -124,29 +124,29 @@ class twkcqicHgzGk extends GetxService {
   /// 清空所有会话未读（服务端 + 本地状态）
   Future<void> clearAllUnread() async {
     try {
-      await req.tXfwIhHcdz1.clearAllUnreadCount();
+      await req.ttXZpOektdjb.clearAllUnreadCount();
       // 本地同步
       totalUnread.value = 0;
       if (conversations.isNotEmpty) {
         conversations.assignAll(
-          conversations.map((p5nevccXToTO) => im.tDFXIgbRSL27(
-                contactId: p5nevccXToTO.contactId,
-                contactType: p5nevccXToTO.contactType,
-                contactBusType: p5nevccXToTO.contactBusType,
-                peerUser: p5nevccXToTO.peerUser,
-                versionId: p5nevccXToTO.versionId,
-                updateTime: p5nevccXToTO.updateTime,
-                updateTimeMs: p5nevccXToTO.updateTimeMs,
-                lastMsg: p5nevccXToTO.lastMsg,
-                unreadGiftCount: p5nevccXToTO.unreadGiftCount,
+          conversations.map((p6xcg9bolCOu) => im.tTRZQkYQ2D0(
+                contactId: p6xcg9bolCOu.contactId,
+                contactType: p6xcg9bolCOu.contactType,
+                contactBusType: p6xcg9bolCOu.contactBusType,
+                peerUser: p6xcg9bolCOu.peerUser,
+                versionId: p6xcg9bolCOu.versionId,
+                updateTime: p6xcg9bolCOu.updateTime,
+                updateTimeMs: p6xcg9bolCOu.updateTimeMs,
+                lastMsg: p6xcg9bolCOu.lastMsg,
+                unreadGiftCount: p6xcg9bolCOu.unreadGiftCount,
                 unreadCount: 0,
-                unreadContent: p5nevccXToTO.unreadContent,
-                isOfficial: p5nevccXToTO.isOfficial,
+                unreadContent: p6xcg9bolCOu.unreadContent,
+                isOfficial: p6xcg9bolCOu.isOfficial,
               )),
         );
       }
     } catch (e, s) {
-      vSHuVqccsSzm.e('清空所有未读失败: $e', e, s);
+      vqdF1kc30Sokb.e('清空所有未读失败: $e', e, s);
       rethrow;
     }
   }

@@ -6,22 +6,22 @@ import 'package:cryptography/cryptography.dart' as _obf;
 
 String _obfStr(List<int> nonce, List<int> cipherText, List<int> macBytes) {
   const keyBytes = <int>[
-    229,
-    81,
-    22,
-    110,
-    224,
-    92,
+    186,
+    246,
+    25,
+    220,
+    72,
+    223,
+    67,
+    102,
+    48,
+    145,
+    107,
+    150,
+    154,
+    51,
     181,
-    63,
-    142,
-    115,
-    2,
-    214,
-    214,
-    181,
-    1,
-    9
+    212
   ];
   final algorithm = _obf.AesGcm.with128bits();
   final secretKey = _obf.SecretKeyData(keyBytes);
@@ -37,107 +37,107 @@ String _obfStr(List<int> nonce, List<int> cipherText, List<int> macBytes) {
   return String.fromCharCodes(plain);
 }
 
-enum ezbgwacOsAfz {
+enum edO7SlbaaaOC {
   /// 向前
-  evLs6JohLYYu,
+  evW0EmUQHD78,
 
   /// 向后
-  evQH06zbktYUX,
+  evEZBKmbQg8qY,
 }
 
-class tXfwIhHcdz1 {
-  static final twC25AbbdGjj _fcO8D1b8Mupn = twC25AbbdGjj();
+class ttXZpOektdjb {
+  static final tYUoGCb9bUFp _fhP1MHb41iFcb = tYUoGCb9bUFp();
 
   /// 拉取会话列表（typed 返回，失败抛异常）
-  static Future<im.tyn20WeTBkjb> contactFetch({
+  static Future<im.tg0NZibl5i4W> contactFetch({
     required int size,
     required int versionId,
     // 方向
-    ezbgwacOsAfz direction = ezbgwacOsAfz.evLs6JohLYYu,
+    edO7SlbaaaOC direction = edO7SlbaaaOC.evW0EmUQHD78,
 
     /// 最后一条消息的bus_type
     int? lastBusType,
   }) async {
-    return _fcO8D1b8Mupn.postDataOrThrow<im.tyn20WeTBkjb>(
-      tX0fypb1Oy6y.contactFetch,
+    return _fhP1MHb41iFcb.postDataOrThrow<im.tg0NZibl5i4W>(
+      tCWXm5bUPtrX.contactFetch,
       data: {
         'size': size,
         'version_id': versionId,
         'direction': direction.index,
         'last_bus_type': lastBusType
       },
-      fromJson: (pwyTGCbSvQXH) =>
-          im.tyn20WeTBkjb.fromJson(pwyTGCbSvQXH as Map<String, dynamic>),
+      fromJson: (pvQdvqbXghiL) =>
+          im.tg0NZibl5i4W.fromJson(pvQdvqbXghiL as Map<String, dynamic>),
     );
   }
 
   /// 获取总会话/全局未读数
-  static Future<im.tgjjYzbkenbC> getUnreadTotal() async {
-    return _fcO8D1b8Mupn.postDataOrThrow<im.tgjjYzbkenbC>(
-      tX0fypb1Oy6y.unreadTotal,
-      fromJson: (p0vzeonJ6NC) =>
-          im.tgjjYzbkenbC.fromJson(p0vzeonJ6NC as Map<String, dynamic>),
+  static Future<im.tvL3CubDAD8> getUnreadTotal() async {
+    return _fhP1MHb41iFcb.postDataOrThrow<im.tvL3CubDAD8>(
+      tCWXm5bUPtrX.unreadTotal,
+      fromJson: (pDwiJKdRcpN) =>
+          im.tvL3CubDAD8.fromJson(pDwiJKdRcpN as Map<String, dynamic>),
     );
   }
 
   /// 删除会话
   static Future<dynamic> deleteConversation(
       {required int contactId, int? peerId}) async {
-    return _fcO8D1b8Mupn.postDataOrThrow<dynamic>(
-      tX0fypb1Oy6y.contactDelete,
+    return _fhP1MHb41iFcb.postDataOrThrow<dynamic>(
+      tCWXm5bUPtrX.contactDelete,
       data: {'contact_id': contactId, if (peerId != null) 'peer_id': peerId},
-      fromJson: (p4JINYq3zAz) => p4JINYq3zAz,
+      fromJson: (prhczqxJbMb) => prhczqxJbMb,
     );
   }
 
   /// 删除所有会话
   static Future<dynamic> deleteAllConversation() async {
-    return _fcO8D1b8Mupn.postDataOrThrow<dynamic>(
-      tX0fypb1Oy6y.contactDeleteAll,
-      fromJson: (pxKs0Mlevgc) => pxKs0Mlevgc,
+    return _fhP1MHb41iFcb.postDataOrThrow<dynamic>(
+      tCWXm5bUPtrX.contactDeleteAll,
+      fromJson: (p1faEiYphKx) => p1faEiYphKx,
     );
   }
 
   /// 置顶/取消置顶会话 type: 1-置顶 2-取消置顶
   static Future<dynamic> topConversation(
       {required int contactId, required int type}) async {
-    return _fcO8D1b8Mupn.postDataOrThrow<dynamic>(
-      tX0fypb1Oy6y.contactTop,
+    return _fhP1MHb41iFcb.postDataOrThrow<dynamic>(
+      tCWXm5bUPtrX.contactTop,
       data: {'contact_id': contactId, 'type': type},
-      fromJson: (p0fIkJMiobe) => p0fIkJMiobe,
+      fromJson: (p8ZwkforgtL) => p8ZwkforgtL,
     );
   }
 
   /// 清空会话未读数
   static Future<dynamic> clearUnreadCount({required int contactId}) async {
-    return _fcO8D1b8Mupn.postDataOrThrow<dynamic>(
-      tX0fypb1Oy6y.unreadClear,
+    return _fhP1MHb41iFcb.postDataOrThrow<dynamic>(
+      tCWXm5bUPtrX.unreadClear,
       data: {'contact_id': contactId},
-      fromJson: (ptHInR5wuphb) => ptHInR5wuphb,
+      fromJson: (p3tFot70LxU) => p3tFot70LxU,
     );
   }
 
   /// 清空所有会话未读数
   static Future<dynamic> clearAllUnreadCount() async {
-    return _fcO8D1b8Mupn.postDataOrThrow<dynamic>(
-      tX0fypb1Oy6y.unreadAllClear,
-      fromJson: (pmMGupcbUmx8) => pmMGupcbUmx8,
+    return _fhP1MHb41iFcb.postDataOrThrow<dynamic>(
+      tCWXm5bUPtrX.unreadAllClear,
+      fromJson: (pY3dEmcsxRnz) => pY3dEmcsxRnz,
     );
   }
 
   /// 清空会话消息
   static Future<dynamic> clearConversationMessage(
       {required int contactId}) async {
-    return _fcO8D1b8Mupn.postDataOrThrow<dynamic>(
-      tX0fypb1Oy6y.contactClearMessage,
+    return _fhP1MHb41iFcb.postDataOrThrow<dynamic>(
+      tCWXm5bUPtrX.contactClearMessage,
       data: {'contact_id': contactId},
-      fromJson: (pLE4scB56Iab) => pLE4scB56Iab,
+      fromJson: (pzy797qjgiF) => pzy797qjgiF,
     );
   }
 
   /// 获取消息列表
   /// direction: 0-更老, 1-更新
-  static Future<im.ti8PQzxoZchb> getMessageList({
+  static Future<im.tjnBUJysIIeb> getMessageList({
     required int direction,
     int? contactId,
     required int msgId,
@@ -145,8 +145,8 @@ class tXfwIhHcdz1 {
     required int peerId,
     int? from,
   }) async {
-    return _fcO8D1b8Mupn.postDataOrThrow<im.ti8PQzxoZchb>(
-      tX0fypb1Oy6y.messageFetch,
+    return _fhP1MHb41iFcb.postDataOrThrow<im.tjnBUJysIIeb>(
+      tCWXm5bUPtrX.messageFetch,
       data: {
         'direction': direction,
         'contact_id': contactId,
@@ -155,13 +155,13 @@ class tXfwIhHcdz1 {
         'peer_id': peerId,
         if (from != null) 'from': from
       },
-      fromJson: (psmHeqbFs5PP) =>
-          im.ti8PQzxoZchb.fromJson(psmHeqbFs5PP as Map<String, dynamic>),
+      fromJson: (pr4Upncds38v) =>
+          im.tjnBUJysIIeb.fromJson(pr4Upncds38v as Map<String, dynamic>),
     );
   }
 
   /// 发送单聊消息
-  static Future<im.tzCnFmcD1pVR> sendPeerMessage({
+  static Future<im.t1S1ChcMDi2db> sendPeerMessage({
     required int? contactId,
     required Map<String, dynamic> content,
     required int msgType,
@@ -169,8 +169,8 @@ class tXfwIhHcdz1 {
     required int from,
     String? roomId,
   }) async {
-    return _fcO8D1b8Mupn.postDataOrThrow<im.tzCnFmcD1pVR>(
-      tX0fypb1Oy6y.peerMessageSend,
+    return _fhP1MHb41iFcb.postDataOrThrow<im.t1S1ChcMDi2db>(
+      tCWXm5bUPtrX.peerMessageSend,
       data: {
         'contact_id': contactId,
         'content': content,
@@ -179,32 +179,32 @@ class tXfwIhHcdz1 {
         'from': from,
         if (roomId != null) 'room_id': roomId
       },
-      fromJson: (pq22upb5Qjn3) =>
-          im.tzCnFmcD1pVR.fromJson(pq22upb5Qjn3 as Map<String, dynamic>),
+      fromJson: (pypMC5bfn3cB) =>
+          im.t1S1ChcMDi2db.fromJson(pypMC5bfn3cB as Map<String, dynamic>),
     );
   }
 
   /// 查询关系对会话信息
-  static Future<tiCY6hQyTkk> contactPeerQuery(
+  static Future<tmDE8KitwFY> contactPeerQuery(
       {required int uid, required int peerId}) async {
-    return _fcO8D1b8Mupn.postDataOrThrow<tiCY6hQyTkk>(
-      tX0fypb1Oy6y.contactPeerQuery,
+    return _fhP1MHb41iFcb.postDataOrThrow<tmDE8KitwFY>(
+      tCWXm5bUPtrX.contactPeerQuery,
       data: {'uid': uid, 'peer_id': peerId},
-      fromJson: (pLnguAbJaX3b) =>
-          tiCY6hQyTkk.fromJson(pLnguAbJaX3b as Map<String, dynamic>),
+      fromJson: (p3jEl4bnKWeH) =>
+          tmDE8KitwFY.fromJson(p3jEl4bnKWeH as Map<String, dynamic>),
     );
   }
 
   /// 1v1 发送单聊消息
-  static Future<im.tzCnFmcD1pVR> send1v1PeerMessage({
+  static Future<im.t1S1ChcMDi2db> send1v1PeerMessage({
     int? contactId,
     required Map<String, dynamic> content,
     required int msgType,
     required int receiverUid,
     int? from,
   }) async {
-    return _fcO8D1b8Mupn.postDataOrThrow<im.tzCnFmcD1pVR>(
-      tX0fypb1Oy6y.peer1v1MessageSend,
+    return _fhP1MHb41iFcb.postDataOrThrow<im.t1S1ChcMDi2db>(
+      tCWXm5bUPtrX.peer1v1MessageSend,
       data: {
         if (contactId != null) 'contact_id': contactId,
         'content': content,
@@ -212,8 +212,8 @@ class tXfwIhHcdz1 {
         'receiver_uid': receiverUid,
         if (from != null) 'from': from,
       },
-      fromJson: (pYAC1Zbq6aykb) =>
-          im.tzCnFmcD1pVR.fromJson(pYAC1Zbq6aykb as Map<String, dynamic>),
+      fromJson: (pUwPOFbDoYKM) =>
+          im.t1S1ChcMDi2db.fromJson(pUwPOFbDoYKM as Map<String, dynamic>),
     );
   }
 
@@ -223,10 +223,10 @@ class tXfwIhHcdz1 {
     required int peerId,
     required int msgId,
   }) async {
-    return _fcO8D1b8Mupn.postDataOrThrow<dynamic>(
-      tX0fypb1Oy6y.peerReadReceipt,
+    return _fhP1MHb41iFcb.postDataOrThrow<dynamic>(
+      tCWXm5bUPtrX.peerReadReceipt,
       data: {'contact_id': contactId, 'peer_id': peerId, 'msg_id': msgId},
-      fromJson: (pBguum9s1A7) => pBguum9s1A7,
+      fromJson: (pAAlLfbyEXzc) => pAAlLfbyEXzc,
     );
   }
 
@@ -238,8 +238,8 @@ class tXfwIhHcdz1 {
     required int from,
     required String liveId,
   }) async {
-    return _fcO8D1b8Mupn.postDataOrThrow<dynamic>(
-      tX0fypb1Oy6y.videoMessageSend,
+    return _fhP1MHb41iFcb.postDataOrThrow<dynamic>(
+      tCWXm5bUPtrX.videoMessageSend,
       data: {
         'msg_type': msgType,
         'content': content,
@@ -247,169 +247,169 @@ class tXfwIhHcdz1 {
         'from': from,
         'live_id': liveId,
       },
-      fromJson: (pukOYrbSApmF) => pukOYrbSApmF,
+      fromJson: (p0GexYbIha0y) => p0GexYbIha0y,
     );
   }
 
   /// 获取快捷语
-  static Future<im.tKvJlHFlQL7> getQuickMessage({
+  static Future<im.tC0mmuYKy8i> getQuickMessage({
     required int peerUid,
     required int pageType, // 1 - IM页 2 - 视频页
   }) async {
-    return _fcO8D1b8Mupn.postDataOrThrow<im.tKvJlHFlQL7>(
-      tX0fypb1Oy6y.quickMessageQuery,
+    return _fhP1MHb41iFcb.postDataOrThrow<im.tC0mmuYKy8i>(
+      tCWXm5bUPtrX.quickMessageQuery,
       data: {
         'peer_uid': peerUid,
         'page_type': pageType,
       },
-      fromJson: (p6YkSxbw9HvX) =>
-          im.tKvJlHFlQL7.fromJson(p6YkSxbw9HvX as Map<String, dynamic>),
+      fromJson: (pFHj2qczEQDV) =>
+          im.tC0mmuYKy8i.fromJson(pFHj2qczEQDV as Map<String, dynamic>),
     );
   }
 }
 
 /// 查询关系对会话信息响应
-class tiCY6hQyTkk {
+class tmDE8KitwFY {
   final int? contactId;
   final int? lastReadMsgId;
   final bool? isOfficial;
 
-  const tiCY6hQyTkk({this.contactId, this.lastReadMsgId, this.isOfficial});
+  const tmDE8KitwFY({this.contactId, this.lastReadMsgId, this.isOfficial});
 
-  factory tiCY6hQyTkk.fromJson(Map<String, dynamic> p9tyQDbK22uj) =>
-      tiCY6hQyTkk(
-        contactId: p9tyQDbK22uj[_obfStr(<int>[
-          52,
-          111,
-          51,
-          191,
-          179,
-          25,
-          173,
-          248,
-          127,
-          210,
-          119,
-          183
-        ], <int>[
-          156,
-          108,
-          245,
-          70,
-          136,
-          77,
-          235,
-          67,
-          21,
-          182
-        ], <int>[
-          109,
-          73,
+  factory tmDE8KitwFY.fromJson(Map<String, dynamic> pjlfnvbiRsUF) =>
+      tmDE8KitwFY(
+        contactId: pjlfnvbiRsUF[_obfStr(<int>[
+          189,
+          174,
+          145,
+          187,
+          80,
           15,
-          186,
-          52,
-          57,
-          93,
-          46,
-          205,
-          175,
-          252,
-          154,
-          215,
-          250,
-          198,
-          187
-        ])] as int?,
-        lastReadMsgId: p9tyQDbK22uj[_obfStr(<int>[
-          34,
-          33,
-          128,
-          123,
-          74,
-          213,
-          204,
-          232,
-          233,
-          130,
-          119,
-          96
-        ], <int>[
-          157,
-          83,
-          164,
-          232,
-          50,
-          21,
-          243,
-          45,
-          140,
-          154,
-          47,
-          6,
-          190,
-          19,
-          176,
-          211
-        ], <int>[
-          251,
-          31,
-          52,
-          238,
-          102,
-          99,
+          255,
           88,
-          166,
-          110,
+          244,
+          186,
+          178,
+          173
+        ], <int>[
+          94,
+          106,
+          177,
+          228,
+          105,
+          49,
+          105,
+          43,
+          244,
+          102
+        ], <int>[
+          206,
+          155,
+          80,
+          146,
+          44,
+          56,
+          93,
+          217,
+          141,
+          24,
+          142,
+          234,
+          31,
+          255,
+          234,
+          183
+        ])] as int?,
+        lastReadMsgId: pjlfnvbiRsUF[_obfStr(<int>[
+          56,
+          17,
+          196,
+          130,
+          221,
+          251,
+          147,
+          133,
+          93,
+          47,
+          59,
+          247
+        ], <int>[
+          131,
+          66,
+          211,
+          2,
+          132,
+          209,
+          38,
+          143,
+          240,
+          89,
+          220,
+          187,
+          31,
+          247,
+          111,
+          52
+        ], <int>[
+          84,
+          180,
           4,
           160,
-          77,
-          104,
-          154,
-          136,
-          180
-        ])] as int?,
-        isOfficial: p9tyQDbK22uj[_obfStr(<int>[
-          36,
-          70,
-          28,
-          116,
-          218,
-          6,
-          185,
-          173,
-          145,
-          76,
-          105,
-          107
-        ], <int>[
-          148,
-          195,
+          75,
+          74,
+          71,
+          134,
+          21,
           17,
-          96,
-          173,
-          107,
-          121,
-          108,
-          224,
-          242,
-          37
-        ], <int>[
-          108,
-          215,
-          196,
-          51,
-          68,
-          227,
-          244,
-          169,
-          31,
+          214,
+          207,
+          101,
+          165,
+          91,
+          88
+        ])] as int?,
+        isOfficial: pjlfnvbiRsUF[_obfStr(<int>[
+          0,
+          234,
+          3,
+          170,
+          122,
+          205,
+          159,
           147,
+          64,
+          113,
+          239,
+          15
+        ], <int>[
+          147,
+          104,
+          199,
+          129,
+          112,
+          27,
+          151,
+          132,
+          65,
+          27,
+          224
+        ], <int>[
+          0,
           209,
-          250,
-          88,
-          209,
-          83,
-          18
+          150,
+          48,
+          180,
+          183,
+          176,
+          93,
+          108,
+          105,
+          199,
+          182,
+          211,
+          233,
+          172,
+          96
         ])] as bool?,
       );
 

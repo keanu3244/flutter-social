@@ -2,22 +2,22 @@ import 'package:cryptography/cryptography.dart' as _obf;
 
 String _obfStr(List<int> nonce, List<int> cipherText, List<int> macBytes) {
   const keyBytes = <int>[
-    229,
-    81,
-    22,
-    110,
-    224,
-    92,
+    186,
+    246,
+    25,
+    220,
+    72,
+    223,
+    67,
+    102,
+    48,
+    145,
+    107,
+    150,
+    154,
+    51,
     181,
-    63,
-    142,
-    115,
-    2,
-    214,
-    214,
-    181,
-    1,
-    9
+    212
   ];
   final algorithm = _obf.AesGcm.with128bits();
   final secretKey = _obf.SecretKeyData(keyBytes);
@@ -36,35 +36,35 @@ String _obfStr(List<int> nonce, List<int> cipherText, List<int> macBytes) {
 /// 通用的客户端展示状态模型与枚举
 
 // Client show status（增强枚举，显式携带后端数值）
-enum e9TG2hbgn9EF {
-  evEA34ocYotJl(1),
-  evuIBpmwZ2acb(2),
-  evGTkY2bY73vR(3),
-  evdUmRJbC8khz(4),
-  evbBGih1niYG(5),
-  evTQjjDbDrPbh(6),
-  evqgG9fzXtleb(7);
+enum exOCSbbIAlBkb {
+  evmXpXucu9T6hb(1),
+  evGSVbJ7P4rhb(2),
+  evelhrecXVUffb(3),
+  evf0bnMb79vwi(4),
+  evNHDAhmjJgq(5),
+  evrd5slbECbOg(6),
+  ev2LGt6jARcA(7);
 
   final int code;
-  const e9TG2hbgn9EF(this.code);
+  const exOCSbbIAlBkb(this.code);
 
-  static e9TG2hbgn9EF fromCode(int pR5uUgx7ZP8) {
-    switch (pR5uUgx7ZP8) {
+  static exOCSbbIAlBkb fromCode(int pTEZkefiJzib) {
+    switch (pTEZkefiJzib) {
       case 1:
-        return e9TG2hbgn9EF.evEA34ocYotJl;
+        return exOCSbbIAlBkb.evmXpXucu9T6hb;
       case 2:
-        return e9TG2hbgn9EF.evuIBpmwZ2acb;
+        return exOCSbbIAlBkb.evGSVbJ7P4rhb;
       case 3:
-        return e9TG2hbgn9EF.evGTkY2bY73vR;
+        return exOCSbbIAlBkb.evelhrecXVUffb;
       case 4:
-        return e9TG2hbgn9EF.evdUmRJbC8khz;
+        return exOCSbbIAlBkb.evf0bnMb79vwi;
       case 5:
-        return e9TG2hbgn9EF.evbBGih1niYG;
+        return exOCSbbIAlBkb.evNHDAhmjJgq;
       case 6:
-        return e9TG2hbgn9EF.evTQjjDbDrPbh;
+        return exOCSbbIAlBkb.evrd5slbECbOg;
       case 7:
       default:
-        return e9TG2hbgn9EF.evqgG9fzXtleb;
+        return exOCSbbIAlBkb.ev2LGt6jARcA;
     }
   }
 }
@@ -77,17 +77,17 @@ enum e9TG2hbgn9EF {
 /// - status: 状态码（1=online 2=in_call 3=busy 4=just_active 5=active_one_day_ago 6=active_tow_day_ago 7=other）
 /// - status_bg_color: 背景色
 /// - status_color: 状态点颜色
-class t7OO7ibCaNMQ {
+class tFM17NAxU96 {
   final bool isCallable;
   final String showText;
   final String showTextColor;
 
   /// 1=online 2=in_call 3=busy 4=just_active 5=active_one_day_ago 6=active_tow_day_ago 7=other
-  final e9TG2hbgn9EF status;
+  final exOCSbbIAlBkb status;
   final String statusBgColor;
   final String statusColor;
 
-  const t7OO7ibCaNMQ({
+  const tFM17NAxU96({
     required this.isCallable,
     required this.showText,
     required this.showTextColor,
@@ -96,273 +96,273 @@ class t7OO7ibCaNMQ {
     required this.statusColor,
   });
 
-  factory t7OO7ibCaNMQ.fromJson(Map<String, dynamic> pj9LWFbFVuPcb) =>
-      t7OO7ibCaNMQ(
-        isCallable: (pj9LWFbFVuPcb[_obfStr(<int>[
-              158,
-              110,
-              126,
-              240,
-              120,
-              220,
-              160,
+  factory tFM17NAxU96.fromJson(Map<String, dynamic> pFeDclcOZPaG) =>
+      tFM17NAxU96(
+        isCallable: (pFeDclcOZPaG[_obfStr(<int>[
+              242,
+              87,
+              65,
+              239,
+              71,
+              43,
+              239,
+              222,
+              87,
+              224,
+              171,
+              177
+            ], <int>[
+              17,
+              218,
               234,
-              91,
-              249,
-              211,
-              57
+              253,
+              49,
+              222,
+              16,
+              60,
+              136,
+              63,
+              146
             ], <int>[
               130,
-              80,
-              62,
-              16,
-              240,
-              224,
-              204,
-              230,
-              117,
-              197,
-              208
-            ], <int>[
-              195,
-              189,
-              223,
-              160,
-              164,
-              132,
-              237,
-              195,
-              48,
-              2,
-              2,
+              130,
+              23,
+              81,
+              75,
+              25,
               171,
-              82,
-              131,
-              127,
-              237
+              17,
+              151,
+              85,
+              187,
+              177,
+              147,
+              44,
+              35,
+              187
             ])] ??
             false) as bool,
-        showText: (pj9LWFbFVuPcb[_obfStr(<int>[
-              201,
-              33,
-              190,
-              150,
-              236,
-              94,
-              102,
-              227,
+        showText: (pFeDclcOZPaG[_obfStr(<int>[
+              249,
               162,
-              99,
+              190,
               103,
-              44
+              159,
+              157,
+              73,
+              184,
+              251,
+              133,
+              121,
+              66
             ], <int>[
-              217,
-              232,
-              86,
-              29,
-              223,
-              71,
-              180,
-              235,
-              228
-            ], <int>[
-              143,
-              247,
-              142,
-              139,
-              198,
-              221,
-              53,
-              15,
-              218,
-              146,
-              248,
-              67,
-              171,
-              65,
-              21,
-              212
-            ])] ??
-            '') as String,
-        showTextColor: (pj9LWFbFVuPcb[_obfStr(<int>[
-              108,
-              65,
-              42,
-              115,
-              195,
-              127,
-              26,
-              125,
-              242,
-              246,
-              216,
-              207
-            ], <int>[
-              209,
-              141,
-              145,
-              68,
-              10,
-              158,
-              65,
-              128,
-              110,
-              174,
-              199,
-              149,
-              235,
-              8,
-              39
-            ], <int>[
-              247,
-              69,
-              26,
-              43,
-              36,
-              186,
+              122,
+              204,
+              250,
               225,
-              36,
-              33,
-              207,
-              156,
-              124,
-              96,
-              13,
-              246,
-              12
+              89,
+              108,
+              151,
+              22,
+              174
+            ], <int>[
+              148,
+              162,
+              187,
+              144,
+              70,
+              0,
+              58,
+              215,
+              111,
+              18,
+              15,
+              6,
+              159,
+              92,
+              28,
+              165
             ])] ??
             '') as String,
-        status: e9TG2hbgn9EF.fromCode((pj9LWFbFVuPcb[_obfStr(<int>[
-                  66,
-                  72,
-                  175,
-                  203,
-                  71,
-                  34,
-                  11,
-                  13,
-                  1,
-                  135,
-                  11,
-                  72
+        showTextColor: (pFeDclcOZPaG[_obfStr(<int>[
+              29,
+              216,
+              53,
+              109,
+              133,
+              134,
+              186,
+              45,
+              62,
+              179,
+              166,
+              147
+            ], <int>[
+              175,
+              30,
+              163,
+              96,
+              225,
+              11,
+              8,
+              218,
+              217,
+              147,
+              160,
+              74,
+              51,
+              47,
+              176
+            ], <int>[
+              142,
+              22,
+              196,
+              79,
+              118,
+              18,
+              241,
+              237,
+              1,
+              162,
+              154,
+              96,
+              189,
+              189,
+              228,
+              234
+            ])] ??
+            '') as String,
+        status: exOCSbbIAlBkb.fromCode((pFeDclcOZPaG[_obfStr(<int>[
+                  2,
+                  207,
+                  53,
+                  230,
+                  56,
+                  73,
+                  8,
+                  118,
+                  185,
+                  122,
+                  111,
+                  33
                 ], <int>[
-                  212,
-                  191,
-                  33,
-                  142,
-                  195,
-                  208
+                  176,
+                  237,
+                  139,
+                  107,
+                  53,
+                  31
                 ], <int>[
-                  119,
-                  20,
-                  162,
-                  72,
+                  59,
+                  244,
+                  11,
+                  35,
+                  21,
+                  18,
+                  23,
+                  182,
+                  23,
+                  2,
+                  61,
+                  192,
+                  209,
+                  115,
                   39,
-                  30,
-                  76,
-                  51,
-                  221,
-                  219,
-                  82,
-                  91,
-                  236,
-                  229,
-                  17,
-                  74
+                  172
                 ])] as num? ??
                 7)
             .toInt()),
-        statusBgColor: (pj9LWFbFVuPcb[_obfStr(<int>[
-              89,
-              197,
-              222,
-              2,
-              70,
-              71,
-              220,
-              154,
-              178,
-              150,
-              66,
-              36
-            ], <int>[
-              192,
-              114,
-              121,
-              85,
-              166,
-              168,
-              56,
-              152,
-              46,
-              200,
-              245,
-              221,
-              85,
-              77,
-              182
-            ], <int>[
-              247,
-              198,
+        statusBgColor: (pFeDclcOZPaG[_obfStr(<int>[
+              153,
+              43,
+              252,
+              142,
+              214,
               74,
-              64,
-              233,
-              47,
-              251,
-              116,
-              233,
-              108,
-              248,
-              244,
+              110,
+              31,
+              10,
+              15,
+              224,
+              61
+            ], <int>[
+              101,
+              9,
+              227,
+              103,
+              145,
               14,
-              100,
-              242,
-              122
+              34,
+              44,
+              227,
+              168,
+              78,
+              114,
+              152,
+              168,
+              52
+            ], <int>[
+              103,
+              248,
+              103,
+              89,
+              51,
+              152,
+              165,
+              137,
+              13,
+              86,
+              113,
+              150,
+              158,
+              253,
+              176,
+              12
             ])] ??
             '') as String,
-        statusColor: (pj9LWFbFVuPcb[_obfStr(<int>[
-              77,
-              114,
-              88,
-              173,
-              79,
-              57,
-              174,
-              135,
-              236,
-              212,
-              176,
-              108
-            ], <int>[
-              231,
-              241,
-              161,
-              123,
-              20,
-              134,
-              243,
-              253,
-              108,
-              102,
-              53,
-              2
-            ], <int>[
-              4,
-              55,
-              234,
-              169,
-              16,
-              35,
-              151,
+        statusColor: (pFeDclcOZPaG[_obfStr(<int>[
               215,
-              145,
-              184,
-              235,
-              242,
-              61,
-              88,
-              112,
-              234
+              229,
+              57,
+              203,
+              149,
+              169,
+              215,
+              232,
+              54,
+              164,
+              221,
+              25
+            ], <int>[
+              41,
+              172,
+              172,
+              228,
+              224,
+              200,
+              101,
+              147,
+              36,
+              32,
+              225,
+              207
+            ], <int>[
+              127,
+              85,
+              149,
+              85,
+              199,
+              78,
+              90,
+              243,
+              95,
+              243,
+              57,
+              128,
+              198,
+              154,
+              131,
+              92
             ])] ??
             '') as String,
       );

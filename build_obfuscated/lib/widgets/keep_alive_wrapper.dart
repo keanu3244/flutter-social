@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 
-class tqrY8ybCVhyq extends StatefulWidget {
-  const tqrY8ybCVhyq({super.key, required this.child, this.keepAlive = true});
+class taj6wBbbHdPdb extends StatefulWidget {
+  const taj6wBbbHdPdb({super.key, required this.child, this.keepAlive = true});
 
   final Widget child;
   final bool keepAlive;
 
   @override
-  State<tqrY8ybCVhyq> createState() => _tUFP7jbOv7ofb();
+  State<taj6wBbbHdPdb> createState() => _txtYXGZjBGd();
 }
 
-class _tUFP7jbOv7ofb extends State<tqrY8ybCVhyq>
+class _txtYXGZjBGd extends State<taj6wBbbHdPdb>
     with AutomaticKeepAliveClientMixin {
   @override
   bool get wantKeepAlive => widget.keepAlive;

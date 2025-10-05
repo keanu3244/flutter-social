@@ -18,38 +18,38 @@ import 'core/theme/app_theme.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await t68WxKk1z3K.init();
+  await tCibgebdRx5cb.init();
   await GetStorage.init();
   // EasyRefresh 全局 Header/Footer 文案（使用项目 i18n）
   EasyRefresh.defaultHeaderBuilder = () => ClassicHeader(
-        dragText: t04d77UscPe.erHeaderDrag.tr,
-        armedText: t04d77UscPe.erHeaderArmed.tr,
-        readyText: t04d77UscPe.erHeaderReady.tr,
-        processingText: t04d77UscPe.erHeaderProcessing.tr,
-        processedText: t04d77UscPe.erHeaderProcessed.tr,
-        failedText: t04d77UscPe.erHeaderFailed.tr,
-        noMoreText: t04d77UscPe.erHeaderNoMore.tr,
-        messageText: t04d77UscPe.erHeaderMessage.tr,
+        dragText: tfuIwebYMTlw.erHeaderDrag.tr,
+        armedText: tfuIwebYMTlw.erHeaderArmed.tr,
+        readyText: tfuIwebYMTlw.erHeaderReady.tr,
+        processingText: tfuIwebYMTlw.erHeaderProcessing.tr,
+        processedText: tfuIwebYMTlw.erHeaderProcessed.tr,
+        failedText: tfuIwebYMTlw.erHeaderFailed.tr,
+        noMoreText: tfuIwebYMTlw.erHeaderNoMore.tr,
+        messageText: tfuIwebYMTlw.erHeaderMessage.tr,
       );
   EasyRefresh.defaultFooterBuilder = () => ClassicFooter(
-        dragText: t04d77UscPe.erFooterDrag.tr,
-        armedText: t04d77UscPe.erFooterArmed.tr,
-        readyText: t04d77UscPe.erFooterReady.tr,
-        processingText: t04d77UscPe.erFooterProcessing.tr,
-        processedText: t04d77UscPe.erFooterProcessed.tr,
-        failedText: t04d77UscPe.erFooterFailed.tr,
-        noMoreText: t04d77UscPe.erFooterNoMore.tr,
-        messageText: t04d77UscPe.erFooterMessage.tr,
+        dragText: tfuIwebYMTlw.erFooterDrag.tr,
+        armedText: tfuIwebYMTlw.erFooterArmed.tr,
+        readyText: tfuIwebYMTlw.erFooterReady.tr,
+        processingText: tfuIwebYMTlw.erFooterProcessing.tr,
+        processedText: tfuIwebYMTlw.erFooterProcessed.tr,
+        failedText: tfuIwebYMTlw.erFooterFailed.tr,
+        noMoreText: tfuIwebYMTlw.erFooterNoMore.tr,
+        messageText: tfuIwebYMTlw.erFooterMessage.tr,
       );
-  runApp(const tU6xHWH7r2y());
+  runApp(const tEw8NMYp7Ar());
 }
 
-class tU6xHWH7r2y extends StatelessWidget {
-  const tU6xHWH7r2y({super.key});
+class tEw8NMYp7Ar extends StatelessWidget {
+  const tEw8NMYp7Ar({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final savedLang = tVzoNlcSXj4Z().read<String>(tWBQUPs5X7j.languageCode);
+    final savedLang = tAfhtPb2fPeM().read<String>(toSJHbbxMjAu.languageCode);
     final Locale? initLocale = (savedLang != null && savedLang.isNotEmpty)
         ? Locale(savedLang)
         : Get.deviceLocale;
@@ -57,16 +57,16 @@ class tU6xHWH7r2y extends StatelessWidget {
       designSize: const Size(375, 812),
       minTextAdapt: true,
       builder: (_, __) => GetMaterialApp(
-        title: t04d77UscPe.appName.tr,
+        title: tfuIwebYMTlw.appName.tr,
         debugShowCheckedModeBanner: false,
-        theme: tcVjpkc02qIib.light(),
-        translations: tobnMsyxJtN(),
+        theme: tzXSgOby92PO.light(),
+        translations: tTlaOXzi6s1(),
         locale: initLocale,
         // 使用语言码作为 Key，回退语言改为不含国家码
         fallbackLocale: const Locale('en'),
-        initialBinding: t5wQOF12iHbb(),
-        initialRoute: tSCXRu63Vob.splash,
-        getPages: tGG44NiliNC.pages,
+        initialBinding: taZKWhb4lN3t(),
+        initialRoute: t7yBzhbD4Xny.splash,
+        getPages: tHcRZHiHdZy.pages,
         builder: FlutterSmartDialog.init(),
         navigatorObservers: [FlutterSmartDialog.observer],
         defaultTransition: Transition.cupertino,

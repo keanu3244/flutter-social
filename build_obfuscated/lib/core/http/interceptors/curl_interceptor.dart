@@ -6,22 +6,22 @@ import 'package:cryptography/cryptography.dart' as _obf;
 
 String _obfStr(List<int> nonce, List<int> cipherText, List<int> macBytes) {
   const keyBytes = <int>[
-    229,
-    81,
-    22,
-    110,
-    224,
-    92,
+    186,
+    246,
+    25,
+    220,
+    72,
+    223,
+    67,
+    102,
+    48,
+    145,
+    107,
+    150,
+    154,
+    51,
     181,
-    63,
-    142,
-    115,
-    2,
-    214,
-    214,
-    181,
-    1,
-    9
+    212
   ];
   final algorithm = _obf.AesGcm.with128bits();
   final secretKey = _obf.SecretKeyData(keyBytes);
@@ -37,215 +37,215 @@ String _obfStr(List<int> nonce, List<int> cipherText, List<int> macBytes) {
   return String.fromCharCodes(plain);
 }
 
-class tizGkXbef2hY extends Interceptor {
+class tRmluAbRlgPn extends Interceptor {
   final bool printCurl;
 
-  tizGkXbef2hY({this.printCurl = true});
+  tRmluAbRlgPn({this.printCurl = true});
 
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
     if (printCurl) {
-      final curl = _mUjWiQbC5IZjb(options);
-      vSHuVqccsSzm.d('cURL: $curl');
+      final curl = _mKetpdc0uzaX(options);
+      vqdF1kc30Sokb.d('cURL: $curl');
     }
     super.onRequest(options, handler);
   }
 
-  String _mUjWiQbC5IZjb(RequestOptions pCNVes0G0IP) {
-    final l40ounH9JiI = StringBuffer();
-    l40ounH9JiI.write(_obfStr(<int>[
-      225,
-      138,
-      90,
-      68,
-      110,
-      208,
-      18,
-      138,
-      4,
+  String _mKetpdc0uzaX(RequestOptions pszWqxJUEcH) {
+    final lEDCrt1s3i7 = StringBuffer();
+    lEDCrt1s3i7.write(_obfStr(<int>[
+      170,
+      59,
+      38,
+      59,
+      202,
+      65,
+      170,
+      237,
+      62,
+      156,
+      164,
+      109
+    ], <int>[
+      109,
+      79,
+      229,
+      0
+    ], <int>[
       33,
-      228,
-      236
-    ], <int>[
-      208,
-      43,
-      252,
-      161
-    ], <int>[
-      150,
-      0,
-      214,
-      163,
-      121,
-      136,
-      251,
-      23,
-      82,
-      83,
-      240,
-      250,
-      147,
-      149,
-      208,
-      78
+      7,
+      166,
+      189,
+      93,
+      161,
+      108,
+      255,
+      104,
+      111,
+      89,
+      180,
+      137,
+      179,
+      4,
+      46
     ]));
 
     // 添加方法
-    l40ounH9JiI.write(' -X ${pCNVes0G0IP.method}');
+    lEDCrt1s3i7.write(' -X ${pszWqxJUEcH.method}');
 
     // 添加URL
-    final lli9vob4V84c = pCNVes0G0IP.uri;
-    l40ounH9JiI.write(' "${lli9vob4V84c.toString()}"');
+    final lVzatwb0zt6hb = pszWqxJUEcH.uri;
+    lEDCrt1s3i7.write(' "${lVzatwb0zt6hb.toString()}"');
 
     // 添加请求头
-    pCNVes0G0IP.headers.forEach((pE0TSLjw9bK, piD5WQ6fg2M) {
-      if (piD5WQ6fg2M != null) {
-        l40ounH9JiI.write(' -H "$pE0TSLjw9bK: $piD5WQ6fg2M"');
+    pszWqxJUEcH.headers.forEach((pApmvf0D9qH, pwbH9HZj6ig) {
+      if (pwbH9HZj6ig != null) {
+        lEDCrt1s3i7.write(' -H "$pApmvf0D9qH: $pwbH9HZj6ig"');
       }
     });
 
     // 添加请求体
-    if (pCNVes0G0IP.data != null) {
-      String? l8ZbWIbLrjed;
+    if (pszWqxJUEcH.data != null) {
+      String? leZ56ZbczXFL;
 
-      if (pCNVes0G0IP.data is FormData) {
+      if (pszWqxJUEcH.data is FormData) {
         // 处理FormData
-        final lVD7py6l5Ym = pCNVes0G0IP.data as FormData;
-        l40ounH9JiI.write(_obfStr(<int>[
-          67,
-          81,
-          157,
-          206,
-          23,
-          127,
-          66,
-          47,
-          5,
-          104,
-          23,
-          132
-        ], <int>[
-          207,
-          96,
-          93,
-          77,
-          160,
-          58,
-          33
-        ], <int>[
-          202,
-          65,
-          113,
-          214,
-          163,
-          173,
-          64,
-          165,
-          10,
+        final lY2y5aFaA8 = pszWqxJUEcH.data as FormData;
+        lEDCrt1s3i7.write(_obfStr(<int>[
+          40,
+          98,
+          146,
+          218,
           209,
-          74,
-          68,
-          28,
-          219,
-          136,
-          199
+          23,
+          21,
+          27,
+          48,
+          163,
+          187,
+          71
+        ], <int>[
+          223,
+          124,
+          223,
+          105,
+          73,
+          173,
+          74
+        ], <int>[
+          142,
+          164,
+          113,
+          49,
+          56,
+          4,
+          155,
+          216,
+          172,
+          7,
+          33,
+          24,
+          78,
+          77,
+          87,
+          249
         ]));
-        for (final field in lVD7py6l5Ym.fields) {
-          l40ounH9JiI.write(' --form "${field.key}=${field.value}"');
+        for (final field in lY2y5aFaA8.fields) {
+          lEDCrt1s3i7.write(' --form "${field.key}=${field.value}"');
         }
-        for (final file in lVD7py6l5Ym.files) {
-          l40ounH9JiI.write(' --form "${file.key}=@${file.value.filename}"');
+        for (final file in lY2y5aFaA8.files) {
+          lEDCrt1s3i7.write(' --form "${file.key}=@${file.value.filename}"');
         }
-      } else if (pCNVes0G0IP.data is Map || pCNVes0G0IP.data is List) {
+      } else if (pszWqxJUEcH.data is Map || pszWqxJUEcH.data is List) {
         // 处理JSON数据
         try {
-          l8ZbWIbLrjed = jsonEncode(pCNVes0G0IP.data);
+          leZ56ZbczXFL = jsonEncode(pszWqxJUEcH.data);
         } catch (e) {
-          l8ZbWIbLrjed = pCNVes0G0IP.data.toString();
+          leZ56ZbczXFL = pszWqxJUEcH.data.toString();
         }
       } else {
-        l8ZbWIbLrjed = pCNVes0G0IP.data.toString();
+        leZ56ZbczXFL = pszWqxJUEcH.data.toString();
       }
 
-      if (l8ZbWIbLrjed != null && l8ZbWIbLrjed.isNotEmpty) {
+      if (leZ56ZbczXFL != null && leZ56ZbczXFL.isNotEmpty) {
         // 转义引号
-        final lhr2zJb18LI3 = l8ZbWIbLrjed.replaceAll(
+        final lQzqVgc1n7iib = leZ56ZbczXFL.replaceAll(
             _obfStr(<int>[
-              17,
-              190,
-              74,
-              112,
-              215,
-              250,
-              98,
-              187,
-              199,
-              157,
-              136,
-              135
+              224,
+              238,
+              189,
+              68,
+              30,
+              141,
+              77,
+              52,
+              55,
+              18,
+              242,
+              75
             ], <int>[
-              118
+              207
             ], <int>[
-              41,
-              91,
-              144,
-              235,
-              32,
-              31,
-              129,
-              41,
-              173,
-              14,
-              206,
-              22,
-              32,
-              97,
-              116,
-              220
+              230,
+              18,
+              117,
+              135,
+              115,
+              37,
+              39,
+              177,
+              193,
+              44,
+              184,
+              217,
+              90,
+              94,
+              108,
+              255
             ]),
             _obfStr(<int>[
-              235,
-              33,
-              163,
-              147,
-              236,
-              236,
-              244,
-              72,
-              102,
-              211,
-              237,
-              113
+              180,
+              216,
+              181,
+              207,
+              56,
+              233,
+              243,
+              118,
+              13,
+              178,
+              165,
+              237
             ], <int>[
-              74,
-              43
+              81,
+              180
             ], <int>[
-              203,
-              80,
-              12,
-              201,
+              144,
+              81,
+              42,
+              126,
+              164,
+              49,
+              67,
               135,
+              89,
+              116,
               40,
-              184,
-              169,
-              117,
-              185,
-              22,
-              54,
-              249,
-              114,
-              43,
-              25
+              35,
+              133,
+              254,
+              253,
+              4
             ]));
-        l40ounH9JiI.write(' -d "$lhr2zJb18LI3"');
+        lEDCrt1s3i7.write(' -d "$lQzqVgc1n7iib"');
       }
     }
 
-    return l40ounH9JiI.toString();
+    return lEDCrt1s3i7.toString();
   }
 
   /// 获取curl命令字符串（静态方法，可在其他地方调用）
-  static String getCurlCommand(RequestOptions pR1Bo9boWKsU) {
-    return tizGkXbef2hY()._mUjWiQbC5IZjb(pR1Bo9boWKsU);
+  static String getCurlCommand(RequestOptions pVE5kRbXXQ8s) {
+    return tRmluAbRlgPn()._mKetpdc0uzaX(pVE5kRbXXQ8s);
   }
 }

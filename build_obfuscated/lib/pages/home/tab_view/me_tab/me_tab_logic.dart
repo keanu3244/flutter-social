@@ -1,5 +1,5 @@
 import 'package:get/get.dart';
 
-class tzAHzYb4R9CX extends GetxController {
+class tghQ3SbFfVZY extends GetxController {
   // Add tab-specific state here when needed
 }

@@ -4,8 +4,8 @@ import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 
 import 'h5_b_logic.dart';
 
-class tzEvhmcHxgXF extends GetView<tvxK7CbMcPLg> {
-  const tzEvhmcHxgXF({super.key});
+class tsocjpbosoPcb extends GetView<t5bs6Sbx433k> {
+  const tsocjpbosoPcb({super.key});
 
   @override
   Widget build(BuildContext context) {
