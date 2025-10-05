@@ -15,22 +15,22 @@ import 'package:cryptography/cryptography.dart' as _obf;
 
 String _obfStr(List<int> nonce, List<int> cipherText, List<int> macBytes) {
   const keyBytes = <int>[
-    186,
-    246,
-    25,
-    220,
-    72,
-    223,
-    67,
-    102,
-    48,
-    145,
+    65,
+    76,
+    126,
+    62,
+    226,
+    68,
+    110,
+    137,
+    61,
+    167,
+    53,
+    142,
     107,
-    150,
     154,
-    51,
-    181,
-    212
+    200,
+    15
   ];
   final algorithm = _obf.AesGcm.with128bits();
   final secretKey = _obf.SecretKeyData(keyBytes);
@@ -46,26 +46,26 @@ String _obfStr(List<int> nonce, List<int> cipherText, List<int> macBytes) {
   return String.fromCharCodes(plain);
 }
 
-class tMQHXYbt0EeY extends StatefulWidget {
-  const tMQHXYbt0EeY({super.key});
+class tpTYoccj46Vk extends StatefulWidget {
+  const tpTYoccj46Vk({super.key});
 
   @override
-  State<tMQHXYbt0EeY> createState() => _tqhj4lboXrvz();
+  State<tpTYoccj46Vk> createState() => _te8OEEbTOiaZ();
 }
 
-class _tqhj4lboXrvz extends State<tMQHXYbt0EeY> {
-  late final String _fJNwSX2TlU3;
+class _te8OEEbTOiaZ extends State<tpTYoccj46Vk> {
+  late final String _fjJ5SP1uySd;
 
   @override
   void initState() {
     super.initState();
-    _fJNwSX2TlU3 = UniqueKey().toString();
-    Get.put(tghQ3SbFfVZY(), tag: _fJNwSX2TlU3);
+    _fjJ5SP1uySd = UniqueKey().toString();
+    Get.put(taW81MbFXVuZ(), tag: _fjJ5SP1uySd);
   }
 
   @override
   void dispose() {
-    Get.delete<tghQ3SbFfVZY>(tag: _fJNwSX2TlU3);
+    Get.delete<taW81MbFXVuZ>(tag: _fjJ5SP1uySd);
     super.dispose();
   }
 
@@ -77,7 +77,7 @@ class _tqhj4lboXrvz extends State<tMQHXYbt0EeY> {
     return Stack(
       children: [
         // 底色（可按需更换）
-        Container(color: tIXeTWSySql.bgColorBg3),
+        Container(color: tz1sjEkoScd.bgColorBg3),
         // 顶部背景图（在 Scaffold 外层，位于状态栏下方，覆盖到 AppBar 区域后面）
         Positioned(
           top: 0,
@@ -109,11 +109,11 @@ class _tqhj4lboXrvz extends State<tMQHXYbt0EeY> {
             ),
             children: [
               const SizedBox(height: 8),
-              _t1Ar9woD4fb(),
+              _tgcxBSeVX1p(),
               const SizedBox(height: 12),
-              _tf3pFjciuPMI(),
+              _tFhAITbkOTaR(),
               const SizedBox(height: 12),
-              _tutxxELlPO1(),
+              _tG4MVb5erZL(),
               const SizedBox(height: 24),
             ],
           ),
@@ -124,49 +124,49 @@ class _tqhj4lboXrvz extends State<tMQHXYbt0EeY> {
 }
 
 /// 用户信息卡片（头像/昵称/性别/ID 与右侧箭头）
-class _t1Ar9woD4fb extends StatelessWidget {
-  const _t1Ar9woD4fb();
+class _tgcxBSeVX1p extends StatelessWidget {
+  const _tgcxBSeVX1p();
 
   @override
   Widget build(BuildContext context) {
     return Obx(() {
-      final info = tBx8KGbOZXjG.to.userInfo;
+      final info = tL4btwbgMsml.to.userInfo;
       final portrait = info?.portrait ?? '';
-      final nick = info?.nick ?? tfuIwebYMTlw.notLoggedIn.tr;
+      final nick = info?.nick ?? tisVcXJ1jBw.notLoggedIn.tr;
       final uid = info?.uid?.toString() ??
-          (tBx8KGbOZXjG.to.uid?.toString() ??
+          (tL4btwbgMsml.to.uid?.toString() ??
               _obfStr(<int>[
-                117,
-                137,
-                238,
-                231,
-                60,
-                225,
-                208,
-                21,
-                54,
-                74,
-                198,
-                217
-              ], <int>[
-                223
-              ], <int>[
-                249,
-                106,
-                85,
-                58,
-                209,
-                163,
-                91,
-                178,
-                130,
-                171,
                 176,
-                118,
-                111,
-                2,
+                223,
+                246,
+                202,
                 67,
-                216
+                240,
+                27,
+                119,
+                137,
+                45,
+                149,
+                181
+              ], <int>[
+                30
+              ], <int>[
+                92,
+                111,
+                61,
+                47,
+                251,
+                56,
+                164,
+                199,
+                0,
+                51,
+                159,
+                50,
+                160,
+                242,
+                82,
+                159
               ]));
       final isFemale = info?.gender?.code == 1;
       final avatar = portrait.isNotEmpty
@@ -174,7 +174,7 @@ class _t1Ar9woD4fb extends StatelessWidget {
           : Assets.images.emptyIco.provider();
 
       return GestureDetector(
-        onTap: () => _mos1TrKNYHX(),
+        onTap: () => _majBwbfLO7J(),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16.0),
           child: Container(
@@ -209,7 +209,7 @@ class _t1Ar9woD4fb extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w600,
-                                color: tIXeTWSySql.textColorText10,
+                                color: tz1sjEkoScd.textColorText10,
                               ),
                             ),
                           ),
@@ -228,15 +228,15 @@ class _t1Ar9woD4fb extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            tfuIwebYMTlw.idLabel.trParams({'uid': uid}),
+                            tisVcXJ1jBw.idLabel.trParams({'uid': uid}),
                             style: TextStyle(
                               fontSize: 12,
-                              color: tIXeTWSySql.textColorText5,
+                              color: tz1sjEkoScd.textColorText5,
                             ),
                           ),
                           const SizedBox(width: 6),
                           GestureDetector(
-                            onTap: () => _mJdWO9bJyBdjb(uid),
+                            onTap: () => _mhNNmvcJlCBb(uid),
                             child: Assets.images.copyIco.image(
                               width: 16,
                               height: 16,
@@ -264,29 +264,29 @@ class _t1Ar9woD4fb extends StatelessWidget {
     });
   }
 
-  void _mJdWO9bJyBdjb(String pYa2Q0oTRam) async {
+  void _mhNNmvcJlCBb(String p5fuDriqN56) async {
     try {
-      await Clipboard.setData(ClipboardData(text: pYa2Q0oTRam));
+      await Clipboard.setData(ClipboardData(text: p5fuDriqN56));
       SmartDialog.showToast(
-        tfuIwebYMTlw.copySuccess.trParams({'text': pYa2Q0oTRam}),
+        tisVcXJ1jBw.copySuccess.trParams({'text': p5fuDriqN56}),
       );
     } catch (e, s) {
-      vqdF1kc30Sokb.e('复制失败: $e', e, s);
+      vv2M49bh76Ol.e('复制失败: $e', e, s);
     }
   }
 
-  void _mos1TrKNYHX() {
+  void _majBwbfLO7J() {
     // 占位：自中心页面暂未实现
     Get.rawSnackbar(
-      message: tfuIwebYMTlw.profileDeveloping.tr,
+      message: tisVcXJ1jBw.profileDeveloping.tr,
       duration: const Duration(seconds: 1),
     );
   }
 }
 
 /// 钱包卡片（金币余额）
-class _tf3pFjciuPMI extends StatelessWidget {
-  const _tf3pFjciuPMI();
+class _tFhAITbkOTaR extends StatelessWidget {
+  const _tFhAITbkOTaR();
 
   @override
   Widget build(BuildContext context) {
@@ -310,7 +310,7 @@ class _tf3pFjciuPMI extends StatelessWidget {
           spacing: 5,
           children: [
             Text(
-              '${tfuIwebYMTlw.wallet.tr}:',
+              '${tisVcXJ1jBw.wallet.tr}:',
               style: TextStyle(
                 fontSize: 12,
                 color: Color(0xFF8A6600),
@@ -319,11 +319,11 @@ class _tf3pFjciuPMI extends StatelessWidget {
             ),
             Obx(
               () => Text(
-                tBx8KGbOZXjG.to.goldDisplay,
+                tL4btwbgMsml.to.goldDisplay,
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
-                  color: tIXeTWSySql.textColorText9,
+                  color: tz1sjEkoScd.textColorText9,
                 ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -337,8 +337,8 @@ class _tf3pFjciuPMI extends StatelessWidget {
 }
 
 /// 功能入口列表（帮助与反馈、设置）
-class _tutxxELlPO1 extends StatelessWidget {
-  const _tutxxELlPO1();
+class _tG4MVb5erZL extends StatelessWidget {
+  const _tG4MVb5erZL();
 
   @override
   Widget build(BuildContext context) {
@@ -351,55 +351,55 @@ class _tutxxELlPO1 extends StatelessWidget {
         ),
         child: Column(
           children: [
-            _mpfnR2bt00kh(
+            _mr2KzKbzZMfz(
               iconPath: Assets.images.helpIco.path,
-              title: tfuIwebYMTlw.helpAndFeedback.tr,
+              title: tisVcXJ1jBw.helpAndFeedback.tr,
               onTap: () {
                 // 进入 H5 容器页（当前为固定 URL）
                 Get.toNamed(_obfStr(<int>[
-                  189,
-                  51,
-                  215,
-                  12,
-                  90,
-                  205,
-                  24,
-                  224,
-                  39,
-                  196,
+                  251,
+                  239,
+                  149,
+                  184,
+                  200,
+                  133,
+                  102,
+                  72,
+                  115,
+                  242,
+                  5,
+                  84
+                ], <int>[
                   73,
-                  6
-                ], <int>[
-                  175,
-                  248,
                   131,
-                  42,
-                  58
+                  1,
+                  130,
+                  242
                 ], <int>[
-                  67,
-                  141,
-                  89,
-                  118,
-                  116,
-                  87,
-                  238,
-                  79,
-                  51,
-                  205,
-                  223,
-                  187,
-                  254,
-                  17,
+                  40,
+                  165,
+                  58,
+                  60,
+                  36,
+                  73,
+                  41,
                   208,
-                  171
+                  217,
+                  251,
+                  201,
+                  214,
+                  215,
+                  151,
+                  72,
+                  18
                 ]));
               },
             ),
-            _mpfnR2bt00kh(
+            _mr2KzKbzZMfz(
               iconPath: Assets.images.settingIco.path,
-              title: tfuIwebYMTlw.settings.tr,
+              title: tisVcXJ1jBw.settings.tr,
               onTap: () {
-                Get.toNamed(t7yBzhbD4Xny.settings);
+                Get.toNamed(tVRCK5yxjD0.settings);
               },
             ),
           ],
@@ -408,7 +408,7 @@ class _tutxxELlPO1 extends StatelessWidget {
     );
   }
 
-  Widget _mpfnR2bt00kh({
+  Widget _mr2KzKbzZMfz({
     required String iconPath,
     required String title,
     required VoidCallback onTap,
@@ -432,7 +432,7 @@ class _tutxxELlPO1 extends StatelessWidget {
               width: 18,
               height: 18,
               fit: BoxFit.contain,
-              color: tIXeTWSySql.textColorText5,
+              color: tz1sjEkoScd.textColorText5,
               matchTextDirection: true,
             ),
           ],

@@ -3,16 +3,16 @@ import '../http_client.dart';
 import '../endpoints.dart';
 
 /// 应用相关接口
-class tjfWvjcfl3T1 {
-  static final tYUoGCb9bUFp _fX3YPbbLjkcb = tYUoGCb9bUFp();
+class txrhMLbOtgkb {
+  static final tOesmscLzKxgb _fLz2vebQJ1LJ = tOesmscLzKxgb();
 
-  static Future<tPRBLkcAoTgD> getActivityConfig(
-      {required ezV95ubunbnd type}) async {
-    return _fX3YPbbLjkcb.postDataOrThrow<tPRBLkcAoTgD>(
-      tiknykD4Ael.activityConfig,
+  static Future<t8QIu4bQe83gb> getActivityConfig(
+      {required eWIOASbRCsQcb type}) async {
+    return _fLz2vebQJ1LJ.postDataOrThrow<t8QIu4bQe83gb>(
+      t0bCDfbeRXM8.activityConfig,
       data: {'type': type.code},
-      fromJson: (p7tB4dyv5Qgb) =>
-          tPRBLkcAoTgD.fromJson(p7tB4dyv5Qgb as Map<String, dynamic>),
+      fromJson: (pyVfRXbtWg4) =>
+          t8QIu4bQe83gb.fromJson(pyVfRXbtWg4 as Map<String, dynamic>),
     );
   }
 }

@@ -1,9 +1,9 @@
 import 'package:get/get.dart';
 import 'video_call_logic.dart';
 
-class t8MwYQb3ROxI extends Bindings {
+class tLwb4hcHCqmk extends Bindings {
   @override
   void dependencies() {
-    Get.lazyPut<taKDHmcsZqnp>(() => taKDHmcsZqnp());
+    Get.lazyPut<tpBM3Cb2G9Ct>(() => tpBM3Cb2G9Ct());
   }
 }

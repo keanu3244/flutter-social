@@ -5,8 +5,8 @@ import 'package:get/get.dart';
 import 'detail_logic.dart';
 import '../../i18n/index.dart';
 
-class tseja6NwSDQ extends GetView<tGIXAzbC4Kc6> {
-  const tseja6NwSDQ({super.key});
+class tStA81YA5yb extends GetView<tao8ZZbKFnD6> {
+  const tStA81YA5yb({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -17,11 +17,11 @@ class tseja6NwSDQ extends GetView<tGIXAzbC4Kc6> {
     //   ),
     // );
     return Scaffold(
-      appBar: AppBar(title: Text(tfuIwebYMTlw.detailTitle.tr)),
+      appBar: AppBar(title: Text(tisVcXJ1jBw.detailTitle.tr)),
       body: Center(
         child: Obx(
           () => Text(
-            tfuIwebYMTlw.detailArgs
+            tisVcXJ1jBw.detailArgs
                 .trParams({'args': controller.args.value.toString()}),
           ),
         ),

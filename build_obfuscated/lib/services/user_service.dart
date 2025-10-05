@@ -7,53 +7,52 @@ import '../core/http/request/user.dart' as req;
 import '../core/http/request/finance.dart' as financeReq;
 import '../data/models/user_models.dart' as um;
 
-class tBx8KGbOZXjG extends GetxService {
-  static tBx8KGbOZXjG get to => Get.find();
+class tL4btwbgMsml extends GetxService {
+  static tL4btwbgMsml get to => Get.find();
 
-  final tAfhtPb2fPeM _fjLlYebbpDQk = tAfhtPb2fPeM();
+  final tNZ1y4b8xraI _fS0NNfbqpOGN = tNZ1y4b8xraI();
 
-  final RxnInt _fc2ECbcc35Tab = RxnInt();
-  final RxnString _fcrSGcbR6qqu = RxnString();
-  final Rxn<um.tWIu9pcGQhyz> _foQYbXbKHniX = Rxn<um.tWIu9pcGQhyz>();
-  final Rxn<um.tPy49tbxwdZab> _f4caTjoUnyW = Rxn<um.tPy49tbxwdZab>();
+  final RxnInt _fnIvQvb2b8xi = RxnInt();
+  final RxnString _fwYqCfbOAX0u = RxnString();
+  final Rxn<um.thAeTqcsThO1> _fPv7qNbwz4vC = Rxn<um.thAeTqcsThO1>();
+  final Rxn<um.tKYJKVbI5pB1> _fCh5VKzeNCl = Rxn<um.tKYJKVbI5pB1>();
 
-  int? get uid => _fc2ECbcc35Tab.value;
-  String? get session => _fcrSGcbR6qqu.value;
+  int? get uid => _fnIvQvb2b8xi.value;
+  String? get session => _fwYqCfbOAX0u.value;
   bool get isLoggedIn =>
-      _fc2ECbcc35Tab.value != null &&
-      (_fcrSGcbR6qqu.value?.isNotEmpty ?? false);
-  um.tWIu9pcGQhyz? get userInfo => _foQYbXbKHniX.value;
-  um.tPy49tbxwdZab? get walletInfo => _f4caTjoUnyW.value;
+      _fnIvQvb2b8xi.value != null && (_fwYqCfbOAX0u.value?.isNotEmpty ?? false);
+  um.thAeTqcsThO1? get userInfo => _fPv7qNbwz4vC.value;
+  um.tKYJKVbI5pB1? get walletInfo => _fCh5VKzeNCl.value;
 
   /// 金币显示（从钱包 coinMap.gold 读取，默认 0）
-  String get goldDisplay => '${_f4caTjoUnyW.value?.coinMap?.gold ?? 0}';
+  String get goldDisplay => '${_fCh5VKzeNCl.value?.coinMap?.gold ?? 0}';
 
   @override
   void onInit() {
-    final storedUid = _fjLlYebbpDQk.read<int>(toSJHbbxMjAu.userUid);
-    final storedSession = _fjLlYebbpDQk.read<String>(toSJHbbxMjAu.authSession);
+    final storedUid = _fS0NNfbqpOGN.read<int>(tCs6ozaUm2k.userUid);
+    final storedSession = _fS0NNfbqpOGN.read<String>(tCs6ozaUm2k.authSession);
     if (storedUid != null) {
-      _fc2ECbcc35Tab.value = storedUid;
+      _fnIvQvb2b8xi.value = storedUid;
     }
     if (storedSession != null && storedSession.isNotEmpty) {
-      _fcrSGcbR6qqu.value = storedSession;
+      _fwYqCfbOAX0u.value = storedSession;
     }
     super.onInit();
   }
 
   Future<void> setAuth({required int uid, required String session}) async {
-    _fc2ECbcc35Tab.value = uid;
-    _fcrSGcbR6qqu.value = session;
-    await _fjLlYebbpDQk.write(toSJHbbxMjAu.userUid, uid);
-    await _fjLlYebbpDQk.write(toSJHbbxMjAu.authSession, session);
+    _fnIvQvb2b8xi.value = uid;
+    _fwYqCfbOAX0u.value = session;
+    await _fS0NNfbqpOGN.write(tCs6ozaUm2k.userUid, uid);
+    await _fS0NNfbqpOGN.write(tCs6ozaUm2k.authSession, session);
   }
 
   Future<void> clearAuth() async {
-    _fc2ECbcc35Tab.value = null;
-    _fcrSGcbR6qqu.value = null;
-    _foQYbXbKHniX.value = null;
-    await _fjLlYebbpDQk.remove(toSJHbbxMjAu.userUid);
-    await _fjLlYebbpDQk.remove(toSJHbbxMjAu.authSession);
+    _fnIvQvb2b8xi.value = null;
+    _fwYqCfbOAX0u.value = null;
+    _fPv7qNbwz4vC.value = null;
+    await _fS0NNfbqpOGN.remove(tCs6ozaUm2k.userUid);
+    await _fS0NNfbqpOGN.remove(tCs6ozaUm2k.authSession);
   }
 
   /// 刷新并缓存当前用户信息
@@ -61,12 +60,12 @@ class tBx8KGbOZXjG extends GetxService {
   Future<void> refreshUserInfo() async {
     if (!isLoggedIn) return;
     try {
-      final lXOjZmvn7fq = await req.tgrrOxbj6AGw.getUserInfo(uid);
-      _foQYbXbKHniX.value = lXOjZmvn7fq;
-      vqdF1kc30Sokb
-          .d('用户信息已更新: uid=${lXOjZmvn7fq.uid} nick=${lXOjZmvn7fq.nick}');
+      final lU2uzHsvh0s = await req.tuXMw4bDxFxfb.getUserInfo(uid);
+      _fPv7qNbwz4vC.value = lU2uzHsvh0s;
+      vv2M49bh76Ol
+          .d('用户信息已更新: uid=${lU2uzHsvh0s.uid} nick=${lU2uzHsvh0s.nick}');
     } catch (e, s) {
-      vqdF1kc30Sokb.e('获取用户信息失败: $e', e, s);
+      vv2M49bh76Ol.e('获取用户信息失败: $e', e, s);
       rethrow;
     }
   }
@@ -75,12 +74,12 @@ class tBx8KGbOZXjG extends GetxService {
   Future<void> refreshWalletInfo() async {
     if (!isLoggedIn) return;
     try {
-      final lxrvdfcH1TMh = await financeReq.tgUaUSbvCxqu.getSwapBalance();
-      _f4caTjoUnyW.value = lxrvdfcH1TMh;
-      vqdF1kc30Sokb.d(
-          '钱包信息已更新: uid=${lxrvdfcH1TMh.uid} gold=${lxrvdfcH1TMh.coinMap?.gold ?? 0}');
+      final lvM2UpcSgvlP = await financeReq.t81bSHb82yKL.getSwapBalance();
+      _fCh5VKzeNCl.value = lvM2UpcSgvlP;
+      vv2M49bh76Ol.d(
+          '钱包信息已更新: uid=${lvM2UpcSgvlP.uid} gold=${lvM2UpcSgvlP.coinMap?.gold ?? 0}');
     } catch (e, s) {
-      vqdF1kc30Sokb.e('获取钱包信息失败: $e', e, s);
+      vv2M49bh76Ol.e('获取钱包信息失败: $e', e, s);
       rethrow;
     }
   }

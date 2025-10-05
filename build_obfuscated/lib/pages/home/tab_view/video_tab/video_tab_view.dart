@@ -19,22 +19,22 @@ import 'package:cryptography/cryptography.dart' as _obf;
 
 String _obfStr(List<int> nonce, List<int> cipherText, List<int> macBytes) {
   const keyBytes = <int>[
-    186,
-    246,
-    25,
-    220,
-    72,
-    223,
-    67,
-    102,
-    48,
-    145,
+    65,
+    76,
+    126,
+    62,
+    226,
+    68,
+    110,
+    137,
+    61,
+    167,
+    53,
+    142,
     107,
-    150,
     154,
-    51,
-    181,
-    212
+    200,
+    15
   ];
   final algorithm = _obf.AesGcm.with128bits();
   final secretKey = _obf.SecretKeyData(keyBytes);
@@ -50,38 +50,38 @@ String _obfStr(List<int> nonce, List<int> cipherText, List<int> macBytes) {
   return String.fromCharCodes(plain);
 }
 
-class tuY3dDbSOqho extends StatefulWidget {
-  const tuY3dDbSOqho({super.key});
+class ttEYNxbu9yis extends StatefulWidget {
+  const ttEYNxbu9yis({super.key});
 
   @override
-  State<tuY3dDbSOqho> createState() => _tnvpjhIsoJab();
+  State<ttEYNxbu9yis> createState() => _tbZD5abthmmv();
 }
 
-class _tnvpjhIsoJab extends State<tuY3dDbSOqho> {
-  late final String _fGqWsSbz7Z6O;
+class _tbZD5abthmmv extends State<ttEYNxbu9yis> {
+  late final String _f928JZblUKUV;
   // 列表滚动控制器（用于 Scrollbar 绑定）
-  late final ScrollController _ffp9ZjbaStC1;
+  late final ScrollController _f2SBExC2vSN;
   // 轮播交互期间禁用刷新/加载，避免横滑误触发
-  bool _fQniXVXdET = false;
+  bool _fmvM6rMKeP = false;
 
   @override
   void initState() {
     super.initState();
-    _fGqWsSbz7Z6O = UniqueKey().toString();
-    Get.put(tDKjesc4jU9Y(), tag: _fGqWsSbz7Z6O);
-    _ffp9ZjbaStC1 = ScrollController();
+    _f928JZblUKUV = UniqueKey().toString();
+    Get.put(tC72fybzDXUgb(), tag: _f928JZblUKUV);
+    _f2SBExC2vSN = ScrollController();
   }
 
   @override
   void dispose() {
-    _ffp9ZjbaStC1.dispose();
-    Get.delete<tDKjesc4jU9Y>(tag: _fGqWsSbz7Z6O);
+    _f2SBExC2vSN.dispose();
+    Get.delete<tC72fybzDXUgb>(tag: _f928JZblUKUV);
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final logic = Get.find<tDKjesc4jU9Y>(tag: _fGqWsSbz7Z6O);
+    final logic = Get.find<tC72fybzDXUgb>(tag: _f928JZblUKUV);
     // 顶部背景图在 HomeView 外层统一处理
     final double screenWidth = MediaQuery.of(context).size.width;
     final double headerHeight = screenWidth * (801 / 1501);
@@ -108,7 +108,7 @@ class _tnvpjhIsoJab extends State<tuY3dDbSOqho> {
           appBar: AppBar(
             centerTitle: false,
             title: Text(
-              tfuIwebYMTlw.trending.tr,
+              tisVcXJ1jBw.trending.tr,
               style: const TextStyle(
                 color: Color(0xff333333),
                 fontSize: 20,
@@ -123,27 +123,27 @@ class _tnvpjhIsoJab extends State<tuY3dDbSOqho> {
           backgroundColor: Colors.transparent,
           body: Obx(() {
             // 读取 RxList 以触发刷新（切换到 EasyRefresh）
-            final List<tZ1yKQlMDt9> items =
-                List<tZ1yKQlMDt9>.from(logic.anchors);
+            final List<tNUvzSoYewV> items =
+                List<tNUvzSoYewV>.from(logic.anchors);
             return Scrollbar(
-              controller: _ffp9ZjbaStC1,
+              controller: _f2SBExC2vSN,
               thumbVisibility: true,
               child: EasyRefresh(
-                onRefresh: _fQniXVXdET ? null : logic.refresh,
-                onLoad: _fQniXVXdET ? null : logic.loadMore,
+                onRefresh: _fmvM6rMKeP ? null : logic.refresh,
+                onLoad: _fmvM6rMKeP ? null : logic.loadMore,
                 child: CustomScrollView(
-                  controller: _ffp9ZjbaStC1,
+                  controller: _f2SBExC2vSN,
                   slivers: [
                     // 顶部 Header：轮播图（占位符），随列表一起滚动
                     SliverToBoxAdapter(
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
-                        child: tYPKP7RHT54(
+                        child: txcrM3YJEA7(
                           onInteractionStart: () => setState(() {
-                            _fQniXVXdET = true;
+                            _fmvM6rMKeP = true;
                           }),
                           onInteractionEnd: () => setState(() {
-                            _fQniXVXdET = false;
+                            _fmvM6rMKeP = false;
                           }),
                         ),
                       ),
@@ -153,7 +153,7 @@ class _tnvpjhIsoJab extends State<tuY3dDbSOqho> {
                         hasScrollBody: false,
                         child: Container(
                           padding: const EdgeInsets.symmetric(vertical: 48),
-                          child: const _tzjz4fbdjLKhb(),
+                          child: const _tchLILnnSXv(),
                         ),
                       )
                     else ...[
@@ -170,8 +170,8 @@ class _tnvpjhIsoJab extends State<tuY3dDbSOqho> {
                           ),
                           delegate: SliverChildBuilderDelegate(
                             // 使用 builder 懒加载子项
-                            (pftpfwbE0mp6, prvONHgPoBw) =>
-                                _tLNmtabLYAYbb(item: items[prvONHgPoBw]),
+                            (pAEwXpcv1imJ, p6XVdkeowxg) =>
+                                _thpiSkJvENG(item: items[p6XVdkeowxg]),
                             childCount: items.length,
                             // 性能优化：不需要为无状态子项保活，减少元素树开销
                             addAutomaticKeepAlives: false,
@@ -197,110 +197,110 @@ class _tnvpjhIsoJab extends State<tuY3dDbSOqho> {
 
 // 顶部背景图已移至 HomeView 外层，此处不再需要固定头图委托
 
-class _tLNmtabLYAYbb extends StatelessWidget {
-  const _tLNmtabLYAYbb({required this.item});
+class _thpiSkJvENG extends StatelessWidget {
+  const _thpiSkJvENG({required this.item});
 
-  final tZ1yKQlMDt9 item;
+  final tNUvzSoYewV item;
 
-  String? get _mydeREbqvT0D {
-    final lkZycZb1hGgM = item.clientShow?.showText;
-    if (lkZycZb1hGgM == null || lkZycZb1hGgM.trim().isEmpty) return null;
-    return lkZycZb1hGgM.trim();
+  String? get _mUZC8bcxNGK9 {
+    final lVXXJmbSOhhJ = item.clientShow?.showText;
+    if (lVXXJmbSOhhJ == null || lVXXJmbSOhhJ.trim().isEmpty) return null;
+    return lVXXJmbSOhhJ.trim();
   }
 
-  Color? get _mVjxWIbxvBZd {
-    final lqgUd3VjlAbb = item.clientShow?.statusColor; // like '#01df85'
-    if (lqgUd3VjlAbb == null || lqgUd3VjlAbb.isEmpty) return null;
+  Color? get _mogW0sctoK1e {
+    final l2nglsNHaQz = item.clientShow?.statusColor; // like '#01df85'
+    if (l2nglsNHaQz == null || l2nglsNHaQz.isEmpty) return null;
     try {
-      final lbEgZRWKjReb = int.parse(lqgUd3VjlAbb.replaceFirst(
+      final lWdZPhbjI8ehb = int.parse(l2nglsNHaQz.replaceFirst(
           _obfStr(<int>[
-            99,
-            206,
-            68,
-            255,
-            40,
-            0,
-            74,
-            236,
-            141,
-            221,
-            242,
-            108
-          ], <int>[
-            92
-          ], <int>[
+            118,
+            15,
+            27,
             204,
-            102,
-            208,
-            230,
-            23,
-            176,
-            116,
-            158,
-            177,
+            187,
+            185,
+            210,
             247,
-            83,
-            209,
-            128,
-            52,
-            230,
-            52
+            119,
+            16,
+            175,
+            59
+          ], <int>[
+            196
+          ], <int>[
+            94,
+            123,
+            201,
+            162,
+            132,
+            242,
+            150,
+            38,
+            178,
+            16,
+            72,
+            7,
+            165,
+            180,
+            121,
+            128
           ]),
           _obfStr(<int>[
-            138,
-            232,
-            246,
-            91,
-            157,
-            207,
-            228,
-            113,
-            49,
-            217,
-            229,
-            159
+            181,
+            148,
+            25,
+            42,
+            60,
+            32,
+            23,
+            77,
+            38,
+            18,
+            15,
+            14
           ], <int>[
-            199,
-            127,
-            4,
-            250
+            242,
+            69,
+            42,
+            217
           ], <int>[
-            185,
-            4,
-            239,
-            140,
-            239,
-            1,
-            254,
-            243,
-            91,
-            201,
+            22,
+            169,
+            171,
             64,
-            140,
-            138,
+            183,
+            197,
+            58,
             92,
-            236,
-            157
+            253,
+            134,
+            201,
+            57,
+            58,
+            30,
+            109,
+            9
           ])));
-      return Color(lbEgZRWKjReb);
+      return Color(lWdZPhbjI8ehb);
     } catch (_) {
       return null;
     }
   }
 
   // 是否在线
-  bool get _m3lV7db5dqXT =>
-      item.clientShow?.status == exOCSbbIAlBkb.evmXpXucu9T6hb;
+  bool get _m8gukjbsIZFs =>
+      item.clientShow?.status == eUUm4v9pNxp.evFylB5bmBNaI;
 
   // 是否忙碌
-  bool get _mXE6yWbSS9Akb =>
-      item.clientShow?.status == exOCSbbIAlBkb.evelhrecXVUffb;
+  bool get _mXuBJfcgc04N =>
+      item.clientShow?.status == eUUm4v9pNxp.evWnj6Mbmo7fJ;
 
   // 是否正在通话
-  bool get _mStOeAZn65l =>
-      item.clientShow?.status == exOCSbbIAlBkb.evGSVbJ7P4rhb;
+  bool get _mnApfgbbANAD =>
+      item.clientShow?.status == eUUm4v9pNxp.evdSxjbbDGT3o;
 
-  exOCSbbIAlBkb? get _mRuy5YbkFp2t => item.clientShow?.status;
+  eUUm4v9pNxp? get _mGeimBbUSAlj => item.clientShow?.status;
 
   @override
   Widget build(BuildContext context) {
@@ -308,8 +308,8 @@ class _tLNmtabLYAYbb extends StatelessWidget {
       onTap: () {
         // 跳转到用户资料页，携带 uid 与 from（枚举）
         Get.toNamed(
-          t7yBzhbD4Xny.userProfile,
-          arguments: {'uid': item.uid, 'from': ewBaIqc6mpJeb.evi8BCibh35a4},
+          tVRCK5yxjD0.userProfile,
+          arguments: {'uid': item.uid, 'from': epltJlblN1Bb.evJKJg7TLawc},
         );
       },
       child: ClipRRect(
@@ -327,16 +327,16 @@ class _tLNmtabLYAYbb extends StatelessWidget {
                 loadStateChanged: (state) {
                   switch (state.extendedImageLoadState) {
                     case LoadState.loading:
-                      return const _t3X8fBbS3Bie();
+                      return const _t4lV0ccYBO1q();
                     case LoadState.failed:
-                      return const _t3X8fBbS3Bie();
+                      return const _t4lV0ccYBO1q();
                     case LoadState.completed:
                       return null; // 返回默认图片
                   }
                 },
               )
             else
-              const _t3X8fBbS3Bie(),
+              const _t4lV0ccYBO1q(),
 
             // Top-left status chip
             Positioned(
@@ -345,25 +345,25 @@ class _tLNmtabLYAYbb extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: tIXeTWSySql.opacityColorBlack30,
+                  color: tz1sjEkoScd.opacityColorBlack30,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   spacing: 6,
                   children: [
-                    if (_m3lV7db5dqXT || _mXE6yWbSS9Akb || _mStOeAZn65l)
+                    if (_m8gukjbsIZFs || _mXuBJfcgc04N || _mnApfgbbANAD)
                       Container(
                         width: 8,
                         height: 8,
                         decoration: BoxDecoration(
-                          color: _mVjxWIbxvBZd,
+                          color: _mogW0sctoK1e,
                           shape: BoxShape.circle,
                         ),
                       ),
-                    if (_mydeREbqvT0D != null)
+                    if (_mUZC8bcxNGK9 != null)
                       Text(
-                        _mydeREbqvT0D!,
+                        _mUZC8bcxNGK9!,
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 12,
@@ -450,7 +450,7 @@ class _tLNmtabLYAYbb extends StatelessWidget {
                     ),
                     const SizedBox(width: 8),
                     // Placeholder for call/chat icon depending on status
-                    _tCMdMFbxmGoM(status: _mRuy5YbkFp2t),
+                    _txX4MscMnfW5(status: _mGeimBbUSAlj),
                   ],
                 ),
               ),
@@ -462,20 +462,20 @@ class _tLNmtabLYAYbb extends StatelessWidget {
   }
 }
 
-class _tCMdMFbxmGoM extends StatelessWidget {
-  const _tCMdMFbxmGoM({required this.status});
-  final exOCSbbIAlBkb? status;
+class _txX4MscMnfW5 extends StatelessWidget {
+  const _txX4MscMnfW5({required this.status});
+  final eUUm4v9pNxp? status;
 
   @override
   Widget build(BuildContext context) {
     // status==1 show video-call like; otherwise show chat icon
-    final bool showCall = status == exOCSbbIAlBkb.evmXpXucu9T6hb;
+    final bool showCall = status == eUUm4v9pNxp.evFylB5bmBNaI;
     return InkWell(
       onTap: () {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              showCall ? tfuIwebYMTlw.call.tr : tfuIwebYMTlw.chat.tr,
+              showCall ? tisVcXJ1jBw.call.tr : tisVcXJ1jBw.chat.tr,
             ),
           ),
         );
@@ -489,7 +489,7 @@ class _tCMdMFbxmGoM extends StatelessWidget {
                   width: 40,
                   height: 40,
                   // SVGA 不支持 matchTextDirection，这里用 RtlMirror 在 RTL 下自动镜像
-                  child: trxfwdbGIq9(
+                  child: t2NzhVXLvJZ(
                     child: SVGASimpleImage(
                       assetsName: Assets.images.callBtnSvga,
                     ),
@@ -506,8 +506,8 @@ class _tCMdMFbxmGoM extends StatelessWidget {
   }
 }
 
-class _t3X8fBbS3Bie extends StatelessWidget {
-  const _t3X8fBbS3Bie();
+class _t4lV0ccYBO1q extends StatelessWidget {
+  const _t4lV0ccYBO1q();
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -517,8 +517,8 @@ class _t3X8fBbS3Bie extends StatelessWidget {
   }
 }
 
-class _tzjz4fbdjLKhb extends StatelessWidget {
-  const _tzjz4fbdjLKhb();
+class _tchLILnnSXv extends StatelessWidget {
+  const _tchLILnnSXv();
   @override
   Widget build(BuildContext context) {
     return Center(
@@ -532,7 +532,7 @@ class _tzjz4fbdjLKhb extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            tfuIwebYMTlw.noData.tr,
+            tisVcXJ1jBw.noData.tr,
             style: const TextStyle(color: Colors.black45),
           ),
         ],

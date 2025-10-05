@@ -14,22 +14,22 @@ import 'package:cryptography/cryptography.dart' as _obf;
 
 String _obfStr(List<int> nonce, List<int> cipherText, List<int> macBytes) {
   const keyBytes = <int>[
-    186,
-    246,
-    25,
-    220,
-    72,
-    223,
-    67,
-    102,
-    48,
-    145,
+    65,
+    76,
+    126,
+    62,
+    226,
+    68,
+    110,
+    137,
+    61,
+    167,
+    53,
+    142,
     107,
-    150,
     154,
-    51,
-    181,
-    212
+    200,
+    15
   ];
   final algorithm = _obf.AesGcm.with128bits();
   final secretKey = _obf.SecretKeyData(keyBytes);
@@ -45,59 +45,59 @@ String _obfStr(List<int> nonce, List<int> cipherText, List<int> macBytes) {
   return String.fromCharCodes(plain);
 }
 
-class tn6mEe2CclC extends GetxController {
+class tAgSIhRpYqcb extends GetxController {
   final RxBool isLoading = false.obs;
 
   @override
   void onInit() {
-    vqdF1kc30Sokb.d(_obfStr(<int>[
-      59,
-      245,
-      124,
-      9,
-      151,
-      150,
+    vv2M49bh76Ol.d(_obfStr(<int>[
+      35,
+      169,
+      30,
+      79,
       44,
+      124,
+      163,
+      4,
+      43,
+      77,
+      150,
+      24
+    ], <int>[
+      238,
+      108,
+      107,
+      223,
+      11,
+      52,
+      212,
+      163,
+      204,
+      190,
       21,
-      10,
-      45,
-      116,
+      120,
+      1,
+      22,
+      118,
+      69,
       254
     ], <int>[
+      42,
+      201,
+      154,
+      104,
+      124,
+      50,
+      249,
       82,
-      155,
-      141,
-      252,
-      120,
-      35,
-      83,
-      253,
-      248,
+      159,
+      254,
+      66,
+      229,
       117,
-      255,
-      97,
-      212,
-      29,
-      53,
-      231,
-      225
-    ], <int>[
-      240,
-      176,
-      86,
-      191,
-      17,
-      139,
-      21,
-      59,
-      196,
-      29,
-      250,
-      34,
-      110,
-      18,
-      155,
-      39
+      219,
+      47,
+      234
     ]));
     super.onInit();
   }
@@ -107,38 +107,38 @@ class tn6mEe2CclC extends GetxController {
 
     try {
       isLoading.value = true;
-      SmartDialog.showLoading(msg: tfuIwebYMTlw.loginLoading.tr);
+      SmartDialog.showLoading(msg: tisVcXJ1jBw.loginLoading.tr);
 
-      final lJzO1qqNNHe = vZCcvZxc7R1.rsaUuid(
-        tCibgebdRx5cb.allDeviceInfo?.udid ?? '',
+      final lW9AbCUq0BN = vAaZAAlurxI.rsaUuid(
+        t18R1jbOQRX.allDeviceInfo?.udid ?? '',
       );
 
       // 构建登录请求
-      final l86zuHbjmtOu = tWOcCccO5ru1(deviceId: lJzO1qqNNHe);
+      final lIyybJbLjfGj = t5IPMVb7e3p3(deviceId: lW9AbCUq0BN);
 
-      final lZcsmIbvYGLx = await tgrrOxbj6AGw.singleLogin(l86zuHbjmtOu);
+      final llu1cSbDoJWD = await tuXMw4bDxFxfb.singleLogin(lIyybJbLjfGj);
 
-      if (lZcsmIbvYGLx.session.isNotEmpty) {
-        await tBx8KGbOZXjG.to.setAuth(
-          uid: lZcsmIbvYGLx.uid,
-          session: lZcsmIbvYGLx.session,
+      if (llu1cSbDoJWD.session.isNotEmpty) {
+        await tL4btwbgMsml.to.setAuth(
+          uid: llu1cSbDoJWD.uid,
+          session: llu1cSbDoJWD.session,
         );
 
-        SmartDialog.showToast(tfuIwebYMTlw.loginSuccess.tr);
+        SmartDialog.showToast(tisVcXJ1jBw.loginSuccess.tr);
 
         // 登录成功后初始化 IM 数据
         try {
-          await Future.wait([tLrLRscOpOq6.to.init(), tBx8KGbOZXjG.to.init()]);
+          await Future.wait([tW7wmzbIf5vu.to.init(), tL4btwbgMsml.to.init()]);
         } catch (e) {
-          vqdF1kc30Sokb.w('登录后初始化 IM 数据失败: $e');
+          vv2M49bh76Ol.w('登录后初始化 IM 数据失败: $e');
         }
 
         // 跳转到首页
-        Get.offAllNamed(t7yBzhbD4Xny.home);
+        Get.offAllNamed(tVRCK5yxjD0.home);
       }
     } catch (e) {
-      vqdF1kc30Sokb.e('登录失败: $e');
-      SmartDialog.showToast(tfuIwebYMTlw.loginFailed.tr);
+      vv2M49bh76Ol.e('登录失败: $e');
+      SmartDialog.showToast(tisVcXJ1jBw.loginFailed.tr);
     } finally {
       isLoading.value = false;
       SmartDialog.dismiss();

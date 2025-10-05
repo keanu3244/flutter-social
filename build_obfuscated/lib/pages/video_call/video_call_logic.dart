@@ -9,22 +9,22 @@ import 'package:cryptography/cryptography.dart' as _obf;
 
 String _obfStr(List<int> nonce, List<int> cipherText, List<int> macBytes) {
   const keyBytes = <int>[
-    186,
-    246,
-    25,
-    220,
-    72,
-    223,
-    67,
-    102,
-    48,
-    145,
+    65,
+    76,
+    126,
+    62,
+    226,
+    68,
+    110,
+    137,
+    61,
+    167,
+    53,
+    142,
     107,
-    150,
     154,
-    51,
-    181,
-    212
+    200,
+    15
   ];
   final algorithm = _obf.AesGcm.with128bits();
   final secretKey = _obf.SecretKeyData(keyBytes);
@@ -40,143 +40,143 @@ String _obfStr(List<int> nonce, List<int> cipherText, List<int> macBytes) {
   return String.fromCharCodes(plain);
 }
 
-class taKDHmcsZqnp extends GetxController {
+class tpBM3Cb2G9Ct extends GetxController {
   static const int appID = 456299394;
   static final String appSign = _obfStr(<int>[
-    33,
-    6,
-    124,
-    187,
-    130,
-    193,
-    47,
-    46,
-    41,
-    170,
-    115,
-    64
-  ], <int>[
-    227,
-    136,
-    223,
-    6,
-    41,
-    141,
-    132,
-    108,
-    37,
-    70,
-    130,
-    11,
-    219,
+    228,
+    119,
     20,
-    6,
-    0,
+    106,
+    55,
+    22,
+    112,
+    121,
+    79,
     253,
-    143,
-    34,
-    72,
-    243,
-    249,
-    139,
-    19,
-    208,
+    130,
+    141
+  ], <int>[
+    170,
+    144,
+    170,
+    36,
+    141,
+    215,
+    232,
+    40,
+    192,
+    22,
+    238,
+    113,
+    224,
+    38,
+    64,
+    23,
+    188,
+    178,
+    100,
+    235,
+    160,
+    84,
+    178,
+    39,
+    185,
+    3,
     183,
-    176,
-    197,
-    205,
-    196,
-    103,
-    166,
-    72,
-    78,
-    153,
+    218,
     152,
     208,
+    217,
     202,
-    209,
-    23,
-    254,
-    223,
-    91,
-    17,
-    253,
-    142,
-    118,
-    172,
-    252,
-    141,
-    21,
-    212,
-    49,
-    112,
-    240,
-    60,
-    249,
+    36,
+    87,
+    113,
+    93,
+    97,
     120,
-    81,
-    156,
-    41,
-    250,
-    94,
-    214
-  ], <int>[
-    232,
-    18,
-    225,
-    178,
-    31,
-    69,
-    65,
-    218,
-    254,
-    109,
-    31,
-    121,
-    112,
-    98,
+    95,
+    182,
+    79,
+    40,
+    108,
+    146,
     77,
-    239
+    33,
+    43,
+    43,
+    167,
+    7,
+    221,
+    131,
+    17,
+    17,
+    130,
+    28,
+    252,
+    224,
+    53,
+    235,
+    163,
+    175,
+    29,
+    115
+  ], <int>[
+    172,
+    158,
+    59,
+    118,
+    80,
+    99,
+    242,
+    89,
+    30,
+    219,
+    124,
+    18,
+    220,
+    218,
+    22,
+    20
   ]);
 
   final String roomID = _obfStr(<int>[
-    71,
-    3,
-    48,
-    24,
+    43,
+    76,
+    214,
+    201,
+    124,
+    151,
+    167,
     68,
-    255,
-    96,
-    91,
-    179,
-    163,
-    26,
-    122
+    60,
+    183,
+    82,
+    22
   ], <int>[
-    187,
-    11,
-    72,
-    250
+    161,
+    208,
+    18,
+    242
   ], <int>[
-    168,
-    141,
-    25,
-    10,
-    213,
-    27,
-    27,
-    249,
-    178,
-    212,
-    102,
-    44,
-    115,
-    152,
-    116,
-    69
+    252,
+    160,
+    194,
+    32,
+    144,
+    254,
+    110,
+    247,
+    193,
+    125,
+    246,
+    47,
+    189,
+    24,
+    75,
+    132
   ]);
-  final String streamID = "main_stream-${tBx8KGbOZXjG.to.uid}";
-  final String userID = tBx8KGbOZXjG.to.uid.toString();
+  final String streamID = "main_stream-${tL4btwbgMsml.to.uid}";
+  final String userID = tL4btwbgMsml.to.uid.toString();
 
   final RxBool isEngineCreated = false.obs;
   final RxBool isInRoom = false.obs;
@@ -186,39 +186,39 @@ class taKDHmcsZqnp extends GetxController {
   final RxBool isMicrophoneOn = true.obs;
   final RxBool isLoading = false.obs;
   final RxString connectionStatus = _obfStr(<int>[
-    36,
-    123,
-    214,
-    193,
-    76,
-    173,
-    70,
+    126,
+    163,
+    116,
+    145,
+    159,
+    232,
+    22,
     134,
-    56,
-    104,
-    187,
-    13
+    251,
+    221,
+    207,
+    79
   ], <int>[
-    254,
-    31,
-    2
+    107,
+    160,
+    10
   ], <int>[
-    98,
-    24,
-    142,
-    10,
-    172,
-    204,
-    28,
-    129,
-    0,
-    2,
-    138,
-    162,
+    141,
     151,
-    182,
+    169,
+    231,
+    19,
+    138,
+    74,
+    124,
+    249,
+    17,
+    119,
     71,
-    119
+    137,
+    249,
+    223,
+    49
   ]).obs;
 
   // 播放流列表
@@ -233,97 +233,97 @@ class taKDHmcsZqnp extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    _mJ7FSWDGmyC();
+    _mG9AOIJjaSbb();
   }
 
   @override
   void onClose() {
-    _moIFu9t10mcb();
+    _maweAkb9217l();
     super.onClose();
   }
 
-  Future<void> _mVJo4jLf7fJ() async {
+  Future<void> _mmoDqv3daw8() async {
     if (!isEngineCreated.value) {
       Get.snackbar(
           _obfStr(<int>[
-            232,
+            144,
+            229,
+            88,
+            206,
+            210,
+            77,
+            234,
+            169,
+            88,
+            17,
+            220,
+            78
+          ], <int>[
             179,
-            200,
-            114,
-            19,
-            160,
-            197,
-            91,
-            128,
-            9,
-            136,
-            144
+            234
           ], <int>[
-            49,
-            19
-          ], <int>[
-            161,
-            168,
-            240,
-            106,
-            227,
-            178,
-            125,
-            76,
-            164,
-            116,
-            59,
-            193,
-            211,
-            158,
-            89,
-            149
+            150,
+            198,
+            31,
+            216,
+            154,
+            120,
+            133,
+            30,
+            85,
+            201,
+            117,
+            170,
+            244,
+            223,
+            151,
+            132
           ]),
           _obfStr(<int>[
-            110,
-            171,
-            23,
-            116,
-            252,
-            36,
-            123,
-            224,
-            206,
-            29,
-            26,
-            88
-          ], <int>[
-            208,
-            222,
-            186,
-            101,
-            160,
-            127,
-            219,
-            201,
-            21,
-            14,
-            9,
-            249,
-            85,
-            36
-          ], <int>[
-            159,
+            8,
+            198,
+            180,
+            78,
+            106,
+            32,
+            207,
             152,
-            170,
-            200,
-            70,
-            166,
-            104,
-            6,
-            100,
-            255,
-            241,
-            149,
-            161,
-            220,
-            137,
-            113
+            116,
+            247,
+            222,
+            153
+          ], <int>[
+            228,
+            1,
+            131,
+            14,
+            4,
+            44,
+            254,
+            106,
+            163,
+            132,
+            226,
+            136,
+            140,
+            150
+          ], <int>[
+            19,
+            123,
+            217,
+            136,
+            81,
+            36,
+            47,
+            41,
+            66,
+            225,
+            36,
+            148,
+            27,
+            67,
+            5,
+            84
           ]));
       return;
     }
@@ -332,595 +332,595 @@ class taKDHmcsZqnp extends GetxController {
       // 创建预览视图
       Get.snackbar(
           _obfStr(<int>[
-            131,
-            66,
-            139,
-            200,
-            226,
-            201,
-            22,
-            19,
-            97,
-            246,
-            106,
-            153
+            186,
+            182,
+            130,
+            80,
+            73,
+            110,
+            100,
+            50,
+            55,
+            70,
+            223,
+            63
           ], <int>[
-            229,
-            212
+            191,
+            29
           ], <int>[
-            104,
-            32,
-            62,
-            176,
-            156,
-            210,
-            218,
-            133,
-            183,
+            193,
+            241,
+            38,
+            147,
+            230,
+            239,
+            108,
+            143,
+            180,
+            8,
+            101,
+            245,
+            31,
+            227,
             49,
-            11,
-            154,
-            37,
-            33,
-            128,
-            243
+            232
           ]),
           _obfStr(<int>[
-            249,
-            114,
-            26,
-            195,
-            112,
-            9,
-            99,
-            234,
-            58,
-            52,
-            227,
-            73
+            129,
+            175,
+            121,
+            138,
+            230,
+            142,
+            137,
+            158,
+            42,
+            209,
+            113,
+            121
           ], <int>[
-            228,
-            43,
-            169,
-            72,
-            145,
-            232,
-            203,
-            66
+            140,
+            161,
+            158,
+            78,
+            218,
+            86,
+            108,
+            158
           ], <int>[
-            46,
-            196,
-            255,
-            254,
-            168,
-            124,
-            208,
-            32,
-            160,
-            101,
-            251,
-            57,
-            21,
-            189,
-            28,
-            255
+            248,
+            24,
+            153,
+            90,
+            207,
+            148,
+            209,
+            132,
+            14,
+            141,
+            142,
+            172,
+            111,
+            30,
+            12,
+            177
           ]));
       previewViewWidget.value =
-          await ZegoExpressEngine.instance.createCanvasView((pzcPEMb9qOM6) {
-        previewViewID = pzcPEMb9qOM6;
+          await ZegoExpressEngine.instance.createCanvasView((pMouoRbszS9ib) {
+        previewViewID = pMouoRbszS9ib;
         // Set the preview canvas
-        ZegoCanvas lbxKZtb5XP7A = ZegoCanvas.view(pzcPEMb9qOM6);
+        ZegoCanvas lnO3RmbskgEx = ZegoCanvas.view(pMouoRbszS9ib);
 
         // Start preview
-        ZegoExpressEngine.instance.startPreview(canvas: lbxKZtb5XP7A);
+        ZegoExpressEngine.instance.startPreview(canvas: lnO3RmbskgEx);
         Get.snackbar(
             _obfStr(<int>[
-              80,
-              158,
-              37,
-              215,
-              69,
-              107,
-              255,
-              162,
-              129,
-              191,
-              226,
-              59
+              253,
+              243,
+              91,
+              231,
+              223,
+              83,
+              169,
+              45,
+              250,
+              199,
+              141,
+              109
             ], <int>[
-              16,
-              6
+              170,
+              61
             ], <int>[
-              79,
-              60,
-              87,
-              61,
-              115,
-              60,
-              53,
-              214,
+              74,
+              116,
+              85,
+              172,
+              144,
+              19,
               247,
-              156,
-              239,
-              112,
-              103,
-              251,
-              143,
-              101
+              175,
+              199,
+              181,
+              202,
+              35,
+              49,
+              54,
+              226,
+              153
             ]),
-            '预览视图ID: $pzcPEMb9qOM6');
+            '预览视图ID: $pMouoRbszS9ib');
       });
 
       // 创建播放视图
       Get.snackbar(
           _obfStr(<int>[
-            207,
-            75,
-            136,
-            97,
-            54,
-            37,
-            178,
-            145,
-            128,
-            60,
-            182,
-            193
-          ], <int>[
-            203,
-            193
-          ], <int>[
             124,
-            176,
-            61,
-            176,
-            191,
+            86,
             60,
-            209,
-            23,
-            173,
-            1,
-            144,
-            123,
-            20,
-            132,
+            84,
+            142,
+            247,
+            171,
+            147,
+            52,
+            59,
+            253,
+            35
+          ], <int>[
             131,
-            157
+            127
+          ], <int>[
+            5,
+            180,
+            87,
+            30,
+            240,
+            107,
+            129,
+            53,
+            153,
+            2,
+            218,
+            214,
+            166,
+            47,
+            76,
+            79
           ]),
           _obfStr(<int>[
-            26,
-            209,
-            9,
-            40,
-            131,
-            192,
-            181,
-            178,
-            234,
-            32,
-            6,
-            16
+            159,
+            242,
+            179,
+            237,
+            152,
+            110,
+            124,
+            244,
+            101,
+            19,
+            229,
+            31
           ], <int>[
-            15,
-            247,
-            252,
-            194,
-            193,
-            55,
-            37,
-            33
-          ], <int>[
-            208,
+            190,
             167,
-            214,
-            32,
-            160,
-            196,
-            216,
-            231,
-            37,
-            156,
-            199,
-            140,
-            187,
-            156,
+            167,
+            59,
+            176,
+            106,
+            54,
+            178
+          ], <int>[
+            39,
+            247,
+            98,
+            186,
             84,
-            239
+            63,
+            178,
+            61,
+            207,
+            101,
+            17,
+            134,
+            24,
+            55,
+            221,
+            115
           ]));
 
       Get.snackbar(
           _obfStr(<int>[
-            57,
-            165,
-            133,
-            93,
-            133,
-            178,
-            179,
-            93,
-            43,
-            79,
-            55,
-            110
-          ], <int>[
-            241,
-            26
-          ], <int>[
-            80,
-            160,
-            140,
+            41,
+            109,
+            71,
+            125,
+            28,
+            99,
             77,
-            217,
-            63,
-            81,
-            146,
-            200,
-            229,
             76,
-            227,
-            242,
-            27,
-            116,
-            18
+            134,
+            141,
+            252,
+            174
+          ], <int>[
+            113,
+            222
+          ], <int>[
+            178,
+            104,
+            232,
+            26,
+            53,
+            170,
+            200,
+            181,
+            191,
+            159,
+            38,
+            159,
+            131,
+            81,
+            214,
+            107
           ]),
           _obfStr(<int>[
-            23,
-            27,
-            9,
-            210,
-            37,
-            94,
-            46,
-            227,
-            66,
-            140,
-            130,
-            63
-          ], <int>[
-            245,
-            226,
-            69,
-            119,
+            138,
             88,
-            114,
-            117,
-            85
+            252,
+            170,
+            222,
+            3,
+            190,
+            140,
+            147,
+            18,
+            157,
+            227
           ], <int>[
-            68,
-            64,
+            177,
+            225,
+            15,
+            228,
+            28,
             50,
-            215,
-            37,
-            38,
-            214,
-            155,
-            213,
-            6,
-            98,
-            192,
-            47,
-            111,
-            111,
-            72
+            97,
+            158
+          ], <int>[
+            210,
+            94,
+            208,
+            90,
+            131,
+            14,
+            248,
+            72,
+            137,
+            245,
+            167,
+            169,
+            18,
+            53,
+            251,
+            84
           ]));
     } catch (e) {
       Get.snackbar(
           _obfStr(<int>[
-            182,
-            218,
-            242,
-            219,
-            120,
-            218,
-            19,
-            238,
-            93,
+            199,
+            237,
+            69,
+            147,
+            240,
+            226,
+            83,
+            25,
+            249,
+            0,
+            133,
+            82
+          ], <int>[
+            146,
+            249
+          ], <int>[
+            58,
             47,
-            61,
-            252
-          ], <int>[
-            186,
-            2
-          ], <int>[
-            6,
-            62,
             116,
-            150,
-            220,
-            172,
-            26,
-            72,
-            141,
-            140,
-            173,
-            222,
-            204,
-            127,
-            252,
-            201
+            9,
+            82,
+            124,
+            250,
+            91,
+            36,
+            29,
+            10,
+            118,
+            13,
+            143,
+            86,
+            227
           ]),
           '创建视频视图失败: $e');
     }
   }
 
-  Future<void> _mJ7FSWDGmyC() async {
+  Future<void> _mG9AOIJjaSbb() async {
     if (isEngineCreated.value) return;
 
     try {
       // 申请权限
-      await _m61GVtbrHXaU();
+      await _mqn9HtcwdZ4L();
 
       // 创建引擎
-      ZegoEngineProfile lBLHgjbq5u7l = ZegoEngineProfile(
+      ZegoEngineProfile lnmdDdbWIoEL = ZegoEngineProfile(
         appID,
         ZegoScenario.General,
         appSign: appSign,
         enablePlatformView: true,
       );
 
-      await ZegoExpressEngine.createEngineWithProfile(lBLHgjbq5u7l);
+      await ZegoExpressEngine.createEngineWithProfile(lnmdDdbWIoEL);
 
       // 设置回调监听
-      _mBCuRUOQNTD();
+      _mY78TgbxAbgC();
 
       isEngineCreated.value = true;
       joinRoom();
       connectionStatus.value = _obfStr(<int>[
-        182,
+        226,
+        95,
+        88,
+        255,
+        176,
+        203,
+        110,
         210,
-        194,
-        218,
-        211,
-        7,
-        254,
-        5,
-        169,
         249,
         19,
-        230
+        189,
+        50
       ], <int>[
-        54,
-        220,
-        52,
-        1,
-        21
-      ], <int>[
-        94,
-        238,
-        94,
-        83,
-        37,
+        44,
+        165,
         20,
-        216,
-        130,
-        127,
-        31,
-        249,
-        140,
-        79,
-        106,
-        171,
-        1
+        239,
+        243
+      ], <int>[
+        14,
+        219,
+        103,
+        7,
+        63,
+        150,
+        149,
+        6,
+        245,
+        235,
+        189,
+        241,
+        231,
+        223,
+        123,
+        241
       ]);
     } catch (e) {
       Get.snackbar(
           _obfStr(<int>[
-            31,
-            46,
-            46,
-            101,
-            255,
-            222,
-            200,
-            241,
-            191,
-            249,
-            91,
-            208
+            60,
+            187,
+            219,
+            99,
+            188,
+            15,
+            80,
+            196,
+            53,
+            50,
+            193,
+            206
           ], <int>[
-            185,
-            191
+            143,
+            115
           ], <int>[
-            40,
-            243,
-            66,
-            226,
-            19,
-            144,
-            115,
-            218,
-            45,
-            18,
-            131,
-            161,
-            121,
-            125,
-            224,
-            231
+            52,
+            100,
+            112,
+            146,
+            35,
+            192,
+            124,
+            149,
+            12,
+            186,
+            5,
+            152,
+            165,
+            41,
+            245,
+            195
           ]),
           '初始化ZEGO引擎失败: $e');
     }
   }
 
-  void _mBCuRUOQNTD() {
+  void _mY78TgbxAbgC() {
     // 房间状态更新
-    ZegoExpressEngine.onRoomStateUpdate = (String pHfdabcd23Rq,
-        ZegoRoomState ph8X5YIwEJA,
-        int pLt9y62mKjv,
-        Map<String, dynamic> p0LWK3bmWRac) {
-      if (ph8X5YIwEJA == ZegoRoomState.Connected) {
+    ZegoExpressEngine.onRoomStateUpdate = (String peCLclc2ynEO,
+        ZegoRoomState pql5oI9NcNj,
+        int p9tYoEau6vJ,
+        Map<String, dynamic> pmz3vmbMv3zab) {
+      if (pql5oI9NcNj == ZegoRoomState.Connected) {
         isInRoom.value = true;
         connectionStatus.value = _obfStr(<int>[
-          190,
-          132,
-          178,
-          19,
-          77,
-          160,
-          178,
-          223,
-          89,
-          104,
-          86,
-          201
-        ], <int>[
-          189,
-          157,
-          196,
-          137,
-          54
-        ], <int>[
-          160,
-          235,
-          195,
           175,
-          107,
-          169,
-          215,
-          121,
-          59,
-          189,
-          192,
-          169,
-          71,
-          3,
-          219,
-          185
+          33,
+          167,
+          183,
+          242,
+          38,
+          242,
+          102,
+          122,
+          9,
+          133,
+          233
+        ], <int>[
+          156,
+          39,
+          81,
+          36,
+          174
+        ], <int>[
+          151,
+          254,
+          86,
+          134,
+          230,
+          45,
+          61,
+          54,
+          237,
+          223,
+          30,
+          144,
+          161,
+          115,
+          199,
+          214
         ]);
-      } else if (ph8X5YIwEJA == ZegoRoomState.Disconnected) {
+      } else if (pql5oI9NcNj == ZegoRoomState.Disconnected) {
         isInRoom.value = false;
         connectionStatus.value = _obfStr(<int>[
-          65,
-          113,
-          186,
-          155,
-          126,
-          245,
-          204,
-          75,
-          11,
-          34,
-          98,
-          118
+          169,
+          232,
+          94,
+          59,
+          15,
+          205,
+          106,
+          183,
+          64,
+          254,
+          168,
+          234
         ], <int>[
-          196,
-          79,
-          81,
-          161,
-          153
+          0,
+          152,
+          137,
+          140,
+          164
         ], <int>[
-          206,
-          66,
-          99,
-          178,
-          146,
-          74,
-          201,
-          234,
-          92,
-          72,
-          194,
-          189,
           114,
+          197,
+          234,
+          164,
+          49,
+          172,
+          94,
+          128,
+          134,
+          233,
+          60,
+          21,
+          215,
           250,
-          201,
-          107
+          106,
+          92
         ]);
       }
     };
 
     // 房间流更新
-    ZegoExpressEngine.onRoomStreamUpdate = (String puXngnbv22Sp,
-        ZegoUpdateType pSwOThbmCqGeb,
-        List<ZegoStream> pBZdc3bNijNz,
-        Map<String, dynamic> peNKhwFL4EF) {
-      if (pSwOThbmCqGeb == ZegoUpdateType.Add) {
-        for (ZegoStream stream in pBZdc3bNijNz) {
+    ZegoExpressEngine.onRoomStreamUpdate = (String p744wBb43XBD,
+        ZegoUpdateType pivQE0nva5D,
+        List<ZegoStream> pw4u47buLCvb,
+        Map<String, dynamic> pcA5sLi72BX) {
+      if (pivQE0nva5D == ZegoUpdateType.Add) {
+        for (ZegoStream stream in pw4u47buLCvb) {
           if (stream.streamID != streamID) {
             playStreamList.add(stream.streamID);
-            _mqPTcRCY9pX(stream.streamID);
+            _mvCm3jKI0Teb(stream.streamID);
           }
         }
-      } else if (pSwOThbmCqGeb == ZegoUpdateType.Delete) {
-        for (ZegoStream stream in pBZdc3bNijNz) {
+      } else if (pivQE0nva5D == ZegoUpdateType.Delete) {
+        for (ZegoStream stream in pw4u47buLCvb) {
           playStreamList.remove(stream.streamID);
-          _ml679rcx7Frj(stream.streamID);
+          _mE1pmrbXkcZE(stream.streamID);
         }
       }
     };
 
     // 推流状态更新
-    ZegoExpressEngine.onPublisherStateUpdate = (String p8iNOnbrV5U8,
-        ZegoPublisherState pTfnNIbgvBWu,
-        int pPV52jbhmP0G,
-        Map<String, dynamic> pGzs0oUCuJfb) {
-      if (pTfnNIbgvBWu == ZegoPublisherState.Publishing) {
+    ZegoExpressEngine.onPublisherStateUpdate = (String pYuACHbTJiMw,
+        ZegoPublisherState pNgyWLbUWUcq,
+        int pY5JJoKywub,
+        Map<String, dynamic> pR7a55MjnaQ) {
+      if (pNgyWLbUWUcq == ZegoPublisherState.Publishing) {
         isPublishing.value = true;
-      } else if (pTfnNIbgvBWu == ZegoPublisherState.NoPublish) {
+      } else if (pNgyWLbUWUcq == ZegoPublisherState.NoPublish) {
         isPublishing.value = false;
       }
     };
 
     // 拉流状态更新
-    ZegoExpressEngine.onPlayerStateUpdate = (String pPX0wMbWETj2,
-        ZegoPlayerState pRket2bbuzTp,
-        int pTcpubGqi23,
-        Map<String, dynamic> pFXnq3dp2HL) {
-      if (pRket2bbuzTp == ZegoPlayerState.Playing) {
+    ZegoExpressEngine.onPlayerStateUpdate = (String poAaOqcBZSkbb,
+        ZegoPlayerState p5xTrFbbkrQQ,
+        int pF7ggbBmWWp,
+        Map<String, dynamic> p4TJc7aMk6D) {
+      if (p5xTrFbbkrQQ == ZegoPlayerState.Playing) {
         isPlaying.value = true;
-      } else if (pRket2bbuzTp == ZegoPlayerState.NoPlay) {
+      } else if (p5xTrFbbkrQQ == ZegoPlayerState.NoPlay) {
         isPlaying.value = false;
       }
     };
   }
 
-  Future<void> _m61GVtbrHXaU() async {
-    Map<Permission, PermissionStatus> lms5rCbzKpuc =
+  Future<void> _mqn9HtcwdZ4L() async {
+    Map<Permission, PermissionStatus> lh6B02bpTLGbb =
         await [Permission.camera, Permission.microphone].request();
 
-    if (lms5rCbzKpuc[Permission.camera] != PermissionStatus.granted ||
-        lms5rCbzKpuc[Permission.microphone] != PermissionStatus.granted) {
+    if (lh6B02bpTLGbb[Permission.camera] != PermissionStatus.granted ||
+        lh6B02bpTLGbb[Permission.microphone] != PermissionStatus.granted) {
       throw Exception(_obfStr(<int>[
-        122,
-        9,
-        139,
-        75,
-        124,
-        186,
-        168,
-        65,
-        128,
-        103,
-        17,
-        223
+        205,
+        69,
+        184,
+        107,
+        231,
+        190,
+        205,
+        216,
+        177,
+        220,
+        198,
+        92
       ], <int>[
-        24,
-        157,
-        18,
-        117,
-        217,
-        152,
-        91,
-        112,
-        24,
-        25
-      ], <int>[
-        103,
-        180,
-        187,
-        33,
-        46,
-        207,
-        62,
-        72,
-        227,
-        40,
-        52,
-        141,
-        64,
-        28,
+        87,
+        130,
+        107,
+        13,
+        202,
+        60,
+        79,
         149,
-        203
+        249,
+        220
+      ], <int>[
+        228,
+        210,
+        142,
+        71,
+        186,
+        113,
+        147,
+        200,
+        32,
+        102,
+        57,
+        15,
+        166,
+        166,
+        207,
+        117
       ]));
     }
   }
@@ -930,133 +930,133 @@ class taKDHmcsZqnp extends GetxController {
 
     isLoading.value = true;
     connectionStatus.value = _obfStr(<int>[
-      88,
+      115,
+      108,
+      253,
+      143,
       111,
+      193,
       12,
-      24,
-      65,
-      68,
-      25,
-      74,
-      196,
-      122,
-      153,
-      81
-    ], <int>[
-      247,
-      243,
-      140,
       121,
-      213,
-      58,
-      248,
-      10,
-      171
+      70,
+      16,
+      94,
+      3
     ], <int>[
-      111,
-      55,
-      176,
-      203,
-      231,
-      224,
-      27,
-      118,
+      120,
+      89,
+      241,
+      182,
+      84,
+      28,
+      229,
+      113,
+      138
+    ], <int>[
+      230,
+      128,
+      186,
+      90,
+      255,
+      148,
+      135,
+      21,
+      119,
+      66,
+      188,
+      31,
+      119,
       234,
-      251,
-      68,
-      67,
-      123,
-      154,
-      251,
-      233
+      25,
+      22
     ]);
 
     try {
-      ZegoUser lKQooNSgn1w = ZegoUser.id(userID);
-      ZegoRoomConfig lz2duvlulWK = ZegoRoomConfig.defaultConfig();
-      lz2duvlulWK.isUserStatusNotify = true;
+      ZegoUser l9OREIQcU8w = ZegoUser.id(userID);
+      ZegoRoomConfig lE2hPoGvuGhb = ZegoRoomConfig.defaultConfig();
+      lE2hPoGvuGhb.isUserStatusNotify = true;
 
       await ZegoExpressEngine.instance
-          .loginRoom(roomID, lKQooNSgn1w, config: lz2duvlulWK);
+          .loginRoom(roomID, l9OREIQcU8w, config: lE2hPoGvuGhb);
 
-      _mVJo4jLf7fJ();
+      _mmoDqv3daw8();
 
       // 开始推流
-      await _mOVCiApzXpR();
+      await _msxJFhbmfrhhb();
     } catch (e) {
       Get.snackbar(
           _obfStr(<int>[
-            104,
-            117,
-            80,
-            224,
-            97,
+            67,
+            17,
+            5,
+            122,
+            61,
             212,
-            253,
-            152,
-            82,
-            164,
-            121,
-            243
+            31,
+            31,
+            251,
+            143,
+            171,
+            85
           ], <int>[
-            222,
-            236
+            210,
+            61
           ], <int>[
-            79,
-            94,
-            169,
-            44,
-            69,
-            116,
-            59,
-            114,
-            18,
-            46,
-            191,
-            229,
-            42,
-            46,
-            225,
-            99
+            36,
+            223,
+            211,
+            68,
+            12,
+            170,
+            107,
+            102,
+            227,
+            163,
+            110,
+            0,
+            98,
+            173,
+            211,
+            204
           ]),
           '加入房间失败: $e');
       connectionStatus.value = _obfStr(<int>[
-        60,
-        229,
-        215,
-        227,
-        253,
-        123,
-        7,
-        66,
-        30,
-        226,
-        65,
-        101
+        209,
+        72,
+        179,
+        199,
+        146,
+        158,
+        239,
+        44,
+        114,
+        9,
+        198,
+        53
       ], <int>[
-        253,
+        118,
+        24,
+        76,
+        188,
+        87,
+        57
+      ], <int>[
+        162,
         250,
-        5,
-        182,
-        195,
-        39
-      ], <int>[
-        255,
-        238,
-        157,
-        83,
-        34,
-        96,
-        43,
-        152,
-        46,
-        165,
-        119,
-        94,
-        245,
-        113,
-        103,
-        84
+        147,
+        62,
+        125,
+        180,
+        21,
+        225,
+        60,
+        155,
+        41,
+        59,
+        55,
+        75,
+        79,
+        99
       ]);
     } finally {
       isLoading.value = false;
@@ -1068,54 +1068,54 @@ class taKDHmcsZqnp extends GetxController {
 
     isLoading.value = true;
     connectionStatus.value = _obfStr(<int>[
-      43,
-      174,
-      0,
-      214,
-      193,
-      1,
-      122,
-      175,
-      95,
-      231,
-      4,
-      170
-    ], <int>[
-      75,
-      180,
-      245,
-      207,
-      81,
-      14,
-      116,
-      77,
-      87
-    ], <int>[
-      247,
-      228,
-      169,
-      120,
-      136,
-      66,
-      71,
-      50,
-      61,
-      4,
-      111,
-      112,
-      1,
+      195,
+      132,
+      220,
+      45,
+      22,
       129,
-      70,
-      81
+      229,
+      46,
+      169,
+      181,
+      38,
+      150
+    ], <int>[
+      59,
+      178,
+      168,
+      153,
+      196,
+      33,
+      126,
+      192,
+      144
+    ], <int>[
+      41,
+      142,
+      135,
+      26,
+      34,
+      5,
+      249,
+      152,
+      227,
+      212,
+      183,
+      37,
+      207,
+      217,
+      40,
+      187
     ]);
 
     try {
       // 停止推流
-      await _mAsraQnP017();
+      await _m9yo1gfqE1P();
 
       // 停止所有拉流
       for (String streamID in playStreamList) {
-        await _ml679rcx7Frj(streamID);
+        await _mE1pmrbXkcZE(streamID);
       }
       playStreamList.clear();
 
@@ -1124,38 +1124,38 @@ class taKDHmcsZqnp extends GetxController {
     } catch (e) {
       Get.snackbar(
           _obfStr(<int>[
-            90,
-            47,
-            181,
-            127,
-            101,
-            157,
-            45,
-            46,
-            54,
-            131,
-            255,
-            133
+            132,
+            89,
+            232,
+            144,
+            216,
+            102,
+            115,
+            32,
+            39,
+            229,
+            234,
+            159
           ], <int>[
-            38,
-            36
+            185,
+            79
           ], <int>[
-            241,
-            222,
-            195,
-            28,
-            172,
-            65,
-            88,
-            225,
-            109,
-            4,
-            119,
-            167,
-            253,
-            61,
-            127,
-            132
+            202,
+            223,
+            74,
+            126,
+            217,
+            9,
+            123,
+            67,
+            191,
+            150,
+            132,
+            146,
+            62,
+            149,
+            120,
+            57
           ]),
           '离开房间失败: $e');
     } finally {
@@ -1163,57 +1163,57 @@ class taKDHmcsZqnp extends GetxController {
     }
   }
 
-  Future<void> _mOVCiApzXpR() async {
+  Future<void> _msxJFhbmfrhhb() async {
     if (isPublishing.value || previewViewID == null) return;
 
     try {
       // 开始预览
-      ZegoCanvas l7X4cc0iJpz = ZegoCanvas.view(previewViewID!);
-      await ZegoExpressEngine.instance.startPreview(canvas: l7X4cc0iJpz);
+      ZegoCanvas lJLEpYgDIRc = ZegoCanvas.view(previewViewID!);
+      await ZegoExpressEngine.instance.startPreview(canvas: lJLEpYgDIRc);
 
       // 开始推流
       await ZegoExpressEngine.instance.startPublishingStream(streamID);
     } catch (e) {
       Get.snackbar(
           _obfStr(<int>[
-            118,
-            211,
-            246,
-            5,
-            111,
-            11,
-            21,
-            146,
-            152,
-            45,
-            3,
-            112
-          ], <int>[
-            83,
-            220
-          ], <int>[
+            143,
+            163,
+            138,
             96,
-            209,
-            254,
-            254,
-            151,
-            183,
-            170,
-            12,
-            27,
-            18,
-            6,
-            195,
+            253,
+            120,
+            53,
+            72,
+            115,
+            227,
+            125,
+            241
+          ], <int>[
+            35,
+            191
+          ], <int>[
+            241,
+            115,
+            80,
+            212,
+            82,
             67,
-            77,
-            117,
-            194
+            32,
+            56,
+            173,
+            158,
+            29,
+            173,
+            92,
+            169,
+            125,
+            195
           ]),
           '开始推流失败: $e');
     }
   }
 
-  Future<void> _mAsraQnP017() async {
+  Future<void> _m9yo1gfqE1P() async {
     if (!isPublishing.value) return;
 
     try {
@@ -1222,130 +1222,130 @@ class taKDHmcsZqnp extends GetxController {
     } catch (e) {
       Get.snackbar(
           _obfStr(<int>[
-            126,
-            20,
+            71,
+            127,
+            24,
+            219,
+            235,
+            205,
+            51,
+            244,
+            134,
+            230,
+            27,
+            146
+          ], <int>[
+            102,
+            160
+          ], <int>[
+            35,
+            188,
+            18,
+            132,
+            64,
+            40,
+            119,
+            172,
             122,
-            103,
-            204,
-            185,
-            52,
-            29,
-            248,
-            2,
-            197,
-            102
-          ], <int>[
-            169,
-            38
-          ], <int>[
-            112,
-            139,
-            12,
-            99,
-            50,
-            120,
-            157,
-            173,
-            141,
-            48,
-            149,
-            150,
-            222,
-            72,
-            212,
-            212
+            41,
+            229,
+            78,
+            61,
+            171,
+            210,
+            125
           ]),
           '停止推流失败: $e');
     }
   }
 
-  Future<void> _mqPTcRCY9pX(String pGUo4qbeVXpeb) async {
+  Future<void> _mvCm3jKI0Teb(String p0u6ntbgGD52) async {
     try {
       playViewWidget.value = await ZegoExpressEngine.instance
-          .createCanvasView((p2TpYvb53G4B) async {
-        playViewID = p2TpYvb53G4B;
-        ZegoCanvas lMBKKhb5o3IS = ZegoCanvas.view(playViewID!);
+          .createCanvasView((pTMyxMbmVXcS) async {
+        playViewID = pTMyxMbmVXcS;
+        ZegoCanvas lQO0pAlRAPfb = ZegoCanvas.view(playViewID!);
         await ZegoExpressEngine.instance
-            .startPlayingStream(pGUo4qbeVXpeb, canvas: lMBKKhb5o3IS);
+            .startPlayingStream(p0u6ntbgGD52, canvas: lQO0pAlRAPfb);
       });
     } catch (e) {
       Get.snackbar(
           _obfStr(<int>[
-            198,
-            41,
-            73,
-            116,
-            195,
-            255,
-            239,
-            3,
-            55,
-            46,
-            201,
-            230
+            177,
+            94,
+            70,
+            62,
+            126,
+            8,
+            252,
+            70,
+            100,
+            85,
+            135,
+            14
           ], <int>[
-            12,
-            197
+            64,
+            6
           ], <int>[
-            48,
-            36,
             161,
-            223,
             72,
-            10,
-            164,
-            149,
-            222,
-            136,
-            75,
-            173,
-            214,
-            202,
-            187,
-            119
+            246,
+            179,
+            18,
+            141,
+            203,
+            34,
+            160,
+            130,
+            103,
+            227,
+            166,
+            156,
+            236,
+            205
           ]),
           '开始拉流失败: $e');
     }
   }
 
-  Future<void> _ml679rcx7Frj(String pLk9eobKGpD1) async {
+  Future<void> _mE1pmrbXkcZE(String pgGVVJbfUGCH) async {
     try {
-      await ZegoExpressEngine.instance.stopPlayingStream(pLk9eobKGpD1);
+      await ZegoExpressEngine.instance.stopPlayingStream(pgGVVJbfUGCH);
     } catch (e) {
       Get.snackbar(
           _obfStr(<int>[
-            133,
-            30,
-            106,
-            145,
-            48,
-            172,
-            34,
-            62,
-            253,
-            149,
-            175,
-            24
-          ], <int>[
-            23,
-            141
-          ], <int>[
-            48,
-            121,
-            113,
-            155,
-            171,
-            139,
-            190,
-            181,
-            90,
-            236,
-            7,
+            137,
             131,
-            177,
-            32,
-            230,
-            82
+            48,
+            0,
+            95,
+            12,
+            75,
+            196,
+            57,
+            77,
+            173,
+            104
+          ], <int>[
+            207,
+            238
+          ], <int>[
+            77,
+            190,
+            208,
+            220,
+            16,
+            228,
+            100,
+            96,
+            85,
+            110,
+            204,
+            178,
+            114,
+            55,
+            139,
+            151
           ]),
           '停止拉流失败: $e');
     }
@@ -1358,38 +1358,38 @@ class taKDHmcsZqnp extends GetxController {
     } catch (e) {
       Get.snackbar(
           _obfStr(<int>[
-            145,
-            171,
-            180,
-            207,
-            125,
-            58,
-            212,
-            57,
-            249,
-            238,
-            31,
-            19
-          ], <int>[
-            152,
-            197
-          ], <int>[
-            14,
-            167,
-            108,
-            86,
-            202,
+            59,
             201,
-            183,
-            98,
-            216,
-            29,
-            132,
-            23,
-            28,
-            195,
-            211,
-            246
+            1,
+            222,
+            188,
+            73,
+            32,
+            62,
+            128,
+            128,
+            118,
+            219
+          ], <int>[
+            167,
+            205
+          ], <int>[
+            63,
+            53,
+            61,
+            218,
+            221,
+            249,
+            192,
+            191,
+            9,
+            209,
+            55,
+            185,
+            128,
+            220,
+            242,
+            224
           ]),
           '切换摄像头失败: $e');
       isCameraOn.value = !isCameraOn.value; // 恢复状态
@@ -1403,38 +1403,38 @@ class taKDHmcsZqnp extends GetxController {
     } catch (e) {
       Get.snackbar(
           _obfStr(<int>[
-            110,
-            187,
-            0,
-            97,
-            186,
-            63,
-            205,
-            83,
-            182,
-            40,
-            72,
-            101
-          ], <int>[
-            196,
-            72
-          ], <int>[
-            137,
-            8,
-            216,
-            126,
-            0,
+            58,
             183,
-            10,
-            86,
-            96,
-            96,
-            79,
-            63,
             206,
-            132,
-            68,
-            255
+            27,
+            218,
+            194,
+            167,
+            119,
+            242,
+            239,
+            243,
+            216
+          ], <int>[
+            28,
+            141
+          ], <int>[
+            169,
+            129,
+            75,
+            175,
+            88,
+            151,
+            3,
+            139,
+            147,
+            59,
+            223,
+            15,
+            203,
+            254,
+            59,
+            97
           ]),
           '切换麦克风失败: $e');
       isMicrophoneOn.value = !isMicrophoneOn.value; // 恢复状态
@@ -1447,44 +1447,44 @@ class taKDHmcsZqnp extends GetxController {
     } catch (e) {
       Get.snackbar(
           _obfStr(<int>[
-            164,
-            124,
-            78,
-            217,
-            79,
-            39,
-            240,
-            237,
             218,
-            92,
-            92,
-            191
+            241,
+            133,
+            39,
+            85,
+            143,
+            46,
+            209,
+            221,
+            7,
+            64,
+            243
           ], <int>[
-            152,
-            235
+            132,
+            215
           ], <int>[
-            244,
-            172,
-            166,
-            123,
-            219,
-            230,
-            66,
-            183,
-            32,
-            40,
-            228,
-            175,
-            88,
-            14,
-            250,
-            25
+            146,
+            136,
+            49,
+            165,
+            20,
+            189,
+            243,
+            19,
+            53,
+            45,
+            21,
+            174,
+            253,
+            87,
+            217,
+            138
           ]),
           '切换摄像头失败: $e');
     }
   }
 
-  void _moIFu9t10mcb() async {
+  void _maweAkb9217l() async {
     try {
       if (isInRoom.value) {
         await leaveRoom();

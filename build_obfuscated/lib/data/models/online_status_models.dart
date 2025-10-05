@@ -4,22 +4,22 @@ import 'package:cryptography/cryptography.dart' as _obf;
 
 String _obfStr(List<int> nonce, List<int> cipherText, List<int> macBytes) {
   const keyBytes = <int>[
-    186,
-    246,
-    25,
-    220,
-    72,
-    223,
-    67,
-    102,
-    48,
-    145,
+    65,
+    76,
+    126,
+    62,
+    226,
+    68,
+    110,
+    137,
+    61,
+    167,
+    53,
+    142,
     107,
-    150,
     154,
-    51,
-    181,
-    212
+    200,
+    15
   ];
   final algorithm = _obf.AesGcm.with128bits();
   final secretKey = _obf.SecretKeyData(keyBytes);
@@ -36,7 +36,7 @@ String _obfStr(List<int> nonce, List<int> cipherText, List<int> macBytes) {
 }
 
 /// 在线状态数据
-class twHGGBbxLhFK {
+class txraizbAJYxR {
   /// 用户ID
   final int uid;
 
@@ -50,9 +50,9 @@ class twHGGBbxLhFK {
   final int onlineTs;
 
   /// 客户端展示状态
-  final tFM17NAxU96? clientShow;
+  final tSrXPsciX6q? clientShow;
 
-  const twHGGBbxLhFK({
+  const txraizbAJYxR({
     required this.uid,
     required this.online,
     required this.call,
@@ -60,251 +60,251 @@ class twHGGBbxLhFK {
     this.clientShow,
   });
 
-  factory twHGGBbxLhFK.fromJson(Map<String, dynamic> paRDZKbX4fE3) =>
-      twHGGBbxLhFK(
-        uid: (paRDZKbX4fE3[_obfStr(<int>[
-                  17,
-                  232,
-                  247,
-                  171,
-                  12,
-                  69,
-                  135,
-                  115,
-                  242,
-                  101,
-                  117,
-                  80
-                ], <int>[
-                  73,
-                  119,
-                  89
-                ], <int>[
-                  189,
-                  215,
-                  230,
-                  134,
-                  193,
-                  159,
-                  229,
-                  138,
-                  25,
-                  234,
-                  246,
-                  201,
-                  210,
-                  169,
-                  132,
-                  223
-                ])] as num? ??
-                0)
-            .toInt(),
-        online: (paRDZKbX4fE3[_obfStr(<int>[
-              223,
-              24,
-              43,
-              82,
-              248,
-              115,
-              12,
-              178,
-              79,
-              102,
-              232,
-              65
-            ], <int>[
-              63,
-              221,
-              97,
-              174,
-              15,
-              55
-            ], <int>[
-              2,
-              100,
-              61,
-              132,
-              10,
-              160,
-              79,
-              233,
-              43,
-              136,
-              97,
-              64,
-              161,
-              202,
-              181,
-              210
-            ])] ??
-            false) as bool,
-        call: (paRDZKbX4fE3[_obfStr(<int>[
-              21,
-              22,
-              53,
-              242,
-              133,
-              255,
-              211,
-              34,
-              250,
-              224,
-              79,
-              177
-            ], <int>[
-              10,
-              59,
-              73,
-              149
-            ], <int>[
-              120,
-              145,
-              225,
-              188,
-              23,
-              80,
-              158,
-              136,
-              13,
-              86,
-              171,
-              173,
-              109,
-              225,
-              22,
-              113
-            ])] ??
-            false) as bool,
-        onlineTs: (paRDZKbX4fE3[_obfStr(<int>[
-                  5,
-                  100,
-                  17,
-                  111,
-                  171,
-                  117,
-                  68,
-                  46,
-                  96,
-                  162,
-                  117,
-                  239
-                ], <int>[
-                  151,
-                  68,
-                  52,
-                  173,
-                  178,
-                  4,
-                  176,
-                  130,
-                  203
-                ], <int>[
-                  81,
-                  237,
-                  115,
-                  208,
-                  13,
-                  38,
+  factory txraizbAJYxR.fromJson(Map<String, dynamic> plbVe9btfbcC) =>
+      txraizbAJYxR(
+        uid: (plbVe9btfbcC[_obfStr(<int>[
+                  240,
+                  48,
+                  214,
+                  165,
+                  48,
+                  16,
                   183,
-                  180,
-                  216,
-                  199,
-                  246,
+                  3,
+                  236,
                   221,
-                  204,
+                  16,
+                  208
+                ], <int>[
+                  99,
+                  167,
+                  146
+                ], <int>[
+                  124,
+                  176,
                   179,
-                  31,
-                  60
+                  140,
+                  208,
+                  25,
+                  33,
+                  252,
+                  15,
+                  44,
+                  134,
+                  251,
+                  42,
+                  189,
+                  10,
+                  226
                 ])] as num? ??
                 0)
             .toInt(),
-        clientShow: paRDZKbX4fE3[_obfStr(<int>[
-                  75,
-                  140,
-                  42,
-                  241,
-                  96,
-                  130,
-                  151,
-                  115,
-                  216,
-                  117,
-                  129,
-                  108
-                ], <int>[
-                  42,
-                  172,
-                  66,
-                  154,
-                  50,
-                  75,
-                  221,
-                  249,
-                  145,
-                  103,
-                  80
-                ], <int>[
-                  83,
-                  250,
-                  206,
-                  242,
-                  28,
+        online: (plbVe9btfbcC[_obfStr(<int>[
+              182,
+              69,
+              195,
+              137,
+              185,
+              152,
+              101,
+              238,
+              252,
+              155,
+              197,
+              86
+            ], <int>[
+              168,
+              181,
+              246,
+              238,
+              133,
+              180
+            ], <int>[
+              87,
+              231,
+              83,
+              143,
+              98,
+              62,
+              235,
+              151,
+              183,
+              54,
+              70,
+              240,
+              233,
+              111,
+              235,
+              38
+            ])] ??
+            false) as bool,
+        call: (plbVe9btfbcC[_obfStr(<int>[
+              24,
+              250,
+              162,
+              21,
+              130,
+              149,
+              70,
+              204,
+              13,
+              186,
+              65,
+              93
+            ], <int>[
+              21,
+              248,
+              99,
+              44
+            ], <int>[
+              99,
+              28,
+              132,
+              89,
+              234,
+              107,
+              108,
+              32,
+              117,
+              110,
+              92,
+              119,
+              43,
+              106,
+              228,
+              129
+            ])] ??
+            false) as bool,
+        onlineTs: (plbVe9btfbcC[_obfStr(<int>[
+                  26,
+                  78,
+                  186,
                   198,
-                  250,
+                  56,
+                  161,
+                  112,
+                  202,
+                  230,
+                  180,
+                  158,
+                  40
+                ], <int>[
+                  221,
+                  254,
+                  49,
+                  212,
+                  109,
+                  228,
+                  42,
+                  52,
+                  28
+                ], <int>[
+                  129,
+                  166,
+                  47,
+                  137,
+                  179,
+                  105,
+                  116,
+                  189,
+                  238,
+                  141,
+                  13,
+                  236,
+                  197,
+                  241,
+                  86,
+                  202
+                ])] as num? ??
+                0)
+            .toInt(),
+        clientShow: plbVe9btfbcC[_obfStr(<int>[
+                  25,
+                  156,
+                  176,
                   41,
-                  68,
-                  19,
+                  162,
+                  22,
+                  235,
+                  71,
+                  146,
+                  60,
+                  98,
+                  86
+                ], <int>[
+                  135,
+                  152,
+                  6,
+                  206,
+                  17,
+                  47,
                   122,
-                  22,
-                  103,
-                  62,
-                  22,
-                  114
+                  246,
+                  158,
+                  65,
+                  148
+                ], <int>[
+                  228,
+                  30,
+                  203,
+                  210,
+                  201,
+                  56,
+                  79,
+                  23,
+                  135,
+                  30,
+                  33,
+                  17,
+                  145,
+                  116,
+                  45,
+                  183
                 ])] ==
                 null
             ? null
-            : tFM17NAxU96.fromJson(paRDZKbX4fE3[_obfStr(<int>[
-                146,
-                209,
-                232,
-                40,
-                131,
-                21,
-                93,
-                167,
-                204,
-                115,
-                70,
-                57
-              ], <int>[
-                118,
-                192,
-                133,
-                220,
-                190,
-                248,
-                142,
-                189,
-                44,
+            : tSrXPsciX6q.fromJson(plbVe9btfbcC[_obfStr(<int>[
                 208,
-                168
-              ], <int>[
-                203,
-                145,
-                205,
+                71,
+                84,
+                179,
+                27,
+                30,
+                216,
+                166,
                 136,
-                226,
-                221,
-                24,
-                36,
-                113,
-                15,
-                196,
-                51,
-                7,
+                176,
+                163,
+                90
+              ], <int>[
+                169,
+                240,
+                219,
+                71,
+                89,
+                21,
+                190,
+                0,
+                173,
+                231,
+                20
+              ], <int>[
+                170,
                 138,
-                57,
-                239
+                129,
+                126,
+                214,
+                135,
+                175,
+                162,
+                114,
+                108,
+                130,
+                175,
+                215,
+                93,
+                238,
+                165
               ])] as Map<String, dynamic>),
       );
 

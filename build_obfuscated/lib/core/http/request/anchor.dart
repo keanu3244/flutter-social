@@ -4,45 +4,45 @@ import '../http_client.dart';
 import '../endpoints.dart';
 
 /// 主播相关接口
-class tZlAJNFqCajb {
-  static final tYUoGCb9bUFp _fHZTOjSDZ2u = tYUoGCb9bUFp();
+class tkKZZbRp2Neb {
+  static final tOesmscLzKxgb _fpVOhzEEhSab = tOesmscLzKxgb();
 
   /// 获取主播推荐列表
   /// [page] 页码，从 0 开始
   /// [uid] 访问用户的 uid
   /// [area] 区域: 0 默认、1 英语、2 阿语（可选）
-  static Future<tpEkpjblQbGN> getRecommendList(
+  static Future<tLrVa3LPDE5> getRecommendList(
       {required int page, int? area}) async {
-    return _fHZTOjSDZ2u.postDataOrThrow<tpEkpjblQbGN>(
-      tlgOuUQtm6ib.recommendList,
+    return _fpVOhzEEhSab.postDataOrThrow<tLrVa3LPDE5>(
+      tWbgtgTZno1.recommendList,
       data: {
         'page': page,
-        'uid': tBx8KGbOZXjG.to.uid,
+        'uid': tL4btwbgMsml.to.uid,
         if (area != null) 'area': area
       },
-      fromJson: (puVAvS6LIGn) =>
-          tpEkpjblQbGN.fromJson(puVAvS6LIGn as Map<String, dynamic>),
+      fromJson: (p6LSOXMFczbb) =>
+          tLrVa3LPDE5.fromJson(p6LSOXMFczbb as Map<String, dynamic>),
     );
   }
 
   /// 发起搭讪
   static Future<String> sendGreet(
       {required int fromUid, required int toUid}) async {
-    return _fHZTOjSDZ2u.postDataOrThrow<String>(
-      tlgOuUQtm6ib.sendGreet,
+    return _fpVOhzEEhSab.postDataOrThrow<String>(
+      tWbgtgTZno1.sendGreet,
       data: {'from_uid': fromUid, 'to_uid': toUid},
-      fromJson: (pIHzmvchxEvz) => (pIHzmvchxEvz ?? '').toString(),
+      fromJson: (pXVV6zbsgWGp) => (pXVV6zbsgWGp ?? '').toString(),
     );
   }
 
   /// 打招呼语列表（GET）
-  static Future<t8MLJ33WGnjb> getGreetList(
+  static Future<tgfZ8bbfJBFw> getGreetList(
       {required int uid, required String cv}) async {
-    return _fHZTOjSDZ2u.getDataOrThrow<t8MLJ33WGnjb>(
-      tlgOuUQtm6ib.greetList,
+    return _fpVOhzEEhSab.getDataOrThrow<tgfZ8bbfJBFw>(
+      tWbgtgTZno1.greetList,
       queryParameters: {'uid': uid, 'cv': cv},
-      fromJson: (pDTQAlM4A4Z) =>
-          t8MLJ33WGnjb.fromJson(pDTQAlM4A4Z as Map<String, dynamic>),
+      fromJson: (p6kmaAxSkqc) =>
+          tgfZ8bbfJBFw.fromJson(p6kmaAxSkqc as Map<String, dynamic>),
     );
   }
 
@@ -50,26 +50,26 @@ class tZlAJNFqCajb {
   static Future<dynamic> blockUser({
     required int from,
     required List<int> targetUidList,
-    required eHQyOHbHE7Oy userBlackOptStatus,
+    required e5uyFWblL2v9 userBlackOptStatus,
   }) async {
-    return _fHZTOjSDZ2u.postDataOrThrow<dynamic>(
-      tlgOuUQtm6ib.blockUser,
+    return _fpVOhzEEhSab.postDataOrThrow<dynamic>(
+      tWbgtgTZno1.blockUser,
       data: {
         'from': from,
         'target_uid_list': targetUidList,
         'user_black_opt_status': userBlackOptStatus.code
       },
-      fromJson: (pqrZR0bOj4DS) => pqrZR0bOj4DS,
+      fromJson: (pofq4GbSt2k8) => pofq4GbSt2k8,
     );
   }
 
   /// 检查是否被拉黑
-  static Future<tYlG62bexEpM> checkBlock({required int targetUid}) async {
-    return _fHZTOjSDZ2u.postDataOrThrow<tYlG62bexEpM>(
-      tlgOuUQtm6ib.checkBlock,
+  static Future<tQ4eEmc8AuRm> checkBlock({required int targetUid}) async {
+    return _fpVOhzEEhSab.postDataOrThrow<tQ4eEmc8AuRm>(
+      tWbgtgTZno1.checkBlock,
       data: {'target_uid': targetUid},
-      fromJson: (puzK8ocJtGVV) =>
-          tYlG62bexEpM.fromJson(puzK8ocJtGVV as Map<String, dynamic>),
+      fromJson: (p32PtFbRVTG3) =>
+          tQ4eEmc8AuRm.fromJson(p32PtFbRVTG3 as Map<String, dynamic>),
     );
   }
 }

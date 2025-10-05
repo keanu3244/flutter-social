@@ -17,22 +17,22 @@ import 'package:cryptography/cryptography.dart' as _obf;
 
 String _obfStr(List<int> nonce, List<int> cipherText, List<int> macBytes) {
   const keyBytes = <int>[
-    186,
-    246,
-    25,
-    220,
-    72,
-    223,
-    67,
-    102,
-    48,
-    145,
+    65,
+    76,
+    126,
+    62,
+    226,
+    68,
+    110,
+    137,
+    61,
+    167,
+    53,
+    142,
     107,
-    150,
     154,
-    51,
-    181,
-    212
+    200,
+    15
   ];
   final algorithm = _obf.AesGcm.with128bits();
   final secretKey = _obf.SecretKeyData(keyBytes);
@@ -48,15 +48,15 @@ String _obfStr(List<int> nonce, List<int> cipherText, List<int> macBytes) {
   return String.fromCharCodes(plain);
 }
 
-class tYUoGCb9bUFp {
-  static final tYUoGCb9bUFp _fjQkZxbeslQO = tYUoGCb9bUFp._();
-  factory tYUoGCb9bUFp() => _fjQkZxbeslQO;
+class tOesmscLzKxgb {
+  static final tOesmscLzKxgb _fDxFqWbitjBK = tOesmscLzKxgb._();
+  factory tOesmscLzKxgb() => _fDxFqWbitjBK;
 
   late final Dio dio;
 
-  tYUoGCb9bUFp._() {
+  tOesmscLzKxgb._() {
     // 初始化加密工具
-    vZCcvZxc7R1.init();
+    vAaZAAlurxI.init();
 
     dio = Dio(
       BaseOptions(
@@ -70,79 +70,79 @@ class tYUoGCb9bUFp {
       ),
     );
 
-    _mno9cIbnfUTz();
+    _mmjyoQb6hWAS();
   }
 
-  void _mno9cIbnfUTz() {
+  void _mmjyoQb6hWAS() {
     dio.interceptors.addAll([
-      tTZM6e0ivcr(),
-      t4VCLKbLdo5c(),
-      tJ6Yw6bJYR5U(dio: dio),
-      tE2GWN5m31I(),
+      t0wEKyWtM8c(),
+      tNUMuxbKhx3G(),
+      twkvslbWzG4x(dio: dio),
+      tcRAq9QSH6E(),
       if (const bool.fromEnvironment('DEBUG', defaultValue: true)) ...[
-        tRmluAbRlgPn(printCurl: true),
-        tvyCzfcTd0PG(logger: vqdF1kc30Sokb.logger),
+        tdhc4lcOVxWb(printCurl: true),
+        tQh6m9bY54ld(logger: vv2M49bh76Ol.logger),
       ],
     ]);
   }
 
   // 统一封装：直接获取 ApiResponse，并按需解析 data
-  Future<t9XHmlyAZg4<R>> getApi<R>(
-    String pbPBkTZaO5K, {
+  Future<tadK8nl0ykk<R>> getApi<R>(
+    String pxXSO1M8FMt, {
     Map<String, dynamic>? queryParameters,
     Options? options,
     CancelToken? cancelToken,
     ProgressCallback? onReceiveProgress,
     R Function(dynamic)? fromJson,
   }) async {
-    final lCtluacsxc71 = await dio.request<Map<String, dynamic>>(
-      pbPBkTZaO5K,
+    final l3SfM6b79GhJ = await dio.request<Map<String, dynamic>>(
+      pxXSO1M8FMt,
       queryParameters: queryParameters,
       options: (options ?? Options()).copyWith(
           method: _obfStr(<int>[
-        143,
-        223,
-        107,
-        75,
-        16,
-        161,
-        131,
-        88,
-        132,
-        151,
-        231,
-        192
+        172,
+        128,
+        249,
+        185,
+        41,
+        194,
+        215,
+        180,
+        41,
+        226,
+        214,
+        12
       ], <int>[
-        218,
-        24,
-        231
+        190,
+        34,
+        116
       ], <int>[
-        31,
-        54,
-        81,
-        132,
-        217,
-        51,
-        199,
-        69,
-        229,
-        51,
-        28,
-        120,
-        239,
-        40,
-        208,
-        149
+        216,
+        177,
+        48,
+        172,
+        99,
+        114,
+        142,
+        158,
+        233,
+        125,
+        230,
+        62,
+        145,
+        234,
+        27,
+        25
       ])),
       cancelToken: cancelToken,
       onReceiveProgress: onReceiveProgress,
     );
-    return t9XHmlyAZg4.fromJson(
-        lCtluacsxc71.data ?? <String, dynamic>{}, fromJson);
+    return tadK8nl0ykk.fromJson(
+        l3SfM6b79GhJ.data ?? <String, dynamic>{}, fromJson);
   }
 
-  Future<t9XHmlyAZg4<R>> postApi<R>(
-    String p3foWXF12ibb, {
+  Future<tadK8nl0ykk<R>> postApi<R>(
+    String piiFHNVClEdb, {
     Object? data,
     Map<String, dynamic>? queryParameters,
     Options? options,
@@ -151,77 +151,77 @@ class tYUoGCb9bUFp {
     ProgressCallback? onReceiveProgress,
     R Function(dynamic)? fromJson,
   }) async {
-    final l5vdBe6iIO8 = await dio.request<Map<String, dynamic>>(
-      p3foWXF12ibb,
+    final lukZ9HuEqeeb = await dio.request<Map<String, dynamic>>(
+      piiFHNVClEdb,
       data: data,
       queryParameters: queryParameters,
       options: (options ?? Options()).copyWith(
           method: _obfStr(<int>[
-        92,
-        239,
-        245,
-        237,
-        113,
-        118,
-        188,
-        121,
+        221,
+        14,
+        20,
+        122,
+        35,
+        208,
+        110,
+        117,
+        133,
+        17,
+        25,
+        63
+      ], <int>[
+        21,
+        69,
+        220,
+        50
+      ], <int>[
+        51,
         155,
-        249,
-        12,
-        90
-      ], <int>[
-        11,
-        235,
-        217,
-        83
-      ], <int>[
-        26,
         244,
-        219,
-        55,
-        24,
-        22,
-        184,
-        184,
-        138,
-        200,
-        66,
-        33,
-        218,
-        7,
-        250,
-        132
+        28,
+        3,
+        102,
+        84,
+        68,
+        107,
+        57,
+        44,
+        95,
+        35,
+        162,
+        89,
+        36
       ])),
       cancelToken: cancelToken,
       onSendProgress: onSendProgress,
       onReceiveProgress: onReceiveProgress,
     );
-    return t9XHmlyAZg4.fromJson(
-        l5vdBe6iIO8.data ?? <String, dynamic>{}, fromJson);
+    return tadK8nl0ykk.fromJson(
+        lukZ9HuEqeeb.data ?? <String, dynamic>{}, fromJson);
   }
 
   // Convenience: directly return parsed data or throw on business error
   Future<R> getDataOrThrow<R>(
-    String pJI2l0bb3So6, {
+    String poJP6ObctUeL, {
     Map<String, dynamic>? queryParameters,
     Options? options,
     CancelToken? cancelToken,
     ProgressCallback? onReceiveProgress,
     R Function(dynamic)? fromJson,
   }) async {
-    final lp7QUUbxER3E = await getApi<R>(
-      pJI2l0bb3So6,
+    final lGaE0kczF7yH = await getApi<R>(
+      poJP6ObctUeL,
       queryParameters: queryParameters,
       options: options,
       cancelToken: cancelToken,
       onReceiveProgress: onReceiveProgress,
       fromJson: fromJson,
     );
-    return lp7QUUbxER3E.requireData();
+    return lGaE0kczF7yH.requireData();
   }
 
   Future<R> postDataOrThrow<R>(
-    String pRa8RTbPMR1n, {
+    String p36gV2bRMV3n, {
     Object? data,
     Map<String, dynamic>? queryParameters,
     Options? options,
@@ -230,8 +230,8 @@ class tYUoGCb9bUFp {
     ProgressCallback? onReceiveProgress,
     R Function(dynamic)? fromJson,
   }) async {
-    final lIP8Q6bsgLVJ = await postApi<R>(
-      pRa8RTbPMR1n,
+    final lcfqNLb3Uk5p = await postApi<R>(
+      p36gV2bRMV3n,
       data: data,
       queryParameters: queryParameters,
       options: options,
@@ -240,11 +240,11 @@ class tYUoGCb9bUFp {
       onReceiveProgress: onReceiveProgress,
       fromJson: fromJson,
     );
-    return lIP8Q6bsgLVJ.requireData();
+    return lcfqNLb3Uk5p.requireData();
   }
 
   Future<R> putDataOrThrow<R>(
-    String p8SjVNbzhEky, {
+    String pqTZLJbREDay, {
     Object? data,
     Map<String, dynamic>? queryParameters,
     Options? options,
@@ -253,8 +253,8 @@ class tYUoGCb9bUFp {
     ProgressCallback? onReceiveProgress,
     R Function(dynamic)? fromJson,
   }) async {
-    final lMLgdFeydqr = await putApi<R>(
-      p8SjVNbzhEky,
+    final lsreZQ7r8Kz = await putApi<R>(
+      pqTZLJbREDay,
       data: data,
       queryParameters: queryParameters,
       options: options,
@@ -263,30 +263,30 @@ class tYUoGCb9bUFp {
       onReceiveProgress: onReceiveProgress,
       fromJson: fromJson,
     );
-    return lMLgdFeydqr.requireData();
+    return lsreZQ7r8Kz.requireData();
   }
 
   Future<R> deleteDataOrThrow<R>(
-    String pIqjahFmYqz, {
+    String piHUvyoo3dL, {
     Object? data,
     Map<String, dynamic>? queryParameters,
     Options? options,
     CancelToken? cancelToken,
     R Function(dynamic)? fromJson,
   }) async {
-    final lJ1NUjcgJLc = await deleteApi<R>(
-      pIqjahFmYqz,
+    final lBTzKVs2gs = await deleteApi<R>(
+      piHUvyoo3dL,
       data: data,
       queryParameters: queryParameters,
       options: options,
       cancelToken: cancelToken,
       fromJson: fromJson,
     );
-    return lJ1NUjcgJLc.requireData();
+    return lBTzKVs2gs.requireData();
   }
 
-  Future<t9XHmlyAZg4<R>> putApi<R>(
-    String p81nml8TZVy, {
+  Future<tadK8nl0ykk<R>> putApi<R>(
+    String pAct32eqfdX, {
     Object? data,
     Map<String, dynamic>? queryParameters,
     Options? options,
@@ -295,113 +295,113 @@ class tYUoGCb9bUFp {
     ProgressCallback? onReceiveProgress,
     R Function(dynamic)? fromJson,
   }) async {
-    final lg3KAVbnazUA = await dio.request<Map<String, dynamic>>(
-      p81nml8TZVy,
+    final l9akXObwN88g = await dio.request<Map<String, dynamic>>(
+      pAct32eqfdX,
       data: data,
       queryParameters: queryParameters,
       options: (options ?? Options()).copyWith(
           method: _obfStr(<int>[
-        174,
-        126,
+        108,
+        56,
+        170,
+        120,
+        196,
         254,
-        168,
-        251,
-        239,
-        69,
-        83,
-        204,
-        42,
-        225,
-        231
-      ], <int>[
-        139,
-        44,
-        246
-      ], <int>[
-        242,
-        9,
-        21,
+        121,
         218,
-        115,
-        239,
-        81,
-        218,
-        193,
-        137,
-        236,
+        161,
+        99,
+        190,
+        235
+      ], <int>[
+        89,
+        80,
+        52
+      ], <int>[
+        18,
         73,
-        122,
-        176,
-        51,
-        234
+        100,
+        126,
+        210,
+        170,
+        75,
+        243,
+        125,
+        104,
+        161,
+        47,
+        141,
+        0,
+        121,
+        68
       ])),
       cancelToken: cancelToken,
       onSendProgress: onSendProgress,
       onReceiveProgress: onReceiveProgress,
     );
-    return t9XHmlyAZg4.fromJson(
-        lg3KAVbnazUA.data ?? <String, dynamic>{}, fromJson);
+    return tadK8nl0ykk.fromJson(
+        l9akXObwN88g.data ?? <String, dynamic>{}, fromJson);
   }
 
-  Future<t9XHmlyAZg4<R>> deleteApi<R>(
-    String pIRTyccOncyE, {
+  Future<tadK8nl0ykk<R>> deleteApi<R>(
+    String pGwhp8b85v1Q, {
     Object? data,
     Map<String, dynamic>? queryParameters,
     Options? options,
     CancelToken? cancelToken,
     R Function(dynamic)? fromJson,
   }) async {
-    final l9gbNWbqvq5F = await dio.request<Map<String, dynamic>>(
-      pIRTyccOncyE,
+    final lc4yKscYdQPc = await dio.request<Map<String, dynamic>>(
+      pGwhp8b85v1Q,
       data: data,
       queryParameters: queryParameters,
       options: (options ?? Options()).copyWith(
           method: _obfStr(<int>[
-        58,
-        244,
-        1,
-        195,
-        44,
-        45,
-        99,
-        184,
-        51,
-        238,
-        225,
-        206
-      ], <int>[
-        201,
-        139,
-        92,
-        157,
-        187,
-        59
-      ], <int>[
-        184,
-        192,
-        166,
+        175,
+        43,
+        43,
+        63,
+        93,
         189,
-        20,
-        219,
-        19,
-        84,
-        108,
-        212,
-        99,
-        35,
-        157,
-        85,
-        219,
-        129
+        131,
+        109,
+        52,
+        153,
+        228,
+        6
+      ], <int>[
+        117,
+        208,
+        203,
+        79,
+        122,
+        36
+      ], <int>[
+        245,
+        16,
+        216,
+        160,
+        255,
+        31,
+        186,
+        0,
+        133,
+        4,
+        71,
+        253,
+        234,
+        50,
+        197,
+        39
       ])),
       cancelToken: cancelToken,
     );
-    return t9XHmlyAZg4.fromJson(
-        l9gbNWbqvq5F.data ?? <String, dynamic>{}, fromJson);
+    return tadK8nl0ykk.fromJson(
+        lc4yKscYdQPc.data ?? <String, dynamic>{}, fromJson);
   }
 
   Future<Response<T>> get<T>(
-    String pWTtp8JH69v, {
+    String p9AYyPHc7ml, {
     Object? data,
     Map<String, dynamic>? queryParameters,
     Options? options,
@@ -410,7 +410,7 @@ class tYUoGCb9bUFp {
   }) async {
     try {
       return await dio.get<T>(
-        pWTtp8JH69v,
+        p9AYyPHc7ml,
         data: data,
         queryParameters: queryParameters,
         options: options,
@@ -418,13 +418,13 @@ class tYUoGCb9bUFp {
         onReceiveProgress: onReceiveProgress,
       );
     } catch (e) {
-      vqdF1kc30Sokb.e('GET request failed: $pWTtp8JH69v - $e');
+      vv2M49bh76Ol.e('GET request failed: $p9AYyPHc7ml - $e');
       rethrow;
     }
   }
 
   Future<Response<T>> post<T>(
-    String pEJ8vAbUtOnh, {
+    String p2WWwbcCHy1jb, {
     Object? data,
     Map<String, dynamic>? queryParameters,
     Options? options,
@@ -434,7 +434,7 @@ class tYUoGCb9bUFp {
   }) async {
     try {
       return await dio.post<T>(
-        pEJ8vAbUtOnh,
+        p2WWwbcCHy1jb,
         data: data,
         queryParameters: queryParameters,
         options: options,
@@ -443,13 +443,13 @@ class tYUoGCb9bUFp {
         onReceiveProgress: onReceiveProgress,
       );
     } catch (e) {
-      vqdF1kc30Sokb.e('POST request failed: $pEJ8vAbUtOnh - $e');
+      vv2M49bh76Ol.e('POST request failed: $p2WWwbcCHy1jb - $e');
       rethrow;
     }
   }
 
   Future<Response<T>> put<T>(
-    String p3ULGcbNI8udb, {
+    String pYfA5mBjYgj, {
     Object? data,
     Map<String, dynamic>? queryParameters,
     Options? options,
@@ -459,7 +459,7 @@ class tYUoGCb9bUFp {
   }) async {
     try {
       return await dio.put<T>(
-        p3ULGcbNI8udb,
+        pYfA5mBjYgj,
         data: data,
         queryParameters: queryParameters,
         options: options,
@@ -468,13 +468,13 @@ class tYUoGCb9bUFp {
         onReceiveProgress: onReceiveProgress,
       );
     } catch (e) {
-      vqdF1kc30Sokb.e('PUT request failed: $p3ULGcbNI8udb - $e');
+      vv2M49bh76Ol.e('PUT request failed: $pYfA5mBjYgj - $e');
       rethrow;
     }
   }
 
   Future<Response<T>> delete<T>(
-    String p4k4PibDWlSH, {
+    String pWF43RAtR8y, {
     Object? data,
     Map<String, dynamic>? queryParameters,
     Options? options,
@@ -482,21 +482,21 @@ class tYUoGCb9bUFp {
   }) async {
     try {
       return await dio.delete<T>(
-        p4k4PibDWlSH,
+        pWF43RAtR8y,
         data: data,
         queryParameters: queryParameters,
         options: options,
         cancelToken: cancelToken,
       );
     } catch (e) {
-      vqdF1kc30Sokb.e('DELETE request failed: $p4k4PibDWlSH - $e');
+      vv2M49bh76Ol.e('DELETE request failed: $pWF43RAtR8y - $e');
       rethrow;
     }
   }
 
   Future<Response> download(
-    String pvSwPVbJuQZY,
-    dynamic pfmvRfc5BawI, {
+    String pgd9NlcLJZB8,
+    dynamic pQ9VQwbbg2kJ, {
     ProgressCallback? onReceiveProgress,
     Map<String, dynamic>? queryParameters,
     CancelToken? cancelToken,
@@ -507,8 +507,8 @@ class tYUoGCb9bUFp {
   }) async {
     try {
       return await dio.download(
-        pvSwPVbJuQZY,
-        pfmvRfc5BawI,
+        pgd9NlcLJZB8,
+        pQ9VQwbbg2kJ,
         onReceiveProgress: onReceiveProgress,
         queryParameters: queryParameters,
         cancelToken: cancelToken,
@@ -518,92 +518,92 @@ class tYUoGCb9bUFp {
         options: options,
       );
     } catch (e) {
-      vqdF1kc30Sokb.e('Download failed: $pvSwPVbJuQZY - $e');
+      vv2M49bh76Ol.e('Download failed: $pgd9NlcLJZB8 - $e');
       rethrow;
     }
   }
 
-  void cancelRequests([CancelToken? pclouiunCW9]) {
-    if (pclouiunCW9 != null) {
-      pclouiunCW9.cancel(_obfStr(<int>[
-        79,
-        176,
-        35,
-        10,
-        30,
-        95,
-        50,
-        192,
-        3,
+  void cancelRequests([CancelToken? p6s0n4Srygq]) {
+    if (p6s0n4Srygq != null) {
+      p6s0n4Srygq.cancel(_obfStr(<int>[
+        101,
         81,
-        15,
-        249
+        6,
+        252,
+        235,
+        38,
+        177,
+        10,
+        216,
+        29,
+        69,
+        128
       ], <int>[
-        193,
-        107,
-        199,
-        160,
-        240,
-        76,
-        247,
-        233,
-        193,
-        51,
-        118,
-        100,
-        224,
-        164,
-        34,
-        229,
-        169
-      ], <int>[
-        190,
-        228,
-        222,
-        191,
-        173,
-        137,
-        12,
-        79,
-        119,
-        8,
+        219,
+        195,
+        2,
+        153,
+        227,
         27,
-        163,
-        234,
-        149,
-        211,
-        142
+        224,
+        51,
+        185,
+        73,
+        197,
+        172,
+        236,
+        136,
+        30,
+        2,
+        160
+      ], <int>[
+        177,
+        5,
+        11,
+        138,
+        175,
+        152,
+        115,
+        76,
+        180,
+        118,
+        254,
+        173,
+        159,
+        253,
+        9,
+        253
       ]));
     } else {
       dio.close(force: true);
     }
   }
 
-  void updateBaseUrl(String pQhKeE0f04t) {
-    dio.options.baseUrl = pQhKeE0f04t;
+  void updateBaseUrl(String py4nFM4knuZ) {
+    dio.options.baseUrl = py4nFM4knuZ;
   }
 
-  void updateHeaders(Map<String, dynamic> prV2hnbDxEb2) {
-    dio.options.headers.addAll(prV2hnbDxEb2);
+  void updateHeaders(Map<String, dynamic> peXfgccY9ykw) {
+    dio.options.headers.addAll(peXfgccY9ykw);
   }
 
   /// 生成curl命令字符串
   String getCurlCommand(
-    String pA2fmHbPuuWn,
-    String p3ZfCxXRyEjb, {
+    String pUgjCBbB8AgB,
+    String p0PhFgnDmCj, {
     Object? data,
     Map<String, dynamic>? queryParameters,
     Map<String, dynamic>? headers,
   }) {
-    final lFsPo140F11 = RequestOptions(
-      method: pA2fmHbPuuWn,
-      path: p3ZfCxXRyEjb,
+    final lR2PJwKUgi1 = RequestOptions(
+      method: pUgjCBbB8AgB,
+      path: p0PhFgnDmCj,
       baseUrl: dio.options.baseUrl,
       data: data,
       queryParameters: queryParameters ?? {},
       headers: {...dio.options.headers, ...(headers ?? {})},
     );
 
-    return tRmluAbRlgPn.getCurlCommand(lFsPo140F11);
+    return tdhc4lcOVxWb.getCurlCommand(lR2PJwKUgi1);
   }
 }

@@ -5,22 +5,22 @@ import 'package:cryptography/cryptography.dart' as _obf;
 
 String _obfStr(List<int> nonce, List<int> cipherText, List<int> macBytes) {
   const keyBytes = <int>[
-    186,
-    246,
-    25,
-    220,
-    72,
-    223,
-    67,
-    102,
-    48,
-    145,
+    65,
+    76,
+    126,
+    62,
+    226,
+    68,
+    110,
+    137,
+    61,
+    167,
+    53,
+    142,
     107,
-    150,
     154,
-    51,
-    181,
-    212
+    200,
+    15
   ];
   final algorithm = _obf.AesGcm.with128bits();
   final secretKey = _obf.SecretKeyData(keyBytes);
@@ -36,50 +36,50 @@ String _obfStr(List<int> nonce, List<int> cipherText, List<int> macBytes) {
   return String.fromCharCodes(plain);
 }
 
-class t7cIxhwAGpZ {
-  static t7cIxhwAGpZ get to => Get.find<t7cIxhwAGpZ>();
+class tk4wb4AVXJN {
+  static tk4wb4AVXJN get to => Get.find<tk4wb4AVXJN>();
 
   // 切换语言
-  static void changeLocale(String pTbTs9bZ86T4, [String? pDj4VTbsIRlH]) {
-    Get.updateLocale(Locale(pTbTs9bZ86T4, pDj4VTbsIRlH));
+  static void changeLocale(String poevljcm7kHs, [String? pt6KilcNIX1O]) {
+    Get.updateLocale(Locale(poevljcm7kHs, pt6KilcNIX1O));
   }
 
   // 获取当前语言
   static String get currentLanguage {
     return Get.locale?.languageCode ??
         _obfStr(<int>[
-          40,
-          70,
-          129,
-          24,
-          5,
+          42,
+          195,
+          84,
           185,
-          0,
-          155,
-          227,
-          122,
-          218,
-          70
+          120,
+          113,
+          246,
+          225,
+          178,
+          54,
+          55,
+          254
         ], <int>[
-          227,
-          231
+          11,
+          124
         ], <int>[
-          77,
-          237,
-          103,
-          32,
-          62,
-          211,
+          232,
+          148,
+          5,
+          67,
+          21,
+          4,
+          49,
+          238,
+          58,
           207,
-          152,
-          65,
-          141,
-          104,
-          78,
-          93,
-          203,
-          50,
-          34
+          61,
+          225,
+          246,
+          208,
+          234,
+          133
         ]);
   }
 }

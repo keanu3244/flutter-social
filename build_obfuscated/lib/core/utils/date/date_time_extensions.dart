@@ -2,22 +2,22 @@ import 'package:cryptography/cryptography.dart' as _obf;
 
 String _obfStr(List<int> nonce, List<int> cipherText, List<int> macBytes) {
   const keyBytes = <int>[
-    186,
-    246,
-    25,
-    220,
-    72,
-    223,
-    67,
-    102,
-    48,
-    145,
+    65,
+    76,
+    126,
+    62,
+    226,
+    68,
+    110,
+    137,
+    61,
+    167,
+    53,
+    142,
     107,
-    150,
     154,
-    51,
-    181,
-    212
+    200,
+    15
   ];
   final algorithm = _obf.AesGcm.with128bits();
   final secretKey = _obf.SecretKeyData(keyBytes);
@@ -44,11 +44,11 @@ String _obfStr(List<int> nonce, List<int> cipherText, List<int> macBytes) {
 
 /// 顶层方法：与 JS 版 `formatSmartDate` 同名的便捷调用
 ///
-/// - [pg9pDbgeRXO] 支持 `int|double|String|DateTime`
+/// - [p0Y6e12Kefeb] 支持 `int|double|String|DateTime`
 /// - [now]   便于测试传入当前时间（默认 `DateTime.now()`）
-String formatSmartDate(dynamic pg9pDbgeRXO, {DateTime? now}) {
-  final DateTime lNIlFicgpTEk = _u4rMKu1SYFZ(pg9pDbgeRXO);
-  return lNIlFicgpTEk.toSmartString(now: now);
+String formatSmartDate(dynamic p0Y6e12Kefeb, {DateTime? now}) {
+  final DateTime lVKzZicmrPdZ = _uL3DcnQeVB(p0Y6e12Kefeb);
+  return lVKzZicmrPdZ.toSmartString(now: now);
 }
 
 /// DateTime 的扩展：智能日期格式化
@@ -61,25 +61,25 @@ extension DateTimeSmartFormatExt on DateTime {
   /// - 同年其它日期：显示 MM/dd
   /// - 不同年：显示 yyyy/MM/dd
   String toSmartString({DateTime? now}) {
-    final DateTime lb4fEoccYCDib = now ?? DateTime.now();
+    final DateTime lNxexsbuqoLF = now ?? DateTime.now();
 
-    final DateTime llGwoCbUUlxhb =
-        DateTime(lb4fEoccYCDib.year, lb4fEoccYCDib.month, lb4fEoccYCDib.day);
-    final DateTime lhK183jEYkr = DateTime(year, month, day);
-    final int lLcrbQ1aDlw = llGwoCbUUlxhb.difference(lhK183jEYkr).inDays;
+    final DateTime lyBWlGbrVVLy =
+        DateTime(lNxexsbuqoLF.year, lNxexsbuqoLF.month, lNxexsbuqoLF.day);
+    final DateTime lqA9mAC8y4c = DateTime(year, month, day);
+    final int lAIOqAy54QU = lyBWlGbrVVLy.difference(lqA9mAC8y4c).inDays;
 
-    if (lLcrbQ1aDlw == 0) {
+    if (lAIOqAy54QU == 0) {
       // 当天：显示 HH:mm
-      return _u8WxEncqrysQ(this);
-    } else if (lLcrbQ1aDlw == 1) {
+      return _uPswAwb4eUPj(this);
+    } else if (lAIOqAy54QU == 1) {
       // 前一天：显示 MM/dd
-      return _uyvQWOARLpE(this);
-    } else if (year == lb4fEoccYCDib.year) {
+      return _uzDlQttIzd(this);
+    } else if (year == lNxexsbuqoLF.year) {
       // 同年但不是昨天：显示 MM/dd
-      return _uyvQWOARLpE(this);
+      return _uzDlQttIzd(this);
     } else {
       // 不同年：显示 yyyy/MM/dd
-      return _uNP6P5barxrkb(this);
+      return _uRutD1bEqfYj(this);
     }
   }
 }
@@ -87,7 +87,7 @@ extension DateTimeSmartFormatExt on DateTime {
 /// 数字时间戳（秒/毫秒）扩展：快速转为 DateTime 与智能字符串
 extension NumTimestampExt on num {
   /// 将秒/毫秒时间戳自动转 DateTime
-  DateTime toDateTimeAuto() => _upFGY0cQxnw(this);
+  DateTime toDateTimeAuto() => _uUh0oRJLaKT(this);
 
   /// 直接输出智能格式字符串
   String toSmartDateString({DateTime? now}) =>
@@ -97,7 +97,7 @@ extension NumTimestampExt on num {
 /// 字符串（数字时间戳）扩展：快速转为 DateTime 与智能字符串
 extension StringTimestampExt on String {
   /// 将字符串数字时间戳（秒/毫秒）转为 DateTime
-  DateTime toDateTimeAuto() => _uqfKp13j30f(this);
+  DateTime toDateTimeAuto() => _uvCeotrTYfZ(this);
 
   /// 直接输出智能格式字符串
   String toSmartDateString({DateTime? now}) =>
@@ -106,104 +106,104 @@ extension StringTimestampExt on String {
 
 // ---------------------- 私有工具方法 ----------------------
 
-DateTime _u4rMKu1SYFZ(dynamic pnzZWLbOigig) {
-  if (pnzZWLbOigig is DateTime) return pnzZWLbOigig;
-  if (pnzZWLbOigig is num) return _upFGY0cQxnw(pnzZWLbOigig);
-  if (pnzZWLbOigig is String) return _uqfKp13j30f(pnzZWLbOigig);
+DateTime _uL3DcnQeVB(dynamic pA8Ar8bTu1k3) {
+  if (pA8Ar8bTu1k3 is DateTime) return pA8Ar8bTu1k3;
+  if (pA8Ar8bTu1k3 is num) return _uUh0oRJLaKT(pA8Ar8bTu1k3);
+  if (pA8Ar8bTu1k3 is String) return _uvCeotrTYfZ(pA8Ar8bTu1k3);
   // 兜底：当前时间
   return DateTime.now();
 }
 
-DateTime _uqfKp13j30f(String pTEoBabcFkbgb) {
-  final String l0Ek7Jbiw8aY = pTEoBabcFkbgb.trim();
+DateTime _uvCeotrTYfZ(String plcE7mi9Yh7) {
+  final String lDtNt2bIZlnj = plcE7mi9Yh7.trim();
   // 仅支持数字的时间戳字符串（秒/毫秒）
-  final num? ldUNncb8nXys = num.tryParse(l0Ek7Jbiw8aY);
-  if (ldUNncb8nXys != null) return _upFGY0cQxnw(ldUNncb8nXys);
+  final num? lXjOZgbxJXRT = num.tryParse(lDtNt2bIZlnj);
+  if (lXjOZgbxJXRT != null) return _uUh0oRJLaKT(lXjOZgbxJXRT);
 
   // 非数字字符串，尝试按 ISO 解析（可选增强）
-  final DateTime? lUxXZBbNKEPl = DateTime.tryParse(l0Ek7Jbiw8aY);
-  return lUxXZBbNKEPl ?? DateTime.now();
+  final DateTime? lHLd5xbaqIXx = DateTime.tryParse(lDtNt2bIZlnj);
+  return lHLd5xbaqIXx ?? DateTime.now();
 }
 
-DateTime _upFGY0cQxnw(num pkrrklcng6Tdb) {
+DateTime _uUh0oRJLaKT(num pT5Nfqbn62Ueb) {
   // 绝对值 < 1e12 认为是秒级（10 位），否则认为是毫秒级（13 位）
-  final bool lXnhUOUDs9U = pkrrklcng6Tdb.abs() < 1000000000000; // 1e12
-  final int lmdk3scgPowhb =
-      lXnhUOUDs9U ? (pkrrklcng6Tdb * 1000).toInt() : pkrrklcng6Tdb.toInt();
-  return DateTime.fromMillisecondsSinceEpoch(lmdk3scgPowhb);
+  final bool lA9SamquP3l = pT5Nfqbn62Ueb.abs() < 1000000000000; // 1e12
+  final int lxtooccqfG9ib =
+      lA9SamquP3l ? (pT5Nfqbn62Ueb * 1000).toInt() : pT5Nfqbn62Ueb.toInt();
+  return DateTime.fromMillisecondsSinceEpoch(lxtooccqfG9ib);
 }
 
-String _ubmdWQbN8rN1(int pk1jqBF4Xed) => pk1jqBF4Xed.toString().padLeft(
+String _u253jLb0aFUU(int pTDt4YWldlbb) => pTDt4YWldlbb.toString().padLeft(
     2,
     _obfStr(<int>[
-      212,
-      84,
-      172,
-      22,
+      107,
+      242,
+      222,
+      93,
+      188,
+      170,
       184,
-      163,
-      138,
-      53,
-      235,
-      120,
-      10,
-      213
+      188,
+      22,
+      112,
+      90,
+      233
     ], <int>[
-      112
+      192
     ], <int>[
-      250,
-      142,
-      37,
-      202,
-      252,
-      161,
-      17,
-      167,
-      251,
-      5,
-      32,
-      45,
+      213,
+      134,
+      217,
+      188,
+      183,
+      192,
+      209,
+      225,
+      190,
+      79,
+      66,
+      6,
+      125,
       221,
-      244,
-      194,
-      9
+      100,
+      209
     ]));
 
-String _u8WxEncqrysQ(DateTime pgPAENcDRGs) =>
-    '${_ubmdWQbN8rN1(pgPAENcDRGs.hour)}:${_ubmdWQbN8rN1(pgPAENcDRGs.minute)}';
-String _uyvQWOARLpE(DateTime pA2hlYbbss89) =>
-    '${_ubmdWQbN8rN1(pA2hlYbbss89.month)}/${_ubmdWQbN8rN1(pA2hlYbbss89.day)}';
-String _uNP6P5barxrkb(DateTime pqoQJucV2C7c) =>
-    '${pqoQJucV2C7c.year.toString().padLeft(4, _obfStr(<int>[
-              10,
-              73,
-              250,
+String _uPswAwb4eUPj(DateTime pp0wwOMPkcz) =>
+    '${_u253jLb0aFUU(pp0wwOMPkcz.hour)}:${_u253jLb0aFUU(pp0wwOMPkcz.minute)}';
+String _uzDlQttIzd(DateTime pJnWwGbl5MHO) =>
+    '${_u253jLb0aFUU(pJnWwGbl5MHO.month)}/${_u253jLb0aFUU(pJnWwGbl5MHO.day)}';
+String _uRutD1bEqfYj(DateTime pkPVyrchD1ag) =>
+    '${pkPVyrchD1ag.year.toString().padLeft(4, _obfStr(<int>[
+              159,
+              26,
+              80,
+              92,
+              39,
+              187,
+              184,
+              170,
+              173,
+              71,
+              13,
+              72
+            ], <int>[
+              131
+            ], <int>[
+              36,
+              128,
+              245,
+              31,
+              137,
+              62,
+              47,
+              247,
+              21,
+              184,
+              86,
+              215,
+              164,
+              35,
               93,
-              157,
-              145,
-              133,
-              41,
-              19,
-              37,
-              55,
-              29
-            ], <int>[
-              75
-            ], <int>[
-              217,
-              147,
-              118,
-              250,
-              227,
-              165,
-              189,
-              229,
-              43,
-              182,
-              240,
-              185,
-              239,
-              52,
-              40,
-              8
-            ]))}/${_ubmdWQbN8rN1(pqoQJucV2C7c.month)}/${_ubmdWQbN8rN1(pqoQJucV2C7c.day)}';
+              190
+            ]))}/${_u253jLb0aFUU(pkPVyrchD1ag.month)}/${_u253jLb0aFUU(pkPVyrchD1ag.day)}';

@@ -4,8 +4,8 @@ import 'package:get/get.dart';
 import '../../i18n/index.dart';
 import 'login_logic.dart';
 
-class tNs74abmdVmM extends GetView<tn6mEe2CclC> {
-  const tNs74abmdVmM({super.key});
+class twAypV508Yb extends GetView<tAgSIhRpYqcb> {
+  const twAypV508Yb({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -57,7 +57,7 @@ class tNs74abmdVmM extends GetView<tn6mEe2CclC> {
                             ),
                           )
                         : Text(
-                            tfuIwebYMTlw.loginButton.tr,
+                            tisVcXJ1jBw.loginButton.tr,
                             style: TextStyle(
                               fontSize: 16.sp,
                               fontWeight: FontWeight.w600,
@@ -70,7 +70,7 @@ class tNs74abmdVmM extends GetView<tn6mEe2CclC> {
 
               // 提示文本
               Text(
-                tfuIwebYMTlw.loginAgreement.tr,
+                tisVcXJ1jBw.loginAgreement.tr,
                 style: TextStyle(fontSize: 12.sp, color: Colors.grey.shade500),
               ),
             ],

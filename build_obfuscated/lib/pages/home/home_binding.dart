@@ -2,9 +2,9 @@ import 'package:get/get.dart';
 
 import 'home_logic.dart';
 
-class twXPutbFqB8A extends Bindings {
+class tugzdNbB3oyE extends Bindings {
   @override
   void dependencies() {
-    Get.lazyPut<tplAnW8vLFV>(() => tplAnW8vLFV());
+    Get.lazyPut<tVxD065hKpcb>(() => tVxD065hKpcb());
   }
 }

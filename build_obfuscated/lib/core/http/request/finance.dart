@@ -2,21 +2,21 @@ import '../../../data/models/user_models.dart' as um;
 import '../http_client.dart';
 import '../endpoints.dart';
 
-class tgUaUSbvCxqu {
-  static final tYUoGCb9bUFp _frxa7obfLsuO = tYUoGCb9bUFp();
+class t81bSHb82yKL {
+  static final tOesmscLzKxgb _ffZZRvbo9InP = tOesmscLzKxgb();
 
   /// 获取用户钱包信息（金币等）
   /// GET /api/v1/finance/swap/balance
   /// - 拦截器自动附加 uid、sid 等通用参数
   /// - 如需显式传参，可通过 [extraQuery] 追加
-  static Future<um.tPy49tbxwdZab> getSwapBalance({
+  static Future<um.tKYJKVbI5pB1> getSwapBalance({
     Map<String, dynamic>? extraQuery,
   }) async {
-    return _frxa7obfLsuO.getDataOrThrow<um.tPy49tbxwdZab>(
-      tXcF0nbjjWRx.swapBalance,
+    return _ffZZRvbo9InP.getDataOrThrow<um.tKYJKVbI5pB1>(
+      t8jicAbs55NZ.swapBalance,
       queryParameters: extraQuery,
-      fromJson: (p0WT1TF4OWS) =>
-          um.tPy49tbxwdZab.fromJson(p0WT1TF4OWS as Map<String, dynamic>),
+      fromJson: (pBtYEWxPiO0) =>
+          um.tKYJKVbI5pB1.fromJson(pBtYEWxPiO0 as Map<String, dynamic>),
     );
   }
 }
