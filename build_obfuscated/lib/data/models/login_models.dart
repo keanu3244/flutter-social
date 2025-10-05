@@ -2,22 +2,22 @@ import 'package:cryptography/cryptography.dart' as _obf;
 
 String _obfStr(List<int> nonce, List<int> cipherText, List<int> macBytes) {
   const keyBytes = <int>[
-    174,
-    180,
-    216,
-    114,
-    25,
-    124,
-    235,
-    88,
-    197,
-    183,
-    85,
-    188,
-    248,
-    249,
-    206,
-    207
+    229,
+    81,
+    22,
+    110,
+    224,
+    92,
+    181,
+    63,
+    142,
+    115,
+    2,
+    214,
+    214,
+    181,
+    1,
+    9
   ];
   final algorithm = _obf.AesGcm.with128bits();
   final secretKey = _obf.SecretKeyData(keyBytes);
@@ -33,142 +33,142 @@ String _obfStr(List<int> nonce, List<int> cipherText, List<int> macBytes) {
   return String.fromCharCodes(plain);
 }
 
-class t77jR6bODaDX {
+class tUfxKNbWeoHr {
   final String deviceId;
 
-  t77jR6bODaDX({required this.deviceId});
+  tUfxKNbWeoHr({required this.deviceId});
 
   Map<String, dynamic> toJson() {
     return {'device_id': deviceId};
   }
 }
 
-class tNTeON4cU1eb {
+class trxgHqCvV5D {
   final int uid;
   final String session;
   final bool firstLogin;
 
-  tNTeON4cU1eb(
+  trxgHqCvV5D(
       {required this.uid, required this.session, required this.firstLogin});
 
-  factory tNTeON4cU1eb.fromJson(Map<String, dynamic> pXOHwvZ7XlL) {
-    return tNTeON4cU1eb(
-      uid: pXOHwvZ7XlL[_obfStr(<int>[
-        174,
-        67,
-        44,
-        45,
-        116,
-        176,
-        162,
-        71,
-        190,
-        76,
-        158,
-        253
-      ], <int>[
-        42,
+  factory trxgHqCvV5D.fromJson(Map<String, dynamic> pwxUcP02eGv) {
+    return trxgHqCvV5D(
+      uid: pwxUcP02eGv[_obfStr(<int>[
+        83,
+        251,
+        242,
         171,
+        145,
+        60,
+        125,
+        21,
+        160,
+        252,
+        193,
+        7
+      ], <int>[
+        107,
+        75,
         198
       ], <int>[
-        221,
-        99,
-        144,
-        236,
-        4,
-        211,
-        189,
-        247,
-        253,
         19,
+        231,
         80,
-        216,
-        123,
-        15,
-        43,
-        81
-      ])] as int,
-      session: pXOHwvZ7XlL[_obfStr(<int>[
-        99,
-        216,
-        195,
-        211,
-        33,
-        196,
         229,
-        233,
-        89,
+        111,
+        219,
+        199,
+        151,
+        165,
+        220,
+        132,
+        40,
+        80,
+        60,
+        195,
+        83
+      ])] as int,
+      session: pwxUcP02eGv[_obfStr(<int>[
+        250,
+        32,
+        149,
+        4,
         27,
-        178,
-        140
+        44,
+        59,
+        1,
+        58,
+        118,
+        238,
+        175
       ], <int>[
-        252,
-        216,
+        208,
+        80,
+        35,
+        36,
+        58,
+        126,
+        220
+      ], <int>[
+        132,
+        246,
+        195,
+        247,
+        213,
         130,
         74,
-        35,
-        193,
-        238
-      ], <int>[
-        183,
-        163,
-        169,
-        168,
-        75,
-        195,
-        231,
-        217,
-        101,
-        56,
-        129,
-        244,
-        115,
-        86,
-        66,
-        86
-      ])] as String,
-      firstLogin: pXOHwvZ7XlL[_obfStr(<int>[
-        203,
-        131,
-        162,
-        135,
-        55,
-        163,
-        208,
-        48,
-        52,
-        163,
-        130,
-        182
-      ], <int>[
-        64,
-        52,
-        3,
-        91,
-        234,
-        199,
-        185,
-        93,
         38,
-        130,
-        45
+        210,
+        41,
+        238,
+        46,
+        9,
+        33,
+        220,
+        53
+      ])] as String,
+      firstLogin: pwxUcP02eGv[_obfStr(<int>[
+        109,
+        113,
+        93,
+        128,
+        103,
+        205,
+        79,
+        114,
+        142,
+        12,
+        54,
+        9
       ], <int>[
-        225,
-        62,
-        196,
-        21,
-        222,
-        183,
-        177,
-        92,
-        195,
-        202,
-        23,
-        116,
-        102,
-        197,
-        11,
-        121
+        171,
+        105,
+        210,
+        69,
+        151,
+        60,
+        156,
+        104,
+        54,
+        249,
+        56
+      ], <int>[
+        134,
+        248,
+        1,
+        32,
+        169,
+        155,
+        244,
+        125,
+        9,
+        248,
+        87,
+        208,
+        109,
+        198,
+        219,
+        238
       ])] as bool,
     );
   }

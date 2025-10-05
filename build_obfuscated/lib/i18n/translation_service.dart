@@ -5,22 +5,22 @@ import 'package:cryptography/cryptography.dart' as _obf;
 
 String _obfStr(List<int> nonce, List<int> cipherText, List<int> macBytes) {
   const keyBytes = <int>[
-    174,
-    180,
-    216,
-    114,
-    25,
-    124,
-    235,
-    88,
-    197,
-    183,
-    85,
-    188,
-    248,
-    249,
-    206,
-    207
+    229,
+    81,
+    22,
+    110,
+    224,
+    92,
+    181,
+    63,
+    142,
+    115,
+    2,
+    214,
+    214,
+    181,
+    1,
+    9
   ];
   final algorithm = _obf.AesGcm.with128bits();
   final secretKey = _obf.SecretKeyData(keyBytes);
@@ -36,50 +36,50 @@ String _obfStr(List<int> nonce, List<int> cipherText, List<int> macBytes) {
   return String.fromCharCodes(plain);
 }
 
-class txzhULU2syw {
-  static txzhULU2syw get to => Get.find<txzhULU2syw>();
+class tJbohJtRLM4 {
+  static tJbohJtRLM4 get to => Get.find<tJbohJtRLM4>();
 
   // 切换语言
-  static void changeLocale(String pPzuNobAaqOf, [String? pqeiHecr0f4j]) {
-    Get.updateLocale(Locale(pPzuNobAaqOf, pqeiHecr0f4j));
+  static void changeLocale(String pJRrOccle4ydb, [String? psAx4CbRn4Kf]) {
+    Get.updateLocale(Locale(pJRrOccle4ydb, psAx4CbRn4Kf));
   }
 
   // 获取当前语言
   static String get currentLanguage {
     return Get.locale?.languageCode ??
         _obfStr(<int>[
-          188,
-          13,
-          27,
-          50,
-          52,
-          85,
-          59,
-          40,
-          217,
-          244,
-          105,
-          251
+          204,
+          247,
+          207,
+          237,
+          11,
+          3,
+          160,
+          205,
+          203,
+          235,
+          116,
+          15
         ], <int>[
-          152,
-          16
+          165,
+          239
         ], <int>[
-          80,
-          0,
-          126,
-          38,
-          171,
-          127,
-          242,
-          155,
-          67,
-          50,
-          128,
-          199,
-          18,
-          248,
-          8,
-          21
+          157,
+          35,
+          160,
+          218,
+          44,
+          115,
+          53,
+          182,
+          69,
+          153,
+          43,
+          108,
+          22,
+          253,
+          39,
+          54
         ]);
   }
 }

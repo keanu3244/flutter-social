@@ -15,22 +15,22 @@ import 'package:cryptography/cryptography.dart' as _obf;
 
 String _obfStr(List<int> nonce, List<int> cipherText, List<int> macBytes) {
   const keyBytes = <int>[
-    174,
-    180,
-    216,
-    114,
-    25,
-    124,
-    235,
-    88,
-    197,
-    183,
-    85,
-    188,
-    248,
-    249,
-    206,
-    207
+    229,
+    81,
+    22,
+    110,
+    224,
+    92,
+    181,
+    63,
+    142,
+    115,
+    2,
+    214,
+    214,
+    181,
+    1,
+    9
   ];
   final algorithm = _obf.AesGcm.with128bits();
   final secretKey = _obf.SecretKeyData(keyBytes);
@@ -46,202 +46,202 @@ String _obfStr(List<int> nonce, List<int> cipherText, List<int> macBytes) {
   return String.fromCharCodes(plain);
 }
 
-class tiAzc1bCcNVC extends StatefulWidget {
-  const tiAzc1bCcNVC({super.key});
+class tEEgwkc2hOtI extends StatefulWidget {
+  const tEEgwkc2hOtI({super.key});
 
   @override
-  State<tiAzc1bCcNVC> createState() => _tamBhZDHQRM();
+  State<tEEgwkc2hOtI> createState() => _tnv27n3SVKM();
 }
 
-class _tamBhZDHQRM extends State<tiAzc1bCcNVC> {
-  late final String _fkZGVbBd7XI;
-  late final t52jqRFVha7 _fOuOMabUjlZ0;
-  final PageController _fcVTYuc8lrxQ = PageController();
-  int _fudTmjcp5H0L = 0;
+class _tnv27n3SVKM extends State<tEEgwkc2hOtI> {
+  late final String _fpmQxDEw9P8;
+  late final t7Zt5EfMHqW _fLbqsPZPy3A;
+  final PageController _fJxuEacVAujM = PageController();
+  int _f9aVhvb6zTLib = 0;
 
   @override
   void initState() {
     super.initState();
     final args = Get.arguments;
     if (args is Map) {
-      _fkZGVbBd7XI = (args[_obfStr(<int>[
-                91,
+      _fpmQxDEw9P8 = (args[_obfStr(<int>[
+                164,
+                124,
+                225,
+                255,
+                16,
+                141,
                 67,
-                62,
-                111,
-                177,
-                128,
-                100,
-                11,
-                251,
-                231,
-                228,
-                180
+                53,
+                15,
+                197,
+                67,
+                165
               ], <int>[
-                222,
-                158,
-                90
+                29,
+                240,
+                79
               ], <int>[
+                193,
+                76,
+                239,
+                92,
+                116,
+                132,
+                206,
+                176,
+                191,
+                155,
+                141,
+                180,
+                198,
+                55,
                 213,
-                229,
-                186,
-                84,
-                223,
-                20,
-                133,
-                215,
-                170,
-                121,
-                207,
-                221,
-                62,
-                241,
-                137,
-                56
+                157
               ])] ??
               args[_obfStr(<int>[
-                72,
-                135,
+                36,
+                15,
+                112,
+                12,
+                146,
+                15,
+                209,
+                138,
                 223,
-                241,
-                252,
-                117,
-                61,
-                249,
-                233,
-                21,
-                191,
-                74
-              ], <int>[
-                10,
-                63,
-                114
-              ], <int>[
-                30,
-                241,
-                250,
-                91,
-                145,
-                220,
-                35,
-                129,
-                197,
-                212,
+                26,
                 202,
-                199,
-                241,
-                90,
-                219,
-                94
+                196
+              ], <int>[
+                28,
+                93,
+                110
+              ], <int>[
+                2,
+                93,
+                166,
+                202,
+                5,
+                50,
+                155,
+                221,
+                9,
+                71,
+                217,
+                203,
+                157,
+                188,
+                120,
+                245
               ])] ??
               _obfStr(<int>[
-                120,
-                210,
-                237,
-                46,
-                107,
-                185,
-                148,
-                215,
-                120,
-                97,
-                91,
-                20
-              ], <int>[
-                163,
-                219,
-                1,
-                167,
-                218,
-                213,
-                74,
-                69,
-                182,
-                208,
-                162,
-                152,
-                27,
+                26,
                 156,
-                217,
-                252,
-                78,
-                35,
-                121,
-                160
-              ], <int>[
-                224,
-                44,
-                132,
-                79,
-                156,
-                132,
-                21,
-                194,
-                254,
-                123,
-                158,
-                250,
-                121,
+                235,
+                42,
+                20,
+                202,
+                43,
+                119,
+                231,
+                175,
                 236,
-                249,
-                106
+                32
+              ], <int>[
+                31,
+                127,
+                20,
+                150,
+                176,
+                220,
+                95,
+                89,
+                134,
+                141,
+                122,
+                12,
+                30,
+                26,
+                228,
+                126,
+                71,
+                12,
+                25,
+                118
+              ], <int>[
+                40,
+                223,
+                60,
+                189,
+                39,
+                55,
+                48,
+                159,
+                138,
+                94,
+                219,
+                199,
+                85,
+                93,
+                16,
+                58
               ]))
           .toString();
     } else {
-      _fkZGVbBd7XI = _obfStr(<int>[
-        28,
-        216,
-        195,
-        163,
-        52,
-        74,
-        219,
-        218,
-        221,
-        255,
-        221,
-        249
-      ], <int>[
-        32,
-        138,
-        251,
-        230,
-        209,
-        80,
-        51,
-        150,
-        40,
-        93,
-        223,
-        253,
-        174,
-        44,
-        52,
-        107,
-        0,
-        234,
-        26,
-        79
-      ], <int>[
-        165,
-        110,
-        233,
-        254,
-        35,
-        176,
-        80,
+      _fpmQxDEw9P8 = _obfStr(<int>[
         65,
-        184,
+        119,
+        235,
+        102,
+        222,
+        113,
+        82,
+        196,
+        43,
+        226,
+        143,
+        80
+      ], <int>[
+        105,
+        95,
+        135,
+        62,
+        233,
+        243,
+        51,
         5,
+        150,
+        239,
+        252,
+        13,
+        75,
+        10,
+        194,
+        13,
         56,
-        155,
-        85,
-        244,
-        178,
-        244
+        69,
+        243,
+        51
+      ], <int>[
+        210,
+        37,
+        171,
+        233,
+        195,
+        41,
+        104,
+        145,
+        175,
+        64,
+        77,
+        115,
+        115,
+        188,
+        58,
+        242
       ]);
     }
-    _fOuOMabUjlZ0 = Get.find<t52jqRFVha7>(tag: _fkZGVbBd7XI);
+    _fLbqsPZPy3A = Get.find<t7Zt5EfMHqW>(tag: _fpmQxDEw9P8);
   }
 
   @override
@@ -249,10 +249,10 @@ class _tamBhZDHQRM extends State<tiAzc1bCcNVC> {
     return Scaffold(
       backgroundColor: Colors.white,
       body: Obx(() {
-        final info = _fOuOMabUjlZ0.user.value;
-        final status = _fOuOMabUjlZ0.onlineStatus.value;
+        final info = _fLbqsPZPy3A.user.value;
+        final status = _fLbqsPZPy3A.onlineStatus.value;
         final portrait = info?.portrait ?? '';
-        final albums = _fOuOMabUjlZ0.albums;
+        final albums = _fLbqsPZPy3A.albums;
         final screen = MediaQuery.of(context).size;
         final double topHeight = screen.width * 4 / 3; // 比例近似截图
         return CustomScrollView(
@@ -282,22 +282,23 @@ class _tamBhZDHQRM extends State<tiAzc1bCcNVC> {
                     ? Stack(
                         children: [
                           PageView.builder(
-                            controller: _fcVTYuc8lrxQ,
+                            controller: _fJxuEacVAujM,
                             itemCount: albums.length,
-                            onPageChanged: (pZh8TMa10Zfb) =>
-                                setState(() => _fudTmjcp5H0L = pZh8TMa10Zfb),
-                            itemBuilder: (p2vV0IbkGcpX, p6Dc2y7LQZp) {
-                              final leaD3wCO0x9 = albums[p6Dc2y7LQZp].pic;
+                            onPageChanged: (puilIjbBso2S) =>
+                                setState(() => _f9aVhvb6zTLib = puilIjbBso2S),
+                            itemBuilder: (powED9bfdiLU, pHcqlesA1RJ) {
+                              final lmH49fPeeugb = albums[pHcqlesA1RJ].pic;
                               return ExtendedImage.network(
-                                leaD3wCO0x9,
+                                lmH49fPeeugb,
                                 fit: BoxFit.cover,
                                 cache: true,
-                                loadStateChanged: (p9Fg2ObwUont) {
-                                  switch (p9Fg2ObwUont.extendedImageLoadState) {
+                                loadStateChanged: (pIp4k2b6jUleb) {
+                                  switch (
+                                      pIp4k2b6jUleb.extendedImageLoadState) {
                                     case LoadState.loading:
-                                      return const _tgalMvbg5u7G();
+                                      return const _tGNMLUb5TK0t();
                                     case LoadState.failed:
-                                      return const _tgalMvbg5u7G();
+                                      return const _tGNMLUb5TK0t();
                                     case LoadState.completed:
                                       return null;
                                   }
@@ -311,26 +312,26 @@ class _tamBhZDHQRM extends State<tiAzc1bCcNVC> {
                               left: 0,
                               right: 0,
                               bottom: 30,
-                              child: _tyKnBhbT4w2Z(
+                              child: _tVmBRlIA0k8(
                                 data: albums,
-                                i: _fudTmjcp5H0L,
-                                pageController: _fcVTYuc8lrxQ,
+                                i: _f9aVhvb6zTLib,
+                                pageController: _fJxuEacVAujM,
                               ),
                             ),
                         ],
                       )
                     : portrait.isEmpty
-                        ? const _tgalMvbg5u7G()
+                        ? const _tGNMLUb5TK0t()
                         : ExtendedImage.network(
                             portrait,
                             fit: BoxFit.cover,
                             cache: true,
-                            loadStateChanged: (pX2mqsc4MFJjb) {
-                              switch (pX2mqsc4MFJjb.extendedImageLoadState) {
+                            loadStateChanged: (pqD3EtbhE4tW) {
+                              switch (pqD3EtbhE4tW.extendedImageLoadState) {
                                 case LoadState.loading:
-                                  return const _tgalMvbg5u7G();
+                                  return const _tGNMLUb5TK0t();
                                 case LoadState.failed:
-                                  return const _tgalMvbg5u7G();
+                                  return const _tGNMLUb5TK0t();
                                 case LoadState.completed:
                                   return null;
                               }
@@ -368,13 +369,13 @@ class _tamBhZDHQRM extends State<tiAzc1bCcNVC> {
                     ? Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          _tJhNlu4pwme(
+                          _tD32cQyfh5o(
                             userInfo: info,
                             status: status?.clientShow,
                           ),
                           Container(
                             padding: const EdgeInsets.only(top: 16),
-                            child: _t83wIiPy2YL(description: info.description),
+                            child: _tRhvcgphLcl(description: info.description),
                           ),
                         ],
                       )
@@ -411,8 +412,8 @@ class _tamBhZDHQRM extends State<tiAzc1bCcNVC> {
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: [
-                      tvk8DE0tZLG.buttonColorPrimaryBtnDefault,
-                      tvk8DE0tZLG.orangeOrange4,
+                      tLr9G3OziNf.buttonColorPrimaryBtnDefault,
+                      tLr9G3OziNf.orangeOrange4,
                     ],
                     begin: Alignment.centerLeft,
                     end: Alignment.centerRight,
@@ -430,7 +431,7 @@ class _tamBhZDHQRM extends State<tiAzc1bCcNVC> {
                       matchTextDirection: true,
                     ),
                     Text(
-                      t6OiTSG7jKr.video.tr,
+                      t04d77UscPe.video.tr,
                       style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w600,
@@ -449,13 +450,13 @@ class _tamBhZDHQRM extends State<tiAzc1bCcNVC> {
 
   @override
   void dispose() {
-    _fcVTYuc8lrxQ.dispose();
+    _fJxuEacVAujM.dispose();
     super.dispose();
   }
 }
 
-class _tFjPCCbYf2ty extends StatelessWidget {
-  const _tFjPCCbYf2ty({required this.icon, required this.onPressed});
+class _t0bVrpcE8fTab extends StatelessWidget {
+  const _t0bVrpcE8fTab({required this.icon, required this.onPressed});
   final IconData icon;
   final VoidCallback onPressed;
   @override
@@ -476,10 +477,10 @@ class _tFjPCCbYf2ty extends StatelessWidget {
   }
 }
 
-class _tJhNlu4pwme extends StatelessWidget {
-  const _tJhNlu4pwme({required this.userInfo, this.status});
-  final tAZ5r0bEhciV userInfo;
-  final tRX9qOgNg6q? status;
+class _tD32cQyfh5o extends StatelessWidget {
+  const _tD32cQyfh5o({required this.userInfo, this.status});
+  final tvgsvvbO9lMhb userInfo;
+  final t7OO7ibCaNMQ? status;
 
   @override
   Widget build(BuildContext context) {
@@ -495,7 +496,7 @@ class _tJhNlu4pwme extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w600,
-                  color: tvk8DE0tZLG.textColorText10,
+                  color: tLr9G3OziNf.textColorText10,
                 ),
               ),
               WidgetSpan(child: SizedBox(width: 5)),
@@ -506,9 +507,9 @@ class _tJhNlu4pwme extends StatelessWidget {
                     height: 16,
                     padding: const EdgeInsets.symmetric(horizontal: 4),
                     decoration: BoxDecoration(
-                      color: userInfo.gender == exoecsphlMb.evfNjFKt5bHf
-                          ? tvk8DE0tZLG.secondaryColorSecondaryRed
-                          : tvk8DE0tZLG.v05BuleV05Bule6,
+                      color: userInfo.gender == egBeXGIyE5eb.ev2HgHglyAN8
+                          ? tLr9G3OziNf.secondaryColorSecondaryRed
+                          : tLr9G3OziNf.v05BuleV05Bule6,
                       borderRadius: BorderRadius.circular(8),
                     ),
                     alignment: Alignment.center,
@@ -519,7 +520,7 @@ class _tJhNlu4pwme extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         Image.asset(
-                          userInfo.gender == exoecsphlMb.evfNjFKt5bHf
+                          userInfo.gender == egBeXGIyE5eb.ev2HgHglyAN8
                               ? Assets.images.femaleIco.path
                               : Assets.images.maleIco.path,
                           width: 12,
@@ -531,7 +532,7 @@ class _tJhNlu4pwme extends StatelessWidget {
                           userInfo.age.toString(),
                           style: TextStyle(
                             fontSize: 12,
-                            color: tvk8DE0tZLG.textColorText0,
+                            color: tLr9G3OziNf.textColorText0,
                             height: 1,
                           ),
                         ),
@@ -559,7 +560,7 @@ class _tJhNlu4pwme extends StatelessWidget {
             Container(
               height: 18,
               decoration: BoxDecoration(
-                color: tvk8DE0tZLG.fillColorFillGrey1,
+                color: tLr9G3OziNf.fillColorFillGrey1,
                 borderRadius: BorderRadius.circular(9),
               ),
               child: Row(
@@ -570,48 +571,48 @@ class _tJhNlu4pwme extends StatelessWidget {
                     width: 18,
                     height: 18,
                     decoration: BoxDecoration(
-                      color: tvk8DE0tZLG.primaryColorPrimaryLightDefault,
+                      color: tLr9G3OziNf.primaryColorPrimaryLightDefault,
                       shape: BoxShape.circle,
                     ),
                     alignment: Alignment.center,
                     child: Text(
                       _obfStr(<int>[
-                        210,
-                        196,
-                        163,
-                        189,
-                        38,
-                        190,
                         191,
-                        209,
-                        119,
-                        217,
-                        65,
-                        255
-                      ], <int>[
-                        145,
-                        46
-                      ], <int>[
-                        168,
-                        104,
-                        126,
-                        104,
-                        151,
-                        243,
-                        232,
-                        76,
-                        182,
                         33,
-                        73,
-                        114,
+                        11,
+                        112,
+                        222,
+                        102,
+                        71,
+                        178,
+                        156,
+                        108,
+                        129,
+                        228
+                      ], <int>[
+                        78,
+                        23
+                      ], <int>[
+                        167,
+                        227,
                         13,
-                        36,
-                        229,
-                        92
+                        68,
+                        83,
+                        187,
+                        95,
+                        160,
+                        195,
+                        169,
+                        96,
+                        157,
+                        175,
+                        83,
+                        235,
+                        83
                       ]),
                       style: TextStyle(
                         fontSize: 12,
-                        color: tvk8DE0tZLG.primaryColorPrimary,
+                        color: tLr9G3OziNf.primaryColorPrimary,
                       ),
                     ),
                   ),
@@ -619,7 +620,7 @@ class _tJhNlu4pwme extends StatelessWidget {
                     userInfo.uid.toString(),
                     style: TextStyle(
                       fontSize: 12,
-                      color: tvk8DE0tZLG.textColorText8,
+                      color: tLr9G3OziNf.textColorText8,
                       height: 1,
                     ),
                   ),
@@ -632,9 +633,9 @@ class _tJhNlu4pwme extends StatelessWidget {
               onTap: () {
                 Clipboard.setData(
                   ClipboardData(text: userInfo.uid.toString()),
-                ).then((pvrDZ5bjBowx) {
+                ).then((pd71zXbraoTX) {
                   SmartDialog.showToast(
-                    t6OiTSG7jKr.copySuccess.trParams({
+                    t04d77UscPe.copySuccess.trParams({
                       'text': userInfo.uid.toString(),
                     }),
                   );
@@ -650,7 +651,7 @@ class _tJhNlu4pwme extends StatelessWidget {
             Container(
               width: 2,
               height: 10,
-              color: tvk8DE0tZLG.fillColorFillGrey3,
+              color: tLr9G3OziNf.fillColorFillGrey3,
             ),
             if (status != null)
               Container(
@@ -664,73 +665,73 @@ class _tJhNlu4pwme extends StatelessWidget {
                           int.parse(
                             status!.statusBgColor.replaceFirst(
                                 _obfStr(<int>[
-                                  11,
-                                  109,
-                                  129,
-                                  7,
-                                  83,
-                                  215,
                                   222,
-                                  226,
-                                  211,
-                                  27,
-                                  134,
-                                  10
+                                  156,
+                                  201,
+                                  223,
+                                  73,
+                                  101,
+                                  225,
+                                  173,
+                                  98,
+                                  167,
+                                  227,
+                                  243
                                 ], <int>[
-                                  62
+                                  243
                                 ], <int>[
-                                  246,
-                                  64,
-                                  128,
-                                  25,
-                                  251,
-                                  235,
-                                  25,
-                                  151,
+                                  50,
+                                  223,
+                                  49,
+                                  29,
+                                  91,
+                                  8,
+                                  39,
+                                  76,
+                                  220,
+                                  210,
+                                  32,
+                                  2,
                                   102,
-                                  52,
-                                  97,
-                                  213,
-                                  165,
-                                  154,
-                                  179,
-                                  163
+                                  239,
+                                  170,
+                                  195
                                 ]),
                                 _obfStr(<int>[
-                                  159,
+                                  253,
+                                  44,
+                                  48,
+                                  184,
+                                  182,
+                                  151,
+                                  147,
+                                  17,
+                                  8,
                                   61,
-                                  110,
-                                  166,
-                                  3,
-                                  133,
-                                  62,
-                                  93,
-                                  106,
-                                  2,
-                                  176,
-                                  196
-                                ], <int>[
-                                  102,
-                                  222,
-                                  216,
-                                  203
-                                ], <int>[
-                                  111,
-                                  72,
-                                  208,
-                                  25,
-                                  193,
-                                  24,
-                                  158,
-                                  137,
-                                  33,
-                                  164,
-                                  47,
-                                  226,
-                                  103,
-                                  74,
                                   152,
-                                  116
+                                  147
+                                ], <int>[
+                                  203,
+                                  131,
+                                  149,
+                                  78
+                                ], <int>[
+                                  4,
+                                  251,
+                                  154,
+                                  90,
+                                  48,
+                                  121,
+                                  84,
+                                  240,
+                                  66,
+                                  5,
+                                  21,
+                                  38,
+                                  136,
+                                  101,
+                                  108,
+                                  225
                                 ])),
                           ),
                         ),
@@ -742,12 +743,12 @@ class _tJhNlu4pwme extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    _t2XpYsbKJ6zO(colorHex: status?.statusColor),
+                    _tkbuMwbq9JmO(colorHex: status?.statusColor),
                     Text(
-                      _mKc8UacRjoXk,
+                      _mfVZcRbMFEGeb,
                       style: TextStyle(
                         fontSize: 12,
-                        color: _mDhprJbMTyXT,
+                        color: _mvjAsIbX3sih,
                         fontWeight: FontWeight.w600,
                         height: 1,
                       ),
@@ -761,97 +762,97 @@ class _tJhNlu4pwme extends StatelessWidget {
     );
   }
 
-  String get _mKc8UacRjoXk {
-    final ltaciNbafgyV = status?.showText;
-    if (ltaciNbafgyV == null || ltaciNbafgyV.trim().isEmpty)
-      return t6OiTSG7jKr.online.tr;
-    return ltaciNbafgyV.trim();
+  String get _mfVZcRbMFEGeb {
+    final leyNBtcNp5h4 = status?.showText;
+    if (leyNBtcNp5h4 == null || leyNBtcNp5h4.trim().isEmpty)
+      return t04d77UscPe.online.tr;
+    return leyNBtcNp5h4.trim();
   }
 
-  Color get _mDhprJbMTyXT {
-    final l7gNLg9mOUg = status?.statusColor;
-    if (l7gNLg9mOUg == null || l7gNLg9mOUg.isEmpty)
+  Color get _mvjAsIbX3sih {
+    final lkUZBy6sMP = status?.statusColor;
+    if (lkUZBy6sMP == null || lkUZBy6sMP.isEmpty)
       return const Color(0xFF24C18E);
     try {
-      final lGSs1STLqJn = int.parse(l7gNLg9mOUg.replaceFirst(
+      final l60j59Cwm0v = int.parse(lkUZBy6sMP.replaceFirst(
           _obfStr(<int>[
-            35,
-            77,
-            142,
-            103,
-            63,
-            159,
-            1,
-            100,
-            91,
-            17,
-            32,
-            119
-          ], <int>[
-            153
-          ], <int>[
+            208,
             14,
-            174,
-            221,
-            239,
-            141,
-            215,
-            231,
-            73,
-            250,
-            4,
-            60,
-            138,
-            230,
-            109,
-            240,
-            195
+            199,
+            34,
+            171,
+            238,
+            90,
+            76,
+            170,
+            56,
+            182,
+            211
+          ], <int>[
+            245
+          ], <int>[
+            253,
+            92,
+            184,
+            112,
+            125,
+            86,
+            196,
+            181,
+            82,
+            53,
+            128,
+            10,
+            28,
+            61,
+            82,
+            7
           ]),
           _obfStr(<int>[
-            112,
-            43,
-            40,
+            49,
+            235,
+            144,
+            26,
             92,
-            151,
-            180,
-            158,
-            130,
-            210,
-            248,
-            215,
-            184
+            236,
+            216,
+            186,
+            141,
+            179,
+            170,
+            140
           ], <int>[
-            156,
-            230,
-            109,
-            170
+            191,
+            41,
+            120,
+            183
           ], <int>[
-            228,
-            161,
-            251,
-            241,
-            24,
-            248,
-            197,
-            100,
             10,
-            114,
-            42,
-            139,
-            102,
-            8,
-            166,
-            187
+            93,
+            180,
+            3,
+            172,
+            41,
+            44,
+            93,
+            0,
+            175,
+            133,
+            238,
+            251,
+            239,
+            92,
+            227
           ])));
-      return Color(lGSs1STLqJn);
+      return Color(l60j59Cwm0v);
     } catch (_) {
       return const Color(0xFF24C18E);
     }
   }
 }
 
-class _t83wIiPy2YL extends StatelessWidget {
-  const _t83wIiPy2YL({required this.description});
+class _tRhvcgphLcl extends StatelessWidget {
+  const _tRhvcgphLcl({required this.description});
   final String description;
   @override
   Widget build(BuildContext context) {
@@ -860,7 +861,7 @@ class _t83wIiPy2YL extends StatelessWidget {
       spacing: 8,
       children: [
         Text(
-          t6OiTSG7jKr.personalSignature.tr,
+          t04d77UscPe.personalSignature.tr,
           style: const TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w600,
@@ -868,7 +869,7 @@ class _t83wIiPy2YL extends StatelessWidget {
           ),
         ),
         Text(
-          description.isEmpty ? t6OiTSG7jKr.noData.tr : description,
+          description.isEmpty ? t04d77UscPe.noData.tr : description,
           style: const TextStyle(
             fontSize: 14,
             color: Color(0xFF666666),
@@ -880,8 +881,8 @@ class _t83wIiPy2YL extends StatelessWidget {
   }
 }
 
-class _t2XpYsbKJ6zO extends StatelessWidget {
-  const _t2XpYsbKJ6zO({this.colorHex});
+class _tkbuMwbq9JmO extends StatelessWidget {
+  const _tkbuMwbq9JmO({this.colorHex});
   final String? colorHex;
   @override
   Widget build(BuildContext context) {
@@ -892,73 +893,73 @@ class _t2XpYsbKJ6zO extends StatelessWidget {
       try {
         color = Color(int.parse(colorHex!.replaceFirst(
             _obfStr(<int>[
-              125,
-              135,
-              245,
-              230,
-              61,
-              2,
-              13,
-              108,
-              16,
-              203,
-              97,
-              12
-            ], <int>[
-              66
-            ], <int>[
-              34,
-              56,
-              31,
-              211,
-              172,
-              12,
-              80,
-              248,
-              83,
-              33,
-              118,
-              59,
-              2,
-              175,
+              14,
+              17,
               232,
-              137
+              20,
+              232,
+              54,
+              159,
+              34,
+              65,
+              90,
+              41,
+              146
+            ], <int>[
+              47
+            ], <int>[
+              130,
+              200,
+              144,
+              209,
+              41,
+              118,
+              212,
+              78,
+              140,
+              253,
+              110,
+              180,
+              114,
+              211,
+              168,
+              15
             ]),
             _obfStr(<int>[
-              82,
-              59,
-              113,
-              203,
-              214,
-              217,
-              100,
-              11,
-              221,
-              59,
+              224,
+              152,
+              168,
+              13,
+              64,
+              56,
+              198,
               16,
-              250
+              16,
+              162,
+              204,
+              221
             ], <int>[
-              8,
-              14,
-              115,
-              25
-            ], <int>[
+              84,
+              35,
               216,
+              130
+            ], <int>[
+              57,
+              189,
+              238,
               223,
-              114,
-              110,
-              220,
-              116,
-              116,
-              178,
-              201,
-              192,
-              105,
-              79,
-              58,
-              196,
-              175,
-              19
+              103,
+              254,
+              155,
+              19,
+              127,
+              191,
+              78,
+              42,
+              96,
+              253,
+              213,
+              43
             ]))));
       } catch (_) {
         color = const Color(0xFF24C18E);
@@ -972,21 +973,21 @@ class _t2XpYsbKJ6zO extends StatelessWidget {
   }
 }
 
-class _tgalMvbg5u7G extends StatelessWidget {
-  const _tgalMvbg5u7G();
+class _tGNMLUb5TK0t extends StatelessWidget {
+  const _tGNMLUb5TK0t();
   @override
   Widget build(BuildContext context) {
     return Container(color: const Color(0xFFEFEFEF));
   }
 }
 
-class _tyKnBhbT4w2Z extends StatelessWidget {
-  const _tyKnBhbT4w2Z({
+class _tVmBRlIA0k8 extends StatelessWidget {
+  const _tVmBRlIA0k8({
     required this.data,
     required this.i,
     required this.pageController,
   });
-  final List<tKcBO2mrCM1> data;
+  final List<tQWmffbIaiJ> data;
   final int i;
   final PageController pageController;
 

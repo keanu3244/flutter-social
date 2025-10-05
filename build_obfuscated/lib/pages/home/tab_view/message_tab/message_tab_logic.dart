@@ -3,22 +3,22 @@ import '../../../../services/im_service.dart';
 import '../../../../services/user_service.dart';
 import '../../../../core/logger/app_logger.dart';
 
-class tR9qHtPDaQL extends GetxController {
-  final tDblo4bvGYJib _fNUJMmW6n8s = tDblo4bvGYJib.to;
+class tbGrUxol9bQ extends GetxController {
+  final twkcqicHgzGk _fATKvjb8hdbb = twkcqicHgzGk.to;
 
   /// 首次进入时尝试拉取（若已登录且本地为空）
   Future<void> ensureInit() async {
     try {
-      if (Get.find<tbut8icXHKmL>().isLoggedIn &&
-          _fNUJMmW6n8s.conversations.isEmpty &&
-          !_fNUJMmW6n8s.isFetchingConversations.value) {
+      if (Get.find<tGzFj3bvSc8k>().isLoggedIn &&
+          _fATKvjb8hdbb.conversations.isEmpty &&
+          !_fATKvjb8hdbb.isFetchingConversations.value) {
         await Future.wait([
-          _fNUJMmW6n8s.refreshConversations(),
-          _fNUJMmW6n8s.refreshTotalUnread(),
+          _fATKvjb8hdbb.refreshConversations(),
+          _fATKvjb8hdbb.refreshTotalUnread(),
         ]);
       }
     } catch (e) {
-      vnjXehcyxKuH.w('MessageTab ensureInit failed: $e');
+      vSHuVqccsSzm.w('MessageTab ensureInit failed: $e');
     }
   }
 }

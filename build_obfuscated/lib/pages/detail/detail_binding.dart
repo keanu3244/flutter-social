@@ -2,9 +2,9 @@ import 'package:get/get.dart';
 
 import 'detail_logic.dart';
 
-class tJQWRTboSlbd extends Bindings {
+class tSkT0pbQNF71 extends Bindings {
   @override
   void dependencies() {
-    Get.lazyPut<tS3jdYb6yCyV>(() => tS3jdYb6yCyV());
+    Get.lazyPut<tbRcMecDkaRj>(() => tbRcMecDkaRj());
   }
 }

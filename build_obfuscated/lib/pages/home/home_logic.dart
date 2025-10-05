@@ -1,17 +1,17 @@
 import 'package:get/get.dart';
 import '../../data/models/anchor_models.dart';
 
-class tqKzpdbSDI6M extends GetxController {
+class tSAbahboITV4 extends GetxController {
   final RxInt counter = 0.obs;
   final RxBool loading = false.obs;
-  final RxList<tVvxuhbJkv2z> anchors = <tVvxuhbJkv2z>[].obs;
+  final RxList<tOc2WonT5a1> anchors = <tOc2WonT5a1>[].obs;
   final RxInt selectedTabIndex = 0.obs;
 
   void increment() => counter.value++;
 
-  void onTabSelected(int pWDrAQSmQiz) {
-    if (pWDrAQSmQiz == selectedTabIndex.value) return;
-    selectedTabIndex.value = pWDrAQSmQiz;
+  void onTabSelected(int p4OeRfrjIy5) {
+    if (p4OeRfrjIy5 == selectedTabIndex.value) return;
+    selectedTabIndex.value = p4OeRfrjIy5;
   }
 
   @override

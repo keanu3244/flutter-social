@@ -4,8 +4,8 @@ import 'package:get/get.dart';
 import 'video_call_logic.dart';
 import '../../i18n/index.dart';
 
-class ttiKQscoiOvo extends GetView<to1opCbYztHhb> {
-  const ttiKQscoiOvo({super.key});
+class tju6CfcTdgHs extends GetView<tFGcO1bP67vA> {
+  const tju6CfcTdgHs({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -14,16 +14,16 @@ class ttiKQscoiOvo extends GetView<to1opCbYztHhb> {
       body: SafeArea(
         child: Column(
           children: [
-            _mlITKKbGjp2y(),
+            _mLspX9btJRvz(),
             Expanded(
-                child: Stack(children: [_mQhnWzbEGl6q(), _mDQfzKbK8nlbb()])),
+                child: Stack(children: [_mfttlnbiAYDk(), _mw7xk5b7lUdcb()])),
           ],
         ),
       ),
     );
   }
 
-  Widget _mlITKKbGjp2y() {
+  Widget _mLspX9btJRvz() {
     return Container(
       height: 60.h,
       padding: EdgeInsets.symmetric(horizontal: 16.w),
@@ -39,7 +39,7 @@ class ttiKQscoiOvo extends GetView<to1opCbYztHhb> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  t6OiTSG7jKr.videoCallTitle.tr,
+                  t04d77UscPe.videoCallTitle.tr,
                   style: TextStyle(
                       color: Colors.white,
                       fontSize: 16.sp,
@@ -71,7 +71,7 @@ class ttiKQscoiOvo extends GetView<to1opCbYztHhb> {
     );
   }
 
-  Widget _mQhnWzbEGl6q() {
+  Widget _mfttlnbiAYDk() {
     return SizedBox(
       width: double.infinity,
       height: double.infinity,
@@ -80,8 +80,8 @@ class ttiKQscoiOvo extends GetView<to1opCbYztHhb> {
           // 远端视频视图
           Obx(
             () => controller.playStreamList.isNotEmpty
-                ? _mlhPhgYSipM(controller.playStreamList.first)
-                : _mP6g8iclTDVdb(t6OiTSG7jKr.waitingOpponent.tr),
+                ? _mhvJOVkZmGp(controller.playStreamList.first)
+                : _mc1WtLbABUTb(t04d77UscPe.waitingOpponent.tr),
           ),
 
           // 本地视频视图（小窗口）
@@ -97,7 +97,7 @@ class ttiKQscoiOvo extends GetView<to1opCbYztHhb> {
               ),
               child: ClipRRect(
                   borderRadius: BorderRadius.circular(6.r),
-                  child: _mHriacySG9J()),
+                  child: _myJn77TNiNK()),
             ),
           ),
         ],
@@ -105,14 +105,14 @@ class ttiKQscoiOvo extends GetView<to1opCbYztHhb> {
     );
   }
 
-  Widget _mHriacySG9J() {
+  Widget _myJn77TNiNK() {
     return Obx(() {
       return controller.previewViewWidget.value ??
           Container(
             color: Colors.grey[800],
             child: Center(
               child: Text(
-                t6OiTSG7jKr.preparing.tr,
+                t04d77UscPe.preparing.tr,
                 style: TextStyle(color: Colors.white54, fontSize: 12.sp),
               ),
             ),
@@ -120,14 +120,14 @@ class ttiKQscoiOvo extends GetView<to1opCbYztHhb> {
     });
   }
 
-  Widget _mlhPhgYSipM(String pT1QoxYxsDQ) {
+  Widget _mhvJOVkZmGp(String pmRVT487msgb) {
     return Obx(() {
       return controller.playViewWidget.value ??
           Container(
             color: Colors.grey[800],
             child: Center(
               child: Text(
-                t6OiTSG7jKr.waitingConnection.tr,
+                t04d77UscPe.waitingConnection.tr,
                 style: TextStyle(color: Colors.white54, fontSize: 14.sp),
               ),
             ),
@@ -135,7 +135,7 @@ class ttiKQscoiOvo extends GetView<to1opCbYztHhb> {
     });
   }
 
-  Widget _mP6g8iclTDVdb(String pgqanfcRpYqW) {
+  Widget _mc1WtLbABUTb(String ps4yuNb1a5w9) {
     return Container(
       color: Colors.grey[800],
       child: Center(
@@ -145,7 +145,7 @@ class ttiKQscoiOvo extends GetView<to1opCbYztHhb> {
             Icon(Icons.videocam_off, color: Colors.white54, size: 48.sp),
             SizedBox(height: 8.h),
             Text(
-              pgqanfcRpYqW,
+              ps4yuNb1a5w9,
               style: TextStyle(color: Colors.white54, fontSize: 14.sp),
             ),
           ],
@@ -154,7 +154,7 @@ class ttiKQscoiOvo extends GetView<to1opCbYztHhb> {
     );
   }
 
-  Widget _mDQfzKbK8nlbb() {
+  Widget _mw7xk5b7lUdcb() {
     return Positioned(
       bottom: 40.h,
       left: 0,
@@ -164,7 +164,7 @@ class ttiKQscoiOvo extends GetView<to1opCbYztHhb> {
         children: [
           // 摄像头开关
           Obx(
-            () => _muZFH0A2YbE(
+            () => _mJfkVNfvaRdb(
               icon: controller.isCameraOn.value
                   ? Icons.videocam
                   : Icons.videocam_off,
@@ -175,7 +175,7 @@ class ttiKQscoiOvo extends GetView<to1opCbYztHhb> {
 
           // 麦克风开关
           Obx(
-            () => _muZFH0A2YbE(
+            () => _mJfkVNfvaRdb(
               icon: controller.isMicrophoneOn.value ? Icons.mic : Icons.mic_off,
               onTap: controller.toggleMicrophone,
               isEnabled: controller.isMicrophoneOn.value,
@@ -183,14 +183,14 @@ class ttiKQscoiOvo extends GetView<to1opCbYztHhb> {
           ),
 
           // 切换摄像头
-          _muZFH0A2YbE(
+          _mJfkVNfvaRdb(
               icon: Icons.flip_camera_ios,
               onTap: controller.switchCamera,
               isEnabled: true),
 
           // 加入/离开房间
           Obx(
-            () => _muZFH0A2YbE(
+            () => _mJfkVNfvaRdb(
               icon: controller.isInRoom.value ? Icons.call_end : Icons.call,
               onTap: controller.isInRoom.value
                   ? controller.leaveRoom
@@ -205,7 +205,7 @@ class ttiKQscoiOvo extends GetView<to1opCbYztHhb> {
     );
   }
 
-  Widget _muZFH0A2YbE({
+  Widget _mJfkVNfvaRdb({
     required IconData icon,
     required VoidCallback onTap,
     required bool isEnabled,

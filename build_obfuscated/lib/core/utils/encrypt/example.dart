@@ -7,22 +7,22 @@ import 'package:cryptography/cryptography.dart' as _obf;
 
 String _obfStr(List<int> nonce, List<int> cipherText, List<int> macBytes) {
   const keyBytes = <int>[
-    174,
-    180,
-    216,
-    114,
-    25,
-    124,
-    235,
-    88,
-    197,
-    183,
-    85,
-    188,
-    248,
-    249,
-    206,
-    207
+    229,
+    81,
+    22,
+    110,
+    224,
+    92,
+    181,
+    63,
+    142,
+    115,
+    2,
+    214,
+    214,
+    181,
+    1,
+    9
   ];
   final algorithm = _obf.AesGcm.with128bits();
   final secretKey = _obf.SecretKeyData(keyBytes);
@@ -41,317 +41,317 @@ String _obfStr(List<int> nonce, List<int> cipherText, List<int> macBytes) {
 /// 演示加密工具的使用
 void demonstrateEncryptUtils() {
   // 初始化加密工具
-  v1qkjQoAeSr.init();
+  vF6cXTlJoXcb.init();
 
   // 1. 生成AES密钥并用RSA加密
-  final l8RDjKpRfD7 = encryptWithRSA();
-  print('RSA加密的AES密钥: $l8RDjKpRfD7');
+  final lZnPloiO6Vh = encryptWithRSA();
+  print('RSA加密的AES密钥: $lZnPloiO6Vh');
 
   // 2. AES加密文本
-  final lPCzIIbWFCxe = _obfStr(<int>[
-    190,
-    52,
-    6,
-    30,
-    242,
-    129,
-    63,
-    161,
-    180,
-    58,
+  final lTB84TbdKwMA = _obfStr(<int>[
+    103,
+    40,
+    255,
+    247,
+    154,
+    36,
+    152,
+    104,
+    194,
+    212,
+    53,
+    230
+  ], <int>[
+    32,
     157,
-    41
-  ], <int>[
-    223,
-    74,
-    3,
-    217,
-    142,
-    116,
-    29,
-    225,
-    130,
-    43,
-    109,
-    243,
-    131
-  ], <int>[
-    115,
-    202,
-    47,
-    125,
-    107,
-    118,
-    243,
-    133,
+    69,
+    100,
     27,
-    59,
-    112,
-    237,
+    65,
+    166,
+    212,
+    92,
+    175,
+    136,
+    100,
+    247
+  ], <int>[
+    251,
+    133,
+    6,
+    234,
     188,
-    24,
-    230,
-    43
+    96,
+    64,
+    31,
+    49,
+    188,
+    180,
+    214,
+    81,
+    180,
+    50,
+    59
   ]);
-  final lHbMHcbWKEsM = aesEncrypt(lPCzIIbWFCxe);
-  print('AES加密后: $lHbMHcbWKEsM');
+  final lB2VbNUFKWm = aesEncrypt(lTB84TbdKwMA);
+  print('AES加密后: $lB2VbNUFKWm');
 
   // 3. AES解密
-  final lNUNMAbMMzLU = aesDecrypt(lHbMHcbWKEsM);
-  print('AES解密后: $lNUNMAbMMzLU');
-  print('解密是否正确: ${lPCzIIbWFCxe == lNUNMAbMMzLU}');
+  final ltAlnscBezf7 = aesDecrypt(lB2VbNUFKWm);
+  print('AES解密后: $ltAlnscBezf7');
+  print('解密是否正确: ${lTB84TbdKwMA == ltAlnscBezf7}');
 
   // 4. AES加密JSON数据
-  final l86RAnUq68z = {
+  final lBHDo5q1W61 = {
     'userId': 12345,
     'username': _obfStr(<int>[
-      177,
-      36,
-      207,
-      38,
-      186,
-      62,
-      39,
-      162,
-      17,
-      109,
-      252,
-      76
+      161,
+      103,
+      176,
+      90,
+      16,
+      49,
+      85,
+      49,
+      126,
+      213,
+      60,
+      238
     ], <int>[
-      7,
-      214,
-      105,
-      244,
-      122,
-      175,
-      86,
-      143
-    ], <int>[
-      206,
       162,
-      245,
-      69,
+      191,
+      11,
+      141,
+      157,
+      166,
       149,
-      234,
+      239
+    ], <int>[
+      158,
+      245,
+      185,
+      188,
       137,
-      140,
-      217,
-      101,
-      168,
-      0,
-      179,
-      51,
-      138,
-      134
+      142,
+      4,
+      120,
+      95,
+      47,
+      121,
+      208,
+      27,
+      241,
+      13,
+      215
     ]),
     'timestamp': DateTime.now().millisecondsSinceEpoch
   };
-  final lIPn4GbGJShc = aesEncrypt(l86RAnUq68z);
-  print('JSON加密后: $lIPn4GbGJShc');
+  final l1BSJKbNwOzh = aesEncrypt(lBHDo5q1W61);
+  print('JSON加密后: $l1BSJKbNwOzh');
 
   // 5. 金融RSA加密
-  final l3ALkRbnluaM = _obfStr(<int>[
-    246,
-    138,
-    46,
-    178,
-    159,
-    253,
-    1,
-    193,
-    62,
-    187,
-    223,
-    173
-  ], <int>[
-    2,
-    106,
-    72,
-    39,
-    247,
-    7,
-    67,
-    208,
+  final lyXOCTbjGAEA = _obfStr(<int>[
+    226,
+    76,
+    221,
     82,
-    165,
-    55,
-    196,
-    171,
-    92,
-    167,
-    73,
-    191,
-    6,
-    186,
-    206,
-    15,
-    19,
-    195,
-    234
-  ], <int>[
-    95,
-    97,
-    250,
-    52,
-    155,
-    123,
-    225,
-    172,
-    128,
-    39,
+    220,
+    78,
     90,
-    160,
-    59,
+    167,
+    91,
+    214,
+    99,
+    82
+  ], <int>[
+    135,
+    204,
+    171,
+    231,
+    161,
+    173,
+    80,
     254,
-    87,
-    185
+    14,
+    3,
+    217,
+    174,
+    46,
+    91,
+    50,
+    65,
+    16,
+    79,
+    219,
+    220,
+    164,
+    218,
+    167,
+    244
+  ], <int>[
+    212,
+    106,
+    254,
+    251,
+    30,
+    47,
+    165,
+    89,
+    3,
+    103,
+    197,
+    97,
+    30,
+    217,
+    10,
+    10
   ]);
-  final lSl7ayKAdFE = encryptDataWithRSA(l3ALkRbnluaM);
-  print('金融RSA加密后: $lSl7ayKAdFE');
+  final lTSE9E1RGFP = encryptDataWithRSA(lyXOCTbjGAEA);
+  print('金融RSA加密后: $lTSE9E1RGFP');
 
   // 6. Base64编码
-  final l3grz5b0n3GP = _obfStr(<int>[
-    141,
-    205,
-    247,
+  final ltoFjJb5ppaj = _obfStr(<int>[
+    148,
+    122,
+    52,
+    178,
+    201,
+    246,
+    75,
+    81,
+    131,
+    66,
+    230,
+    6
+  ], <int>[
+    63,
+    1,
+    77,
+    85,
+    216,
+    31,
+    6
+  ], <int>[
+    188,
+    84,
+    154,
+    107,
     120,
     15,
-    25,
-    240,
-    121,
-    194,
-    195,
-    115,
-    216
-  ], <int>[
-    49,
-    171,
-    98,
-    76,
-    150,
-    169,
-    205
-  ], <int>[
-    190,
-    170,
-    183,
-    129,
-    5,
-    216,
-    158,
-    54,
+    255,
+    123,
+    78,
     34,
-    42,
-    112,
-    217,
-    15,
-    156,
-    181,
-    185
+    122,
+    86,
+    148,
+    66,
+    177,
+    21
   ]);
-  final lPW5UlbaNq1e = toBase64Encode(l3grz5b0n3GP);
-  print('Base64编码: $lPW5UlbaNq1e');
+  final l4EeiCb5y90V = toBase64Encode(ltoFjJb5ppaj);
+  print('Base64编码: $l4EeiCb5y90V');
 
   // 7. 大数字JSON处理示例
-  final lI9S001moC5 = BigInt.parse(_obfStr(<int>[
-    184,
-    245,
-    186,
-    44,
+  final ldflXNPWpci = BigInt.parse(_obfStr(<int>[
+    27,
+    239,
+    251,
+    185,
+    238,
+    235,
+    82,
+    14,
+    4,
+    98,
     214,
-    3,
-    30,
-    66,
-    120,
-    226,
-    12,
-    235
+    246
   ], <int>[
-    1,
-    232,
+    145,
     117,
-    233,
-    228,
-    218,
-    102,
-    26,
-    245,
-    124,
-    208,
-    68,
-    59,
-    25,
-    216,
-    232,
-    168,
-    90,
-    26,
-    181,
     85,
-    198,
-    137,
-    119,
-    130,
-    45,
-    139,
-    5,
-    119,
-    223
-  ], <int>[
-    160,
-    34,
-    161,
+    15,
+    169,
+    250,
+    46,
+    136,
+    80,
+    180,
+    83,
+    84,
+    109,
+    98,
+    194,
+    143,
+    181,
+    171,
+    192,
+    95,
     255,
-    108,
-    163,
-    6,
-    170,
-    90,
-    101,
-    87,
-    44,
-    39,
-    186,
-    70,
-    203
+    154,
+    251,
+    32,
+    159,
+    47,
+    81,
+    168,
+    229,
+    100
+  ], <int>[
+    134,
+    137,
+    134,
+    100,
+    16,
+    113,
+    144,
+    238,
+    106,
+    54,
+    62,
+    75,
+    125,
+    215,
+    56,
+    48
   ]));
-  final lw72vEaIVEp = {
-    'bigNumber': lI9S001moC5,
+  final lywjh1zTn07 = {
+    'bigNumber': ldflXNPWpci,
     'name': _obfStr(<int>[
-      123,
-      213,
-      94,
-      48,
-      200,
-      162,
-      45,
-      106,
-      104,
-      173,
-      120,
+      233,
+      5,
+      23,
+      55,
+      202,
+      145,
+      19,
+      181,
+      145,
+      233,
+      221,
       31
     ], <int>[
-      47,
-      18,
-      129,
-      199
-    ], <int>[
-      60,
-      11,
-      171,
-      15,
-      228,
-      153,
+      45,
+      62,
       70,
-      20,
-      192,
-      152,
-      77,
-      159,
-      209,
-      101,
-      25,
-      38
+      243
+    ], <int>[
+      227,
+      106,
+      118,
+      71,
+      128,
+      251,
+      131,
+      79,
+      135,
+      83,
+      148,
+      82,
+      174,
+      138,
+      208,
+      182
     ])
   };
   // final bigIntJson = encryptUtils.jsonBigStringify(jsonWithBigInt);

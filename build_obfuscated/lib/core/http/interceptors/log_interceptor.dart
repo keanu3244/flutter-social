@@ -1,13 +1,13 @@
 import 'package:dio/dio.dart';
 import 'package:logger/logger.dart';
 
-class tMf5eicj3ukd extends Interceptor {
+class tRyRQ3bOLSCP extends Interceptor {
   final Logger logger;
   final bool logRequest;
   final bool logResponse;
   final bool logError;
 
-  tMf5eicj3ukd(
+  tRyRQ3bOLSCP(
       {required this.logger,
       this.logRequest = true,
       this.logResponse = true,

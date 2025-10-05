@@ -6,22 +6,22 @@ import 'package:cryptography/cryptography.dart' as _obf;
 
 String _obfStr(List<int> nonce, List<int> cipherText, List<int> macBytes) {
   const keyBytes = <int>[
-    174,
-    180,
-    216,
-    114,
-    25,
-    124,
-    235,
-    88,
-    197,
-    183,
-    85,
-    188,
-    248,
-    249,
-    206,
-    207
+    229,
+    81,
+    22,
+    110,
+    224,
+    92,
+    181,
+    63,
+    142,
+    115,
+    2,
+    214,
+    214,
+    181,
+    1,
+    9
   ];
   final algorithm = _obf.AesGcm.with128bits();
   final secretKey = _obf.SecretKeyData(keyBytes);
@@ -39,120 +39,120 @@ String _obfStr(List<int> nonce, List<int> cipherText, List<int> macBytes) {
 
 // Enums
 // 拉黑操作类型（增强枚举）
-enum e00BirbWTelx {
-  evwNN68b2KsPe(1),
-  evIvZvjbewnT9(2);
+enum eEOPSHbDjvn2 {
+  evEmIVQbyUh0T(1),
+  ev0KySl7yWuJ(2);
 
   final int code;
-  const e00BirbWTelx(this.code);
+  const eEOPSHbDjvn2(this.code);
 
-  static e00BirbWTelx fromCode(int pTmJGXLmN7W) {
-    switch (pTmJGXLmN7W) {
+  static eEOPSHbDjvn2 fromCode(int ppmLOzNpI8g) {
+    switch (ppmLOzNpI8g) {
       case 1:
-        return e00BirbWTelx.evwNN68b2KsPe;
+        return eEOPSHbDjvn2.evEmIVQbyUh0T;
       case 2:
       default:
-        return e00BirbWTelx.evIvZvjbewnT9;
+        return eEOPSHbDjvn2.ev0KySl7yWuJ;
     }
   }
 }
 
-enum eiTaFucJInjB {
-  evu0WUbbcGptf(1),
-  evHnesqbg9FRQ(2),
-  evCf22ccNBZb5(3),
-  evUffFWbheLPW(4),
-  ev0kCzSbUndA6(5),
-  evrJil9kyRwv(6),
-  evbSmGdpKCQh(7),
-  evRyPLk1CzNm(8),
-  evXH7V4Jh99s(9),
+enum eDILX5bFZ3Vt {
+  ev4nVHebJK6mfb(1),
+  evCPtUecYCkxG(2),
+  ev5jJt9b7mQTz(3),
+  evmduU3bwk6jB(4),
+  evAnhTmbC7qMV(5),
+  evkuY23ycKWb(6),
+  evRxqCcbhRI24(7),
+  evwc1Qhbf3Whk(8),
+  ev9YhMgZ9jcs(9),
   // 11: 视频页顶部轮播图（对齐前端 type: 11）
-  evPgraUbGKwP6(11);
+  ev8lysIbycak3(11);
 
   final int code;
-  const eiTaFucJInjB(this.code);
+  const eDILX5bFZ3Vt(this.code);
 
-  static eiTaFucJInjB fromCode(int pyvlBXwoJnu) {
-    if (pyvlBXwoJnu <= 1) return eiTaFucJInjB.evu0WUbbcGptf;
-    switch (pyvlBXwoJnu) {
+  static eDILX5bFZ3Vt fromCode(int prvuruIouVA) {
+    if (prvuruIouVA <= 1) return eDILX5bFZ3Vt.ev4nVHebJK6mfb;
+    switch (prvuruIouVA) {
       case 2:
-        return eiTaFucJInjB.evHnesqbg9FRQ;
+        return eDILX5bFZ3Vt.evCPtUecYCkxG;
       case 3:
-        return eiTaFucJInjB.evCf22ccNBZb5;
+        return eDILX5bFZ3Vt.ev5jJt9b7mQTz;
       case 4:
-        return eiTaFucJInjB.evUffFWbheLPW;
+        return eDILX5bFZ3Vt.evmduU3bwk6jB;
       case 5:
-        return eiTaFucJInjB.ev0kCzSbUndA6;
+        return eDILX5bFZ3Vt.evAnhTmbC7qMV;
       case 6:
-        return eiTaFucJInjB.evrJil9kyRwv;
+        return eDILX5bFZ3Vt.evkuY23ycKWb;
       case 7:
-        return eiTaFucJInjB.evbSmGdpKCQh;
+        return eDILX5bFZ3Vt.evRxqCcbhRI24;
       case 8:
-        return eiTaFucJInjB.evRyPLk1CzNm;
+        return eDILX5bFZ3Vt.evwc1Qhbf3Whk;
       case 9:
-        return eiTaFucJInjB.evXH7V4Jh99s;
+        return eDILX5bFZ3Vt.ev9YhMgZ9jcs;
       case 11:
-        return eiTaFucJInjB.evPgraUbGKwP6;
+        return eDILX5bFZ3Vt.ev8lysIbycak3;
       default:
         // 未知类型：尽量回退为首页 Banner，以避免崩溃
-        return eiTaFucJInjB.evu0WUbbcGptf;
+        return eDILX5bFZ3Vt.ev4nVHebJK6mfb;
     }
   }
 }
 
-enum eV38HMB9Gk2 {
-  evKZGOMbXIhsX(0),
-  evStJvtciIq4jb(1),
-  evHXQsMkyQgD(2);
+enum eYBPGYao6Pib {
+  evHx71WbO5xJ(0),
+  evR7jI6bn3okt(1),
+  evpWNBeCXRoB(2);
 
   final int code; // 0=默认,1=英语,2=阿语
-  const eV38HMB9Gk2(this.code);
+  const eYBPGYao6Pib(this.code);
 
-  static eV38HMB9Gk2 fromCode(int pld5ohbuodPt) {
-    if (pld5ohbuodPt <= 0) return eV38HMB9Gk2.evKZGOMbXIhsX;
-    if (pld5ohbuodPt == 1) return eV38HMB9Gk2.evStJvtciIq4jb;
-    return eV38HMB9Gk2.evHXQsMkyQgD; // >=2 归为阿语
+  static eYBPGYao6Pib fromCode(int po4MT8nU14F) {
+    if (po4MT8nU14F <= 0) return eYBPGYao6Pib.evHx71WbO5xJ;
+    if (po4MT8nU14F == 1) return eYBPGYao6Pib.evR7jI6bn3okt;
+    return eYBPGYao6Pib.evpWNBeCXRoB; // >=2 归为阿语
   }
 }
 
 // Activity config
-enum ed42KtcsEvZE {
-  evnpuZ7bp29Tx(1),
-  evdyq4IbisMUt(2),
-  ev2trLPF0pAp(3),
-  evgZIfoXoZVZ(4);
+enum e7mNsGbXgIRQ {
+  eve1IMCbE6kEn(1),
+  ev2KavSb4uDXz(2),
+  evVpMQeEunceb(3),
+  ev3lRZzp4gSab(4);
 
   final int code; // 1..4
-  const ed42KtcsEvZE(this.code);
+  const e7mNsGbXgIRQ(this.code);
 
-  static ed42KtcsEvZE fromCode(int ptH0BhMUdfW) {
-    if (ptH0BhMUdfW <= 1) return ed42KtcsEvZE.evnpuZ7bp29Tx;
-    switch (ptH0BhMUdfW) {
+  static e7mNsGbXgIRQ fromCode(int pQntjSoWasu) {
+    if (pQntjSoWasu <= 1) return e7mNsGbXgIRQ.eve1IMCbE6kEn;
+    switch (pQntjSoWasu) {
       case 2:
-        return ed42KtcsEvZE.evdyq4IbisMUt;
+        return e7mNsGbXgIRQ.ev2KavSb4uDXz;
       case 3:
-        return ed42KtcsEvZE.ev2trLPF0pAp;
+        return e7mNsGbXgIRQ.evVpMQeEunceb;
       default:
-        return ed42KtcsEvZE.evgZIfoXoZVZ; // >=4 归为 game
+        return e7mNsGbXgIRQ.ev3lRZzp4gSab; // >=4 归为 game
     }
   }
 }
 
 // ClientShowStatus 已抽离至 status_models.dart
 
-class tc1Zt4GGewU {
+class tOPEykbJ1Cvhb {
   final num id;
   final String entranceName;
   final String entrancePic;
-  final ed42KtcsEvZE jmpType;
+  final e7mNsGbXgIRQ jmpType;
   final String jmpUrl;
   final num priority;
   final num startTime;
   final num endTime;
   final num type;
 
-  tc1Zt4GGewU({
+  tOPEykbJ1Cvhb({
     required this.id,
     required this.entranceName,
     required this.entrancePic,
@@ -164,376 +164,376 @@ class tc1Zt4GGewU {
     required this.type,
   });
 
-  factory tc1Zt4GGewU.fromJson(Map<String, dynamic> pD0w0NbBR6Yc) =>
-      tc1Zt4GGewU(
-        id: pD0w0NbBR6Yc[_obfStr(<int>[
-              51,
-              197,
-              152,
-              148,
-              99,
-              60,
-              84,
+  factory tOPEykbJ1Cvhb.fromJson(Map<String, dynamic> pFuZmTbhKtUF) =>
+      tOPEykbJ1Cvhb(
+        id: pFuZmTbhKtUF[_obfStr(<int>[
+              186,
+              202,
+              114,
+              202,
+              166,
+              70,
+              169,
+              190,
+              122,
+              93,
+              116,
+              129
+            ], <int>[
+              130,
+              231
+            ], <int>[
+              37,
               121,
-              197,
-              98,
-              159,
-              96
-            ], <int>[
-              134,
-              159
-            ], <int>[
-              250,
-              36,
-              244,
-              195,
-              171,
-              69,
-              148,
-              144,
-              103,
-              88,
-              199,
+              166,
+              147,
+              43,
+              101,
               99,
-              173,
-              146,
-              79,
-              252
+              205,
+              219,
+              236,
+              175,
+              3,
+              174,
+              243,
+              138,
+              161
             ])] as num? ??
             0,
-        entranceName: (pD0w0NbBR6Yc[_obfStr(<int>[
-              146,
-              107,
-              245,
-              224,
-              237,
-              168,
-              168,
-              166,
-              103,
-              190,
-              192,
-              199
-            ], <int>[
+        entranceName: (pFuZmTbhKtUF[_obfStr(<int>[
+              22,
+              179,
               40,
-              131,
-              51,
-              208,
+              187,
+              242,
+              249,
+              160,
+              189,
+              27,
+              15,
+              176,
+              242
+            ], <int>[
               107,
-              199,
-              154,
-              234,
-              65,
-              215,
-              89,
-              220,
-              51
-            ], <int>[
-              39,
-              194,
+              237,
+              38,
+              245,
+              85,
+              43,
               206,
-              4,
-              114,
-              48,
-              46,
-              142,
-              216,
-              199,
-              182,
-              194,
-              48,
-              82,
-              119,
-              107
-            ])] ??
-            '') as String,
-        entrancePic: (pD0w0NbBR6Yc[_obfStr(<int>[
+              36,
+              214,
+              109,
+              107,
               125,
-              248,
-              207,
-              202,
-              100,
-              87,
-              248,
-              183,
-              69,
-              201,
-              50,
-              189
+              41
             ], <int>[
-              152,
+              51,
+              135,
+              60,
+              148,
+              132,
               243,
-              124,
-              103,
-              71,
-              177,
-              207,
-              86,
-              178,
-              102,
-              9,
-              127
-            ], <int>[
+              158,
+              153,
+              87,
+              118,
+              200,
+              88,
+              6,
               191,
-              28,
-              151,
-              192,
-              213,
-              170,
-              133,
-              8,
-              9,
-              240,
-              26,
-              59,
-              146,
-              123,
-              72,
-              195
+              115,
+              151
             ])] ??
             '') as String,
-        jmpType: ed42KtcsEvZE.fromCode((pD0w0NbBR6Yc[_obfStr(<int>[
-                  164,
-                  243,
-                  69,
-                  196,
-                  48,
-                  161,
-                  218,
-                  103,
-                  99,
-                  16,
-                  242,
-                  42
-                ], <int>[
-                  8,
-                  176,
-                  132,
-                  69,
-                  127,
-                  60,
-                  167,
-                  230
-                ], <int>[
-                  32,
-                  198,
+        entrancePic: (pFuZmTbhKtUF[_obfStr(<int>[
+              200,
+              27,
+              255,
+              237,
+              100,
+              185,
+              147,
+              201,
+              198,
+              39,
+              73,
+              81
+            ], <int>[
+              18,
+              178,
+              207,
+              227,
+              250,
+              12,
+              12,
+              144,
+              115,
+              143,
+              75,
+              248
+            ], <int>[
+              33,
+              62,
+              15,
+              150,
+              80,
+              182,
+              163,
+              222,
+              73,
+              0,
+              141,
+              53,
+              219,
+              99,
+              6,
+              234
+            ])] ??
+            '') as String,
+        jmpType: e7mNsGbXgIRQ.fromCode((pFuZmTbhKtUF[_obfStr(<int>[
                   67,
+                  78,
+                  233,
+                  55,
                   91,
-                  26,
-                  22,
+                  85,
+                  78,
+                  77,
+                  35,
+                  164,
+                  170,
+                  244
+                ], <int>[
+                  109,
+                  252,
+                  93,
+                  88,
+                  203,
+                  46,
+                  85,
+                  92
+                ], <int>[
+                  99,
+                  127,
+                  65,
+                  228,
                   201,
-                  161,
-                  111,
-                  202,
-                  41,
-                  36,
-                  169,
-                  220,
-                  230,
-                  60
+                  35,
+                  57,
+                  212,
+                  215,
+                  31,
+                  197,
+                  192,
+                  167,
+                  229,
+                  99,
+                  206
                 ])] as num? ??
                 1)
             .toInt()),
-        jmpUrl: (pD0w0NbBR6Yc[_obfStr(<int>[
+        jmpUrl: (pFuZmTbhKtUF[_obfStr(<int>[
+              135,
+              115,
+              45,
+              128,
+              68,
+              93,
+              189,
+              182,
               89,
-              103,
-              227,
+              194,
+              102,
+              69
+            ], <int>[
+              168,
+              243,
+              5,
+              137,
+              38,
+              104,
+              187
+            ], <int>[
               162,
-              253,
-              153,
-              58,
-              9,
-              148,
-              119,
-              218,
-              58
-            ], <int>[
-              140,
-              153,
-              39,
-              156,
-              174,
-              240,
-              194
-            ], <int>[
-              207,
-              58,
-              203,
-              85,
-              61,
-              60,
-              32,
-              98,
-              138,
-              89,
-              73,
-              177,
-              72,
-              114,
-              141,
-              178
+              238,
+              170,
+              76,
+              209,
+              49,
+              172,
+              54,
+              130,
+              7,
+              18,
+              14,
+              167,
+              134,
+              187,
+              66
             ])] ??
             '') as String,
-        priority: pD0w0NbBR6Yc[_obfStr(<int>[
-              208,
-              236,
-              62,
-              143,
-              199,
-              130,
-              248,
-              218,
-              164,
-              209,
-              88,
-              158
-            ], <int>[
-              154,
-              156,
-              89,
-              221,
-              74,
-              166,
-              18,
-              170
-            ], <int>[
-              129,
-              204,
-              112,
-              190,
-              111,
-              157,
-              66,
-              156,
-              31,
-              6,
-              38,
-              16,
-              194,
-              89,
-              179,
-              231
-            ])] as num? ??
-            0,
-        startTime: pD0w0NbBR6Yc[_obfStr(<int>[
-              73,
-              75,
-              188,
-              94,
-              167,
-              239,
-              26,
-              5,
-              143,
-              95,
-              219,
-              156
-            ], <int>[
-              202,
-              13,
-              92,
-              214,
-              78,
-              204,
-              235,
-              217,
-              16,
-              218
-            ], <int>[
-              182,
-              104,
-              210,
-              69,
-              19,
-              166,
-              75,
-              250,
-              234,
-              112,
-              93,
-              224,
-              212,
-              164,
-              187,
-              166
-            ])] as num? ??
-            0,
-        endTime: pD0w0NbBR6Yc[_obfStr(<int>[
-              3,
-              221,
-              135,
-              175,
-              231,
-              129,
-              250,
-              235,
-              251,
-              28,
-              221,
-              66
-            ], <int>[
-              101,
-              255,
-              23,
-              129,
-              25,
-              221,
-              255,
-              203
-            ], <int>[
+        priority: pFuZmTbhKtUF[_obfStr(<int>[
               124,
-              93,
-              186,
-              203,
-              30,
-              138,
-              142,
-              74,
-              238,
-              135,
-              162,
+              227,
+              24,
+              26,
+              233,
               248,
-              103,
-              149,
-              118,
-              199
+              123,
+              170,
+              163,
+              194,
+              125,
+              184
+            ], <int>[
+              148,
+              162,
+              147,
+              121,
+              228,
+              93,
+              113,
+              201
+            ], <int>[
+              247,
+              70,
+              184,
+              60,
+              146,
+              89,
+              50,
+              188,
+              67,
+              166,
+              5,
+              114,
+              194,
+              99,
+              80,
+              28
             ])] as num? ??
             0,
-        type: pD0w0NbBR6Yc[_obfStr(<int>[
-              176,
-              88,
-              241,
-              145,
-              188,
-              102,
-              89,
-              161,
-              137,
-              173,
-              76,
-              88
-            ], <int>[
-              92,
-              239,
-              65,
-              70
-            ], <int>[
-              51,
-              63,
-              40,
-              253,
-              67,
-              62,
-              211,
-              237,
+        startTime: pFuZmTbhKtUF[_obfStr(<int>[
+              120,
+              12,
+              245,
+              155,
+              85,
+              153,
+              229,
               163,
-              230,
-              214,
-              90,
+              119,
+              106,
+              112,
+              80
+            ], <int>[
+              140,
+              33,
+              130,
+              97,
+              164,
+              146,
+              127,
+              89,
+              4,
+              57
+            ], <int>[
+              8,
+              40,
               240,
-              55,
-              206,
-              40
+              30,
+              183,
+              112,
+              246,
+              244,
+              213,
+              220,
+              74,
+              149,
+              98,
+              73,
+              43,
+              44
+            ])] as num? ??
+            0,
+        endTime: pFuZmTbhKtUF[_obfStr(<int>[
+              10,
+              19,
+              216,
+              199,
+              198,
+              70,
+              245,
+              182,
+              240,
+              52,
+              101,
+              17
+            ], <int>[
+              98,
+              248,
+              69,
+              125,
+              165,
+              48,
+              216,
+              128
+            ], <int>[
+              20,
+              242,
+              60,
+              71,
+              230,
+              173,
+              255,
+              215,
+              28,
+              163,
+              90,
+              187,
+              213,
+              50,
+              165,
+              57
+            ])] as num? ??
+            0,
+        type: pFuZmTbhKtUF[_obfStr(<int>[
+              56,
+              164,
+              192,
+              106,
+              188,
+              220,
+              19,
+              73,
+              114,
+              70,
+              233,
+              84
+            ], <int>[
+              108,
+              168,
+              209,
+              119
+            ], <int>[
+              127,
+              56,
+              143,
+              73,
+              142,
+              59,
+              60,
+              32,
+              174,
+              190,
+              178,
+              52,
+              195,
+              42,
+              245,
+              110
             ])] as num? ??
             0,
       );
@@ -551,117 +551,117 @@ class tc1Zt4GGewU {
       };
 }
 
-class tkgBarbAzwp1 {
-  final List<tc1Zt4GGewU> list;
+class taW4epcNTgRjb {
+  final List<tOPEykbJ1Cvhb> list;
 
-  tkgBarbAzwp1({required this.list});
+  taW4epcNTgRjb({required this.list});
 
-  factory tkgBarbAzwp1.fromJson(Map<String, dynamic> p4SjQbct4Qy2) {
-    final l1BjMlW1xdK = (p4SjQbct4Qy2[_obfStr(<int>[
-              137,
-              246,
-              23,
-              228,
-              72,
-              194,
-              229,
-              77,
-              209,
-              68,
-              212,
-              117
-            ], <int>[
-              24,
-              232,
-              221,
-              221
-            ], <int>[
-              39,
-              151,
-              99,
-              236,
-              23,
-              222,
-              147,
-              153,
-              55,
-              43,
-              68,
+  factory taW4epcNTgRjb.fromJson(Map<String, dynamic> phLgwObxYEtz) {
+    final lsqE8XfoPLr = (phLgwObxYEtz[_obfStr(<int>[
               5,
-              228,
-              93,
-              246,
-              56
+              199,
+              163,
+              178,
+              88,
+              205,
+              126,
+              115,
+              196,
+              21,
+              45,
+              14
+            ], <int>[
+              181,
+              118,
+              127,
+              83
+            ], <int>[
+              190,
+              92,
+              104,
+              41,
+              73,
+              220,
+              125,
+              56,
+              2,
+              217,
+              191,
+              62,
+              92,
+              149,
+              167,
+              11
             ])] as List<dynamic>? ??
             [])
-        .map((p3CHjmQxK7gb) =>
-            tc1Zt4GGewU.fromJson(p3CHjmQxK7gb as Map<String, dynamic>))
+        .map((p05jrgbYWriK) =>
+            tOPEykbJ1Cvhb.fromJson(p05jrgbYWriK as Map<String, dynamic>))
         .toList();
-    return tkgBarbAzwp1(list: l1BjMlW1xdK);
+    return taW4epcNTgRjb(list: lsqE8XfoPLr);
   }
 
   Map<String, dynamic> toJson() =>
-      {'list': list.map((pA9t2ZbDagnm) => pA9t2ZbDagnm.toJson()).toList()};
+      {'list': list.map((pfr9y8bPbVo) => pfr9y8bPbVo.toJson()).toList()};
 }
 
 // Greet list models
-class tf6olNgZqve {
-  final List<tsBT81bHOXa2> replies;
+class thtjXYgtk9w {
+  final List<tAoC7tcCSPGW> replies;
 
-  tf6olNgZqve({required this.replies});
+  thtjXYgtk9w({required this.replies});
 
-  factory tf6olNgZqve.fromJson(Map<String, dynamic> p3tNGX2zFou) {
-    final l2G87RbtKbgy = (p3tNGX2zFou[_obfStr(<int>[
-              137,
-              18,
-              172,
-              47,
-              112,
-              46,
-              109,
-              117,
-              97,
-              130,
-              208,
-              238
-            ], <int>[
-              171,
-              90,
-              43,
-              33,
-              52,
-              17,
-              239
-            ], <int>[
+  factory thtjXYgtk9w.fromJson(Map<String, dynamic> pv8sGsEw7ZS) {
+    final lZLd5pb8npVP = (pv8sGsEw7ZS[_obfStr(<int>[
+              176,
+              170,
+              201,
+              83,
+              238,
+              34,
+              121,
+              178,
+              104,
               136,
-              88,
+              50,
+              60
+            ], <int>[
+              3,
+              116,
+              24,
               60,
-              163,
-              132,
-              0,
-              239,
+              156,
+              246,
+              195
+            ], <int>[
+              161,
               84,
-              114,
-              55,
-              231,
-              6,
-              16,
+              229,
+              26,
+              57,
+              171,
+              198,
+              198,
+              247,
+              135,
+              150,
               35,
-              233,
-              240
+              55,
+              215,
+              251,
+              28
             ])] as List<dynamic>? ??
             [])
-        .map((p6jsEAbMzARB) =>
-            tsBT81bHOXa2.fromJson(p6jsEAbMzARB as Map<String, dynamic>))
+        .map((pW8R9ZbtcoZA) =>
+            tAoC7tcCSPGW.fromJson(pW8R9ZbtcoZA as Map<String, dynamic>))
         .toList();
-    return tf6olNgZqve(replies: l2G87RbtKbgy);
+    return thtjXYgtk9w(replies: lZLd5pb8npVP);
   }
 
   Map<String, dynamic> toJson() =>
-      {'replies': replies.map((poGFVkwqg3h) => poGFVkwqg3h.toJson()).toList()};
+      {'replies': replies.map((pjcQpUOBxlH) => pjcQpUOBxlH.toJson()).toList()};
 }
 
-class tsBT81bHOXa2 {
+class tAoC7tcCSPGW {
   final String audioUrl;
   final String coverImageUrl;
   final num duration;
@@ -671,7 +671,7 @@ class tsBT81bHOXa2 {
   final num status;
   final String text;
 
-  tsBT81bHOXa2({
+  tAoC7tcCSPGW({
     required this.audioUrl,
     required this.coverImageUrl,
     required this.duration,
@@ -682,328 +682,328 @@ class tsBT81bHOXa2 {
     required this.text,
   });
 
-  factory tsBT81bHOXa2.fromJson(Map<String, dynamic> pqiavS7TElx) =>
-      tsBT81bHOXa2(
-        audioUrl: (pqiavS7TElx[_obfStr(<int>[
-              95,
-              174,
-              203,
-              17,
-              93,
-              36,
-              250,
+  factory tAoC7tcCSPGW.fromJson(Map<String, dynamic> p3FGgVOqFuu) =>
+      tAoC7tcCSPGW(
+        audioUrl: (p3FGgVOqFuu[_obfStr(<int>[
+              45,
               44,
-              18,
-              41,
-              68,
-              67
-            ], <int>[
-              168,
-              94,
-              68,
-              208,
-              205,
-              150,
-              108,
-              180,
-              123
-            ], <int>[
               228,
-              110,
-              2,
-              173,
-              1,
-              85,
-              147,
-              188,
-              217,
-              156,
-              14,
-              211,
-              148,
-              186,
-              100,
-              129
-            ])] ??
-            '') as String,
-        coverImageUrl: (pqiavS7TElx[_obfStr(<int>[
-              56,
-              228,
-              167,
-              37,
-              112,
-              102,
-              243,
-              97,
-              168,
-              77,
-              69,
-              81
-            ], <int>[
-              23,
-              210,
-              191,
-              84,
-              87,
-              190,
-              90,
-              167,
-              103,
-              255,
-              224,
-              90,
-              158,
-              188,
-              205
-            ], <int>[
-              36,
-              80,
-              83,
-              59,
-              102,
-              16,
-              145,
-              203,
-              248,
-              216,
-              135,
-              166,
-              121,
-              82,
               79,
-              214
+              168,
+              175,
+              100,
+              59,
+              216,
+              64,
+              231,
+              17
+            ], <int>[
+              202,
+              21,
+              2,
+              24,
+              145,
+              114,
+              83,
+              12,
+              193
+            ], <int>[
+              141,
+              96,
+              131,
+              216,
+              191,
+              57,
+              35,
+              105,
+              161,
+              223,
+              43,
+              228,
+              4,
+              131,
+              54,
+              181
             ])] ??
             '') as String,
-        duration: pqiavS7TElx[_obfStr(<int>[
-              225,
-              196,
-              68,
-              43,
-              173,
-              139,
-              50,
-              52,
-              166,
-              111,
-              164,
-              215
-            ], <int>[
+        coverImageUrl: (p3FGgVOqFuu[_obfStr(<int>[
+              172,
+              9,
+              84,
               2,
-              95,
-              205,
-              252,
-              165,
-              126,
-              148,
-              145
-            ], <int>[
-              32,
-              131,
-              249,
-              48,
-              8,
-              220,
-              255,
-              211,
-              187,
-              243,
-              200,
-              2,
-              130,
-              122,
-              155,
-              230
-            ])] as num? ??
-            0,
-        greet: pqiavS7TElx[_obfStr(<int>[
-              106,
-              196,
-              102,
-              152,
-              179,
-              118,
-              38,
-              57,
-              228,
-              41,
-              10,
-              200
-            ], <int>[
-              206,
-              182,
-              121,
-              201,
-              194
-            ], <int>[
-              248,
-              126,
-              126,
-              129,
-              219,
-              20,
-              62,
-              163,
-              76,
-              147,
-              100,
               143,
-              88,
-              65,
-              68,
-              217
-            ])] as num? ??
-            0,
-        id: pqiavS7TElx[_obfStr(<int>[
-              154,
-              16,
-              35,
-              97,
-              23,
-              87,
-              62,
-              236,
-              24,
-              30,
-              163,
-              194
-            ], <int>[
-              245,
-              106
-            ], <int>[
-              80,
-              154,
-              239,
-              138,
-              244,
-              112,
-              253,
-              6,
-              64,
-              91,
-              211,
-              231,
-              215,
-              225,
-              103,
-              69
-            ])] as num? ??
-            0,
-        mediaUrl: (pqiavS7TElx[_obfStr(<int>[
-              252,
-              203,
-              25,
-              225,
-              36,
-              4,
-              30,
-              131,
-              190,
-              92,
-              142,
-              183
-            ], <int>[
-              186,
-              203,
-              242,
-              77,
-              22,
-              102,
+              111,
+              152,
+              44,
+              89,
+              95,
               122,
+              193
+            ], <int>[
+              71,
+              184,
+              222,
+              23,
+              14,
+              108,
+              81,
+              119,
+              101,
+              132,
+              225,
+              110,
+              201,
+              252,
+              203
+            ], <int>[
+              158,
+              210,
+              75,
+              54,
+              255,
+              159,
+              132,
+              144,
+              178,
+              160,
+              154,
+              233,
+              126,
+              229,
               215,
+              71
+            ])] ??
+            '') as String,
+        duration: p3FGgVOqFuu[_obfStr(<int>[
+              212,
+              19,
+              64,
+              227,
+              170,
+              217,
+              122,
+              132,
+              217,
+              103,
+              27,
+              72
+            ], <int>[
+              226,
+              225,
+              226,
+              206,
+              114,
+              1,
+              10,
+              156
+            ], <int>[
+              232,
+              23,
+              25,
+              203,
+              151,
+              44,
+              212,
+              155,
+              146,
+              176,
+              164,
+              56,
+              11,
+              220,
+              209,
+              175
+            ])] as num? ??
+            0,
+        greet: p3FGgVOqFuu[_obfStr(<int>[
+              116,
+              203,
+              158,
+              206,
+              200,
+              51,
+              252,
+              218,
+              240,
+              204,
+              123,
+              117
+            ], <int>[
+              40,
+              12,
+              207,
+              218,
+              129
+            ], <int>[
+              87,
+              22,
+              163,
+              234,
+              255,
+              146,
+              157,
+              248,
+              95,
+              249,
+              91,
+              16,
+              67,
+              196,
+              25,
+              99
+            ])] as num? ??
+            0,
+        id: p3FGgVOqFuu[_obfStr(<int>[
+              218,
+              26,
+              112,
+              245,
+              84,
+              202,
+              242,
+              46,
+              133,
+              141,
+              20,
+              249
+            ], <int>[
+              161,
+              77
+            ], <int>[
+              129,
+              54,
+              69,
+              158,
+              77,
+              98,
+              166,
+              101,
+              15,
+              196,
+              50,
+              243,
+              192,
+              69,
+              77,
+              105
+            ])] as num? ??
+            0,
+        mediaUrl: (p3FGgVOqFuu[_obfStr(<int>[
+              202,
+              27,
+              246,
+              228,
+              16,
+              49,
+              66,
+              120,
+              23,
+              58,
+              39,
+              197
+            ], <int>[
+              129,
+              174,
+              103,
+              31,
+              39,
+              187,
+              214,
+              81,
               167
             ], <int>[
-              49,
-              159,
-              36,
-              185,
-              189,
-              142,
-              140,
-              176,
-              150,
-              109,
-              61,
-              121,
-              87,
-              100,
-              149,
-              24
+              43,
+              59,
+              40,
+              22,
+              1,
+              125,
+              112,
+              0,
+              223,
+              206,
+              153,
+              186,
+              151,
+              204,
+              242,
+              221
             ])] ??
             '') as String,
-        status: pqiavS7TElx[_obfStr(<int>[
-              52,
-              238,
-              218,
-              243,
-              252,
-              182,
-              150,
-              252,
-              232,
-              67,
-              35,
-              135
+        status: p3FGgVOqFuu[_obfStr(<int>[
+              248,
+              152,
+              223,
+              147,
+              175,
+              181,
+              8,
+              175,
+              22,
+              75,
+              70,
+              184
             ], <int>[
-              84,
-              108,
-              34,
-              114,
-              35,
-              200
-            ], <int>[
-              16,
-              24,
-              134,
-              247,
-              236,
-              214,
-              198,
-              83,
-              52,
-              236,
+              98,
+              51,
+              205,
+              66,
               168,
+              247
+            ], <int>[
+              217,
+              141,
+              193,
+              95,
+              53,
+              165,
+              153,
+              47,
+              126,
+              26,
+              40,
+              82,
+              105,
+              77,
               237,
-              61,
-              43,
-              28,
-              227
+              179
             ])] as num? ??
             0,
-        text: (pqiavS7TElx[_obfStr(<int>[
-              98,
-              164,
-              158,
-              121,
-              158,
-              224,
-              223,
-              57,
-              85,
-              25,
-              106,
-              169
+        text: (p3FGgVOqFuu[_obfStr(<int>[
+              182,
+              84,
+              216,
+              73,
+              148,
+              134,
+              15,
+              82,
+              113,
+              201,
+              76,
+              200
             ], <int>[
-              209,
-              233,
-              242,
-              176
+              202,
+              5,
+              6,
+              248
             ], <int>[
-              164,
-              200,
-              176,
-              77,
-              153,
-              205,
-              252,
-              249,
-              21,
-              10,
-              248,
-              0,
-              165,
-              51,
+              9,
+              111,
+              216,
               3,
-              152
+              96,
+              224,
+              23,
+              216,
+              157,
+              31,
+              27,
+              183,
+              212,
+              105,
+              20,
+              112
             ])] ??
             '') as String,
       );
@@ -1021,52 +1021,52 @@ class tsBT81bHOXa2 {
 }
 
 // Check block
-class t1dvJickAd6r {
+class tMgsVfcwcZhw {
   final bool isBlack;
 
-  t1dvJickAd6r({required this.isBlack});
+  tMgsVfcwcZhw({required this.isBlack});
 
-  factory t1dvJickAd6r.fromJson(Map<String, dynamic> pOmIOSvijLZ) =>
-      t1dvJickAd6r(
-          isBlack: (pOmIOSvijLZ[_obfStr(<int>[
-                65,
-                240,
-                31,
-                226,
-                218,
-                146,
-                141,
-                187,
-                148,
-                251,
-                163,
-                111
-              ], <int>[
-                132,
-                9,
-                33,
-                118,
-                177,
-                203,
-                80,
-                225
-              ], <int>[
-                235,
-                46,
-                103,
-                85,
-                123,
-                127,
-                204,
-                240,
-                9,
-                138,
-                11,
-                122,
-                232,
-                39,
+  factory tMgsVfcwcZhw.fromJson(Map<String, dynamic> pGj3K80Kewn) =>
+      tMgsVfcwcZhw(
+          isBlack: (pGj3K80Kewn[_obfStr(<int>[
+                112,
+                1,
+                168,
+                126,
+                121,
                 102,
+                42,
+                0,
+                128,
+                21,
+                177,
                 24
+              ], <int>[
+                170,
+                179,
+                190,
+                90,
+                78,
+                233,
+                120,
+                178
+              ], <int>[
+                90,
+                142,
+                58,
+                176,
+                19,
+                129,
+                83,
+                130,
+                219,
+                117,
+                178,
+                42,
+                226,
+                188,
+                237,
+                118
               ])] ??
               false) as bool);
 
@@ -1074,65 +1074,65 @@ class t1dvJickAd6r {
 }
 
 // Recommend list models
-class tj8IPkqorDe {
-  final List<tVvxuhbJkv2z> list;
+class tGBy7rrXQZq {
+  final List<tOc2WonT5a1> list;
 
-  tj8IPkqorDe({required this.list});
+  tGBy7rrXQZq({required this.list});
 
-  factory tj8IPkqorDe.fromJson(Map<String, dynamic> p9byCRbvTVh8) {
-    final lzz8etcJ3oNN = (p9byCRbvTVh8[_obfStr(<int>[
-              172,
-              168,
-              49,
-              216,
+  factory tGBy7rrXQZq.fromJson(Map<String, dynamic> pLjhkgccWhbF) {
+    final lkVxd4bBrYufb = (pLjhkgccWhbF[_obfStr(<int>[
+              148,
+              137,
+              7,
+              3,
+              125,
+              238,
+              170,
+              166,
+              221,
+              156,
+              140,
+              2
+            ], <int>[
+              146,
+              202,
+              146,
+              42
+            ], <int>[
+              135,
+              19,
+              186,
+              117,
+              32,
+              180,
+              243,
               79,
-              103,
-              200,
-              100,
-              68,
-              54,
-              37,
-              177
-            ], <int>[
-              116,
-              255,
-              235,
-              158
-            ], <int>[
-              211,
-              164,
-              90,
-              96,
-              74,
-              169,
-              67,
-              197,
-              56,
-              149,
-              1,
-              204,
-              173,
-              90,
-              200,
-              166
+              191,
+              145,
+              206,
+              97,
+              71,
+              139,
+              240,
+              111
             ])] as List<dynamic>? ??
             [])
-        .map((pqcEZ1b8kEO2) =>
-            tVvxuhbJkv2z.fromJson(pqcEZ1b8kEO2 as Map<String, dynamic>))
+        .map((pFynPZbd7Iou) =>
+            tOc2WonT5a1.fromJson(pFynPZbd7Iou as Map<String, dynamic>))
         .toList();
-    return tj8IPkqorDe(list: lzz8etcJ3oNN);
+    return tGBy7rrXQZq(list: lkVxd4bBrYufb);
   }
 
   Map<String, dynamic> toJson() =>
-      {'list': list.map((pX1PR3mYySo) => pX1PR3mYySo.toJson()).toList()};
+      {'list': list.map((plaUTxD5gel) => plaUTxD5gel.toJson()).toList()};
 }
 
-class tVvxuhbJkv2z {
+class tOc2WonT5a1 {
   final num age;
-  final te4KEsnYHvz? backgroundWall;
+  final tJmQ6CDbFnL? backgroundWall;
   final String birth;
   final bool? call;
-  final tP36Zkbuk3YA? charmLevel;
+  final tA2flQbfkL16? charmLevel;
   final String countryCode;
   final String countryFlag;
   final String countryName;
@@ -1140,7 +1140,7 @@ class tVvxuhbJkv2z {
   final String description;
   final num gender;
   final num goodId;
-  final twWR1YUsKVR? headFrame;
+  final t6SiyKWTix8? headFrame;
   final bool isOfficial;
   final bool isSendGreet;
   final bool isSocialAnchor;
@@ -1148,16 +1148,16 @@ class tVvxuhbJkv2z {
   final String nick;
   final num onlineTs;
   final String portrait;
-  final tCHWwbYgvts? roomCard;
-  final tuhmjjOrazQ? roomFrame;
-  final tCXmzQbed47j? soundPattern;
-  final List<tl5wl9bJuLu2> titlePlaque;
+  final t5g9dYfuQOG? roomCard;
+  final tuzLKOoL2KE? roomFrame;
+  final tY6qSLbfPjLhb? soundPattern;
+  final List<t8bJbpcoi9wA> titlePlaque;
   final num uid;
-  final tU17ty2R3JS? vehicle;
-  final t29NqdcVWqQ? wealthLevel;
-  final tRX9qOgNg6q? clientShow; // 客户端展示状态
+  final tvudveFb1W4? vehicle;
+  final t9ik1sb19obF? wealthLevel;
+  final t7OO7ibCaNMQ? clientShow; // 客户端展示状态
 
-  tVvxuhbJkv2z({
+  tOc2WonT5a1({
     required this.age,
     required this.backgroundWall,
     required this.birth,
@@ -1188,1581 +1188,1581 @@ class tVvxuhbJkv2z {
     required this.clientShow,
   });
 
-  factory tVvxuhbJkv2z.fromJson(Map<String, dynamic> ppQES5bCKV1B) =>
-      tVvxuhbJkv2z(
-        age: ppQES5bCKV1B[_obfStr(<int>[
-              169,
-              138,
-              95,
-              243,
-              64,
-              142,
-              10,
-              172,
-              158,
-              93,
-              224,
-              195
-            ], <int>[
-              24,
-              141,
-              194
-            ], <int>[
-              166,
-              82,
-              177,
-              167,
-              254,
-              55,
-              188,
-              71,
-              174,
+  factory tOc2WonT5a1.fromJson(Map<String, dynamic> prgBsBbWFihP) =>
+      tOc2WonT5a1(
+        age: prgBsBbWFihP[_obfStr(<int>[
               89,
-              91,
-              12,
-              232,
-              98,
-              74,
-              82
+              174,
+              102,
+              39,
+              249,
+              223,
+              181,
+              60,
+              213,
+              129,
+              168,
+              254
+            ], <int>[
+              2,
+              111,
+              9
+            ], <int>[
+              32,
+              138,
+              205,
+              67,
+              146,
+              52,
+              62,
+              216,
+              89,
+              205,
+              30,
+              177,
+              179,
+              143,
+              51,
+              160
             ])] as num? ??
             0,
-        backgroundWall: ppQES5bCKV1B[_obfStr(<int>[
-                  90,
-                  198,
-                  197,
-                  149,
-                  212,
-                  4,
-                  60,
-                  135,
-                  195,
-                  94,
-                  237,
-                  25
-                ], <int>[
-                  190,
-                  255,
-                  231,
-                  0,
-                  253,
-                  55,
-                  227,
-                  175,
-                  3,
-                  94,
-                  203,
-                  7,
-                  252,
-                  21,
-                  124
-                ], <int>[
-                  125,
-                  224,
-                  28,
-                  42,
-                  175,
-                  25,
-                  74,
+        backgroundWall: prgBsBbWFihP[_obfStr(<int>[
+                  105,
+                  208,
+                  22,
                   67,
-                  111,
-                  10,
-                  14,
-                  247,
-                  28,
-                  237,
-                  169,
-                  239
-                ])] ==
-                null
-            ? null
-            : te4KEsnYHvz.fromJson(ppQES5bCKV1B[_obfStr(<int>[
-                133,
-                51,
-                88,
-                62,
-                183,
-                167,
-                229,
-                87,
-                61,
-                151,
-                70,
-                212
-              ], <int>[
-                163,
-                114,
-                155,
-                243,
-                103,
-                71,
-                87,
-                25,
-                218,
-                97,
-                84,
-                27,
-                99,
-                241,
-                153
-              ], <int>[
-                66,
-                133,
-                119,
-                243,
-                75,
-                136,
-                247,
-                7,
-                183,
-                148,
-                219,
-                123,
-                150,
-                165,
-                176,
-                159
-              ])] as Map<String, dynamic>),
-        birth: (ppQES5bCKV1B[_obfStr(<int>[
-              144,
-              124,
-              50,
-              138,
-              43,
-              177,
-              216,
-              62,
-              248,
-              217,
-              77,
-              227
-            ], <int>[
-              81,
-              151,
-              156,
-              241,
-              195
-            ], <int>[
-              101,
-              88,
-              191,
-              197,
-              72,
-              120,
-              119,
-              166,
-              215,
-              14,
-              98,
-              225,
-              192,
-              212,
-              116,
-              149
-            ])] ??
-            '') as String,
-        call: ppQES5bCKV1B[_obfStr(<int>[
-          144,
-          51,
-          223,
-          74,
-          40,
-          177,
-          23,
-          187,
-          4,
-          5,
-          15,
-          168
-        ], <int>[
-          124,
-          162,
-          189,
-          159
-        ], <int>[
-          239,
-          69,
-          195,
-          243,
-          173,
-          223,
-          3,
-          141,
-          192,
-          247,
-          202,
-          115,
-          211,
-          86,
-          196,
-          151
-        ])] as bool?,
-        charmLevel: ppQES5bCKV1B[_obfStr(<int>[
-                  169,
-                  161,
-                  189,
-                  163,
-                  8,
-                  95,
-                  186,
-                  209,
-                  103,
-                  249,
-                  246,
-                  76
-                ], <int>[
-                  139,
-                  107,
-                  134,
-                  129,
-                  193,
-                  178,
-                  5,
-                  139,
-                  21,
-                  164,
-                  141
-                ], <int>[
-                  96,
-                  72,
-                  36,
-                  103,
-                  155,
-                  175,
-                  42,
-                  184,
-                  230,
-                  159,
-                  32,
-                  44,
+                  112,
                   144,
-                  20,
-                  216,
-                  225
+                  196,
+                  67,
+                  197,
+                  10,
+                  15,
+                  190
+                ], <int>[
+                  66,
+                  154,
+                  8,
+                  78,
+                  123,
+                  110,
+                  181,
+                  111,
+                  253,
+                  99,
+                  61,
+                  182,
+                  245,
+                  112,
+                  71
+                ], <int>[
+                  24,
+                  73,
+                  101,
+                  31,
+                  40,
+                  12,
+                  133,
+                  183,
+                  179,
+                  74,
+                  103,
+                  29,
+                  9,
+                  102,
+                  179,
+                  59
                 ])] ==
                 null
             ? null
-            : tP36Zkbuk3YA.fromJson(ppQES5bCKV1B[_obfStr(<int>[
-                133,
-                223,
-                201,
-                250,
-                212,
-                190,
-                33,
-                187,
-                239,
-                156,
-                54,
-                69
-              ], <int>[
-                128,
-                11,
-                47,
-                250,
-                119,
-                29,
-                12,
-                19,
-                67,
-                95,
-                13
-              ], <int>[
+            : tJmQ6CDbFnL.fromJson(prgBsBbWFihP[_obfStr(<int>[
+                7,
+                39,
+                44,
                 198,
-                138,
-                199,
-                4,
-                170,
-                128,
-                211,
-                232,
-                48,
+                216,
+                142,
+                168,
+                132,
+                78,
+                59,
+                42,
+                88
+              ], <int>[
                 62,
-                83,
+                25,
+                72,
+                4,
+                28,
+                199,
+                163,
+                94,
+                95,
+                52,
+                12,
+                72,
+                180,
+                117,
+                202
+              ], <int>[
+                249,
+                143,
+                186,
+                231,
+                189,
+                170,
+                227,
+                137,
+                203,
+                190,
+                46,
+                129,
+                5,
                 38,
-                125,
-                115,
-                63,
-                226
+                49,
+                254
               ])] as Map<String, dynamic>),
-        countryCode: (ppQES5bCKV1B[_obfStr(<int>[
-              37,
-              214,
-              75,
-              191,
-              248,
-              125,
-              136,
-              99,
-              113,
-              231,
-              184,
-              210
-            ], <int>[
-              120,
-              157,
-              238,
-              19,
-              36,
-              130,
-              110,
-              46,
-              211,
-              101,
-              194,
-              132
-            ], <int>[
-              133,
-              68,
-              55,
-              217,
-              136,
-              195,
-              6,
-              31,
-              138,
-              15,
-              180,
-              32,
-              85,
-              87,
-              221,
-              64
-            ])] ??
-            '') as String,
-        countryFlag: (ppQES5bCKV1B[_obfStr(<int>[
-              248,
-              34,
-              76,
-              113,
-              216,
-              22,
-              255,
-              188,
-              85,
-              63,
-              135,
-              174
-            ], <int>[
-              10,
-              225,
-              33,
-              149,
-              177,
-              254,
-              142,
-              93,
-              5,
-              109,
-              119,
-              145
-            ], <int>[
-              81,
-              207,
-              255,
-              102,
-              210,
-              77,
-              195,
-              219,
-              50,
-              135,
-              71,
-              219,
-              63,
-              16,
-              75,
-              122
-            ])] ??
-            '') as String,
-        countryName: (ppQES5bCKV1B[_obfStr(<int>[
+        birth: (prgBsBbWFihP[_obfStr(<int>[
               8,
-              212,
-              24,
-              87,
-              218,
-              171,
-              55,
-              111,
-              164,
-              142,
-              130,
-              8
-            ], <int>[
-              139,
-              208,
-              43,
-              244,
-              68,
-              8,
-              83,
-              161,
-              125,
-              197,
+              228,
+              23,
+              146,
+              69,
               61,
-              52
-            ], <int>[
-              142,
-              250,
-              94,
-              25,
-              128,
-              58,
-              3,
-              103,
-              55,
-              165,
-              88,
-              2,
-              128,
-              167,
-              242,
-              197
-            ])] ??
-            '') as String,
-        cv: (ppQES5bCKV1B[_obfStr(<int>[
-              178,
-              49,
-              246,
-              70,
-              175,
-              122,
-              105,
-              137,
-              251,
-              26,
-              10,
-              28
-            ], <int>[
-              129,
-              176
-            ], <int>[
-              204,
-              151,
-              125,
-              251,
-              63,
-              235,
-              139,
-              152,
-              157,
-              38,
-              18,
-              85,
-              246,
-              231,
-              122,
-              58
-            ])] ??
-            '') as String,
-        description: (ppQES5bCKV1B[_obfStr(<int>[
-              105,
-              163,
-              21,
-              223,
-              172,
-              216,
-              161,
-              112,
-              89,
-              206,
-              174,
-              112
-            ], <int>[
-              247,
-              110,
-              112,
-              44,
-              7,
-              62,
-              209,
-              67,
-              65,
-              128,
-              148
-            ], <int>[
-              140,
-              191,
-              209,
-              254,
-              176,
-              4,
-              53,
-              120,
-              193,
-              138,
-              75,
-              237,
-              197,
-              53,
-              250,
-              71
-            ])] ??
-            '') as String,
-        gender: ppQES5bCKV1B[_obfStr(<int>[
-              40,
-              216,
-              215,
-              60,
-              70,
-              68,
-              130,
-              98,
-              158,
-              236,
-              126,
-              91
-            ], <int>[
-              90,
-              5,
-              255,
+              22,
+              114,
+              84,
               97,
+              169,
+              217
+            ], <int>[
+              248,
+              66,
+              117,
+              133,
+              41
+            ], <int>[
+              41,
+              7,
+              177,
+              229,
+              215,
+              13,
+              215,
+              220,
               96,
+              61,
+              159,
+              139,
+              44,
+              28,
+              173,
+              181
+            ])] ??
+            '') as String,
+        call: prgBsBbWFihP[_obfStr(<int>[
+          142,
+          95,
+          171,
+          234,
+          220,
+          81,
+          211,
+          193,
+          217,
+          61,
+          17,
+          165
+        ], <int>[
+          102,
+          100,
+          103,
+          220
+        ], <int>[
+          157,
+          133,
+          111,
+          25,
+          241,
+          76,
+          101,
+          233,
+          102,
+          199,
+          249,
+          221,
+          122,
+          25,
+          175,
+          91
+        ])] as bool?,
+        charmLevel: prgBsBbWFihP[_obfStr(<int>[
+                  170,
+                  56,
+                  194,
+                  157,
+                  138,
+                  52,
+                  189,
+                  116,
+                  45,
+                  142,
+                  8,
+                  3
+                ], <int>[
+                  116,
+                  139,
+                  113,
+                  251,
+                  249,
+                  221,
+                  156,
+                  138,
+                  150,
+                  172,
+                  83
+                ], <int>[
+                  180,
+                  98,
+                  222,
+                  158,
+                  136,
+                  77,
+                  179,
+                  193,
+                  0,
+                  74,
+                  171,
+                  198,
+                  128,
+                  159,
+                  231,
+                  169
+                ])] ==
+                null
+            ? null
+            : tA2flQbfkL16.fromJson(prgBsBbWFihP[_obfStr(<int>[
+                230,
+                245,
+                212,
+                9,
+                152,
+                63,
+                39,
+                154,
+                190,
+                203,
+                218,
+                1
+              ], <int>[
+                205,
+                183,
+                18,
+                45,
+                63,
+                222,
+                13,
+                186,
+                235,
+                233,
+                164
+              ], <int>[
+                43,
+                151,
+                198,
+                184,
+                131,
+                205,
+                203,
+                7,
+                67,
+                94,
+                199,
+                101,
+                51,
+                249,
+                50,
+                211
+              ])] as Map<String, dynamic>),
+        countryCode: (prgBsBbWFihP[_obfStr(<int>[
+              229,
+              126,
+              156,
+              226,
+              118,
+              60,
+              14,
+              51,
+              49,
+              123,
+              63,
               255
             ], <int>[
-              144,
-              250,
-              82,
               5,
-              163,
-              107,
-              209,
-              170,
-              125,
-              208,
-              81,
+              16,
+              225,
+              55,
+              29,
+              96,
+              129,
+              141,
+              203,
+              245,
               83,
-              60,
-              167,
+              185
+            ], <int>[
+              56,
+              85,
+              189,
+              222,
+              185,
+              89,
+              30,
+              177,
+              232,
+              46,
+              173,
+              7,
+              253,
+              173,
+              64,
+              194
+            ])] ??
+            '') as String,
+        countryFlag: (prgBsBbWFihP[_obfStr(<int>[
+              103,
+              217,
+              239,
+              190,
+              24,
+              40,
+              7,
+              28,
+              197,
+              159,
+              150,
+              24
+            ], <int>[
+              202,
+              204,
+              122,
+              147,
+              26,
+              120,
+              228,
+              46,
+              193,
+              225,
+              230,
+              112
+            ], <int>[
+              39,
+              51,
+              113,
+              165,
+              76,
+              7,
+              144,
+              3,
+              209,
+              216,
+              140,
+              139,
+              16,
+              166,
+              71,
+              252
+            ])] ??
+            '') as String,
+        countryName: (prgBsBbWFihP[_obfStr(<int>[
+              123,
+              15,
+              70,
+              98,
+              155,
+              20,
+              146,
+              103,
+              204,
+              196,
+              243,
+              25
+            ], <int>[
+              101,
+              17,
+              169,
+              17,
+              50,
+              156,
+              80,
+              246,
+              47,
+              153,
+              216,
+              144
+            ], <int>[
               65,
-              71
+              26,
+              200,
+              30,
+              44,
+              17,
+              239,
+              143,
+              54,
+              18,
+              45,
+              63,
+              221,
+              162,
+              179,
+              1
+            ])] ??
+            '') as String,
+        cv: (prgBsBbWFihP[_obfStr(<int>[
+              211,
+              179,
+              142,
+              191,
+              232,
+              102,
+              58,
+              50,
+              50,
+              177,
+              142,
+              54
+            ], <int>[
+              99,
+              210
+            ], <int>[
+              117,
+              92,
+              58,
+              87,
+              36,
+              75,
+              221,
+              76,
+              158,
+              93,
+              123,
+              179,
+              16,
+              155,
+              199,
+              244
+            ])] ??
+            '') as String,
+        description: (prgBsBbWFihP[_obfStr(<int>[
+              183,
+              229,
+              183,
+              147,
+              81,
+              32,
+              143,
+              26,
+              217,
+              175,
+              220,
+              104
+            ], <int>[
+              124,
+              150,
+              129,
+              37,
+              188,
+              252,
+              104,
+              73,
+              69,
+              85,
+              233
+            ], <int>[
+              206,
+              189,
+              71,
+              167,
+              140,
+              237,
+              153,
+              173,
+              100,
+              84,
+              147,
+              178,
+              167,
+              240,
+              76,
+              84
+            ])] ??
+            '') as String,
+        gender: prgBsBbWFihP[_obfStr(<int>[
+              237,
+              120,
+              27,
+              240,
+              133,
+              187,
+              21,
+              67,
+              12,
+              146,
+              33,
+              80
+            ], <int>[
+              16,
+              71,
+              148,
+              11,
+              186,
+              14
+            ], <int>[
+              72,
+              160,
+              247,
+              209,
+              210,
+              50,
+              244,
+              211,
+              253,
+              160,
+              245,
+              87,
+              202,
+              20,
+              82,
+              91
             ])] as num? ??
             0,
-        goodId: ppQES5bCKV1B[_obfStr(<int>[
-              198,
-              158,
-              87,
-              35,
-              174,
-              145,
-              4,
-              114,
-              13,
-              112,
-              234,
-              241
-            ], <int>[
-              17,
-              82,
-              16,
-              159,
-              209,
-              97,
-              141
-            ], <int>[
-              69,
-              96,
-              140,
+        goodId: prgBsBbWFihP[_obfStr(<int>[
+              46,
+              160,
+              108,
+              92,
+              20,
+              104,
               137,
+              111,
+              147,
+              216,
+              131,
+              139
+            ], <int>[
+              9,
+              102,
+              239,
+              62,
+              241,
               57,
-              227,
-              82,
-              137,
-              153,
+              199
+            ], <int>[
+              35,
+              8,
+              22,
+              243,
+              77,
+              53,
+              99,
+              38,
+              193,
+              145,
+              212,
+              205,
+              183,
+              26,
+              83,
+              61
+            ])] as num? ??
+            0,
+        headFrame: prgBsBbWFihP[_obfStr(<int>[
+                  152,
+                  245,
+                  10,
+                  130,
+                  53,
+                  186,
+                  126,
+                  30,
+                  179,
+                  144,
+                  212,
+                  77
+                ], <int>[
+                  210,
+                  117,
+                  243,
+                  88,
+                  228,
+                  97,
+                  51,
+                  53,
+                  94,
+                  170
+                ], <int>[
+                  47,
+                  35,
+                  87,
+                  238,
+                  137,
+                  64,
+                  3,
+                  159,
+                  209,
+                  208,
+                  229,
+                  83,
+                  233,
+                  215,
+                  188,
+                  89
+                ])] ==
+                null
+            ? null
+            : t6SiyKWTix8.fromJson(prgBsBbWFihP[_obfStr(<int>[
+                103,
+                255,
+                95,
+                235,
+                55,
+                14,
+                29,
+                225,
+                68,
+                67,
+                253,
+                204
+              ], <int>[
+                43,
+                80,
+                63,
+                102,
+                8,
+                31,
+                37,
+                95,
+                248,
+                165
+              ], <int>[
+                13,
+                81,
+                175,
+                62,
+                72,
+                126,
+                207,
+                191,
+                50,
+                136,
+                116,
+                180,
+                47,
+                152,
+                85,
+                121
+              ])] as Map<String, dynamic>),
+        isOfficial: (prgBsBbWFihP[_obfStr(<int>[
+              107,
+              172,
+              125,
+              182,
+              203,
+              228,
+              84,
+              11,
+              18,
               3,
               143,
-              136,
-              110,
-              246,
-              178,
-              77
-            ])] as num? ??
-            0,
-        headFrame: ppQES5bCKV1B[_obfStr(<int>[
-                  75,
-                  91,
-                  117,
-                  160,
-                  215,
-                  49,
-                  110,
-                  26,
-                  228,
-                  246,
-                  196,
-                  135
-                ], <int>[
-                  91,
-                  20,
-                  199,
-                  202,
-                  46,
-                  9,
-                  131,
-                  184,
-                  91,
-                  68
-                ], <int>[
-                  166,
-                  130,
-                  239,
-                  231,
-                  46,
-                  135,
-                  199,
-                  128,
-                  243,
-                  76,
-                  157,
-                  178,
-                  155,
-                  43,
-                  127,
-                  132
-                ])] ==
-                null
-            ? null
-            : twWR1YUsKVR.fromJson(ppQES5bCKV1B[_obfStr(<int>[
-                37,
-                98,
-                245,
-                131,
-                154,
-                149,
-                119,
-                255,
-                23,
-                94,
-                10,
-                62
-              ], <int>[
-                242,
-                16,
-                69,
-                198,
-                15,
-                45,
-                50,
-                192,
-                83,
-                64
-              ], <int>[
-                23,
-                155,
-                93,
-                236,
-                132,
-                65,
-                94,
-                248,
-                184,
-                73,
-                159,
-                77,
-                134,
-                194,
-                87,
-                243
-              ])] as Map<String, dynamic>),
-        isOfficial: (ppQES5bCKV1B[_obfStr(<int>[
-              2,
-              167,
-              60,
-              245,
-              209,
-              138,
-              226,
-              167,
-              99,
-              6,
-              206,
-              220
-            ], <int>[
-              207,
-              185,
-              7,
-              206,
-              68,
-              233,
-              166,
-              230,
-              232,
-              202,
-              163
-            ], <int>[
-              250,
-              213,
-              165,
-              93,
-              115,
-              69,
-              32,
-              219,
-              123,
-              255,
-              230,
-              30,
-              126,
-              140,
-              54,
-              202
-            ])] ??
-            false) as bool,
-        isSendGreet: (ppQES5bCKV1B[_obfStr(<int>[
-              216,
-              182,
-              5,
-              136,
-              27,
-              117,
-              225,
-              212,
-              227,
-              135,
-              46,
-              133
+              238
             ], <int>[
               150,
-              144,
-              42,
-              40,
-              250,
-              158,
-              76,
-              204,
-              141,
-              209,
-              215,
-              177,
-              201
-            ], <int>[
-              48,
-              10,
-              44,
-              171,
-              17,
-              37,
-              85,
-              220,
-              93,
-              48,
-              161,
-              16,
-              53,
-              55,
-              51,
-              140
-            ])] ??
-            false) as bool,
-        isSocialAnchor: (ppQES5bCKV1B[_obfStr(<int>[
-              97,
-              82,
-              140,
-              182,
-              202,
-              219,
-              129,
-              51,
-              67,
-              153,
-              34,
-              223
-            ], <int>[
-              193,
-              106,
-              39,
-              34,
-              201,
-              236,
-              234,
-              20,
-              115,
-              211,
-              30,
-              122,
-              124,
-              244,
-              20,
-              138
-            ], <int>[
-              171,
-              236,
-              160,
-              92,
-              131,
-              18,
-              44,
-              157,
-              173,
-              70,
-              80,
-              69,
-              92,
-              50,
-              73,
-              83
-            ])] ??
-            false) as bool,
-        level: ppQES5bCKV1B[_obfStr(<int>[
-              73,
-              35,
-              63,
-              68,
-              14,
-              128,
-              161,
-              66,
-              47,
-              157,
-              226,
-              39
-            ], <int>[
-              180,
-              103,
-              129,
-              32,
-              93
-            ], <int>[
-              134,
-              209,
-              16,
-              174,
-              118,
-              232,
-              0,
-              200,
-              106,
-              100,
-              200,
-              73,
-              84,
-              237,
-              75,
-              101
-            ])] as num? ??
-            0,
-        nick: (ppQES5bCKV1B[_obfStr(<int>[
-              149,
-              116,
-              169,
-              93,
-              192,
-              154,
-              180,
-              59,
-              185,
-              45,
-              27,
-              230
-            ], <int>[
-              78,
-              19,
-              15,
-              249
-            ], <int>[
-              113,
-              38,
-              113,
-              98,
-              214,
-              67,
-              172,
-              15,
-              210,
-              141,
-              124,
-              254,
-              36,
-              26,
-              166,
-              146
-            ])] ??
-            '') as String,
-        onlineTs: ppQES5bCKV1B[_obfStr(<int>[
-              67,
-              196,
-              164,
-              174,
-              183,
-              74,
-              226,
-              95,
-              64,
-              104,
-              170,
-              35
-            ], <int>[
-              129,
-              205,
-              71,
-              211,
-              65,
-              172,
-              175,
-              219,
-              10
-            ], <int>[
-              204,
-              79,
-              8,
-              216,
-              101,
-              160,
-              160,
-              22,
-              1,
-              189,
-              249,
-              124,
-              207,
-              11,
-              196,
-              181
-            ])] as num? ??
-            0,
-        portrait: (ppQES5bCKV1B[_obfStr(<int>[
-              115,
-              175,
-              230,
-              191,
-              47,
-              205,
-              205,
-              54,
-              116,
               239,
-              211,
-              156
-            ], <int>[
-              210,
-              137,
-              116,
-              48,
-              216,
-              117,
-              120,
-              244
-            ], <int>[
-              74,
-              247,
-              101,
-              22,
-              212,
-              195,
-              241,
-              148,
+              19,
               185,
-              134,
-              153,
+              92,
+              49,
+              221,
+              249,
+              79,
+              212,
+              250
+            ], <int>[
+              95,
+              49,
+              249,
+              96,
+              216,
+              121,
+              111,
+              67,
+              41,
+              11,
+              102,
+              92,
+              146,
+              69,
+              39,
+              207
+            ])] ??
+            false) as bool,
+        isSendGreet: (prgBsBbWFihP[_obfStr(<int>[
+              74,
+              75,
+              173,
+              56,
+              244,
+              25,
+              140,
+              249,
+              226,
+              207,
+              120,
+              105
+            ], <int>[
+              168,
+              78,
+              26,
+              78,
+              255,
+              51,
+              40,
+              69,
+              243,
+              22,
+              243,
+              188,
+              74
+            ], <int>[
+              115,
+              247,
+              180,
+              178,
+              208,
+              91,
+              121,
+              88,
               103,
-              237,
-              156,
+              32,
+              195,
+              127,
+              105,
+              212,
+              47,
+              156
+            ])] ??
+            false) as bool,
+        isSocialAnchor: (prgBsBbWFihP[_obfStr(<int>[
+              154,
+              84,
+              231,
+              238,
+              39,
+              170,
+              106,
+              78,
+              36,
+              60,
+              200,
+              177
+            ], <int>[
+              247,
+              175,
+              243,
+              94,
+              113,
+              169,
+              52,
+              250,
+              184,
+              56,
+              149,
+              8,
+              30,
+              253,
+              100,
+              218
+            ], <int>[
+              67,
+              122,
+              53,
+              90,
+              10,
+              170,
+              250,
+              98,
+              218,
+              130,
+              11,
+              36,
+              240,
+              161,
+              119,
+              214
+            ])] ??
+            false) as bool,
+        level: prgBsBbWFihP[_obfStr(<int>[
+              160,
+              73,
+              181,
+              204,
+              223,
+              129,
+              134,
+              186,
+              35,
+              49,
+              168,
+              80
+            ], <int>[
+              174,
+              157,
+              186,
+              116,
+              5
+            ], <int>[
+              71,
+              184,
+              72,
+              217,
+              57,
+              164,
+              88,
+              5,
+              174,
+              20,
+              139,
+              114,
+              113,
+              196,
+              143,
+              200
+            ])] as num? ??
+            0,
+        nick: (prgBsBbWFihP[_obfStr(<int>[
+              153,
               81,
-              12
+              232,
+              200,
+              56,
+              248,
+              94,
+              115,
+              79,
+              123,
+              32,
+              30
+            ], <int>[
+              146,
+              65,
+              50,
+              117
+            ], <int>[
+              25,
+              130,
+              91,
+              237,
+              95,
+              41,
+              14,
+              52,
+              57,
+              2,
+              35,
+              136,
+              139,
+              214,
+              153,
+              38
             ])] ??
             '') as String,
-        roomCard: ppQES5bCKV1B[_obfStr(<int>[
-                  12,
-                  177,
-                  134,
-                  223,
-                  170,
-                  170,
-                  80,
-                  0,
-                  58,
-                  187,
-                  202,
-                  90
-                ], <int>[
-                  200,
-                  247,
-                  28,
-                  27,
-                  106,
-                  175,
-                  216,
-                  88,
-                  76
-                ], <int>[
-                  144,
-                  4,
-                  164,
-                  193,
-                  31,
-                  46,
-                  235,
-                  228,
-                  109,
-                  215,
-                  139,
-                  30,
-                  237,
-                  49,
-                  59,
-                  150
-                ])] ==
-                null
-            ? null
-            : tCHWwbYgvts.fromJson(ppQES5bCKV1B[_obfStr(<int>[
-                62,
-                170,
-                172,
-                12,
-                19,
-                14,
-                47,
-                80,
-                97,
-                14,
-                196,
-                235
-              ], <int>[
-                168,
-                100,
-                147,
-                16,
-                74,
-                153,
-                187,
-                137,
-                118
-              ], <int>[
-                161,
-                44,
-                62,
-                32,
-                172,
-                27,
-                149,
-                25,
-                157,
-                127,
-                215,
-                62,
-                179,
-                101,
-                240,
-                33
-              ])] as Map<String, dynamic>),
-        roomFrame: ppQES5bCKV1B[_obfStr(<int>[
-                  175,
-                  179,
-                  156,
-                  150,
-                  78,
-                  28,
-                  222,
-                  36,
-                  186,
-                  58,
-                  18,
-                  206
-                ], <int>[
-                  0,
-                  130,
-                  3,
-                  129,
-                  90,
-                  104,
-                  63,
-                  180,
-                  163,
-                  219
-                ], <int>[
-                  246,
-                  130,
-                  221,
-                  63,
-                  5,
-                  167,
-                  249,
-                  17,
+        onlineTs: prgBsBbWFihP[_obfStr(<int>[
+              46,
+              219,
+              31,
+              112,
+              9,
+              140,
+              252,
+              39,
+              9,
+              109,
+              210,
+              254
+            ], <int>[
+              9,
+              166,
+              144,
+              188,
+              118,
+              194,
+              88,
+              100,
+              98
+            ], <int>[
+              198,
+              224,
+              234,
+              249,
+              93,
+              67,
+              255,
+              150,
+              228,
+              107,
+              115,
+              33,
+              47,
+              88,
+              250,
+              151
+            ])] as num? ??
+            0,
+        portrait: (prgBsBbWFihP[_obfStr(<int>[
+              106,
+              18,
+              51,
+              58,
+              113,
+              67,
+              203,
+              153,
+              15,
+              144,
+              86,
+              254
+            ], <int>[
+              18,
+              226,
+              217,
+              252,
+              21,
+              173,
+              120,
+              165
+            ], <int>[
+              197,
+              84,
+              161,
+              94,
+              241,
+              34,
+              133,
+              251,
+              37,
+              146,
+              162,
+              192,
+              85,
+              240,
+              72,
+              79
+            ])] ??
+            '') as String,
+        roomCard: prgBsBbWFihP[_obfStr(<int>[
                   38,
-                  110,
-                  162,
-                  171,
-                  10,
-                  179,
-                  57,
-                  255
-                ])] ==
-                null
-            ? null
-            : tuhmjjOrazQ.fromJson(ppQES5bCKV1B[_obfStr(<int>[
-                13,
-                196,
-                39,
-                52,
-                196,
-                231,
-                61,
-                198,
-                192,
-                48,
-                48,
-                30
-              ], <int>[
-                25,
-                112,
-                2,
-                43,
-                231,
-                91,
-                6,
-                117,
-                173,
-                122
-              ], <int>[
-                65,
-                203,
-                31,
-                222,
-                217,
-                4,
-                26,
-                124,
-                235,
-                18,
-                141,
-                19,
-                66,
-                44,
-                10,
-                67
-              ])] as Map<String, dynamic>),
-        soundPattern: ppQES5bCKV1B[_obfStr(<int>[
-                  233,
-                  125,
-                  98,
-                  160,
-                  56,
-                  10,
-                  119,
-                  217,
-                  4,
-                  99,
-                  206,
-                  194
+                  53,
+                  48,
+                  186,
+                  159,
+                  25,
+                  118,
+                  120,
+                  108,
+                  27,
+                  145,
+                  84
                 ], <int>[
-                  196,
-                  0,
-                  185,
-                  88,
-                  240,
-                  5,
-                  153,
-                  126,
-                  149,
-                  230,
-                  160,
-                  184,
-                  218
+                  224,
+                  108,
+                  216,
+                  177,
+                  45,
+                  232,
+                  18,
+                  188,
+                  129
                 ], <int>[
-                  174,
-                  96,
-                  255,
-                  65,
-                  99,
-                  111,
-                  104,
+                  28,
+                  223,
+                  61,
+                  242,
                   107,
-                  187,
-                  73,
-                  51,
-                  62,
-                  250,
-                  101,
-                  130,
-                  238
+                  124,
+                  116,
+                  213,
+                  34,
+                  50,
+                  210,
+                  64,
+                  28,
+                  141,
+                  64,
+                  234
                 ])] ==
                 null
             ? null
-            : tCXmzQbed47j.fromJson(ppQES5bCKV1B[_obfStr(<int>[
-                40,
-                71,
-                123,
-                217,
-                39,
-                215,
-                33,
-                184,
-                228,
+            : t5g9dYfuQOG.fromJson(prgBsBbWFihP[_obfStr(<int>[
+                6,
+                207,
+                253,
+                171,
+                233,
+                65,
+                146,
+                177,
+                14,
+                236,
+                142,
+                237
+              ], <int>[
+                28,
+                114,
+                223,
+                139,
+                105,
+                156,
                 82,
                 109,
-                200
+                128
               ], <int>[
-                171,
-                95,
-                255,
-                97,
-                188,
-                51,
-                36,
-                7,
-                28,
-                37,
-                4,
-                138,
-                114
-              ], <int>[
-                190,
-                155,
-                123,
-                37,
-                88,
-                33,
-                70,
+                11,
+                246,
+                173,
+                248,
                 179,
-                112,
-                9,
-                140,
-                41,
-                215,
-                99,
-                46,
-                74
-              ])] as Map<String, dynamic>),
-        titlePlaque: (ppQES5bCKV1B[_obfStr(<int>[
-                  178,
-                  130,
-                  56,
-                  68,
-                  48,
-                  33,
-                  157,
-                  156,
-                  81,
-                  251,
-                  246,
-                  234
-                ], <int>[
-                  135,
-                  40,
-                  67,
-                  67,
-                  246,
-                  152,
-                  169,
-                  244,
-                  56,
-                  211,
-                  3,
-                  103
-                ], <int>[
-                  160,
-                  82,
-                  130,
-                  10,
-                  63,
-                  24,
-                  199,
-                  195,
-                  214,
-                  143,
-                  94,
-                  183,
-                  210,
-                  109,
-                  101,
-                  52
-                ])] as List<dynamic>? ??
-                [])
-            .map((pMC1GjOWpiZ) =>
-                tl5wl9bJuLu2.fromJson(pMC1GjOWpiZ as Map<String, dynamic>))
-            .toList(),
-        uid: ppQES5bCKV1B[_obfStr(<int>[
-              235,
-              0,
-              136,
-              249,
-              244,
-              91,
-              188,
-              226,
-              176,
-              193,
-              229,
-              149
-            ], <int>[
-              184,
-              156,
-              188
-            ], <int>[
-              188,
-              108,
-              114,
-              42,
-              79,
-              208,
-              98,
-              195,
-              28,
-              51,
-              69,
-              197,
-              11,
-              255,
-              207,
-              90
-            ])] as num? ??
-            0,
-        vehicle: ppQES5bCKV1B[_obfStr(<int>[
-                  41,
-                  125,
-                  208,
-                  114,
-                  246,
-                  120,
-                  136,
-                  130,
-                  205,
-                  154,
-                  57,
-                  113
-                ], <int>[
-                  110,
-                  211,
-                  224,
-                  110,
-                  92,
-                  104,
-                  150
-                ], <int>[
-                  152,
-                  51,
-                  241,
-                  223,
-                  13,
-                  249,
-                  140,
-                  150,
-                  255,
-                  5,
-                  23,
-                  215,
-                  81,
-                  1,
-                  47,
-                  208
-                ])] ==
-                null
-            ? null
-            : tU17ty2R3JS.fromJson(ppQES5bCKV1B[_obfStr(<int>[
-                208,
-                102,
+                170,
+                128,
+                166,
+                252,
+                239,
+                225,
+                31,
+                235,
                 143,
-                148,
-                120,
-                153,
-                25,
-                107,
-                76,
-                188,
                 55,
-                64
-              ], <int>[
-                226,
-                122,
-                136,
-                170,
-                9,
-                26,
-                203
-              ], <int>[
-                216,
-                96,
-                47,
-                132,
-                221,
-                162,
-                172,
-                170,
-                192,
-                0,
-                189,
-                134,
-                134,
-                102,
-                144,
-                253
+                94
               ])] as Map<String, dynamic>),
-        wealthLevel: ppQES5bCKV1B[_obfStr(<int>[
-                  164,
-                  137,
-                  213,
-                  26,
-                  35,
-                  162,
-                  220,
-                  230,
-                  252,
-                  86,
-                  148,
-                  150
-                ], <int>[
-                  69,
-                  173,
-                  205,
-                  245,
+        roomFrame: prgBsBbWFihP[_obfStr(<int>[
                   51,
-                  45,
-                  191,
-                  65,
-                  85,
-                  95,
-                  224,
-                  109
+                  165,
+                  144,
+                  172,
+                  124,
+                  75,
+                  201,
+                  20,
+                  217,
+                  152,
+                  70,
+                  211
                 ], <int>[
-                  195,
-                  231,
-                  181,
-                  162,
-                  219,
-                  95,
-                  96,
-                  98,
-                  224,
-                  45,
+                  67,
+                  10,
+                  16,
+                  115,
+                  180,
+                  67,
+                  175,
+                  94,
+                  104,
+                  30
+                ], <int>[
+                  65,
+                  32,
                   118,
-                  146,
-                  181,
-                  209,
-                  54,
-                  107
+                  116,
+                  98,
+                  205,
+                  240,
+                  143,
+                  163,
+                  123,
+                  121,
+                  59,
+                  100,
+                  163,
+                  237,
+                  152
                 ])] ==
                 null
             ? null
-            : t29NqdcVWqQ.fromJson(ppQES5bCKV1B[_obfStr(<int>[
-                93,
-                198,
-                126,
-                180,
+            : tuzLKOoL2KE.fromJson(prgBsBbWFihP[_obfStr(<int>[
+                70,
+                147,
+                147,
+                76,
+                149,
+                68,
+                185,
+                124,
+                2,
+                78,
+                243,
+                199
+              ], <int>[
+                113,
+                7,
+                24,
+                15,
+                210,
                 13,
-                83,
-                159,
-                30,
-                43,
-                21,
-                18,
-                150
+                225,
+                178,
+                243,
+                81
               ], <int>[
-                154,
+                239,
+                102,
+                179,
+                164,
+                79,
+                206,
+                91,
+                68,
+                102,
+                157,
+                179,
+                132,
+                176,
+                2,
+                131,
+                205
+              ])] as Map<String, dynamic>),
+        soundPattern: prgBsBbWFihP[_obfStr(<int>[
+                  233,
+                  153,
+                  1,
+                  254,
+                  211,
+                  195,
+                  251,
+                  150,
+                  172,
+                  88,
+                  23,
+                  14
+                ], <int>[
+                  31,
+                  5,
+                  2,
+                  130,
+                  155,
+                  48,
+                  209,
+                  249,
+                  118,
+                  133,
+                  246,
+                  107,
+                  87
+                ], <int>[
+                  209,
+                  114,
+                  159,
+                  172,
+                  48,
+                  187,
+                  69,
+                  3,
+                  170,
+                  248,
+                  109,
+                  232,
+                  240,
+                  137,
+                  198,
+                  138
+                ])] ==
+                null
+            ? null
+            : tY6qSLbfPjLhb.fromJson(prgBsBbWFihP[_obfStr(<int>[
+                57,
+                241,
+                73,
+                14,
+                193,
+                73,
+                34,
+                200,
+                63,
+                162,
+                120,
+                43
+              ], <int>[
+                149,
+                110,
+                195,
+                50,
+                44,
+                16,
+                46,
+                98,
+                240,
                 141,
-                224,
-                222,
-                90,
-                117,
-                148,
-                83,
-                134,
-                45,
-                61,
-                54
+                76,
+                216,
+                211
               ], <int>[
-                35,
+                82,
+                138,
+                42,
+                56,
+                3,
+                8,
+                222,
                 52,
                 182,
-                245,
-                64,
-                7,
-                144,
-                69,
-                228,
-                41,
-                15,
-                111,
-                110,
+                197,
+                218,
+                242,
                 182,
-                0,
-                102
+                152,
+                12,
+                62
               ])] as Map<String, dynamic>),
-        clientShow: ppQES5bCKV1B[_obfStr(<int>[
-                  32,
-                  107,
-                  201,
-                  4,
-                  61,
-                  167,
-                  159,
-                  237,
-                  48,
-                  249,
-                  111,
-                  248
+        titlePlaque: (prgBsBbWFihP[_obfStr(<int>[
+                  156,
+                  54,
+                  133,
+                  62,
+                  73,
+                  114,
+                  1,
+                  116,
+                  44,
+                  16,
+                  1,
+                  238
                 ], <int>[
-                  36,
-                  47,
-                  236,
-                  49,
-                  235,
-                  241,
+                  191,
+                  74,
+                  152,
+                  60,
+                  13,
+                  199,
+                  0,
+                  110,
+                  198,
+                  177,
+                  197,
+                  127
+                ], <int>[
+                  158,
+                  175,
+                  225,
+                  157,
+                  42,
+                  245,
+                  121,
+                  145,
+                  120,
+                  94,
+                  65,
+                  43,
+                  229,
+                  144,
+                  133,
+                  77
+                ])] as List<dynamic>? ??
+                [])
+            .map((pO2o8qruTgb) =>
+                t8bJbpcoi9wA.fromJson(pO2o8qruTgb as Map<String, dynamic>))
+            .toList(),
+        uid: prgBsBbWFihP[_obfStr(<int>[
+              153,
+              62,
+              160,
+              242,
+              2,
+              142,
+              36,
+              43,
+              29,
+              13,
+              104,
+              174
+            ], <int>[
+              82,
+              220,
+              114
+            ], <int>[
+              105,
+              13,
+              217,
+              237,
+              176,
+              133,
+              93,
+              116,
+              23,
+              67,
+              118,
+              96,
+              175,
+              190,
+              20,
+              225
+            ])] as num? ??
+            0,
+        vehicle: prgBsBbWFihP[_obfStr(<int>[
+                  239,
+                  78,
+                  224,
+                  1,
+                  74,
+                  72,
+                  238,
+                  198,
                   57,
-                  93,
-                  169,
-                  97,
-                  165
+                  60,
+                  165,
+                  174
                 ], <int>[
                   51,
-                  67,
-                  137,
-                  36,
+                  219,
+                  102,
+                  146,
+                  227,
                   14,
-                  201,
-                  114,
-                  188,
-                  148,
-                  32,
-                  115,
+                  35
+                ], <int>[
+                  73,
+                  247,
+                  41,
+                  122,
+                  50,
                   117,
-                  107,
-                  254,
-                  9,
-                  250
+                  156,
+                  188,
+                  198,
+                  189,
+                  228,
+                  154,
+                  133,
+                  35,
+                  89,
+                  31
                 ])] ==
                 null
             ? null
-            : tRX9qOgNg6q.fromJson(ppQES5bCKV1B[_obfStr(<int>[
-                131,
-                167,
+            : tvudveFb1W4.fromJson(prgBsBbWFihP[_obfStr(<int>[
+                239,
+                164,
+                248,
+                46,
+                133,
+                119,
+                39,
+                249,
+                18,
+                83,
+                209,
+                49
+              ], <int>[
                 25,
-                180,
-                218,
-                109,
-                127,
-                104,
-                65,
-                160,
-                92,
-                137
-              ], <int>[
-                41,
-                177,
-                186,
-                169,
-                172,
-                64,
-                113,
-                57,
-                138,
-                139,
-                223
-              ], <int>[
-                145,
-                197,
-                140,
+                43,
                 210,
-                51,
-                87,
-                42,
-                96,
-                14,
-                206,
-                175,
+                255,
                 166,
-                221,
-                220,
-                86,
+                50,
+                133
+              ], <int>[
+                241,
+                101,
+                208,
+                7,
+                190,
+                119,
+                143,
+                234,
+                144,
+                38,
+                122,
+                67,
+                31,
+                31,
+                140,
                 79
+              ])] as Map<String, dynamic>),
+        wealthLevel: prgBsBbWFihP[_obfStr(<int>[
+                  111,
+                  129,
+                  193,
+                  229,
+                  82,
+                  38,
+                  239,
+                  169,
+                  46,
+                  168,
+                  180,
+                  105
+                ], <int>[
+                  28,
+                  103,
+                  46,
+                  187,
+                  26,
+                  238,
+                  134,
+                  144,
+                  145,
+                  116,
+                  71,
+                  25
+                ], <int>[
+                  0,
+                  249,
+                  235,
+                  191,
+                  176,
+                  19,
+                  153,
+                  118,
+                  7,
+                  15,
+                  62,
+                  85,
+                  247,
+                  33,
+                  159,
+                  131
+                ])] ==
+                null
+            ? null
+            : t9ik1sb19obF.fromJson(prgBsBbWFihP[_obfStr(<int>[
+                102,
+                189,
+                220,
+                72,
+                44,
+                9,
+                41,
+                16,
+                82,
+                205,
+                221,
+                44
+              ], <int>[
+                54,
+                15,
+                119,
+                222,
+                59,
+                32,
+                139,
+                150,
+                66,
+                46,
+                6,
+                138
+              ], <int>[
+                109,
+                242,
+                96,
+                16,
+                238,
+                7,
+                2,
+                3,
+                142,
+                93,
+                214,
+                169,
+                236,
+                2,
+                175,
+                103
+              ])] as Map<String, dynamic>),
+        clientShow: prgBsBbWFihP[_obfStr(<int>[
+                  208,
+                  120,
+                  146,
+                  128,
+                  171,
+                  73,
+                  13,
+                  92,
+                  208,
+                  211,
+                  55,
+                  74
+                ], <int>[
+                  0,
+                  214,
+                  195,
+                  141,
+                  161,
+                  199,
+                  47,
+                  154,
+                  246,
+                  108,
+                  109
+                ], <int>[
+                  190,
+                  238,
+                  144,
+                  65,
+                  104,
+                  17,
+                  236,
+                  186,
+                  252,
+                  128,
+                  222,
+                  68,
+                  245,
+                  222,
+                  154,
+                  142
+                ])] ==
+                null
+            ? null
+            : t7OO7ibCaNMQ.fromJson(prgBsBbWFihP[_obfStr(<int>[
+                14,
+                254,
+                188,
+                73,
+                30,
+                166,
+                111,
+                178,
+                138,
+                204,
+                252,
+                159
+              ], <int>[
+                170,
+                149,
+                80,
+                112,
+                47,
+                39,
+                243,
+                170,
+                43,
+                96,
+                100
+              ], <int>[
+                73,
+                218,
+                91,
+                119,
+                254,
+                92,
+                87,
+                151,
+                234,
+                181,
+                162,
+                13,
+                157,
+                29,
+                121,
+                92
               ])] as Map<String, dynamic>),
       );
 
@@ -2791,7 +2791,7 @@ class tVvxuhbJkv2z {
         'room_frame': roomFrame?.toJson(),
         'sound_pattern': soundPattern?.toJson(),
         'title_plaque':
-            titlePlaque.map((pP9BV8bMcVAb) => pP9BV8bMcVAb.toJson()).toList(),
+            titlePlaque.map((pnkFLpcjVhEW) => pnkFLpcjVhEW.toJson()).toList(),
         'uid': uid,
         'vehicle': vehicle?.toJson(),
         'wealth_level': wealthLevel?.toJson(),
@@ -2801,17 +2801,17 @@ class tVvxuhbJkv2z {
 
 // StatusClientShow 已抽离至 status_models.dart
 
-class te4KEsnYHvz {
+class tJmQ6CDbFnL {
   final num effectType;
   final String name;
   final String previewUrl;
-  final tB2vWHTYmym? resExtObj;
+  final tRdKQ9FNFOu? resExtObj;
   final num resId;
   final num resImgType;
-  final tDaXrobrf280? resName;
+  final tir8nLbFBBpp? resName;
   final String url;
 
-  te4KEsnYHvz({
+  tJmQ6CDbFnL({
     required this.effectType,
     required this.name,
     required this.previewUrl,
@@ -2822,421 +2822,421 @@ class te4KEsnYHvz {
     required this.url,
   });
 
-  factory te4KEsnYHvz.fromJson(Map<String, dynamic> pSbY1SbsVnQgb) =>
-      te4KEsnYHvz(
-        effectType: pSbY1SbsVnQgb[_obfStr(<int>[
-              102,
-              222,
-              157,
-              21,
-              41,
-              85,
+  factory tJmQ6CDbFnL.fromJson(Map<String, dynamic> pym5Lqb7ULtX) =>
+      tJmQ6CDbFnL(
+        effectType: pym5Lqb7ULtX[_obfStr(<int>[
+              47,
               9,
-              255,
-              7,
-              251,
-              133,
-              128
-            ], <int>[
-              51,
-              81,
-              196,
-              16,
-              83,
-              203,
-              5,
-              25,
-              219,
-              220,
-              213
-            ], <int>[
-              128,
-              8,
-              147,
-              237,
-              156,
-              177,
-              40,
-              3,
-              151,
-              70,
-              86,
-              87,
-              124,
-              146,
-              76,
-              56
-            ])] as num? ??
-            0,
-        name: (pSbY1SbsVnQgb[_obfStr(<int>[
-              33,
-              233,
-              5,
-              205,
-              98,
-              4,
-              1,
-              56,
-              75,
-              38,
-              90,
-              106
-            ], <int>[
-              11,
-              46,
-              173,
-              10
-            ], <int>[
-              54,
-              34,
-              183,
-              95,
-              69,
-              174,
-              34,
-              60,
-              145,
-              85,
-              14,
-              177,
-              174,
-              0,
-              68,
-              29
-            ])] ??
-            '') as String,
-        previewUrl: (pSbY1SbsVnQgb[_obfStr(<int>[
-              136,
-              72,
-              230,
-              112,
-              130,
-              128,
-              241,
-              60,
-              39,
-              224,
-              9,
-              102
-            ], <int>[
-              150,
-              112,
+              140,
+              17,
               123,
-              173,
-              141,
-              221,
-              148,
-              143,
-              86,
-              95,
-              175
+              11,
+              182,
+              61,
+              138,
+              227,
+              71,
+              177
             ], <int>[
-              70,
-              252,
-              235,
-              220,
-              103,
-              198,
-              160,
-              253,
-              25,
-              10,
-              150,
-              181,
-              97,
-              117,
+              68,
+              134,
               208,
-              164
+              32,
+              111,
+              134,
+              182,
+              101,
+              94,
+              150,
+              61
+            ], <int>[
+              221,
+              150,
+              202,
+              115,
+              14,
+              189,
+              50,
+              208,
+              96,
+              183,
+              61,
+              43,
+              238,
+              197,
+              167,
+              153
+            ])] as num? ??
+            0,
+        name: (pym5Lqb7ULtX[_obfStr(<int>[
+              208,
+              214,
+              200,
+              70,
+              145,
+              201,
+              127,
+              137,
+              234,
+              26,
+              108,
+              179
+            ], <int>[
+              67,
+              224,
+              180,
+              176
+            ], <int>[
+              72,
+              217,
+              68,
+              161,
+              252,
+              176,
+              73,
+              252,
+              76,
+              8,
+              82,
+              134,
+              113,
+              109,
+              146,
+              180
             ])] ??
             '') as String,
-        resExtObj: pSbY1SbsVnQgb[_obfStr(<int>[
-                  210,
-                  212,
-                  225,
-                  183,
-                  93,
-                  227,
-                  216,
-                  237,
-                  52,
-                  194,
-                  9,
-                  75
-                ], <int>[
-                  224,
-                  81,
-                  243,
-                  161,
-                  170,
-                  197,
-                  234,
-                  226,
-                  142,
-                  98,
-                  102
-                ], <int>[
-                  164,
-                  59,
-                  198,
-                  28,
-                  29,
-                  7,
-                  59,
-                  57,
-                  69,
-                  207,
-                  139,
-                  96,
-                  209,
-                  207,
-                  34,
-                  163
-                ])] ==
-                null
-            ? null
-            : tB2vWHTYmym.fromJson(pSbY1SbsVnQgb[_obfStr(<int>[
-                194,
-                228,
-                103,
-                194,
-                175,
-                169,
-                170,
-                42,
-                95,
-                171,
-                236,
-                147
-              ], <int>[
-                213,
-                134,
-                30,
-                49,
-                48,
-                247,
-                107,
-                43,
-                243,
-                97,
-                54
-              ], <int>[
-                153,
-                1,
-                217,
-                126,
-                217,
-                125,
-                117,
-                20,
-                137,
-                164,
-                134,
-                123,
-                165,
-                248,
-                171,
-                95
-              ])] as Map<String, dynamic>),
-        resId: pSbY1SbsVnQgb[_obfStr(<int>[
-              142,
-              86,
-              187,
-              172,
-              157,
-              105,
-              33,
-              153,
-              52,
-              51,
-              34,
-              166
-            ], <int>[
-              184,
-              211,
-              255,
-              52,
-              112,
-              232
-            ], <int>[
-              215,
-              94,
-              161,
-              190,
-              174,
-              2,
-              235,
-              83,
-              97,
-              253,
-              24,
-              113,
-              127,
-              106,
-              136,
-              52
-            ])] as num? ??
-            0,
-        resImgType: pSbY1SbsVnQgb[_obfStr(<int>[
-              255,
-              70,
-              164,
-              175,
-              255,
-              115,
-              39,
-              193,
-              39,
-              130,
-              78,
-              73
-            ], <int>[
-              214,
-              37,
-              240,
-              126,
-              184,
-              150,
-              239,
-              61,
-              71,
-              106,
-              248,
-              215
-            ], <int>[
-              167,
+        previewUrl: (pym5Lqb7ULtX[_obfStr(<int>[
               30,
-              96,
-              79,
-              233,
-              157,
-              84,
+              190,
+              64,
+              242,
+              26,
+              93,
+              37,
+              222,
+              151,
+              223,
+              25,
+              9
+            ], <int>[
+              219,
+              219,
+              150,
+              3,
+              249,
+              162,
+              179,
+              17,
+              241,
+              128,
+              23
+            ], <int>[
+              215,
+              0,
+              58,
+              215,
+              240,
+              110,
+              107,
+              130,
+              246,
+              219,
               61,
-              87,
-              228,
-              174,
-              111,
-              198,
-              193,
-              68,
-              193
-            ])] as num? ??
-            0,
-        resName: pSbY1SbsVnQgb[_obfStr(<int>[
-                  170,
-                  226,
-                  17,
-                  109,
-                  124,
-                  243,
-                  105,
+              31,
+              126,
+              21,
+              133,
+              16
+            ])] ??
+            '') as String,
+        resExtObj: pym5Lqb7ULtX[_obfStr(<int>[
+                  112,
+                  247,
+                  82,
+                  73,
+                  0,
+                  85,
+                  13,
+                  61,
+                  79,
+                  208,
+                  233,
+                  4
+                ], <int>[
+                  80,
+                  73,
+                  20,
+                  165,
+                  254,
+                  8,
+                  203,
+                  88,
+                  20,
+                  163,
+                  85
+                ], <int>[
+                  221,
+                  173,
+                  26,
+                  156,
+                  122,
+                  184,
+                  131,
+                  13,
+                  164,
+                  241,
+                  2,
+                  120,
+                  116,
+                  43,
                   246,
-                  197,
-                  150,
-                  136,
-                  202
-                ], <int>[
-                  102,
-                  3,
-                  1,
-                  252,
-                  109,
-                  205,
-                  205,
-                  245
-                ], <int>[
-                  102,
-                  11,
-                  220,
-                  253,
-                  215,
-                  179,
-                  39,
-                  68,
-                  197,
-                  210,
-                  186,
-                  174,
-                  214,
-                  44,
-                  211,
-                  101
+                  9
                 ])] ==
                 null
             ? null
-            : tDaXrobrf280.fromJson(pSbY1SbsVnQgb[_obfStr(<int>[
-                214,
+            : tRdKQ9FNFOu.fromJson(pym5Lqb7ULtX[_obfStr(<int>[
+                5,
+                25,
+                161,
+                123,
+                55,
+                122,
+                23,
                 33,
+                209,
+                136,
+                41,
+                2
+              ], <int>[
+                209,
+                9,
+                52,
+                152,
+                78,
+                107,
+                24,
+                0,
+                195,
+                217,
+                171
+              ], <int>[
                 111,
-                172,
-                71,
-                219,
-                148,
-                106,
-                106,
-                133,
-                46,
-                138
-              ], <int>[
-                17,
-                176,
-                20,
-                141,
-                232,
-                212,
-                72,
-                34
-              ], <int>[
-                50,
-                128,
-                197,
-                221,
-                74,
-                218,
-                35,
-                145,
-                19,
-                144,
-                216,
-                93,
-                168,
-                169,
+                143,
                 134,
-                25
+                51,
+                29,
+                10,
+                2,
+                230,
+                224,
+                5,
+                211,
+                183,
+                210,
+                183,
+                173,
+                85
               ])] as Map<String, dynamic>),
-        url: (pSbY1SbsVnQgb[_obfStr(<int>[
-              248,
-              252,
-              215,
-              163,
-              178,
-              234,
-              56,
-              210,
-              59,
-              189,
-              128,
-              58
+        resId: pym5Lqb7ULtX[_obfStr(<int>[
+              105,
+              75,
+              171,
+              232,
+              67,
+              98,
+              172,
+              64,
+              168,
+              157,
+              203,
+              144
             ], <int>[
-              114,
-              48,
-              95
-            ], <int>[
-              112,
-              134,
-              88,
-              28,
-              77,
-              35,
+              47,
               220,
-              50,
-              15,
-              117,
-              130,
-              100,
-              144,
-              44,
-              170,
-              28
+              1,
+              108,
+              197,
+              139
+            ], <int>[
+              135,
+              131,
+              13,
+              123,
+              193,
+              132,
+              51,
+              73,
+              143,
+              164,
+              207,
+              136,
+              51,
+              72,
+              55,
+              83
+            ])] as num? ??
+            0,
+        resImgType: pym5Lqb7ULtX[_obfStr(<int>[
+              109,
+              137,
+              174,
+              69,
+              190,
+              126,
+              33,
+              51,
+              133,
+              191,
+              137,
+              155
+            ], <int>[
+              3,
+              25,
+              127,
+              36,
+              150,
+              47,
+              240,
+              169,
+              103,
+              212,
+              175,
+              198
+            ], <int>[
+              204,
+              209,
+              10,
+              210,
+              74,
+              121,
+              142,
+              245,
+              178,
+              253,
+              193,
+              127,
+              5,
+              145,
+              126,
+              143
+            ])] as num? ??
+            0,
+        resName: pym5Lqb7ULtX[_obfStr(<int>[
+                  36,
+                  193,
+                  10,
+                  35,
+                  230,
+                  64,
+                  222,
+                  136,
+                  15,
+                  2,
+                  98,
+                  137
+                ], <int>[
+                  202,
+                  221,
+                  230,
+                  38,
+                  120,
+                  229,
+                  87,
+                  51
+                ], <int>[
+                  115,
+                  85,
+                  99,
+                  195,
+                  135,
+                  241,
+                  252,
+                  161,
+                  227,
+                  218,
+                  135,
+                  252,
+                  222,
+                  199,
+                  81,
+                  140
+                ])] ==
+                null
+            ? null
+            : tir8nLbFBBpp.fromJson(pym5Lqb7ULtX[_obfStr(<int>[
+                4,
+                90,
+                47,
+                59,
+                241,
+                2,
+                242,
+                117,
+                39,
+                124,
+                126,
+                198
+              ], <int>[
+                159,
+                37,
+                189,
+                151,
+                206,
+                36,
+                187,
+                236
+              ], <int>[
+                93,
+                78,
+                236,
+                242,
+                179,
+                254,
+                244,
+                33,
+                223,
+                239,
+                47,
+                175,
+                129,
+                11,
+                36,
+                24
+              ])] as Map<String, dynamic>),
+        url: (pym5Lqb7ULtX[_obfStr(<int>[
+              242,
+              134,
+              247,
+              162,
+              29,
+              213,
+              0,
+              186,
+              218,
+              174,
+              247,
+              247
+            ], <int>[
+              61,
+              166,
+              212
+            ], <int>[
+              119,
+              10,
+              139,
+              251,
+              239,
+              113,
+              180,
+              173,
+              189,
+              151,
+              98,
+              89,
+              31,
+              149,
+              97,
+              202
             ])] ??
             '') as String,
       );
@@ -3253,198 +3253,199 @@ class te4KEsnYHvz {
       };
 }
 
-class tB2vWHTYmym {
+class tRdKQ9FNFOu {
   final String floatingScreenBottomPic;
   final String floatingScreenBottomPicPath;
   final String floatingScreenNickColor;
 
-  tB2vWHTYmym({
+  tRdKQ9FNFOu({
     required this.floatingScreenBottomPic,
     required this.floatingScreenBottomPicPath,
     required this.floatingScreenNickColor,
   });
 
-  factory tB2vWHTYmym.fromJson(Map<String, dynamic> p2QmpspPwrR) => tB2vWHTYmym(
-        floatingScreenBottomPic: (p2QmpspPwrR[_obfStr(<int>[
-              42,
-              229,
-              181,
-              156,
-              65,
-              48,
-              220,
-              253,
-              214,
-              188,
-              13,
-              34
-            ], <int>[
-              91,
-              47,
-              134,
-              80,
-              80,
-              227,
-              158,
-              34,
-              79,
-              111,
-              230,
-              204,
-              155,
-              205,
-              22,
-              42,
-              64,
-              205,
-              129,
-              87,
-              114,
-              209,
-              118,
-              195,
-              28,
-              23
-            ], <int>[
-              219,
-              47,
-              149,
+  factory tRdKQ9FNFOu.fromJson(Map<String, dynamic> pjMoPibFPpp3) =>
+      tRdKQ9FNFOu(
+        floatingScreenBottomPic: (pjMoPibFPpp3[_obfStr(<int>[
               2,
-              216,
-              161,
-              3,
-              184,
-              181,
-              65,
-              68,
-              248,
-              17,
-              165,
-              6,
-              187
-            ])] ??
-            '') as String,
-        floatingScreenBottomPicPath: (p2QmpspPwrR[_obfStr(<int>[
-              9,
-              90,
-              54,
-              77,
-              235,
-              219,
-              223,
-              62,
-              144,
-              221,
-              77,
-              215
-            ], <int>[
-              77,
-              166,
-              185,
-              129,
-              30,
-              237,
-              45,
-              115,
-              120,
-              159,
-              117,
-              140,
-              189,
-              212,
-              186,
-              18,
-              189,
-              246,
-              65,
-              212,
-              73,
-              46,
-              173,
-              56,
-              0,
-              30,
-              210,
-              40,
+              156,
               175,
-              146,
-              231
-            ], <int>[
-              47,
-              238,
-              21,
-              123,
-              205,
-              195,
-              254,
-              125,
-              125,
-              219,
+              1,
+              104,
               142,
-              79,
-              38,
-              168,
-              125,
-              248
+              64,
+              8,
+              180,
+              211,
+              235,
+              123
+            ], <int>[
+              155,
+              173,
+              243,
+              48,
+              159,
+              181,
+              217,
+              191,
+              1,
+              140,
+              28,
+              12,
+              141,
+              65,
+              155,
+              82,
+              206,
+              72,
+              128,
+              199,
+              181,
+              222,
+              86,
+              65,
+              206,
+              20
+            ], <int>[
+              115,
+              35,
+              40,
+              90,
+              189,
+              150,
+              37,
+              162,
+              8,
+              189,
+              95,
+              80,
+              203,
+              113,
+              72,
+              96
             ])] ??
             '') as String,
-        floatingScreenNickColor: (p2QmpspPwrR[_obfStr(<int>[
-              160,
-              189,
-              202,
-              105,
-              109,
-              116,
-              71,
-              16,
-              91,
-              148,
+        floatingScreenBottomPicPath: (pjMoPibFPpp3[_obfStr(<int>[
+              23,
+              217,
+              174,
+              99,
+              217,
+              26,
+              126,
+              20,
+              131,
+              45,
+              184,
+              209
+            ], <int>[
               207,
-              155
-            ], <int>[
-              191,
-              57,
-              242,
-              71,
-              151,
-              89,
-              245,
-              9,
-              204,
-              168,
-              80,
-              27,
-              227,
-              22,
               194,
-              24,
-              187,
-              22,
-              25,
-              47,
-              51,
-              68,
-              53,
-              199,
+              159,
+              52,
+              136,
+              191,
+              180,
+              13,
+              106,
+              193,
+              252,
               128,
-              111
+              125,
+              248,
+              226,
+              114,
+              207,
+              18,
+              158,
+              50,
+              192,
+              32,
+              100,
+              88,
+              97,
+              58,
+              113,
+              18,
+              47,
+              86,
+              79
             ], <int>[
-              46,
-              1,
-              65,
-              216,
-              34,
-              112,
-              204,
-              63,
-              132,
-              251,
-              104,
-              236,
+              200,
+              6,
+              85,
+              188,
+              202,
+              61,
+              45,
+              222,
+              246,
+              84,
+              190,
+              31,
+              58,
+              242,
+              170,
+              66
+            ])] ??
+            '') as String,
+        floatingScreenNickColor: (pjMoPibFPpp3[_obfStr(<int>[
+              8,
+              31,
+              246,
               123,
-              30,
-              118,
-              6
+              95,
+              241,
+              128,
+              97,
+              224,
+              221,
+              3,
+              37
+            ], <int>[
+              136,
+              57,
+              228,
+              71,
+              253,
+              211,
+              86,
+              96,
+              45,
+              29,
+              244,
+              214,
+              223,
+              52,
+              97,
+              200,
+              25,
+              23,
+              165,
+              168,
+              210,
+              176,
+              109,
+              188,
+              175,
+              86
+            ], <int>[
+              140,
+              243,
+              7,
+              96,
+              201,
+              108,
+              159,
+              161,
+              121,
+              143,
+              144,
+              54,
+              96,
+              94,
+              32,
+              127
             ])] ??
             '') as String,
       );
@@ -3456,118 +3457,118 @@ class tB2vWHTYmym {
       };
 }
 
-class tDaXrobrf280 {
+class tir8nLbFBBpp {
   final String ar;
   final String en;
   final String zh;
 
-  tDaXrobrf280({required this.ar, required this.en, required this.zh});
+  tir8nLbFBBpp({required this.ar, required this.en, required this.zh});
 
-  factory tDaXrobrf280.fromJson(Map<String, dynamic> pn6MKNoE9N4) =>
-      tDaXrobrf280(
-        ar: (pn6MKNoE9N4[_obfStr(<int>[
-              200,
-              233,
-              189,
-              123,
-              201,
-              242,
-              152,
-              22,
-              29,
-              178,
-              27,
-              230
-            ], <int>[
-              253,
-              208
-            ], <int>[
-              236,
-              132,
-              124,
-              190,
-              175,
-              2,
-              75,
-              166,
-              142,
-              122,
-              124,
-              171,
-              95,
-              33,
+  factory tir8nLbFBBpp.fromJson(Map<String, dynamic> psdxc1R8Npy) =>
+      tir8nLbFBBpp(
+        ar: (psdxc1R8Npy[_obfStr(<int>[
               18,
-              43
-            ])] ??
-            '') as String,
-        en: (pn6MKNoE9N4[_obfStr(<int>[
-              147,
-              98,
-              118,
-              31,
-              44,
+              113,
+              34,
               120,
-              83,
-              109,
-              214,
-              130,
-              91,
-              114
-            ], <int>[
-              125,
-              193
-            ], <int>[
-              18,
-              48,
-              250,
-              2,
-              254,
-              35,
-              199,
-              123,
-              184,
-              186,
-              74,
               60,
-              218,
-              69,
-              57,
+              181,
+              83,
+              189,
+              211,
+              4,
+              195,
               10
+            ], <int>[
+              191,
+              130
+            ], <int>[
+              155,
+              108,
+              51,
+              9,
+              63,
+              214,
+              68,
+              113,
+              193,
+              7,
+              89,
+              130,
+              216,
+              248,
+              101,
+              191
             ])] ??
             '') as String,
-        zh: (pn6MKNoE9N4[_obfStr(<int>[
-              215,
-              218,
-              13,
-              149,
-              4,
-              12,
-              58,
-              41,
-              21,
-              19,
-              158,
-              228
-            ], <int>[
-              128,
-              180
-            ], <int>[
-              223,
-              1,
-              201,
-              13,
-              16,
-              108,
-              53,
+        en: (psdxc1R8Npy[_obfStr(<int>[
+              146,
+              150,
+              94,
+              29,
+              212,
               0,
-              80,
-              240,
-              171,
-              145,
-              136,
-              71,
-              106,
-              82
+              195,
+              108,
+              69,
+              212,
+              247,
+              13
+            ], <int>[
+              197,
+              232
+            ], <int>[
+              244,
+              235,
+              102,
+              205,
+              187,
+              132,
+              209,
+              179,
+              23,
+              69,
+              235,
+              254,
+              91,
+              245,
+              149,
+              124
+            ])] ??
+            '') as String,
+        zh: (psdxc1R8Npy[_obfStr(<int>[
+              146,
+              215,
+              69,
+              160,
+              209,
+              107,
+              137,
+              37,
+              100,
+              210,
+              126,
+              44
+            ], <int>[
+              1,
+              212
+            ], <int>[
+              217,
+              211,
+              205,
+              205,
+              118,
+              231,
+              205,
+              103,
+              27,
+              250,
+              43,
+              0,
+              157,
+              246,
+              20,
+              84
             ])] ??
             '') as String,
       );
@@ -3575,7 +3576,7 @@ class tDaXrobrf280 {
   Map<String, dynamic> toJson() => {'ar': ar, 'en': en, 'zh': zh};
 }
 
-class tP36Zkbuk3YA {
+class tA2flQbfkL16 {
   final num currentLevelMax;
   final num currentLevelMin;
   final num currentValue;
@@ -3586,7 +3587,7 @@ class tP36Zkbuk3YA {
   final String levelLabel;
   final num uid;
 
-  tP36Zkbuk3YA({
+  tA2flQbfkL16({
     required this.currentLevelMax,
     required this.currentLevelMin,
     required this.currentValue,
@@ -3598,408 +3599,408 @@ class tP36Zkbuk3YA {
     required this.uid,
   });
 
-  factory tP36Zkbuk3YA.fromJson(Map<String, dynamic> pXaZJBbkObi0) =>
-      tP36Zkbuk3YA(
-        currentLevelMax: pXaZJBbkObi0[_obfStr(<int>[
+  factory tA2flQbfkL16.fromJson(Map<String, dynamic> p6NMnjcaXte8) =>
+      tA2flQbfkL16(
+        currentLevelMax: p6NMnjcaXte8[_obfStr(<int>[
+              75,
               112,
-              77,
-              151,
-              96,
-              128,
-              178,
-              9,
-              209,
-              105,
-              227,
-              221,
-              58
-            ], <int>[
-              113,
-              104,
-              108,
-              74,
-              21,
-              166,
-              190,
-              142,
-              179,
-              193,
-              61,
-              169,
-              238,
-              5,
-              21,
-              21,
-              92
-            ], <int>[
-              231,
-              118,
-              212,
-              135,
-              212,
-              221,
-              55,
-              78,
-              169,
-              41,
-              212,
-              94,
+              22,
+              25,
+              86,
+              225,
+              132,
               115,
-              12,
-              130,
-              27
-            ])] as num? ??
-            0,
-        currentLevelMin: pXaZJBbkObi0[_obfStr(<int>[
-              48,
-              249,
-              81,
-              236,
-              81,
-              3,
-              23,
-              182,
-              37,
-              193,
-              77,
-              37
-            ], <int>[
-              17,
-              146,
-              194,
-              57,
-              93,
-              35,
-              227,
-              155,
-              219,
-              245,
-              156,
-              232,
-              141,
-              160,
-              116,
-              16,
-              181
-            ], <int>[
-              51,
-              51,
-              29,
-              229,
-              8,
-              2,
-              210,
-              125,
-              27,
-              45,
-              144,
-              231,
-              58,
-              228,
-              185,
-              170
-            ])] as num? ??
-            0,
-        currentValue: pXaZJBbkObi0[_obfStr(<int>[
-              222,
-              32,
-              182,
-              160,
-              26,
-              72,
-              51,
+              149,
+              1,
               67,
-              123,
+              75
+            ], <int>[
+              47,
+              139,
+              53,
+              174,
+              103,
+              39,
+              166,
+              90,
+              254,
+              1,
+              14,
+              59,
+              60,
+              14,
+              151,
+              227,
+              156
+            ], <int>[
+              171,
+              184,
+              190,
+              8,
+              150,
+              34,
+              30,
+              107,
+              224,
+              14,
+              158,
+              159,
+              30,
+              27,
+              183,
+              114
+            ])] as num? ??
+            0,
+        currentLevelMin: p6NMnjcaXte8[_obfStr(<int>[
+              216,
+              244,
+              88,
+              1,
+              11,
+              217,
+              234,
+              130,
+              20,
+              111,
+              100,
+              160
+            ], <int>[
+              82,
+              225,
+              34,
+              95,
+              29,
+              241,
+              60,
+              128,
+              191,
+              68,
+              143,
+              60,
+              126,
+              37,
+              172,
+              247,
+              14
+            ], <int>[
+              35,
+              181,
+              157,
+              183,
+              230,
+              4,
+              127,
               87,
-              81,
+              24,
+              50,
+              196,
+              39,
+              174,
+              34,
+              156,
+              217
+            ])] as num? ??
+            0,
+        currentValue: p6NMnjcaXte8[_obfStr(<int>[
+              150,
+              182,
+              69,
+              117,
+              198,
+              130,
+              224,
+              203,
+              28,
+              37,
+              124,
               91
             ], <int>[
-              192,
-              58,
-              159,
-              253,
-              183,
-              185,
               77,
-              194,
-              128,
-              129,
-              131,
-              175,
-              104
-            ], <int>[
-              91,
-              60,
-              243,
-              171,
-              244,
-              228,
-              119,
-              179,
-              38,
-              27,
-              223,
-              231,
-              220,
-              2,
-              8,
-              237
-            ])] as num? ??
-            0,
-        distanceNext: pXaZJBbkObi0[_obfStr(<int>[
-              236,
-              149,
-              201,
-              4,
-              91,
-              73,
-              237,
-              39,
-              209,
-              251,
-              209,
-              37
-            ], <int>[
-              224,
-              246,
-              173,
-              173,
-              237,
-              92,
-              122,
-              201,
-              193,
-              4,
-              79,
-              163,
-              194
-            ], <int>[
-              54,
-              24,
-              177,
-              139,
-              203,
-              126,
-              94,
-              50,
-              118,
-              136,
-              250,
-              75,
-              36,
-              84,
-              210,
-              64
-            ])] as num? ??
-            0,
-        level: pXaZJBbkObi0[_obfStr(<int>[
-              22,
-              114,
-              216,
-              39,
-              72,
-              34,
-              243,
-              195,
-              178,
-              32,
-              136,
-              16
-            ], <int>[
-              138,
-              228,
-              203,
-              165,
-              57
-            ], <int>[
-              174,
-              121,
-              229,
-              191,
-              125,
-              16,
-              67,
-              175,
-              111,
               123,
-              93,
-              247,
-              56,
-              61,
-              52,
-              124
+              120,
+              105,
+              20,
+              145,
+              175,
+              30,
+              194,
+              166,
+              74,
+              125,
+              74
+            ], <int>[
+              107,
+              83,
+              181,
+              54,
+              26,
+              181,
+              168,
+              161,
+              116,
+              191,
+              168,
+              251,
+              176,
+              20,
+              39,
+              148
             ])] as num? ??
             0,
-        levelBackground: (pXaZJBbkObi0[_obfStr(<int>[
-              245,
+        distanceNext: p6NMnjcaXte8[_obfStr(<int>[
+              10,
+              119,
+              132,
+              112,
+              206,
+              48,
+              30,
+              203,
               129,
-              82,
-              0,
-              238,
-              128,
-              202,
-              101,
-              169,
-              51,
-              89,
-              63
+              104,
+              209,
+              202
             ], <int>[
-              156,
-              68,
-              151,
-              140,
-              216,
-              201,
-              169,
-              103,
-              45,
-              135,
-              141,
-              216,
-              93,
-              191,
-              43,
-              95
-            ], <int>[
-              7,
-              169,
-              160,
-              126,
-              77,
-              74,
-              234,
-              215,
-              136,
-              185,
-              204,
-              5,
+              64,
+              31,
+              198,
+              226,
+              206,
+              125,
               27,
+              182,
+              169,
+              184,
+              143,
+              78,
+              241
+            ], <int>[
+              182,
+              47,
+              123,
+              85,
+              203,
+              10,
+              179,
+              128,
+              39,
+              148,
+              195,
+              173,
+              2,
+              240,
+              187,
+              20
+            ])] as num? ??
+            0,
+        level: p6NMnjcaXte8[_obfStr(<int>[
+              4,
+              133,
+              6,
+              81,
+              131,
+              64,
+              107,
+              232,
+              117,
+              12,
+              202,
+              111
+            ], <int>[
+              110,
+              86,
+              28,
+              31,
+              44
+            ], <int>[
+              147,
+              251,
+              124,
+              26,
+              148,
+              244,
+              138,
+              252,
+              15,
+              2,
+              86,
+              9,
+              138,
+              243,
+              6,
+              89
+            ])] as num? ??
+            0,
+        levelBackground: (p6NMnjcaXte8[_obfStr(<int>[
+              154,
+              224,
+              60,
+              184,
               159,
-              220,
-              158
+              123,
+              22,
+              103,
+              34,
+              114,
+              217,
+              20
+            ], <int>[
+              62,
+              203,
+              135,
+              115,
+              201,
+              63,
+              227,
+              207,
+              34,
+              49,
+              158,
+              145,
+              128,
+              40,
+              196,
+              187
+            ], <int>[
+              197,
+              182,
+              114,
+              52,
+              65,
+              232,
+              178,
+              187,
+              53,
+              244,
+              210,
+              31,
+              90,
+              111,
+              28,
+              112
             ])] ??
             '') as String,
-        levelIcon: (pXaZJBbkObi0[_obfStr(<int>[
-              144,
-              48,
-              68,
-              170,
-              28,
-              110,
-              118,
-              192,
-              159,
-              50,
-              81,
-              65
-            ], <int>[
-              15,
-              52,
-              163,
-              210,
+        levelIcon: (p6NMnjcaXte8[_obfStr(<int>[
+              181,
+              75,
+              22,
+              237,
+              225,
+              12,
               124,
               136,
-              126,
-              196,
-              110,
-              61
-            ], <int>[
-              198,
-              25,
-              120,
-              36,
-              229,
-              111,
-              47,
-              255,
-              213,
-              145,
-              70,
-              154,
-              213,
-              129,
-              150,
-              205
-            ])] ??
-            '') as String,
-        levelLabel: (pXaZJBbkObi0[_obfStr(<int>[
-              20,
-              249,
-              165,
-              139,
-              103,
-              251,
-              71,
-              230,
-              35,
-              78,
-              245,
-              139
-            ], <int>[
-              106,
-              181,
-              92,
-              123,
-              99,
+              90,
               169,
-              189,
-              228,
-              72,
-              145,
-              200
+              60,
+              113
             ], <int>[
-              5,
-              3,
-              36,
-              167,
-              75,
-              23,
-              53,
-              121,
-              146,
-              100,
-              36,
-              114,
-              249,
-              149,
-              143,
-              236
+              215,
+              194,
+              231,
+              183,
+              98,
+              72,
+              102,
+              209,
+              72,
+              72
+            ], <int>[
+              161,
+              87,
+              87,
+              104,
+              45,
+              2,
+              9,
+              24,
+              192,
+              185,
+              218,
+              84,
+              102,
+              237,
+              84,
+              55
             ])] ??
             '') as String,
-        uid: pXaZJBbkObi0[_obfStr(<int>[
-              250,
-              40,
-              45,
-              175,
-              241,
-              52,
-              39,
-              242,
-              205,
-              20,
-              40,
-              172
-            ], <int>[
-              228,
-              186,
-              121
-            ], <int>[
-              29,
-              21,
-              38,
-              114,
-              24,
-              248,
+        levelLabel: (p6NMnjcaXte8[_obfStr(<int>[
+              243,
+              23,
+              126,
+              90,
+              185,
+              201,
               140,
-              213,
-              209,
-              27,
-              143,
+              188,
+              58,
+              89,
+              73,
+              150
+            ], <int>[
+              85,
+              150,
+              103,
+              197,
+              11,
+              123,
+              130,
+              113,
+              148,
+              175,
+              239
+            ], <int>[
+              53,
               104,
+              58,
+              134,
+              2,
+              124,
+              99,
+              0,
+              189,
+              201,
+              152,
+              46,
+              84,
+              73,
+              189,
+              34
+            ])] ??
+            '') as String,
+        uid: p6NMnjcaXte8[_obfStr(<int>[
+              63,
+              234,
+              128,
+              157,
+              158,
+              212,
+              226,
+              109,
+              77,
+              108,
+              96,
+              238
+            ], <int>[
+              9,
+              144,
+              30
+            ], <int>[
+              211,
+              248,
+              189,
+              236,
               223,
-              40,
-              240,
-              158
+              38,
+              73,
+              241,
+              254,
+              79,
+              217,
+              21,
+              167,
+              236,
+              79,
+              137
             ])] as num? ??
             0,
       );
@@ -4017,17 +4018,17 @@ class tP36Zkbuk3YA {
       };
 }
 
-class twWR1YUsKVR {
+class t6SiyKWTix8 {
   final num effectType;
   final String name;
   final String previewUrl;
-  final twFa9SbteYMg? resExtObj;
+  final tYa996bAzYJT? resExtObj;
   final num resId;
   final num resImgType;
-  final t5pI783FLAe? resName;
+  final tVqPEbque8eb? resName;
   final String url;
 
-  twWR1YUsKVR({
+  t6SiyKWTix8({
     required this.effectType,
     required this.name,
     required this.previewUrl,
@@ -4038,2745 +4039,421 @@ class twWR1YUsKVR {
     required this.url,
   });
 
-  factory twWR1YUsKVR.fromJson(Map<String, dynamic> pEw4wmbMoZtm) =>
-      twWR1YUsKVR(
-        effectType: pEw4wmbMoZtm[_obfStr(<int>[
-              54,
-              29,
-              17,
-              165,
-              131,
-              60,
-              20,
-              125,
-              115,
-              40,
-              205,
-              14
-            ], <int>[
-              81,
-              97,
-              195,
-              175,
-              213,
-              157,
-              203,
-              26,
-              213,
-              192,
-              36
-            ], <int>[
-              141,
-              176,
-              37,
-              71,
-              97,
-              122,
-              67,
-              57,
-              114,
-              26,
-              184,
-              17,
-              4,
-              118,
-              248,
-              97
-            ])] as num? ??
-            0,
-        name: (pEw4wmbMoZtm[_obfStr(<int>[
-              106,
-              255,
-              149,
-              180,
-              42,
-              9,
-              222,
-              52,
-              232,
-              173,
-              169,
-              151
-            ], <int>[
-              156,
-              87,
-              153,
-              98
-            ], <int>[
-              213,
-              23,
-              42,
-              252,
-              194,
-              186,
-              173,
-              252,
-              16,
-              48,
-              5,
-              133,
-              196,
-              86,
-              100,
-              209
-            ])] ??
-            '') as String,
-        previewUrl: (pEw4wmbMoZtm[_obfStr(<int>[
-              136,
-              161,
-              178,
-              139,
-              84,
-              39,
-              227,
+  factory t6SiyKWTix8.fromJson(Map<String, dynamic> ppWiwicYdPby) =>
+      t6SiyKWTix8(
+        effectType: ppWiwicYdPby[_obfStr(<int>[
+              190,
+              145,
               142,
-              81,
-              161,
-              184,
-              202
-            ], <int>[
-              50,
-              12,
-              156,
-              18,
-              64,
-              166,
-              179,
-              141,
-              38,
-              106,
-              171
-            ], <int>[
-              221,
-              119,
-              45,
-              218,
-              20,
+              213,
               32,
-              169,
-              240,
-              215,
-              47,
-              6,
-              231,
-              101,
-              200,
-              233,
-              28
-            ])] ??
-            '') as String,
-        resExtObj: pEw4wmbMoZtm[_obfStr(<int>[
-                  59,
-                  186,
-                  67,
-                  0,
-                  164,
-                  55,
-                  18,
-                  68,
-                  72,
-                  23,
-                  243,
-                  33
-                ], <int>[
-                  233,
-                  200,
-                  194,
-                  114,
-                  128,
-                  14,
-                  182,
-                  54,
-                  219,
-                  221,
-                  162
-                ], <int>[
-                  79,
-                  120,
-                  157,
-                  74,
-                  63,
-                  16,
-                  174,
-                  24,
-                  131,
-                  202,
-                  145,
-                  30,
-                  51,
-                  143,
-                  24,
-                  173
-                ])] ==
-                null
-            ? null
-            : twFa9SbteYMg.fromJson(pEw4wmbMoZtm[_obfStr(<int>[
-                132,
-                132,
-                25,
-                133,
-                123,
-                40,
-                85,
-                47,
-                155,
-                166,
-                8,
-                132
-              ], <int>[
-                120,
-                39,
-                174,
-                9,
-                144,
-                215,
-                221,
-                180,
-                48,
-                101,
-                170
-              ], <int>[
-                207,
-                244,
-                81,
-                24,
-                143,
-                23,
-                165,
-                201,
-                232,
-                114,
-                73,
-                24,
-                98,
-                117,
-                201,
-                220
-              ])] as Map<String, dynamic>),
-        resId: pEw4wmbMoZtm[_obfStr(<int>[
-              8,
-              39,
-              248,
-              10,
-              87,
-              114,
-              106,
-              207,
-              42,
-              237,
-              24,
-              173
-            ], <int>[
-              168,
-              72,
-              250,
-              161,
-              15,
-              200
-            ], <int>[
-              24,
-              226,
-              140,
-              90,
-              73,
-              193,
-              49,
-              60,
-              250,
-              29,
-              66,
-              2,
-              79,
-              194,
               88,
-              25
-            ])] as num? ??
-            0,
-        resImgType: pEw4wmbMoZtm[_obfStr(<int>[
-              198,
-              178,
-              133,
-              18,
-              21,
-              31,
-              11,
-              208,
-              234,
-              255,
-              255,
-              70
+              26,
+              244,
+              71,
+              238,
+              229,
+              90
             ], <int>[
-              91,
-              18,
-              251,
-              127,
-              28,
-              24,
-              221,
-              29,
-              21,
-              217,
-              72,
-              61
-            ], <int>[
-              62,
+              34,
+              152,
+              79,
               1,
               178,
-              10,
-              4,
-              239,
-              227,
-              254,
-              213,
-              120,
-              166,
-              206,
-              29,
-              55,
-              28,
-              86
-            ])] as num? ??
-            0,
-        resName: pEw4wmbMoZtm[_obfStr(<int>[
-                  59,
-                  12,
-                  189,
-                  7,
-                  166,
-                  62,
-                  230,
-                  34,
-                  199,
-                  207,
-                  138,
-                  93
-                ], <int>[
-                  152,
-                  234,
-                  122,
-                  48,
-                  3,
-                  132,
-                  136,
-                  183
-                ], <int>[
-                  175,
-                  251,
-                  47,
-                  178,
-                  244,
-                  17,
-                  186,
-                  102,
-                  66,
-                  176,
-                  134,
-                  178,
-                  124,
-                  23,
-                  151,
-                  98
-                ])] ==
-                null
-            ? null
-            : t5pI783FLAe.fromJson(pEw4wmbMoZtm[_obfStr(<int>[
-                211,
-                70,
-                94,
-                101,
-                55,
-                105,
-                136,
-                151,
-                77,
-                153,
-                28,
-                217
-              ], <int>[
-                168,
-                38,
-                210,
-                214,
-                158,
-                101,
-                243,
-                205
-              ], <int>[
-                150,
-                63,
-                22,
-                179,
-                26,
-                17,
-                119,
-                32,
-                30,
-                161,
-                37,
-                21,
-                198,
-                195,
-                229,
-                105
-              ])] as Map<String, dynamic>),
-        url: (pEw4wmbMoZtm[_obfStr(<int>[
-              200,
-              141,
-              52,
-              53,
-              65,
-              28,
-              100,
-              69,
-              78,
-              7,
-              75,
-              4
-            ], <int>[
-              200,
-              239,
-              5
-            ], <int>[
-              193,
-              52,
-              126,
-              181,
-              5,
-              203,
-              106,
-              38,
-              49,
-              114,
-              86,
-              147,
-              64,
-              126,
-              124,
-              38
-            ])] ??
-            '') as String,
-      );
-
-  Map<String, dynamic> toJson() => {
-        'effect_type': effectType,
-        'name': name,
-        'preview_url': previewUrl,
-        'res_ext_obj': resExtObj?.toJson(),
-        'res_id': resId,
-        'res_img_type': resImgType,
-        'res_name': resName?.toJson(),
-        'url': url,
-      };
-}
-
-class twFa9SbteYMg {
-  final String floatingScreenBottomPic;
-  final String floatingScreenBottomPicPath;
-  final String floatingScreenNickColor;
-
-  twFa9SbteYMg({
-    required this.floatingScreenBottomPic,
-    required this.floatingScreenBottomPicPath,
-    required this.floatingScreenNickColor,
-  });
-
-  factory twFa9SbteYMg.fromJson(Map<String, dynamic> pFYt1nHg16D) =>
-      twFa9SbteYMg(
-        floatingScreenBottomPic: (pFYt1nHg16D[_obfStr(<int>[
-              141,
-              185,
-              152,
-              255,
-              114,
-              248,
-              45,
-              161,
-              164,
-              214,
-              47,
-              156
-            ], <int>[
-              187,
-              57,
-              99,
-              147,
-              233,
-              113,
-              27,
-              148,
-              223,
-              184,
-              16,
-              34,
-              24,
-              175,
-              79,
-              12,
-              199,
-              194,
-              244,
-              254,
-              155,
-              244,
-              227,
-              187,
-              150,
-              155
-            ], <int>[
-              168,
-              30,
-              62,
-              33,
-              143,
-              112,
-              76,
-              136,
-              249,
-              46,
-              218,
-              159,
-              232,
-              30,
-              86,
-              35
-            ])] ??
-            '') as String,
-        floatingScreenBottomPicPath: (pFYt1nHg16D[_obfStr(<int>[
-              225,
-              117,
-              116,
-              117,
-              72,
-              170,
-              152,
-              230,
-              254,
-              11,
-              19,
-              111
-            ], <int>[
-              176,
-              99,
-              49,
-              125,
-              140,
-              121,
-              196,
-              112,
-              82,
-              73,
-              100,
-              38,
-              10,
-              79,
-              225,
-              45,
-              4,
-              238,
-              207,
-              69,
-              200,
-              231,
-              88,
-              97,
-              232,
-              223,
-              125,
-              54,
               56,
-              189,
-              53
-            ], <int>[
-              74,
-              214,
-              247,
-              145,
-              95,
-              35,
-              231,
-              46,
-              48,
-              2,
-              146,
-              111,
-              9,
-              124,
-              179,
-              26
-            ])] ??
-            '') as String,
-        floatingScreenNickColor: (pFYt1nHg16D[_obfStr(<int>[
-              16,
-              15,
-              250,
-              173,
-              3,
-              66,
-              155,
-              164,
-              196,
-              127,
-              73,
-              19
-            ], <int>[
-              155,
-              48,
-              250,
-              170,
-              69,
-              209,
-              191,
-              175,
-              190,
-              196,
-              205,
-              130,
-              49,
-              142,
-              244,
-              111,
-              194,
-              171,
-              115,
-              187,
-              208,
-              92,
-              155,
-              96,
-              160,
-              92
-            ], <int>[
-              107,
-              167,
-              29,
-              185,
-              168,
-              147,
-              75,
-              157,
-              106,
-              30,
-              52,
-              8,
-              8,
-              191,
-              144,
-              198
-            ])] ??
-            '') as String,
-      );
-
-  Map<String, dynamic> toJson() => {
-        'floating_screen_bottom_pic': floatingScreenBottomPic,
-        'floating_screen_bottom_pic_path': floatingScreenBottomPicPath,
-        'floating_screen_nick_color': floatingScreenNickColor,
-      };
-}
-
-class t5pI783FLAe {
-  final String ar;
-  final String en;
-  final String zh;
-
-  t5pI783FLAe({required this.ar, required this.en, required this.zh});
-
-  factory t5pI783FLAe.fromJson(Map<String, dynamic> pMvtM9b4B4wF) =>
-      t5pI783FLAe(
-        ar: (pMvtM9b4B4wF[_obfStr(<int>[
-              147,
-              68,
-              53,
-              148,
-              129,
-              34,
-              235,
-              129,
-              227,
-              58,
-              239,
-              4
-            ], <int>[
-              239,
-              106
-            ], <int>[
-              48,
-              183,
-              127,
-              116,
-              167,
-              234,
-              80,
-              16,
-              40,
-              125,
-              136,
-              249,
-              213,
-              90,
-              6,
-              86
-            ])] ??
-            '') as String,
-        en: (pMvtM9b4B4wF[_obfStr(<int>[
-              161,
-              2,
-              79,
-              95,
-              17,
-              194,
-              133,
-              2,
-              133,
-              77,
-              126,
-              106
-            ], <int>[
-              100,
-              128
-            ], <int>[
-              52,
-              45,
-              108,
-              63,
-              253,
-              168,
-              83,
-              165,
-              168,
-              12,
-              194,
-              173,
-              191,
-              125,
-              33,
-              38
-            ])] ??
-            '') as String,
-        zh: (pMvtM9b4B4wF[_obfStr(<int>[
-              139,
-              211,
-              87,
-              124,
-              44,
-              118,
-              113,
-              76,
-              116,
-              231,
-              189,
-              158
-            ], <int>[
-              57,
-              76
-            ], <int>[
-              108,
-              108,
-              175,
-              181,
-              223,
-              109,
-              173,
-              245,
-              178,
-              86,
-              18,
-              194,
-              204,
-              250,
-              140,
-              225
-            ])] ??
-            '') as String,
-      );
-
-  Map<String, dynamic> toJson() => {'ar': ar, 'en': en, 'zh': zh};
-}
-
-class tCHWwbYgvts {
-  final num effectType;
-  final String name;
-  final String previewUrl;
-  final tudtPmcKjDps? resExtObj;
-  final num resId;
-  final num resImgType;
-  final tK6NGhbhd8ZG? resName;
-  final String url;
-
-  tCHWwbYgvts({
-    required this.effectType,
-    required this.name,
-    required this.previewUrl,
-    required this.resExtObj,
-    required this.resId,
-    required this.resImgType,
-    required this.resName,
-    required this.url,
-  });
-
-  factory tCHWwbYgvts.fromJson(Map<String, dynamic> ptuVZ3bBCrZ9) =>
-      tCHWwbYgvts(
-        effectType: ptuVZ3bBCrZ9[_obfStr(<int>[
-              171,
-              83,
-              92,
-              56,
-              222,
-              255,
-              118,
-              177,
-              145,
-              10,
-              113,
-              185
-            ], <int>[
-              22,
-              67,
-              20,
-              129,
-              65,
-              212,
-              117,
-              151,
-              252,
-              153,
-              33
-            ], <int>[
-              255,
-              185,
-              71,
-              48,
-              171,
-              13,
-              57,
-              88,
-              63,
-              168,
-              201,
-              35,
-              121,
-              188,
-              114,
-              51
-            ])] as num? ??
-            0,
-        name: (ptuVZ3bBCrZ9[_obfStr(<int>[
-              10,
-              37,
-              44,
-              210,
-              218,
-              82,
-              117,
-              145,
-              83,
-              250,
-              72,
-              179
-            ], <int>[
-              201,
-              186,
-              139,
-              137
-            ], <int>[
-              247,
-              56,
-              135,
-              121,
-              76,
-              139,
-              202,
-              62,
-              6,
-              217,
-              154,
-              147,
-              0,
-              16,
-              209,
-              57
-            ])] ??
-            '') as String,
-        previewUrl: (ptuVZ3bBCrZ9[_obfStr(<int>[
-              12,
-              6,
-              218,
-              42,
-              229,
-              85,
-              63,
-              245,
-              55,
-              166,
-              109,
-              213
-            ], <int>[
-              254,
-              179,
-              80,
-              19,
-              223,
-              158,
-              73,
-              37,
-              128,
-              66,
-              222
-            ], <int>[
-              140,
-              147,
-              137,
-              218,
-              139,
-              46,
-              50,
-              224,
-              190,
-              165,
-              224,
-              57,
-              245,
-              182,
-              23,
-              245
-            ])] ??
-            '') as String,
-        resExtObj: ptuVZ3bBCrZ9[_obfStr(<int>[
-                  108,
-                  59,
-                  58,
-                  125,
-                  124,
-                  205,
-                  105,
-                  211,
-                  43,
-                  120,
-                  5,
-                  148
-                ], <int>[
-                  166,
-                  12,
-                  54,
-                  108,
-                  240,
-                  0,
-                  98,
-                  217,
-                  223,
-                  73,
-                  21
-                ], <int>[
-                  63,
-                  192,
-                  48,
-                  151,
-                  178,
-                  221,
-                  90,
-                  251,
-                  250,
-                  111,
-                  22,
-                  15,
-                  224,
-                  151,
-                  88,
-                  12
-                ])] ==
-                null
-            ? null
-            : tudtPmcKjDps.fromJson(ptuVZ3bBCrZ9[_obfStr(<int>[
-                73,
-                96,
-                154,
-                207,
-                77,
-                237,
-                194,
-                241,
-                196,
-                82,
-                80,
-                59
-              ], <int>[
-                55,
-                78,
-                133,
-                70,
-                181,
-                170,
-                244,
-                75,
-                165,
-                135,
-                75
-              ], <int>[
-                76,
-                151,
-                175,
-                88,
-                254,
-                116,
-                168,
-                114,
-                87,
-                141,
-                231,
-                97,
-                42,
-                244,
-                115,
-                146
-              ])] as Map<String, dynamic>),
-        resId: ptuVZ3bBCrZ9[_obfStr(<int>[
-              235,
-              99,
-              33,
-              119,
-              228,
-              206,
-              21,
-              204,
-              66,
-              213,
               174,
-              130
-            ], <int>[
-              89,
-              47,
-              131,
-              103,
-              77,
-              27
-            ], <int>[
-              21,
-              133,
-              180,
-              209,
-              58,
-              158,
-              200,
-              17,
-              179,
-              67,
-              118,
-              249,
-              144,
-              74,
-              158,
-              21
-            ])] as num? ??
-            0,
-        resImgType: ptuVZ3bBCrZ9[_obfStr(<int>[
-              120,
-              8,
-              202,
-              92,
-              110,
-              189,
-              158,
-              34,
-              94,
-              79,
-              38,
-              97
-            ], <int>[
-              171,
-              211,
-              198,
-              138,
-              104,
-              95,
-              120,
-              62,
-              223,
-              238,
-              150,
-              210
-            ], <int>[
-              103,
-              51,
-              124,
-              230,
-              72,
-              130,
-              18,
-              42,
               126,
-              213,
-              170,
-              2,
-              145,
-              223,
-              177,
-              82
-            ])] as num? ??
-            0,
-        resName: ptuVZ3bBCrZ9[_obfStr(<int>[
-                  117,
-                  60,
-                  73,
-                  87,
-                  94,
-                  41,
-                  239,
-                  114,
-                  66,
-                  248,
-                  200,
-                  9
-                ], <int>[
-                  117,
-                  64,
-                  16,
-                  140,
-                  169,
-                  249,
-                  96,
-                  84
-                ], <int>[
-                  69,
-                  23,
-                  130,
-                  187,
-                  28,
-                  83,
-                  147,
-                  154,
-                  254,
-                  119,
-                  30,
-                  62,
-                  107,
-                  53,
-                  60,
-                  50
-                ])] ==
-                null
-            ? null
-            : tK6NGhbhd8ZG.fromJson(ptuVZ3bBCrZ9[_obfStr(<int>[
-                192,
-                24,
-                41,
-                253,
-                49,
-                119,
-                100,
-                59,
-                236,
-                188,
-                18,
-                135
-              ], <int>[
-                183,
-                158,
-                224,
-                43,
-                184,
-                74,
-                20,
-                31
-              ], <int>[
-                133,
-                192,
-                195,
-                35,
-                42,
-                111,
-                122,
-                53,
-                208,
-                36,
-                10,
-                11,
-                252,
-                100,
-                65,
-                33
-              ])] as Map<String, dynamic>),
-        url: (ptuVZ3bBCrZ9[_obfStr(<int>[
-              47,
-              51,
-              21,
-              141,
-              223,
-              165,
-              163,
-              60,
-              147,
-              195,
-              77,
-              236
-            ], <int>[
-              218,
-              80,
-              222
-            ], <int>[
-              15,
-              149,
-              217,
-              53,
-              103,
-              25,
-              183,
-              36,
-              52,
-              102,
-              227,
-              213,
-              54,
-              85,
-              210,
-              2
-            ])] ??
-            '') as String,
-      );
-
-  Map<String, dynamic> toJson() => {
-        'effect_type': effectType,
-        'name': name,
-        'preview_url': previewUrl,
-        'res_ext_obj': resExtObj?.toJson(),
-        'res_id': resId,
-        'res_img_type': resImgType,
-        'res_name': resName?.toJson(),
-        'url': url,
-      };
-}
-
-class tudtPmcKjDps {
-  final String floatingScreenBottomPic;
-  final String floatingScreenBottomPicPath;
-  final String floatingScreenNickColor;
-
-  tudtPmcKjDps({
-    required this.floatingScreenBottomPic,
-    required this.floatingScreenBottomPicPath,
-    required this.floatingScreenNickColor,
-  });
-
-  factory tudtPmcKjDps.fromJson(Map<String, dynamic> pxOLTVNayzgb) =>
-      tudtPmcKjDps(
-        floatingScreenBottomPic: (pxOLTVNayzgb[_obfStr(<int>[
-              5,
-              84,
-              148,
-              245,
-              100,
-              28,
-              164,
-              126,
-              6,
-              148,
-              93,
-              29
-            ], <int>[
-              122,
-              222,
-              252,
-              235,
-              63,
-              233,
-              253,
-              80,
-              14,
-              69,
-              33,
-              215,
-              107,
-              245,
-              151,
-              242,
-              125,
-              161,
-              177,
-              29,
-              197,
-              221,
-              39,
-              47,
-              245,
-              116
-            ], <int>[
-              152,
-              113,
-              245,
-              186,
-              39,
-              239,
-              42,
-              123,
-              178,
               192,
-              103,
-              171,
-              120,
-              170,
-              154,
+              252,
               240
+            ], <int>[
+              20,
+              199,
+              135,
+              229,
+              142,
+              231,
+              98,
+              96,
+              47,
+              89,
+              52,
+              142,
+              6,
+              66,
+              218,
+              4
+            ])] as num? ??
+            0,
+        name: (ppWiwicYdPby[_obfStr(<int>[
+              46,
+              230,
+              105,
+              142,
+              206,
+              112,
+              106,
+              251,
+              25,
+              56,
+              156,
+              87
+            ], <int>[
+              164,
+              44,
+              182,
+              165
+            ], <int>[
+              36,
+              158,
+              34,
+              21,
+              99,
+              73,
+              152,
+              252,
+              233,
+              15,
+              216,
+              228,
+              200,
+              15,
+              198,
+              171
             ])] ??
             '') as String,
-        floatingScreenBottomPicPath: (pxOLTVNayzgb[_obfStr(<int>[
-              255,
-              65,
-              0,
-              146,
-              204,
-              158,
-              50,
-              133,
-              101,
-              159,
-              120,
-              247
-            ], <int>[
-              0,
-              68,
-              163,
+        previewUrl: (ppWiwicYdPby[_obfStr(<int>[
+              46,
+              187,
+              81,
+              143,
+              105,
               232,
-              10,
-              39,
-              154,
-              26,
-              195,
-              111,
-              178,
-              9,
-              126,
-              30,
-              6,
-              235,
-              124,
-              240,
-              174,
-              35,
-              10,
-              127,
-              206,
-              210,
-              241,
-              111,
-              155,
-              151,
-              131,
-              211,
+              11,
+              181,
+              43,
+              189,
+              37,
               60
             ], <int>[
-              213,
-              51,
-              78,
-              4,
-              188,
-              175,
-              185,
-              74,
-              53,
-              71,
-              201,
-              226,
-              56,
-              201,
-              146,
-              157
-            ])] ??
-            '') as String,
-        floatingScreenNickColor: (pxOLTVNayzgb[_obfStr(<int>[
-              183,
-              19,
-              191,
-              30,
-              109,
-              26,
-              87,
-              39,
-              90,
-              221,
-              45,
-              121
-            ], <int>[
-              150,
-              116,
-              251,
-              144,
-              10,
-              131,
-              118,
-              124,
-              220,
-              233,
-              27,
-              128,
-              118,
-              135,
-              226,
-              199,
-              161,
-              2,
-              211,
-              49,
-              35,
-              199,
-              138,
-              39,
-              140,
-              119
-            ], <int>[
-              7,
-              43,
-              149,
-              184,
-              198,
-              49,
-              14,
-              108,
-              188,
-              165,
-              190,
-              146,
-              199,
-              190,
-              219,
-              102
-            ])] ??
-            '') as String,
-      );
-
-  Map<String, dynamic> toJson() => {
-        'floating_screen_bottom_pic': floatingScreenBottomPic,
-        'floating_screen_bottom_pic_path': floatingScreenBottomPicPath,
-        'floating_screen_nick_color': floatingScreenNickColor,
-      };
-}
-
-class tK6NGhbhd8ZG {
-  final String ar;
-  final String en;
-  final String zh;
-
-  tK6NGhbhd8ZG({required this.ar, required this.en, required this.zh});
-
-  factory tK6NGhbhd8ZG.fromJson(Map<String, dynamic> pvRki9bUQ7h) =>
-      tK6NGhbhd8ZG(
-        ar: (pvRki9bUQ7h[_obfStr(<int>[
-              128,
-              214,
-              223,
-              26,
-              74,
-              97,
-              124,
-              218,
-              51,
-              11,
-              47,
-              88
-            ], <int>[
-              9,
-              138
-            ], <int>[
-              237,
-              133,
-              147,
-              200,
-              109,
-              131,
-              222,
-              237,
-              200,
-              244,
-              182,
-              78,
-              197,
-              125,
-              95,
-              59
-            ])] ??
-            '') as String,
-        en: (pvRki9bUQ7h[_obfStr(<int>[
-              64,
-              217,
-              132,
-              37,
-              70,
-              157,
-              162,
-              143,
-              171,
-              214,
-              202,
-              163
-            ], <int>[
-              161,
-              192
-            ], <int>[
-              168,
-              115,
-              160,
-              229,
-              61,
-              245,
-              17,
-              132,
-              83,
-              182,
-              132,
-              213,
-              113,
-              54,
-              3,
-              186
-            ])] ??
-            '') as String,
-        zh: (pvRki9bUQ7h[_obfStr(<int>[
-              32,
-              45,
-              69,
-              194,
-              177,
-              58,
-              107,
-              232,
-              63,
-              61,
-              188,
-              111
-            ], <int>[
-              115,
-              218
-            ], <int>[
-              171,
-              149,
-              153,
-              137,
-              236,
-              249,
-              161,
-              80,
-              204,
-              247,
-              249,
-              187,
-              9,
-              27,
-              45,
-              225
-            ])] ??
-            '') as String,
-      );
-
-  Map<String, dynamic> toJson() => {'ar': ar, 'en': en, 'zh': zh};
-}
-
-class tuhmjjOrazQ {
-  final num effectType;
-  final String name;
-  final String previewUrl;
-  final tcPAbrMBxFM? resExtObj;
-  final num resId;
-  final num resImgType;
-  final t8HmlSb16yp8? resName;
-  final String url;
-
-  tuhmjjOrazQ({
-    required this.effectType,
-    required this.name,
-    required this.previewUrl,
-    required this.resExtObj,
-    required this.resId,
-    required this.resImgType,
-    required this.resName,
-    required this.url,
-  });
-
-  factory tuhmjjOrazQ.fromJson(Map<String, dynamic> p4Ll95bztMGfb) =>
-      tuhmjjOrazQ(
-        effectType: p4Ll95bztMGfb[_obfStr(<int>[
-              218,
-              181,
-              39,
-              157,
-              194,
-              120,
-              160,
-              129,
-              43,
-              146,
-              187,
-              79
-            ], <int>[
-              237,
-              143,
-              133,
-              6,
-              89,
-              56,
-              122,
-              253,
-              162,
-              126,
-              109
-            ], <int>[
-              95,
-              16,
-              172,
-              62,
-              210,
-              74,
-              97,
-              223,
-              24,
-              91,
-              0,
-              183,
-              231,
-              87,
-              246,
-              214
-            ])] as num? ??
-            0,
-        name: (p4Ll95bztMGfb[_obfStr(<int>[
-              238,
-              245,
-              94,
-              113,
-              72,
-              75,
-              168,
-              226,
-              152,
-              255,
-              120,
-              79
-            ], <int>[
-              127,
-              216,
-              136,
-              85
-            ], <int>[
-              149,
-              35,
-              124,
-              146,
-              192,
-              217,
-              27,
-              154,
-              30,
-              109,
-              186,
-              171,
-              77,
-              212,
-              58,
-              113
-            ])] ??
-            '') as String,
-        previewUrl: (p4Ll95bztMGfb[_obfStr(<int>[
-              59,
-              228,
-              60,
-              9,
-              96,
-              52,
-              252,
-              151,
-              251,
-              83,
-              36,
-              125
-            ], <int>[
-              228,
-              146,
-              62,
-              0,
-              224,
-              192,
-              12,
-              135,
-              217,
-              2,
-              193
-            ], <int>[
-              162,
-              255,
-              29,
-              115,
-              53,
-              204,
-              176,
-              4,
-              251,
-              187,
-              29,
-              25,
-              135,
-              32,
-              82,
-              3
-            ])] ??
-            '') as String,
-        resExtObj: p4Ll95bztMGfb[_obfStr(<int>[
-                  114,
-                  182,
-                  112,
-                  156,
-                  23,
-                  233,
-                  215,
-                  71,
-                  55,
-                  75,
-                  23,
-                  196
-                ], <int>[
-                  40,
-                  139,
-                  29,
-                  94,
-                  15,
-                  47,
-                  137,
-                  24,
-                  74,
-                  125,
-                  204
-                ], <int>[
-                  14,
-                  47,
-                  33,
-                  211,
-                  117,
-                  105,
-                  17,
-                  248,
-                  234,
-                  234,
-                  40,
-                  123,
-                  197,
-                  155,
-                  32,
-                  65
-                ])] ==
-                null
-            ? null
-            : tcPAbrMBxFM.fromJson(p4Ll95bztMGfb[_obfStr(<int>[
-                90,
-                66,
-                122,
-                151,
-                18,
-                62,
-                253,
-                180,
-                0,
-                16,
-                254,
-                166
-              ], <int>[
-                2,
-                57,
-                154,
-                44,
-                233,
-                193,
-                54,
-                77,
-                63,
-                171,
-                174
-              ], <int>[
-                136,
-                9,
-                18,
-                189,
-                215,
-                0,
-                126,
-                234,
-                210,
-                61,
-                228,
-                131,
-                179,
-                97,
-                15,
-                136
-              ])] as Map<String, dynamic>),
-        resId: p4Ll95bztMGfb[_obfStr(<int>[
-              81,
-              27,
-              188,
-              139,
-              71,
-              88,
-              39,
-              207,
-              14,
-              37,
-              208,
-              30
-            ], <int>[
-              4,
-              239,
-              14,
-              199,
-              245,
-              222
-            ], <int>[
-              146,
-              41,
-              164,
-              234,
-              14,
-              12,
-              76,
-              227,
-              248,
-              185,
-              237,
-              239,
-              60,
-              245,
-              112,
-              224
-            ])] as num? ??
-            0,
-        resImgType: p4Ll95bztMGfb[_obfStr(<int>[
-              130,
-              119,
-              181,
-              77,
-              54,
-              18,
-              199,
-              170,
-              174,
-              210,
-              30,
-              77
-            ], <int>[
-              53,
+              163,
+              101,
+              5,
+              55,
+              123,
               13,
-              67,
-              75,
-              89,
-              221,
-              57,
-              87,
-              56,
-              137,
-              233,
-              26
-            ], <int>[
-              46,
-              23,
-              239,
-              147,
-              179,
-              172,
-              198,
-              192,
-              204,
-              166,
-              249,
-              159,
-              70,
-              101,
-              235,
-              180
-            ])] as num? ??
-            0,
-        resName: p4Ll95bztMGfb[_obfStr(<int>[
-                  42,
-                  61,
-                  195,
-                  23,
-                  204,
-                  108,
-                  23,
-                  158,
-                  140,
-                  216,
-                  206,
-                  252
-                ], <int>[
-                  100,
-                  217,
-                  67,
-                  203,
-                  49,
-                  202,
-                  82,
-                  214
-                ], <int>[
-                  104,
-                  245,
-                  24,
-                  74,
-                  163,
-                  59,
-                  39,
-                  120,
-                  185,
-                  219,
-                  169,
-                  208,
-                  109,
-                  120,
-                  51,
-                  238
-                ])] ==
-                null
-            ? null
-            : t8HmlSb16yp8.fromJson(p4Ll95bztMGfb[_obfStr(<int>[
-                126,
-                41,
-                164,
-                138,
-                21,
-                99,
-                87,
-                143,
-                78,
-                151,
-                171,
-                80
-              ], <int>[
-                98,
-                191,
-                26,
-                193,
-                144,
-                196,
-                11,
-                231
-              ], <int>[
-                66,
-                213,
-                86,
-                10,
-                58,
-                129,
-                2,
-                177,
-                77,
-                218,
-                228,
-                184,
-                15,
-                172,
-                211,
-                3
-              ])] as Map<String, dynamic>),
-        url: (p4Ll95bztMGfb[_obfStr(<int>[
-              38,
-              131,
-              65,
-              169,
-              228,
-              147,
-              197,
-              200,
-              229,
-              188,
-              246,
-              120
-            ], <int>[
-              209,
-              115,
-              124
-            ], <int>[
-              3,
-              66,
-              222,
-              57,
-              7,
-              32,
-              119,
-              232,
-              10,
-              28,
-              74,
-              216,
-              181,
-              192,
-              81,
-              91
-            ])] ??
-            '') as String,
-      );
-
-  Map<String, dynamic> toJson() => {
-        'effect_type': effectType,
-        'name': name,
-        'preview_url': previewUrl,
-        'res_ext_obj': resExtObj?.toJson(),
-        'res_id': resId,
-        'res_img_type': resImgType,
-        'res_name': resName?.toJson(),
-        'url': url,
-      };
-}
-
-class tcPAbrMBxFM {
-  final String floatingScreenBottomPic;
-  final String floatingScreenBottomPicPath;
-  final String floatingScreenNickColor;
-
-  tcPAbrMBxFM({
-    required this.floatingScreenBottomPic,
-    required this.floatingScreenBottomPicPath,
-    required this.floatingScreenNickColor,
-  });
-
-  factory tcPAbrMBxFM.fromJson(Map<String, dynamic> pns1iogaVn8) => tcPAbrMBxFM(
-        floatingScreenBottomPic: (pns1iogaVn8[_obfStr(<int>[
-              222,
-              252,
-              195,
-              39,
-              40,
-              168,
-              44,
-              47,
-              54,
-              221,
-              212,
-              176
-            ], <int>[
-              212,
-              22,
-              226,
-              249,
-              86,
-              199,
-              247,
-              144,
-              99,
-              93,
-              129,
-              72,
-              248,
-              181,
-              154,
-              191,
-              40,
-              208,
-              164,
-              70,
-              105,
-              119,
-              229,
-              158,
-              170,
-              118
-            ], <int>[
-              26,
-              17,
-              243,
-              174,
-              247,
-              7,
-              57,
-              112,
-              88,
-              93,
-              40,
-              214,
-              124,
-              209,
-              205,
-              3
-            ])] ??
-            '') as String,
-        floatingScreenBottomPicPath: (pns1iogaVn8[_obfStr(<int>[
-              195,
-              94,
-              194,
-              9,
-              219,
-              242,
-              179,
-              155,
-              59,
-              102,
-              164,
-              181
-            ], <int>[
               178,
-              242,
-              190,
-              111,
-              49,
-              198,
-              63,
-              78,
-              53,
-              137,
-              87,
-              134,
-              220,
-              234,
-              159,
-              253,
-              157,
-              131,
-              85,
-              215,
-              248,
-              254,
-              231,
-              93,
-              119,
-              224,
-              195,
-              123,
+              151,
+              136,
+              77,
+              219
+            ], <int>[
               156,
-              124,
-              195
-            ], <int>[
-              241,
-              15,
-              123,
-              221,
-              38,
-              168,
-              209,
-              147,
-              170,
-              83,
-              203,
-              152,
-              111,
-              218,
-              227,
-              141
-            ])] ??
-            '') as String,
-        floatingScreenNickColor: (pns1iogaVn8[_obfStr(<int>[
-              42,
-              141,
-              239,
-              187,
-              109,
-              136,
-              218,
-              190,
-              177,
-              121,
-              196,
-              240
-            ], <int>[
-              206,
-              237,
-              170,
-              125,
-              205,
-              217,
-              93,
-              217,
-              228,
-              252,
-              62,
-              14,
-              170,
-              219,
-              205,
-              213,
-              142,
-              31,
-              201,
-              153,
-              101,
-              33,
-              183,
-              136,
-              190,
-              185
-            ], <int>[
-              40,
-              8,
-              193,
-              239,
-              74,
-              118,
-              185,
-              44,
-              123,
-              32,
-              52,
-              241,
-              71,
-              117,
-              117,
-              188
-            ])] ??
-            '') as String,
-      );
-
-  Map<String, dynamic> toJson() => {
-        'floating_screen_bottom_pic': floatingScreenBottomPic,
-        'floating_screen_bottom_pic_path': floatingScreenBottomPicPath,
-        'floating_screen_nick_color': floatingScreenNickColor,
-      };
-}
-
-class t8HmlSb16yp8 {
-  final String ar;
-  final String en;
-  final String zh;
-
-  t8HmlSb16yp8({required this.ar, required this.en, required this.zh});
-
-  factory t8HmlSb16yp8.fromJson(Map<String, dynamic> puILM82CNOs) =>
-      t8HmlSb16yp8(
-        ar: (puILM82CNOs[_obfStr(<int>[
-              27,
-              8,
-              140,
-              252,
-              69,
-              30,
-              142,
-              2,
-              91,
-              43,
-              119,
-              2
-            ], <int>[
-              98,
-              17
-            ], <int>[
-              192,
-              176,
-              96,
-              17,
-              28,
-              29,
-              233,
-              214,
-              42,
-              167,
-              155,
-              247,
-              102,
-              100,
-              228,
-              169
-            ])] ??
-            '') as String,
-        en: (puILM82CNOs[_obfStr(<int>[
-              88,
-              73,
-              121,
-              247,
-              23,
-              46,
-              24,
-              232,
-              160,
-              235,
-              64,
-              129
-            ], <int>[
-              174,
-              169
-            ], <int>[
-              135,
-              164,
-              51,
-              112,
-              192,
-              196,
-              5,
-              128,
-              141,
-              239,
-              168,
-              206,
-              158,
               138,
-              254,
-              25
-            ])] ??
-            '') as String,
-        zh: (puILM82CNOs[_obfStr(<int>[
-              140,
-              28,
-              249,
-              145,
-              36,
-              196,
-              83,
-              209,
-              99,
-              184,
-              25,
-              74
-            ], <int>[
-              4,
-              164
-            ], <int>[
-              177,
-              95,
-              50,
-              155,
-              0,
-              187,
-              104,
-              71,
-              89,
-              176,
-              141,
-              67,
-              158,
-              166,
-              120,
-              181
-            ])] ??
-            '') as String,
-      );
-
-  Map<String, dynamic> toJson() => {'ar': ar, 'en': en, 'zh': zh};
-}
-
-class tCXmzQbed47j {
-  final num effectType;
-  final String name;
-  final String previewUrl;
-  final tI04BuYwQ32? resExtObj;
-  final num resId;
-  final num resImgType;
-  final thuFGNAFVGV? resName;
-  final String url;
-
-  tCXmzQbed47j({
-    required this.effectType,
-    required this.name,
-    required this.previewUrl,
-    required this.resExtObj,
-    required this.resId,
-    required this.resImgType,
-    required this.resName,
-    required this.url,
-  });
-
-  factory tCXmzQbed47j.fromJson(Map<String, dynamic> pV1uWiczptnib) =>
-      tCXmzQbed47j(
-        effectType: pV1uWiczptnib[_obfStr(<int>[
-              164,
-              186,
-              249,
-              203,
-              97,
-              165,
-              118,
-              19,
-              169,
-              51,
-              73,
-              182
-            ], <int>[
-              216,
-              218,
-              42,
-              133,
-              224,
-              70,
-              61,
-              176,
-              212,
-              135,
-              124
-            ], <int>[
-              14,
-              113,
-              254,
-              113,
-              184,
-              137,
-              167,
-              85,
-              177,
-              53,
-              246,
-              137,
-              158,
-              104,
-              54,
-              89
-            ])] as num? ??
-            0,
-        name: (pV1uWiczptnib[_obfStr(<int>[
-              200,
-              233,
-              160,
-              193,
-              218,
-              30,
-              113,
-              241,
-              181,
-              58,
-              18,
-              140
-            ], <int>[
-              6,
-              11,
-              130,
-              157
-            ], <int>[
-              49,
-              1,
-              145,
-              57,
-              76,
-              110,
-              57,
+              26,
+              214,
               235,
-              160,
-              122,
-              47,
-              11,
-              141,
-              17,
-              8,
-              91
-            ])] ??
-            '') as String,
-        previewUrl: (pV1uWiczptnib[_obfStr(<int>[
-              71,
-              14,
-              103,
-              153,
-              240,
-              232,
-              133,
-              69,
-              90,
-              11,
-              74,
-              222
-            ], <int>[
-              239,
-              246,
-              60,
-              41,
-              15,
-              227,
-              237,
-              5,
-              48,
-              105,
-              69
-            ], <int>[
-              25,
-              83,
-              6,
-              9,
-              86,
+              194,
+              219,
+              135,
+              24,
               79,
-              3,
-              245,
-              181,
-              210,
-              218,
-              4,
-              100,
-              203,
-              245,
-              247
+              138,
+              66,
+              23,
+              0,
+              190,
+              203
             ])] ??
             '') as String,
-        resExtObj: pV1uWiczptnib[_obfStr(<int>[
+        resExtObj: ppWiwicYdPby[_obfStr(<int>[
+                  118,
+                  210,
+                  33,
+                  186,
                   148,
-                  80,
-                  93,
-                  16,
-                  166,
-                  184,
-                  117,
-                  124,
-                  176,
-                  99,
-                  30,
-                  22
-                ], <int>[
-                  181,
-                  228,
-                  32,
-                  147,
-                  246,
-                  11,
-                  65,
-                  240,
-                  102,
-                  170,
-                  115
-                ], <int>[
-                  249,
-                  87,
-                  225,
-                  16,
-                  209,
-                  204,
-                  214,
-                  189,
-                  164,
-                  33,
-                  115,
-                  145,
                   17,
-                  205,
-                  33,
-                  217
+                  47,
+                  10,
+                  0,
+                  147,
+                  131,
+                  61
+                ], <int>[
+                  252,
+                  254,
+                  109,
+                  2,
+                  124,
+                  56,
+                  150,
+                  53,
+                  38,
+                  91,
+                  195
+                ], <int>[
+                  70,
+                  147,
+                  141,
+                  244,
+                  10,
+                  1,
+                  173,
+                  135,
+                  200,
+                  136,
+                  135,
+                  252,
+                  95,
+                  203,
+                  80,
+                  126
                 ])] ==
                 null
             ? null
-            : tI04BuYwQ32.fromJson(pV1uWiczptnib[_obfStr(<int>[
-                149,
-                203,
-                82,
-                2,
-                0,
-                167,
-                77,
-                136,
-                182,
-                34,
-                148,
-                239
-              ], <int>[
-                68,
-                13,
-                134,
-                169,
-                153,
-                150,
-                167,
-                21,
-                63,
-                184,
-                137
-              ], <int>[
-                104,
-                129,
-                168,
-                0,
+            : tYa996bAzYJT.fromJson(ppWiwicYdPby[_obfStr(<int>[
+                107,
                 245,
-                234,
-                235,
-                224,
-                117,
-                96,
-                142,
-                207,
-                45,
-                163,
-                237,
-                5
+                222,
+                89,
+                55,
+                32,
+                136,
+                154,
+                22,
+                115,
+                92,
+                122
+              ], <int>[
+                99,
+                10,
+                175,
+                44,
+                145,
+                212,
+                44,
+                178,
+                209,
+                238,
+                192
+              ], <int>[
+                248,
+                192,
+                201,
+                192,
+                184,
+                160,
+                78,
+                229,
+                147,
+                214,
+                213,
+                78,
+                139,
+                5,
+                186,
+                143
               ])] as Map<String, dynamic>),
-        resId: pV1uWiczptnib[_obfStr(<int>[
-              197,
-              250,
-              0,
-              210,
-              113,
-              60,
-              40,
-              61,
-              172,
-              185,
-              110,
-              148
+        resId: ppWiwicYdPby[_obfStr(<int>[
+              73,
+              109,
+              53,
+              62,
+              74,
+              31,
+              31,
+              194,
+              111,
+              196,
+              104,
+              247
             ], <int>[
-              221,
-              179,
-              129,
-              199,
-              83,
-              186
+              33,
+              218,
+              167,
+              155,
+              112,
+              76
             ], <int>[
-              207,
-              224,
-              29,
-              187,
-              26,
-              143,
-              32,
-              157,
-              147,
-              57,
-              136,
-              179,
-              55,
-              55,
-              65,
-              185
-            ])] as num? ??
-            0,
-        resImgType: pV1uWiczptnib[_obfStr(<int>[
-              131,
-              71,
-              36,
-              147,
-              170,
-              19,
-              226,
-              79,
-              80,
-              181,
-              15,
-              235
-            ], <int>[
-              180,
-              158,
-              40,
-              30,
-              70,
-              217,
-              141,
-              36,
-              76,
-              30,
-              207,
-              229
-            ], <int>[
-              68,
-              221,
-              12,
-              126,
-              199,
-              27,
-              245,
-              225,
-              93,
-              226,
-              124,
-              41,
-              84,
-              97,
-              229,
+              189,
+              106,
+              1,
+              20,
+              230,
+              133,
+              237,
+              153,
+              62,
+              230,
+              211,
+              178,
+              66,
+              49,
+              33,
               161
             ])] as num? ??
             0,
-        resName: pV1uWiczptnib[_obfStr(<int>[
+        resImgType: ppWiwicYdPby[_obfStr(<int>[
+              108,
+              171,
+              155,
+              30,
+              83,
+              252,
+              183,
+              195,
+              45,
+              2,
+              217,
+              50
+            ], <int>[
+              30,
+              67,
+              200,
+              157,
+              63,
+              90,
+              154,
+              134,
+              205,
+              190,
+              176,
+              182
+            ], <int>[
+              37,
+              94,
+              42,
+              7,
+              198,
+              121,
+              146,
+              243,
+              72,
+              206,
+              221,
+              189,
+              124,
+              104,
+              189,
+              86
+            ])] as num? ??
+            0,
+        resName: ppWiwicYdPby[_obfStr(<int>[
+                  228,
+                  118,
+                  81,
+                  243,
+                  102,
+                  164,
+                  59,
+                  239,
+                  36,
                   212,
-                  47,
-                  90,
-                  22,
-                  148,
-                  143,
-                  69,
+                  21,
+                  226
+                ], <int>[
+                  33,
+                  181,
+                  137,
+                  2,
+                  35,
+                  95,
+                  207,
+                  49
+                ], <int>[
                   25,
-                  197,
-                  162,
-                  69,
-                  28
-                ], <int>[
-                  128,
-                  232,
-                  163,
-                  204,
-                  133,
-                  189,
-                  168,
-                  42
-                ], <int>[
-                  175,
-                  50,
-                  232,
-                  40,
-                  106,
-                  225,
-                  161,
-                  76,
-                  32,
-                  115,
-                  142,
                   250,
-                  224,
-                  93,
-                  30,
-                  220
+                  5,
+                  190,
+                  174,
+                  149,
+                  101,
+                  240,
+                  115,
+                  25,
+                  29,
+                  211,
+                  100,
+                  169,
+                  159,
+                  79
                 ])] ==
                 null
             ? null
-            : thuFGNAFVGV.fromJson(pV1uWiczptnib[_obfStr(<int>[
-                129,
-                49,
-                73,
-                67,
-                43,
-                166,
-                222,
-                245,
-                3,
-                145,
-                213,
-                49
-              ], <int>[
-                80,
-                206,
-                247,
-                231,
-                115,
-                33,
-                189,
-                32
-              ], <int>[
-                28,
-                66,
-                18,
+            : tVqPEbque8eb.fromJson(ppWiwicYdPby[_obfStr(<int>[
+                56,
+                74,
+                123,
+                160,
+                44,
+                227,
+                22,
                 35,
-                228,
-                38,
-                112,
-                130,
-                203,
-                48,
-                93,
-                159,
-                186,
-                45,
+                164,
+                36,
+                212,
+                231
+              ], <int>[
+                94,
+                7,
+                164,
+                145,
+                243,
+                211,
+                241,
+                56
+              ], <int>[
+                29,
+                82,
+                42,
+                139,
+                223,
+                171,
+                222,
+                129,
+                97,
+                164,
+                74,
+                64,
                 110,
-                228
+                235,
+                164,
+                165
               ])] as Map<String, dynamic>),
-        url: (pV1uWiczptnib[_obfStr(<int>[
-              231,
-              33,
-              184,
-              209,
-              244,
-              46,
-              75,
-              31,
-              185,
-              137,
-              88,
-              173
+        url: (ppWiwicYdPby[_obfStr(<int>[
+              78,
+              47,
+              208,
+              42,
+              210,
+              242,
+              56,
+              172,
+              56,
+              207,
+              227,
+              228
             ], <int>[
-              84,
-              30,
-              59
-            ], <int>[
-              102,
-              137,
-              195,
-              247,
-              102,
-              173,
-              234,
-              202,
               121,
-              135,
-              88,
-              133,
-              159,
-              206,
+              64,
+              11
+            ], <int>[
+              199,
+              163,
+              183,
+              40,
+              121,
+              57,
+              142,
               136,
-              128
+              26,
+              98,
+              17,
+              116,
+              71,
+              114,
+              220,
+              32
             ])] ??
             '') as String,
       );
@@ -6793,198 +4470,199 @@ class tCXmzQbed47j {
       };
 }
 
-class tI04BuYwQ32 {
+class tYa996bAzYJT {
   final String floatingScreenBottomPic;
   final String floatingScreenBottomPicPath;
   final String floatingScreenNickColor;
 
-  tI04BuYwQ32({
+  tYa996bAzYJT({
     required this.floatingScreenBottomPic,
     required this.floatingScreenBottomPicPath,
     required this.floatingScreenNickColor,
   });
 
-  factory tI04BuYwQ32.fromJson(Map<String, dynamic> p6Gov4QAW9z) => tI04BuYwQ32(
-        floatingScreenBottomPic: (p6Gov4QAW9z[_obfStr(<int>[
-              8,
-              24,
-              80,
-              209,
-              33,
-              231,
-              115,
-              86,
-              146,
-              183,
-              85,
-              21
-            ], <int>[
-              168,
-              197,
-              97,
-              255,
-              196,
-              206,
-              71,
-              180,
-              25,
-              253,
-              124,
-              178,
-              251,
-              33,
-              110,
-              78,
-              47,
-              223,
-              247,
-              245,
-              231,
-              217,
-              11,
-              152,
-              161,
-              34
-            ], <int>[
-              119,
-              8,
-              173,
-              118,
-              116,
-              119,
-              197,
-              41,
-              63,
-              49,
-              118,
-              220,
-              168,
-              247,
-              100,
-              127
-            ])] ??
-            '') as String,
-        floatingScreenBottomPicPath: (p6Gov4QAW9z[_obfStr(<int>[
-              253,
-              137,
-              136,
-              224,
-              143,
-              52,
-              145,
-              202,
-              191,
-              171,
-              235,
-              204
-            ], <int>[
-              93,
-              142,
-              29,
-              189,
-              79,
-              192,
-              156,
-              105,
-              108,
-              134,
-              208,
-              133,
-              191,
-              181,
-              162,
-              2,
-              101,
-              230,
-              254,
-              209,
-              98,
-              177,
-              135,
-              120,
-              218,
-              231,
-              16,
-              125,
-              181,
-              37,
-              225
-            ], <int>[
-              48,
-              113,
-              211,
-              33,
-              38,
-              82,
-              200,
-              72,
-              114,
-              85,
-              51,
-              68,
-              196,
-              27,
-              149,
-              126
-            ])] ??
-            '') as String,
-        floatingScreenNickColor: (p6Gov4QAW9z[_obfStr(<int>[
-              31,
-              91,
-              52,
-              236,
+  factory tYa996bAzYJT.fromJson(Map<String, dynamic> podUd7FfJKb) =>
+      tYa996bAzYJT(
+        floatingScreenBottomPic: (podUd7FfJKb[_obfStr(<int>[
               203,
-              124,
-              35,
-              241,
-              200,
-              182,
-              174,
-              125
-            ], <int>[
-              32,
-              22,
-              63,
-              121,
+              72,
+              119,
+              34,
+              245,
+              128,
+              27,
               118,
-              121,
-              32,
-              181,
-              74,
-              136,
-              122,
-              223,
-              213,
-              120,
-              18,
-              118,
-              205,
-              216,
-              54,
-              220,
-              117,
-              143,
-              104,
-              124,
-              73,
-              152
+              79,
+              208,
+              142,
+              253
             ], <int>[
-              150,
-              132,
-              243,
-              135,
-              52,
+              31,
+              68,
+              75,
+              67,
+              249,
               28,
+              46,
+              92,
+              132,
+              94,
+              154,
+              49,
+              80,
+              178,
+              239,
+              14,
+              254,
               241,
-              162,
-              224,
-              90,
-              9,
-              237,
+              236,
+              40,
+              183,
+              254,
+              49,
+              94,
+              29,
+              170
+            ], <int>[
+              220,
+              54,
+              60,
+              232,
+              169,
+              188,
+              248,
+              102,
+              38,
+              243,
+              239,
+              166,
+              232,
+              58,
+              144,
+              133
+            ])] ??
+            '') as String,
+        floatingScreenBottomPicPath: (podUd7FfJKb[_obfStr(<int>[
+              210,
+              8,
+              220,
+              128,
+              144,
+              248,
+              236,
+              194,
+              209,
+              207,
+              17,
+              81
+            ], <int>[
+              226,
+              91,
+              128,
               16,
-              140,
+              42,
+              217,
+              211,
+              51,
+              237,
+              68,
+              160,
+              201,
+              172,
+              142,
+              130,
+              87,
+              231,
+              48,
+              250,
+              5,
+              203,
+              196,
+              161,
+              45,
+              227,
+              55,
+              254,
+              200,
+              170,
+              197,
+              69
+            ], <int>[
+              196,
+              193,
+              38,
+              221,
+              4,
+              216,
+              94,
+              92,
+              242,
+              10,
+              97,
+              96,
+              84,
+              225,
+              24,
+              214
+            ])] ??
+            '') as String,
+        floatingScreenNickColor: (podUd7FfJKb[_obfStr(<int>[
+              47,
+              182,
+              137,
+              170,
+              205,
+              40,
+              30,
+              80,
+              10,
+              19,
+              47,
+              135
+            ], <int>[
+              97,
+              90,
+              61,
+              212,
+              235,
+              136,
+              245,
+              15,
+              203,
+              40,
+              95,
+              50,
+              165,
+              245,
+              60,
+              223,
+              244,
+              138,
+              179,
+              112,
+              156,
+              46,
+              163,
+              128,
+              122,
+              243
+            ], <int>[
+              228,
+              8,
+              245,
+              206,
+              126,
+              57,
               71,
-              26
+              46,
+              99,
+              180,
+              60,
+              123,
+              118,
+              53,
+              211,
+              8
             ])] ??
             '') as String,
       );
@@ -6996,117 +4674,893 @@ class tI04BuYwQ32 {
       };
 }
 
-class thuFGNAFVGV {
+class tVqPEbque8eb {
   final String ar;
   final String en;
   final String zh;
 
-  thuFGNAFVGV({required this.ar, required this.en, required this.zh});
+  tVqPEbque8eb({required this.ar, required this.en, required this.zh});
 
-  factory thuFGNAFVGV.fromJson(Map<String, dynamic> pzdpcs7jZyl) => thuFGNAFVGV(
-        ar: (pzdpcs7jZyl[_obfStr(<int>[
-              207,
-              40,
-              4,
-              72,
-              180,
-              170,
-              40,
-              255,
-              66,
-              207,
-              125,
-              56
-            ], <int>[
-              35,
-              165
-            ], <int>[
-              86,
-              243,
-              123,
-              246,
-              102,
-              25,
-              76,
-              207,
+  factory tVqPEbque8eb.fromJson(Map<String, dynamic> peibObcnsLeL) =>
+      tVqPEbque8eb(
+        ar: (peibObcnsLeL[_obfStr(<int>[
+              3,
+              27,
               21,
-              183,
-              105,
+              252,
+              42,
+              161,
+              27,
+              55,
+              190,
+              39,
+              182,
+              138
+            ], <int>[
+              91,
+              111
+            ], <int>[
+              66,
+              117,
+              46,
+              230,
+              202,
+              64,
+              111,
+              82,
+              115,
+              117,
+              174,
+              172,
+              44,
+              238,
+              139,
+              47
+            ])] ??
+            '') as String,
+        en: (peibObcnsLeL[_obfStr(<int>[
+              0,
+              91,
+              160,
               211,
-              176,
+              193,
+              31,
+              53,
+              9,
+              124,
+              59,
+              149,
+              149
+            ], <int>[
+              141,
+              25
+            ], <int>[
+              252,
+              72,
+              107,
+              244,
+              76,
+              252,
+              139,
+              32,
+              39,
+              224,
+              57,
+              132,
+              24,
+              236,
+              92,
+              55
+            ])] ??
+            '') as String,
+        zh: (peibObcnsLeL[_obfStr(<int>[
+              53,
+              63,
+              127,
+              251,
+              231,
+              250,
+              2,
+              156,
+              248,
+              80,
+              69,
+              39
+            ], <int>[
+              208,
+              245
+            ], <int>[
+              18,
+              102,
+              209,
+              47,
+              142,
+              126,
+              217,
+              152,
+              170,
+              110,
+              235,
+              38,
+              181,
+              215,
+              245,
+              241
+            ])] ??
+            '') as String,
+      );
+
+  Map<String, dynamic> toJson() => {'ar': ar, 'en': en, 'zh': zh};
+}
+
+class t5g9dYfuQOG {
+  final num effectType;
+  final String name;
+  final String previewUrl;
+  final ti2aTQbjz63X? resExtObj;
+  final num resId;
+  final num resImgType;
+  final tInSjPSWwWc? resName;
+  final String url;
+
+  t5g9dYfuQOG({
+    required this.effectType,
+    required this.name,
+    required this.previewUrl,
+    required this.resExtObj,
+    required this.resId,
+    required this.resImgType,
+    required this.resName,
+    required this.url,
+  });
+
+  factory t5g9dYfuQOG.fromJson(Map<String, dynamic> pLKvkqccrKoj) =>
+      t5g9dYfuQOG(
+        effectType: pLKvkqccrKoj[_obfStr(<int>[
+              106,
+              45,
               162,
+              83,
+              14,
+              253,
+              201,
+              201,
+              236,
+              9,
+              72,
+              216
+            ], <int>[
+              155,
+              217,
+              126,
+              33,
+              2,
+              102,
+              147,
+              113,
+              117,
+              152,
+              251
+            ], <int>[
+              189,
+              69,
+              91,
+              33,
+              67,
+              153,
+              7,
+              130,
+              84,
+              152,
+              255,
+              250,
+              170,
+              168,
+              68,
+              61
+            ])] as num? ??
+            0,
+        name: (pLKvkqccrKoj[_obfStr(<int>[
+              216,
+              1,
               203,
+              188,
+              53,
+              174,
+              239,
+              34,
+              78,
+              66,
+              236,
+              75
+            ], <int>[
+              204,
+              210,
+              216,
+              128
+            ], <int>[
+              126,
+              124,
+              15,
+              1,
+              108,
+              136,
+              26,
+              238,
+              247,
+              237,
+              165,
+              119,
+              196,
+              67,
+              236,
+              133
+            ])] ??
+            '') as String,
+        previewUrl: (pLKvkqccrKoj[_obfStr(<int>[
+              210,
+              140,
+              144,
+              248,
+              9,
+              126,
+              191,
+              30,
+              248,
+              228,
+              139,
+              63
+            ], <int>[
+              118,
+              231,
+              226,
+              23,
+              169,
+              153,
+              107,
+              142,
+              210,
+              38,
+              117
+            ], <int>[
+              64,
+              38,
+              222,
+              194,
+              167,
+              25,
+              100,
+              238,
+              40,
+              40,
+              52,
+              184,
+              93,
+              3,
+              28,
+              105
+            ])] ??
+            '') as String,
+        resExtObj: pLKvkqccrKoj[_obfStr(<int>[
+                  212,
+                  43,
+                  176,
+                  250,
+                  205,
+                  24,
+                  8,
+                  223,
+                  255,
+                  105,
+                  41,
+                  63
+                ], <int>[
+                  199,
+                  114,
+                  59,
+                  82,
+                  120,
+                  81,
+                  224,
+                  142,
+                  30,
+                  234,
+                  244
+                ], <int>[
+                  63,
+                  205,
+                  157,
+                  252,
+                  237,
+                  113,
+                  211,
+                  1,
+                  50,
+                  59,
+                  166,
+                  154,
+                  15,
+                  55,
+                  224,
+                  146
+                ])] ==
+                null
+            ? null
+            : ti2aTQbjz63X.fromJson(pLKvkqccrKoj[_obfStr(<int>[
+                172,
+                69,
+                62,
+                7,
+                233,
+                63,
+                201,
+                215,
+                94,
+                132,
+                113,
+                134
+              ], <int>[
+                101,
+                108,
+                55,
+                125,
+                245,
+                207,
+                104,
+                150,
+                221,
+                67,
+                103
+              ], <int>[
+                224,
+                75,
+                59,
+                73,
+                18,
+                142,
+                33,
+                169,
+                149,
+                48,
+                29,
+                138,
+                138,
+                233,
+                66,
+                237
+              ])] as Map<String, dynamic>),
+        resId: pLKvkqccrKoj[_obfStr(<int>[
+              55,
+              10,
+              131,
+              156,
+              132,
+              50,
+              201,
+              25,
+              99,
+              161,
+              49,
+              129
+            ], <int>[
+              133,
+              116,
+              60,
+              178,
+              152,
+              255
+            ], <int>[
+              175,
+              227,
+              177,
+              10,
+              198,
+              58,
+              185,
+              198,
+              21,
+              243,
+              48,
+              193,
+              60,
+              117,
+              148,
+              252
+            ])] as num? ??
+            0,
+        resImgType: pLKvkqccrKoj[_obfStr(<int>[
+              204,
+              3,
+              132,
+              20,
+              68,
+              16,
+              133,
+              88,
+              201,
+              142,
+              201,
+              193
+            ], <int>[
+              244,
+              239,
+              61,
+              247,
+              94,
+              41,
+              242,
+              18,
+              24,
+              29,
+              194,
+              132
+            ], <int>[
+              24,
+              64,
+              196,
+              166,
+              19,
+              126,
+              231,
+              253,
+              236,
+              46,
+              167,
+              46,
+              53,
+              23,
+              21,
+              65
+            ])] as num? ??
+            0,
+        resName: pLKvkqccrKoj[_obfStr(<int>[
+                  139,
+                  239,
+                  148,
+                  143,
+                  197,
+                  104,
+                  105,
+                  20,
+                  129,
+                  127,
+                  144,
+                  206
+                ], <int>[
+                  122,
+                  65,
+                  203,
+                  156,
+                  54,
+                  39,
+                  106,
+                  16
+                ], <int>[
+                  145,
+                  169,
+                  19,
+                  12,
+                  29,
+                  82,
+                  159,
+                  200,
+                  218,
+                  39,
+                  109,
+                  48,
+                  40,
+                  92,
+                  156,
+                  97
+                ])] ==
+                null
+            ? null
+            : tInSjPSWwWc.fromJson(pLKvkqccrKoj[_obfStr(<int>[
+                102,
+                104,
+                244,
+                175,
+                204,
+                107,
+                241,
+                159,
+                10,
+                187,
+                14,
+                32
+              ], <int>[
+                177,
+                154,
+                206,
+                37,
+                172,
+                24,
+                167,
+                192
+              ], <int>[
+                180,
+                80,
+                228,
+                121,
+                46,
+                202,
+                58,
+                90,
+                188,
+                198,
+                247,
+                125,
+                228,
+                25,
+                240,
+                243
+              ])] as Map<String, dynamic>),
+        url: (pLKvkqccrKoj[_obfStr(<int>[
+              235,
+              196,
+              59,
+              81,
+              77,
+              76,
+              205,
+              151,
+              179,
+              189,
+              240,
+              154
+            ], <int>[
+              168,
+              130,
+              62
+            ], <int>[
+              188,
+              143,
+              173,
+              157,
+              213,
+              50,
+              102,
+              241,
+              181,
+              27,
+              104,
+              203,
+              43,
+              80,
+              104,
+              207
+            ])] ??
+            '') as String,
+      );
+
+  Map<String, dynamic> toJson() => {
+        'effect_type': effectType,
+        'name': name,
+        'preview_url': previewUrl,
+        'res_ext_obj': resExtObj?.toJson(),
+        'res_id': resId,
+        'res_img_type': resImgType,
+        'res_name': resName?.toJson(),
+        'url': url,
+      };
+}
+
+class ti2aTQbjz63X {
+  final String floatingScreenBottomPic;
+  final String floatingScreenBottomPicPath;
+  final String floatingScreenNickColor;
+
+  ti2aTQbjz63X({
+    required this.floatingScreenBottomPic,
+    required this.floatingScreenBottomPicPath,
+    required this.floatingScreenNickColor,
+  });
+
+  factory ti2aTQbjz63X.fromJson(Map<String, dynamic> p3lWn62OTm5) =>
+      ti2aTQbjz63X(
+        floatingScreenBottomPic: (p3lWn62OTm5[_obfStr(<int>[
+              199,
+              234,
+              78,
+              76,
+              26,
+              85,
+              66,
+              55,
+              160,
+              153,
+              4,
+              72
+            ], <int>[
+              217,
+              200,
+              154,
+              142,
+              53,
+              233,
+              7,
+              118,
+              23,
+              137,
+              44,
+              192,
+              144,
+              57,
+              176,
+              80,
+              184,
+              110,
+              172,
+              83,
+              140,
+              90,
+              139,
+              27,
+              140,
+              73
+            ], <int>[
+              29,
+              189,
+              165,
+              82,
+              250,
+              97,
+              110,
+              209,
+              87,
+              19,
+              153,
+              85,
+              172,
+              236,
+              114,
+              243
+            ])] ??
+            '') as String,
+        floatingScreenBottomPicPath: (p3lWn62OTm5[_obfStr(<int>[
+              72,
+              130,
+              182,
+              142,
+              183,
+              29,
+              80,
+              215,
+              83,
+              39,
+              77,
+              239
+            ], <int>[
+              241,
+              213,
+              58,
+              195,
+              121,
+              7,
+              121,
+              250,
+              41,
+              163,
+              2,
+              171,
+              129,
+              80,
+              222,
+              57,
+              53,
+              81,
+              65,
+              233,
+              96,
+              88,
+              229,
+              46,
+              198,
+              104,
+              89,
+              35,
+              186,
+              20,
+              164
+            ], <int>[
+              79,
+              22,
+              25,
+              72,
+              113,
+              75,
+              98,
+              137,
+              15,
+              192,
+              57,
+              62,
+              27,
+              166,
+              1,
               205
             ])] ??
             '') as String,
-        en: (pzdpcs7jZyl[_obfStr(<int>[
-              162,
-              68,
-              170,
-              116,
-              38,
-              52,
-              185,
-              102,
-              181,
-              139,
-              74,
-              70
-            ], <int>[
-              229,
-              47
-            ], <int>[
-              254,
-              160,
-              49,
+        floatingScreenNickColor: (p3lWn62OTm5[_obfStr(<int>[
+              202,
+              252,
+              252,
+              187,
+              205,
+              19,
+              205,
+              222,
+              26,
               176,
-              207,
+              232,
+              41
+            ], <int>[
+              239,
+              79,
+              162,
+              210,
+              162,
+              228,
+              250,
+              173,
+              246,
+              236,
+              20,
+              65,
+              175,
+              59,
+              218,
+              224,
+              220,
               34,
-              23,
-              82,
-              100,
-              233,
-              11,
-              191,
-              143,
-              223,
-              62,
-              215
+              78,
+              113,
+              35,
+              228,
+              108,
+              113,
+              139,
+              238
+            ], <int>[
+              153,
+              101,
+              252,
+              71,
+              50,
+              117,
+              68,
+              69,
+              35,
+              118,
+              141,
+              220,
+              27,
+              227,
+              59,
+              14
             ])] ??
             '') as String,
-        zh: (pzdpcs7jZyl[_obfStr(<int>[
-              170,
-              212,
-              141,
-              95,
-              25,
-              72,
-              114,
-              163,
-              223,
-              171,
-              106,
-              161
-            ], <int>[
-              255,
-              251
-            ], <int>[
-              84,
-              90,
-              69,
-              70,
-              176,
-              113,
-              253,
-              23,
-              83,
-              124,
+      );
+
+  Map<String, dynamic> toJson() => {
+        'floating_screen_bottom_pic': floatingScreenBottomPic,
+        'floating_screen_bottom_pic_path': floatingScreenBottomPicPath,
+        'floating_screen_nick_color': floatingScreenNickColor,
+      };
+}
+
+class tInSjPSWwWc {
+  final String ar;
+  final String en;
+  final String zh;
+
+  tInSjPSWwWc({required this.ar, required this.en, required this.zh});
+
+  factory tInSjPSWwWc.fromJson(Map<String, dynamic> pVvhJMb87X8w) =>
+      tInSjPSWwWc(
+        ar: (pVvhJMb87X8w[_obfStr(<int>[
               166,
+              55,
+              77,
+              118,
+              135,
+              96,
+              220,
+              226,
+              216,
+              164,
+              117,
+              211
+            ], <int>[
+              213,
+              141
+            ], <int>[
+              87,
+              113,
+              216,
+              116,
+              231,
+              142,
+              185,
+              188,
+              25,
+              179,
+              91,
+              22,
+              207,
+              71,
+              27,
+              5
+            ])] ??
+            '') as String,
+        en: (pVvhJMb87X8w[_obfStr(<int>[
+              211,
+              168,
+              246,
+              53,
+              16,
+              148,
+              86,
+              75,
+              176,
+              162,
+              44,
+              58
+            ], <int>[
+              11,
+              172
+            ], <int>[
+              13,
+              99,
+              102,
+              134,
+              92,
+              67,
+              152,
+              188,
+              45,
+              103,
+              206,
+              91,
+              194,
+              183,
               61,
+              160
+            ])] ??
+            '') as String,
+        zh: (pVvhJMb87X8w[_obfStr(<int>[
+              55,
               89,
-              198,
-              61,
-              156
+              38,
+              124,
+              66,
+              87,
+              85,
+              17,
+              31,
+              138,
+              115,
+              110
+            ], <int>[
+              17,
+              59
+            ], <int>[
+              107,
+              135,
+              142,
+              39,
+              234,
+              145,
+              48,
+              25,
+              157,
+              45,
+              141,
+              63,
+              155,
+              62,
+              83,
+              240
             ])] ??
             '') as String,
       );
@@ -7114,19 +5568,1569 @@ class thuFGNAFVGV {
   Map<String, dynamic> toJson() => {'ar': ar, 'en': en, 'zh': zh};
 }
 
-class tl5wl9bJuLu2 {
+class tuzLKOoL2KE {
+  final num effectType;
+  final String name;
+  final String previewUrl;
+  final t0mg9bbSPbUh? resExtObj;
+  final num resId;
+  final num resImgType;
+  final tXHffoc5Ky6h? resName;
+  final String url;
+
+  tuzLKOoL2KE({
+    required this.effectType,
+    required this.name,
+    required this.previewUrl,
+    required this.resExtObj,
+    required this.resId,
+    required this.resImgType,
+    required this.resName,
+    required this.url,
+  });
+
+  factory tuzLKOoL2KE.fromJson(Map<String, dynamic> pI14EobWZ5Ld) =>
+      tuzLKOoL2KE(
+        effectType: pI14EobWZ5Ld[_obfStr(<int>[
+              237,
+              61,
+              153,
+              141,
+              179,
+              152,
+              102,
+              56,
+              190,
+              255,
+              195,
+              73
+            ], <int>[
+              62,
+              18,
+              90,
+              83,
+              63,
+              26,
+              2,
+              176,
+              134,
+              154,
+              11
+            ], <int>[
+              127,
+              230,
+              2,
+              210,
+              74,
+              98,
+              65,
+              140,
+              39,
+              26,
+              89,
+              23,
+              239,
+              253,
+              20,
+              205
+            ])] as num? ??
+            0,
+        name: (pI14EobWZ5Ld[_obfStr(<int>[
+              204,
+              100,
+              162,
+              225,
+              207,
+              146,
+              147,
+              5,
+              15,
+              180,
+              152,
+              11
+            ], <int>[
+              249,
+              225,
+              62,
+              209
+            ], <int>[
+              230,
+              19,
+              33,
+              110,
+              26,
+              204,
+              254,
+              151,
+              146,
+              238,
+              248,
+              131,
+              146,
+              137,
+              190,
+              180
+            ])] ??
+            '') as String,
+        previewUrl: (pI14EobWZ5Ld[_obfStr(<int>[
+              69,
+              230,
+              27,
+              217,
+              56,
+              12,
+              154,
+              189,
+              153,
+              157,
+              116,
+              211
+            ], <int>[
+              245,
+              116,
+              217,
+              139,
+              241,
+              54,
+              154,
+              88,
+              243,
+              108,
+              210
+            ], <int>[
+              193,
+              207,
+              44,
+              59,
+              155,
+              119,
+              217,
+              207,
+              90,
+              231,
+              181,
+              24,
+              249,
+              65,
+              179,
+              108
+            ])] ??
+            '') as String,
+        resExtObj: pI14EobWZ5Ld[_obfStr(<int>[
+                  132,
+                  213,
+                  165,
+                  8,
+                  104,
+                  56,
+                  143,
+                  203,
+                  217,
+                  88,
+                  150,
+                  61
+                ], <int>[
+                  151,
+                  223,
+                  124,
+                  45,
+                  1,
+                  61,
+                  88,
+                  225,
+                  93,
+                  100,
+                  208
+                ], <int>[
+                  135,
+                  247,
+                  41,
+                  35,
+                  67,
+                  252,
+                  192,
+                  85,
+                  3,
+                  194,
+                  114,
+                  66,
+                  145,
+                  188,
+                  173,
+                  126
+                ])] ==
+                null
+            ? null
+            : t0mg9bbSPbUh.fromJson(pI14EobWZ5Ld[_obfStr(<int>[
+                208,
+                245,
+                144,
+                67,
+                23,
+                179,
+                249,
+                158,
+                113,
+                146,
+                142,
+                54
+              ], <int>[
+                24,
+                28,
+                239,
+                12,
+                166,
+                1,
+                249,
+                137,
+                77,
+                197,
+                109
+              ], <int>[
+                114,
+                6,
+                234,
+                177,
+                10,
+                54,
+                1,
+                92,
+                165,
+                197,
+                94,
+                213,
+                138,
+                88,
+                59,
+                229
+              ])] as Map<String, dynamic>),
+        resId: pI14EobWZ5Ld[_obfStr(<int>[
+              2,
+              147,
+              209,
+              123,
+              200,
+              11,
+              184,
+              42,
+              162,
+              207,
+              99,
+              147
+            ], <int>[
+              165,
+              166,
+              179,
+              70,
+              22,
+              57
+            ], <int>[
+              49,
+              177,
+              181,
+              50,
+              83,
+              216,
+              203,
+              189,
+              9,
+              30,
+              126,
+              91,
+              189,
+              194,
+              198,
+              184
+            ])] as num? ??
+            0,
+        resImgType: pI14EobWZ5Ld[_obfStr(<int>[
+              165,
+              35,
+              109,
+              195,
+              128,
+              219,
+              100,
+              167,
+              36,
+              186,
+              5,
+              235
+            ], <int>[
+              171,
+              90,
+              82,
+              129,
+              168,
+              106,
+              209,
+              141,
+              114,
+              195,
+              53,
+              148
+            ], <int>[
+              185,
+              28,
+              180,
+              135,
+              223,
+              34,
+              83,
+              88,
+              207,
+              17,
+              141,
+              109,
+              171,
+              144,
+              109,
+              10
+            ])] as num? ??
+            0,
+        resName: pI14EobWZ5Ld[_obfStr(<int>[
+                  136,
+                  64,
+                  9,
+                  212,
+                  142,
+                  90,
+                  187,
+                  236,
+                  117,
+                  118,
+                  192,
+                  176
+                ], <int>[
+                  108,
+                  154,
+                  227,
+                  170,
+                  125,
+                  139,
+                  209,
+                  239
+                ], <int>[
+                  133,
+                  0,
+                  144,
+                  71,
+                  83,
+                  164,
+                  237,
+                  23,
+                  114,
+                  6,
+                  163,
+                  111,
+                  236,
+                  78,
+                  195,
+                  99
+                ])] ==
+                null
+            ? null
+            : tXHffoc5Ky6h.fromJson(pI14EobWZ5Ld[_obfStr(<int>[
+                86,
+                76,
+                50,
+                161,
+                168,
+                94,
+                80,
+                56,
+                211,
+                105,
+                38,
+                190
+              ], <int>[
+                160,
+                100,
+                252,
+                182,
+                168,
+                219,
+                67,
+                130
+              ], <int>[
+                113,
+                82,
+                58,
+                220,
+                134,
+                0,
+                213,
+                246,
+                19,
+                28,
+                90,
+                36,
+                54,
+                243,
+                224,
+                182
+              ])] as Map<String, dynamic>),
+        url: (pI14EobWZ5Ld[_obfStr(<int>[
+              186,
+              210,
+              113,
+              29,
+              244,
+              106,
+              177,
+              239,
+              215,
+              83,
+              148,
+              179
+            ], <int>[
+              83,
+              142,
+              88
+            ], <int>[
+              235,
+              118,
+              238,
+              23,
+              95,
+              115,
+              198,
+              23,
+              166,
+              120,
+              173,
+              234,
+              177,
+              222,
+              160,
+              222
+            ])] ??
+            '') as String,
+      );
+
+  Map<String, dynamic> toJson() => {
+        'effect_type': effectType,
+        'name': name,
+        'preview_url': previewUrl,
+        'res_ext_obj': resExtObj?.toJson(),
+        'res_id': resId,
+        'res_img_type': resImgType,
+        'res_name': resName?.toJson(),
+        'url': url,
+      };
+}
+
+class t0mg9bbSPbUh {
+  final String floatingScreenBottomPic;
+  final String floatingScreenBottomPicPath;
+  final String floatingScreenNickColor;
+
+  t0mg9bbSPbUh({
+    required this.floatingScreenBottomPic,
+    required this.floatingScreenBottomPicPath,
+    required this.floatingScreenNickColor,
+  });
+
+  factory t0mg9bbSPbUh.fromJson(Map<String, dynamic> p6QxEKWmH6jb) =>
+      t0mg9bbSPbUh(
+        floatingScreenBottomPic: (p6QxEKWmH6jb[_obfStr(<int>[
+              70,
+              113,
+              49,
+              56,
+              41,
+              154,
+              199,
+              65,
+              202,
+              98,
+              94,
+              88
+            ], <int>[
+              147,
+              92,
+              125,
+              56,
+              248,
+              25,
+              105,
+              177,
+              255,
+              93,
+              192,
+              14,
+              29,
+              26,
+              57,
+              202,
+              55,
+              87,
+              192,
+              226,
+              113,
+              61,
+              157,
+              237,
+              158,
+              42
+            ], <int>[
+              160,
+              68,
+              172,
+              20,
+              159,
+              113,
+              82,
+              56,
+              186,
+              49,
+              224,
+              221,
+              20,
+              52,
+              203,
+              78
+            ])] ??
+            '') as String,
+        floatingScreenBottomPicPath: (p6QxEKWmH6jb[_obfStr(<int>[
+              255,
+              185,
+              194,
+              214,
+              55,
+              161,
+              115,
+              80,
+              253,
+              43,
+              209,
+              235
+            ], <int>[
+              203,
+              0,
+              119,
+              54,
+              125,
+              119,
+              59,
+              226,
+              240,
+              157,
+              114,
+              201,
+              75,
+              88,
+              181,
+              189,
+              34,
+              45,
+              180,
+              79,
+              161,
+              43,
+              111,
+              64,
+              14,
+              62,
+              18,
+              113,
+              122,
+              214,
+              93
+            ], <int>[
+              88,
+              236,
+              152,
+              227,
+              44,
+              17,
+              157,
+              149,
+              228,
+              178,
+              16,
+              103,
+              189,
+              114,
+              196,
+              158
+            ])] ??
+            '') as String,
+        floatingScreenNickColor: (p6QxEKWmH6jb[_obfStr(<int>[
+              215,
+              213,
+              117,
+              93,
+              226,
+              203,
+              150,
+              212,
+              0,
+              23,
+              119,
+              148
+            ], <int>[
+              203,
+              67,
+              26,
+              148,
+              64,
+              35,
+              206,
+              150,
+              77,
+              198,
+              229,
+              203,
+              98,
+              53,
+              202,
+              66,
+              81,
+              211,
+              21,
+              223,
+              109,
+              61,
+              220,
+              90,
+              118,
+              242
+            ], <int>[
+              4,
+              146,
+              190,
+              28,
+              167,
+              141,
+              189,
+              223,
+              245,
+              204,
+              191,
+              236,
+              148,
+              242,
+              135,
+              60
+            ])] ??
+            '') as String,
+      );
+
+  Map<String, dynamic> toJson() => {
+        'floating_screen_bottom_pic': floatingScreenBottomPic,
+        'floating_screen_bottom_pic_path': floatingScreenBottomPicPath,
+        'floating_screen_nick_color': floatingScreenNickColor,
+      };
+}
+
+class tXHffoc5Ky6h {
+  final String ar;
+  final String en;
+  final String zh;
+
+  tXHffoc5Ky6h({required this.ar, required this.en, required this.zh});
+
+  factory tXHffoc5Ky6h.fromJson(Map<String, dynamic> p9yKo9zyyax) =>
+      tXHffoc5Ky6h(
+        ar: (p9yKo9zyyax[_obfStr(<int>[
+              59,
+              170,
+              131,
+              162,
+              53,
+              2,
+              193,
+              121,
+              255,
+              226,
+              222,
+              223
+            ], <int>[
+              249,
+              109
+            ], <int>[
+              217,
+              92,
+              156,
+              175,
+              1,
+              116,
+              203,
+              75,
+              93,
+              216,
+              189,
+              30,
+              17,
+              243,
+              216,
+              152
+            ])] ??
+            '') as String,
+        en: (p9yKo9zyyax[_obfStr(<int>[
+              156,
+              113,
+              159,
+              11,
+              214,
+              118,
+              148,
+              211,
+              141,
+              220,
+              4,
+              154
+            ], <int>[
+              38,
+              85
+            ], <int>[
+              60,
+              203,
+              169,
+              28,
+              234,
+              71,
+              204,
+              19,
+              29,
+              53,
+              108,
+              239,
+              225,
+              198,
+              198,
+              254
+            ])] ??
+            '') as String,
+        zh: (p9yKo9zyyax[_obfStr(<int>[
+              68,
+              104,
+              144,
+              48,
+              70,
+              255,
+              117,
+              112,
+              54,
+              23,
+              87,
+              149
+            ], <int>[
+              194,
+              192
+            ], <int>[
+              202,
+              10,
+              197,
+              187,
+              70,
+              4,
+              226,
+              178,
+              180,
+              141,
+              107,
+              168,
+              50,
+              25,
+              65,
+              204
+            ])] ??
+            '') as String,
+      );
+
+  Map<String, dynamic> toJson() => {'ar': ar, 'en': en, 'zh': zh};
+}
+
+class tY6qSLbfPjLhb {
+  final num effectType;
+  final String name;
+  final String previewUrl;
+  final tGzSeDCLyx7? resExtObj;
+  final num resId;
+  final num resImgType;
+  final tTbw4K8BGtC? resName;
+  final String url;
+
+  tY6qSLbfPjLhb({
+    required this.effectType,
+    required this.name,
+    required this.previewUrl,
+    required this.resExtObj,
+    required this.resId,
+    required this.resImgType,
+    required this.resName,
+    required this.url,
+  });
+
+  factory tY6qSLbfPjLhb.fromJson(Map<String, dynamic> pNMmXEbw6kKab) =>
+      tY6qSLbfPjLhb(
+        effectType: pNMmXEbw6kKab[_obfStr(<int>[
+              172,
+              240,
+              252,
+              153,
+              169,
+              76,
+              130,
+              237,
+              11,
+              36,
+              64,
+              132
+            ], <int>[
+              78,
+              25,
+              87,
+              14,
+              193,
+              212,
+              185,
+              175,
+              222,
+              102,
+              103
+            ], <int>[
+              223,
+              128,
+              253,
+              202,
+              204,
+              143,
+              58,
+              230,
+              183,
+              7,
+              217,
+              144,
+              23,
+              87,
+              202,
+              247
+            ])] as num? ??
+            0,
+        name: (pNMmXEbw6kKab[_obfStr(<int>[
+              89,
+              244,
+              99,
+              82,
+              38,
+              151,
+              116,
+              150,
+              129,
+              94,
+              92,
+              75
+            ], <int>[
+              152,
+              208,
+              30,
+              78
+            ], <int>[
+              183,
+              15,
+              173,
+              164,
+              4,
+              6,
+              12,
+              20,
+              129,
+              20,
+              83,
+              17,
+              219,
+              214,
+              223,
+              99
+            ])] ??
+            '') as String,
+        previewUrl: (pNMmXEbw6kKab[_obfStr(<int>[
+              82,
+              33,
+              111,
+              149,
+              35,
+              137,
+              139,
+              247,
+              231,
+              140,
+              207,
+              150
+            ], <int>[
+              64,
+              121,
+              120,
+              5,
+              92,
+              21,
+              180,
+              185,
+              69,
+              105,
+              250
+            ], <int>[
+              155,
+              215,
+              251,
+              171,
+              213,
+              231,
+              212,
+              98,
+              87,
+              213,
+              42,
+              73,
+              93,
+              127,
+              99,
+              213
+            ])] ??
+            '') as String,
+        resExtObj: pNMmXEbw6kKab[_obfStr(<int>[
+                  42,
+                  175,
+                  81,
+                  15,
+                  205,
+                  53,
+                  39,
+                  109,
+                  148,
+                  102,
+                  75,
+                  63
+                ], <int>[
+                  10,
+                  104,
+                  223,
+                  160,
+                  87,
+                  36,
+                  214,
+                  21,
+                  16,
+                  106,
+                  203
+                ], <int>[
+                  159,
+                  178,
+                  91,
+                  139,
+                  128,
+                  54,
+                  132,
+                  83,
+                  220,
+                  222,
+                  225,
+                  61,
+                  157,
+                  193,
+                  239,
+                  42
+                ])] ==
+                null
+            ? null
+            : tGzSeDCLyx7.fromJson(pNMmXEbw6kKab[_obfStr(<int>[
+                205,
+                230,
+                156,
+                51,
+                159,
+                18,
+                46,
+                113,
+                145,
+                81,
+                94,
+                31
+              ], <int>[
+                99,
+                189,
+                75,
+                68,
+                186,
+                86,
+                225,
+                94,
+                99,
+                207,
+                212
+              ], <int>[
+                101,
+                215,
+                16,
+                75,
+                166,
+                199,
+                110,
+                204,
+                67,
+                82,
+                95,
+                110,
+                66,
+                81,
+                149,
+                120
+              ])] as Map<String, dynamic>),
+        resId: pNMmXEbw6kKab[_obfStr(<int>[
+              245,
+              100,
+              231,
+              248,
+              150,
+              218,
+              17,
+              14,
+              236,
+              117,
+              213,
+              36
+            ], <int>[
+              210,
+              75,
+              248,
+              141,
+              216,
+              216
+            ], <int>[
+              147,
+              188,
+              217,
+              79,
+              96,
+              194,
+              113,
+              84,
+              83,
+              18,
+              195,
+              49,
+              144,
+              164,
+              243,
+              72
+            ])] as num? ??
+            0,
+        resImgType: pNMmXEbw6kKab[_obfStr(<int>[
+              41,
+              124,
+              249,
+              211,
+              53,
+              207,
+              223,
+              32,
+              135,
+              31,
+              72,
+              26
+            ], <int>[
+              226,
+              120,
+              183,
+              205,
+              47,
+              151,
+              214,
+              7,
+              234,
+              191,
+              230,
+              174
+            ], <int>[
+              219,
+              202,
+              80,
+              146,
+              46,
+              71,
+              132,
+              3,
+              2,
+              73,
+              76,
+              56,
+              26,
+              61,
+              251,
+              155
+            ])] as num? ??
+            0,
+        resName: pNMmXEbw6kKab[_obfStr(<int>[
+                  82,
+                  36,
+                  175,
+                  157,
+                  6,
+                  122,
+                  183,
+                  19,
+                  103,
+                  215,
+                  52,
+                  136
+                ], <int>[
+                  163,
+                  253,
+                  240,
+                  73,
+                  18,
+                  165,
+                  52,
+                  8
+                ], <int>[
+                  236,
+                  92,
+                  193,
+                  112,
+                  220,
+                  62,
+                  190,
+                  39,
+                  168,
+                  176,
+                  111,
+                  239,
+                  149,
+                  34,
+                  61,
+                  20
+                ])] ==
+                null
+            ? null
+            : tTbw4K8BGtC.fromJson(pNMmXEbw6kKab[_obfStr(<int>[
+                173,
+                195,
+                177,
+                109,
+                5,
+                32,
+                93,
+                146,
+                111,
+                64,
+                114,
+                78
+              ], <int>[
+                170,
+                207,
+                87,
+                92,
+                243,
+                214,
+                222,
+                64
+              ], <int>[
+                105,
+                224,
+                247,
+                165,
+                47,
+                29,
+                101,
+                99,
+                36,
+                202,
+                71,
+                218,
+                37,
+                204,
+                255,
+                78
+              ])] as Map<String, dynamic>),
+        url: (pNMmXEbw6kKab[_obfStr(<int>[
+              138,
+              163,
+              250,
+              31,
+              45,
+              78,
+              42,
+              230,
+              71,
+              72,
+              140,
+              40
+            ], <int>[
+              172,
+              8,
+              64
+            ], <int>[
+              51,
+              124,
+              177,
+              175,
+              163,
+              62,
+              17,
+              212,
+              75,
+              139,
+              94,
+              252,
+              110,
+              206,
+              155,
+              144
+            ])] ??
+            '') as String,
+      );
+
+  Map<String, dynamic> toJson() => {
+        'effect_type': effectType,
+        'name': name,
+        'preview_url': previewUrl,
+        'res_ext_obj': resExtObj?.toJson(),
+        'res_id': resId,
+        'res_img_type': resImgType,
+        'res_name': resName?.toJson(),
+        'url': url,
+      };
+}
+
+class tGzSeDCLyx7 {
+  final String floatingScreenBottomPic;
+  final String floatingScreenBottomPicPath;
+  final String floatingScreenNickColor;
+
+  tGzSeDCLyx7({
+    required this.floatingScreenBottomPic,
+    required this.floatingScreenBottomPicPath,
+    required this.floatingScreenNickColor,
+  });
+
+  factory tGzSeDCLyx7.fromJson(Map<String, dynamic> plcZtQskaBfb) =>
+      tGzSeDCLyx7(
+        floatingScreenBottomPic: (plcZtQskaBfb[_obfStr(<int>[
+              122,
+              138,
+              160,
+              146,
+              233,
+              220,
+              219,
+              128,
+              31,
+              176,
+              231,
+              104
+            ], <int>[
+              1,
+              180,
+              242,
+              224,
+              124,
+              193,
+              142,
+              132,
+              147,
+              116,
+              20,
+              161,
+              48,
+              111,
+              235,
+              151,
+              148,
+              101,
+              3,
+              204,
+              204,
+              58,
+              8,
+              150,
+              37,
+              107
+            ], <int>[
+              55,
+              198,
+              190,
+              77,
+              185,
+              30,
+              32,
+              59,
+              185,
+              21,
+              117,
+              8,
+              194,
+              105,
+              86,
+              124
+            ])] ??
+            '') as String,
+        floatingScreenBottomPicPath: (plcZtQskaBfb[_obfStr(<int>[
+              84,
+              244,
+              165,
+              94,
+              33,
+              227,
+              58,
+              224,
+              222,
+              51,
+              159,
+              227
+            ], <int>[
+              181,
+              125,
+              30,
+              52,
+              212,
+              36,
+              137,
+              201,
+              6,
+              74,
+              139,
+              123,
+              207,
+              97,
+              249,
+              193,
+              220,
+              155,
+              137,
+              46,
+              135,
+              43,
+              211,
+              92,
+              156,
+              26,
+              157,
+              183,
+              249,
+              69,
+              141
+            ], <int>[
+              113,
+              97,
+              240,
+              192,
+              31,
+              162,
+              77,
+              89,
+              213,
+              185,
+              218,
+              131,
+              129,
+              108,
+              184,
+              238
+            ])] ??
+            '') as String,
+        floatingScreenNickColor: (plcZtQskaBfb[_obfStr(<int>[
+              236,
+              96,
+              113,
+              89,
+              93,
+              241,
+              115,
+              146,
+              193,
+              148,
+              111,
+              114
+            ], <int>[
+              76,
+              174,
+              235,
+              229,
+              234,
+              192,
+              55,
+              96,
+              28,
+              225,
+              202,
+              43,
+              156,
+              131,
+              52,
+              207,
+              7,
+              86,
+              131,
+              169,
+              217,
+              192,
+              106,
+              75,
+              231,
+              37
+            ], <int>[
+              140,
+              101,
+              185,
+              44,
+              210,
+              85,
+              92,
+              131,
+              109,
+              225,
+              0,
+              111,
+              54,
+              98,
+              112,
+              133
+            ])] ??
+            '') as String,
+      );
+
+  Map<String, dynamic> toJson() => {
+        'floating_screen_bottom_pic': floatingScreenBottomPic,
+        'floating_screen_bottom_pic_path': floatingScreenBottomPicPath,
+        'floating_screen_nick_color': floatingScreenNickColor,
+      };
+}
+
+class tTbw4K8BGtC {
+  final String ar;
+  final String en;
+  final String zh;
+
+  tTbw4K8BGtC({required this.ar, required this.en, required this.zh});
+
+  factory tTbw4K8BGtC.fromJson(Map<String, dynamic> pw5xIsDangbb) =>
+      tTbw4K8BGtC(
+        ar: (pw5xIsDangbb[_obfStr(<int>[
+              27,
+              29,
+              129,
+              12,
+              82,
+              204,
+              205,
+              142,
+              230,
+              8,
+              131,
+              248
+            ], <int>[
+              190,
+              92
+            ], <int>[
+              218,
+              141,
+              95,
+              24,
+              28,
+              30,
+              142,
+              41,
+              122,
+              132,
+              214,
+              69,
+              143,
+              44,
+              68,
+              189
+            ])] ??
+            '') as String,
+        en: (pw5xIsDangbb[_obfStr(<int>[
+              77,
+              22,
+              223,
+              240,
+              120,
+              5,
+              141,
+              80,
+              96,
+              228,
+              231,
+              220
+            ], <int>[
+              171,
+              23
+            ], <int>[
+              253,
+              229,
+              91,
+              126,
+              55,
+              153,
+              115,
+              88,
+              146,
+              64,
+              130,
+              185,
+              131,
+              150,
+              223,
+              53
+            ])] ??
+            '') as String,
+        zh: (pw5xIsDangbb[_obfStr(<int>[
+              238,
+              108,
+              212,
+              201,
+              100,
+              120,
+              71,
+              119,
+              12,
+              255,
+              116,
+              186
+            ], <int>[
+              157,
+              63
+            ], <int>[
+              20,
+              88,
+              190,
+              165,
+              135,
+              178,
+              211,
+              56,
+              180,
+              184,
+              111,
+              77,
+              31,
+              6,
+              56,
+              46
+            ])] ??
+            '') as String,
+      );
+
+  Map<String, dynamic> toJson() => {'ar': ar, 'en': en, 'zh': zh};
+}
+
+class t8bJbpcoi9wA {
   final num effectType;
   final num height;
   final String name;
   final String previewUrl;
-  final t4vkSVbWO6reb? resExtObj;
+  final tMBPGWbXWLIb? resExtObj;
   final num resId;
   final num resImgType;
-  final tMILGg3kNdv? resName;
+  final tmhoeUd9Cgfb? resName;
   final String url;
   final num width;
 
-  tl5wl9bJuLu2({
+  t8bJbpcoi9wA({
     required this.effectType,
     required this.height,
     required this.name,
@@ -7139,498 +7143,498 @@ class tl5wl9bJuLu2 {
     required this.width,
   });
 
-  factory tl5wl9bJuLu2.fromJson(Map<String, dynamic> peAk5jcRV6CK) =>
-      tl5wl9bJuLu2(
-        effectType: peAk5jcRV6CK[_obfStr(<int>[
-              124,
-              185,
-              228,
+  factory t8bJbpcoi9wA.fromJson(Map<String, dynamic> psHuLPbcISE3) =>
+      t8bJbpcoi9wA(
+        effectType: psHuLPbcISE3[_obfStr(<int>[
+              61,
+              177,
+              154,
               75,
-              33,
-              148,
-              39,
-              31,
-              153,
-              69,
-              214,
+              225,
+              240,
+              114,
+              218,
+              2,
+              2,
+              60,
               168
             ], <int>[
-              85,
-              101,
-              92,
-              57,
-              166,
-              114,
-              95,
-              158,
-              128,
-              152,
-              253
-            ], <int>[
-              6,
-              160,
-              101,
-              181,
-              210,
-              61,
-              122,
-              226,
-              236,
-              212,
-              84,
-              232,
-              15,
-              96,
-              138,
-              42
-            ])] as num? ??
-            0,
-        height: peAk5jcRV6CK[_obfStr(<int>[
-              208,
-              92,
-              166,
-              114,
-              240,
-              210,
-              190,
-              243,
-              121,
-              141,
-              70,
-              29
-            ], <int>[
-              71,
-              159,
-              124,
-              122,
-              28,
-              87
-            ], <int>[
-              26,
-              107,
-              141,
+              13,
+              51,
+              196,
+              150,
+              94,
+              7,
+              60,
+              154,
               230,
-              127,
-              92,
-              148,
-              241,
-              81,
-              74,
-              112,
+              9,
+              103
+            ], <int>[
+              82,
+              174,
+              220,
+              215,
+              205,
+              97,
+              103,
+              243,
+              152,
+              235,
+              1,
               208,
-              137,
-              197,
-              21,
-              88
+              118,
+              254,
+              221,
+              176
             ])] as num? ??
             0,
-        name: (peAk5jcRV6CK[_obfStr(<int>[
-              116,
+        height: psHuLPbcISE3[_obfStr(<int>[
+              125,
+              134,
+              146,
               132,
-              23,
-              156,
-              48,
-              87,
-              48,
-              102,
-              214,
-              166,
-              32,
-              176
-            ], <int>[
-              236,
-              157,
-              36,
-              67
-            ], <int>[
-              92,
-              29,
-              171,
-              137,
-              41,
-              245,
-              11,
-              152,
-              132,
-              174,
-              86,
-              207,
-              166,
-              81,
+              63,
               91,
+              71,
+              190,
+              154,
+              10,
+              50,
+              16
+            ], <int>[
+              48,
+              50,
+              161,
+              135,
+              216,
+              119
+            ], <int>[
+              0,
+              114,
+              253,
+              146,
+              152,
+              113,
+              205,
+              135,
+              68,
+              129,
+              7,
+              151,
+              74,
+              82,
+              155,
+              250
+            ])] as num? ??
+            0,
+        name: (psHuLPbcISE3[_obfStr(<int>[
+              98,
+              236,
+              249,
+              8,
+              128,
+              126,
+              207,
+              203,
+              13,
+              126,
+              212,
+              102
+            ], <int>[
+              212,
+              143,
+              170,
+              66
+            ], <int>[
+              97,
+              186,
+              144,
+              160,
+              65,
+              85,
+              139,
+              204,
+              251,
+              93,
+              145,
+              58,
+              196,
+              67,
+              174,
+              192
+            ])] ??
+            '') as String,
+        previewUrl: (psHuLPbcISE3[_obfStr(<int>[
+              180,
+              42,
+              227,
+              80,
+              186,
+              105,
+              35,
+              62,
+              58,
+              184,
+              38,
+              249
+            ], <int>[
+              130,
+              94,
+              21,
+              141,
+              218,
+              212,
+              225,
+              18,
+              51,
+              83,
+              37
+            ], <int>[
+              159,
+              141,
+              72,
+              81,
+              209,
+              108,
+              210,
+              107,
+              88,
+              81,
+              71,
+              1,
+              238,
+              129,
+              145,
+              121
+            ])] ??
+            '') as String,
+        resExtObj: psHuLPbcISE3[_obfStr(<int>[
+                  196,
+                  43,
+                  170,
+                  71,
+                  150,
+                  88,
+                  222,
+                  153,
+                  189,
+                  202,
+                  20,
+                  172
+                ], <int>[
+                  2,
+                  87,
+                  118,
+                  238,
+                  251,
+                  210,
+                  158,
+                  126,
+                  198,
+                  76,
+                  92
+                ], <int>[
+                  69,
+                  85,
+                  197,
+                  232,
+                  155,
+                  189,
+                  67,
+                  58,
+                  105,
+                  119,
+                  177,
+                  52,
+                  90,
+                  35,
+                  132,
+                  20
+                ])] ==
+                null
+            ? null
+            : tMBPGWbXWLIb.fromJson(psHuLPbcISE3[_obfStr(<int>[
+                172,
+                23,
+                160,
+                144,
+                231,
+                174,
+                79,
+                112,
+                156,
+                27,
+                92,
+                208
+              ], <int>[
+                180,
+                251,
+                55,
+                90,
+                97,
+                175,
+                27,
+                124,
+                4,
+                1,
+                117
+              ], <int>[
+                160,
+                227,
+                162,
+                205,
+                79,
+                128,
+                62,
+                189,
+                80,
+                241,
+                6,
+                171,
+                83,
+                133,
+                128,
+                220
+              ])] as Map<String, dynamic>),
+        resId: psHuLPbcISE3[_obfStr(<int>[
+              221,
+              141,
+              152,
+              61,
+              144,
+              16,
+              131,
+              58,
+              218,
+              29,
+              9,
+              2
+            ], <int>[
+              122,
+              48,
+              158,
+              215,
+              56,
+              163
+            ], <int>[
+              138,
+              236,
+              237,
+              159,
+              196,
+              130,
+              170,
+              180,
+              160,
+              82,
+              248,
+              88,
+              93,
+              109,
+              155,
+              139
+            ])] as num? ??
+            0,
+        resImgType: psHuLPbcISE3[_obfStr(<int>[
+              182,
+              1,
+              15,
+              174,
+              101,
+              253,
+              71,
+              70,
+              22,
+              156,
+              108,
+              123
+            ], <int>[
+              218,
+              29,
+              145,
+              55,
+              58,
+              173,
+              240,
+              239,
+              65,
+              236,
+              92,
+              165
+            ], <int>[
+              148,
+              221,
+              42,
+              226,
+              139,
+              93,
+              7,
+              60,
+              231,
+              195,
+              108,
+              21,
+              92,
+              118,
+              174,
+              72
+            ])] as num? ??
+            0,
+        resName: psHuLPbcISE3[_obfStr(<int>[
+                  212,
+                  23,
+                  235,
+                  18,
+                  223,
+                  173,
+                  165,
+                  77,
+                  42,
+                  49,
+                  87,
+                  164
+                ], <int>[
+                  3,
+                  154,
+                  133,
+                  90,
+                  190,
+                  236,
+                  33,
+                  152
+                ], <int>[
+                  154,
+                  171,
+                  57,
+                  99,
+                  207,
+                  249,
+                  156,
+                  37,
+                  98,
+                  31,
+                  243,
+                  250,
+                  142,
+                  84,
+                  22,
+                  217
+                ])] ==
+                null
+            ? null
+            : tmhoeUd9Cgfb.fromJson(psHuLPbcISE3[_obfStr(<int>[
+                8,
+                243,
+                175,
+                190,
+                145,
+                100,
+                143,
+                137,
+                228,
+                184,
+                78,
+                230
+              ], <int>[
+                69,
+                89,
+                237,
+                144,
+                7,
+                201,
+                200,
+                92
+              ], <int>[
+                210,
+                71,
+                132,
+                44,
+                19,
+                122,
+                143,
+                174,
+                106,
+                89,
+                137,
+                232,
+                92,
+                65,
+                114,
+                253
+              ])] as Map<String, dynamic>),
+        url: (psHuLPbcISE3[_obfStr(<int>[
+              100,
+              153,
+              239,
+              225,
+              3,
+              195,
+              182,
+              111,
+              127,
+              177,
+              128,
+              5
+            ], <int>[
+              177,
+              46,
+              91
+            ], <int>[
+              204,
+              64,
+              198,
+              212,
+              67,
+              151,
+              9,
+              223,
+              156,
+              179,
+              198,
+              229,
+              101,
+              67,
+              166,
               125
             ])] ??
             '') as String,
-        previewUrl: (peAk5jcRV6CK[_obfStr(<int>[
-              247,
-              96,
-              195,
-              194,
-              163,
-              126,
-              141,
-              121,
-              32,
-              193,
-              177,
-              92
-            ], <int>[
-              186,
-              52,
-              139,
-              213,
-              252,
-              37,
-              197,
-              71,
-              164,
-              109,
-              159
-            ], <int>[
-              124,
-              52,
-              51,
-              203,
-              228,
-              138,
-              26,
-              82,
-              34,
-              163,
-              171,
-              204,
-              217,
-              154,
-              30,
-              239
-            ])] ??
-            '') as String,
-        resExtObj: peAk5jcRV6CK[_obfStr(<int>[
-                  214,
-                  64,
-                  42,
-                  102,
-                  75,
-                  219,
-                  29,
-                  242,
-                  41,
-                  207,
-                  178,
-                  150
-                ], <int>[
-                  75,
-                  116,
-                  13,
-                  29,
-                  41,
-                  114,
-                  144,
-                  154,
-                  92,
-                  35,
-                  130
-                ], <int>[
-                  196,
-                  89,
-                  155,
-                  181,
-                  214,
-                  84,
-                  203,
-                  135,
-                  111,
-                  93,
-                  117,
-                  185,
-                  62,
-                  30,
-                  163,
-                  222
-                ])] ==
-                null
-            ? null
-            : t4vkSVbWO6reb.fromJson(peAk5jcRV6CK[_obfStr(<int>[
-                232,
-                26,
-                246,
-                92,
-                112,
-                139,
-                189,
-                52,
-                2,
-                13,
-                60,
-                20
-              ], <int>[
-                67,
-                120,
-                163,
-                245,
-                11,
-                41,
-                85,
-                240,
-                188,
-                190,
-                241
-              ], <int>[
-                194,
-                242,
-                34,
-                77,
-                240,
-                217,
-                121,
-                178,
-                221,
-                164,
-                101,
-                189,
-                110,
-                172,
-                217,
-                126
-              ])] as Map<String, dynamic>),
-        resId: peAk5jcRV6CK[_obfStr(<int>[
-              59,
-              196,
-              23,
-              111,
-              3,
-              255,
-              35,
-              190,
-              175,
-              132,
-              66,
-              240
-            ], <int>[
-              182,
-              204,
-              19,
-              159,
-              18,
-              120
-            ], <int>[
-              35,
-              18,
-              115,
-              205,
-              55,
+        width: psHuLPbcISE3[_obfStr(<int>[
+              83,
+              73,
+              226,
               158,
-              163,
-              163,
-              133,
-              214,
-              215,
-              122,
-              6,
-              87,
-              162,
-              106
-            ])] as num? ??
-            0,
-        resImgType: peAk5jcRV6CK[_obfStr(<int>[
-              167,
-              143,
-              100,
-              81,
-              103,
-              33,
-              47,
-              171,
-              36,
-              113,
-              46,
-              183
-            ], <int>[
-              242,
-              107,
-              201,
-              67,
-              17,
-              84,
-              98,
-              151,
-              99,
-              88,
-              94,
-              139
-            ], <int>[
-              94,
-              243,
-              36,
-              247,
-              178,
-              242,
-              4,
-              85,
-              116,
-              200,
-              89,
-              21,
-              56,
-              214,
-              114,
-              130
-            ])] as num? ??
-            0,
-        resName: peAk5jcRV6CK[_obfStr(<int>[
-                  110,
-                  236,
-                  223,
-                  117,
-                  236,
-                  250,
-                  94,
-                  135,
-                  188,
-                  44,
-                  1,
-                  9
-                ], <int>[
-                  155,
-                  138,
-                  15,
-                  202,
-                  75,
-                  181,
-                  118,
-                  1
-                ], <int>[
-                  163,
-                  9,
-                  159,
-                  61,
-                  51,
-                  170,
-                  27,
-                  168,
-                  174,
-                  184,
-                  129,
-                  26,
-                  5,
-                  29,
-                  207,
-                  6
-                ])] ==
-                null
-            ? null
-            : tMILGg3kNdv.fromJson(peAk5jcRV6CK[_obfStr(<int>[
-                156,
-                15,
-                77,
-                64,
-                188,
-                240,
-                198,
-                198,
-                63,
-                138,
-                35,
-                160
-              ], <int>[
-                46,
-                184,
-                220,
-                250,
-                31,
-                238,
-                209,
-                22
-              ], <int>[
-                103,
-                109,
-                106,
-                227,
-                81,
-                30,
-                71,
-                56,
-                123,
-                2,
-                150,
-                245,
-                96,
-                17,
-                66,
-                127
-              ])] as Map<String, dynamic>),
-        url: (peAk5jcRV6CK[_obfStr(<int>[
-              5,
-              63,
-              49,
-              173,
-              69,
-              61,
-              222,
-              62,
-              150,
-              7,
-              163,
-              212
-            ], <int>[
-              212,
-              241,
-              103
-            ], <int>[
-              54,
-              190,
-              183,
-              145,
-              105,
-              102,
-              196,
-              207,
-              247,
-              121,
-              150,
-              30,
-              64,
-              107,
-              129,
-              115
-            ])] ??
-            '') as String,
-        width: peAk5jcRV6CK[_obfStr(<int>[
-              75,
-              135,
-              41,
-              200,
-              122,
-              115,
-              66,
-              45,
-              200,
-              111,
-              63,
-              42
-            ], <int>[
-              8,
-              8,
               60,
-              81,
-              4
+              85,
+              114,
+              142,
+              246,
+              16,
+              235,
+              85
             ], <int>[
-              4,
-              90,
-              75,
-              217,
-              178,
-              234,
+              197,
               215,
-              12,
-              122,
-              203,
-              158,
-              87,
-              204,
-              170,
-              135,
-              93
+              64,
+              162,
+              224
+            ], <int>[
+              172,
+              78,
+              216,
+              28,
+              156,
+              186,
+              94,
+              144,
+              72,
+              167,
+              18,
+              144,
+              4,
+              201,
+              52,
+              72
             ])] as num? ??
             0,
       );
@@ -7649,199 +7653,199 @@ class tl5wl9bJuLu2 {
       };
 }
 
-class t4vkSVbWO6reb {
+class tMBPGWbXWLIb {
   final String floatingScreenBottomPic;
   final String floatingScreenBottomPicPath;
   final String floatingScreenNickColor;
 
-  t4vkSVbWO6reb({
+  tMBPGWbXWLIb({
     required this.floatingScreenBottomPic,
     required this.floatingScreenBottomPicPath,
     required this.floatingScreenNickColor,
   });
 
-  factory t4vkSVbWO6reb.fromJson(Map<String, dynamic> p1NhDJbjIINbb) =>
-      t4vkSVbWO6reb(
-        floatingScreenBottomPic: (p1NhDJbjIINbb[_obfStr(<int>[
-              38,
-              238,
-              71,
-              158,
-              150,
-              93,
-              221,
-              82,
-              252,
-              229,
-              44,
-              247
-            ], <int>[
-              189,
-              103,
-              145,
-              235,
-              46,
-              5,
-              172,
-              70,
-              55,
-              160,
-              248,
-              90,
-              27,
-              37,
-              79,
-              107,
-              162,
-              2,
-              10,
-              28,
-              122,
-              118,
-              6,
-              188,
-              96,
-              82
-            ], <int>[
-              170,
-              229,
-              6,
-              239,
-              245,
-              214,
-              104,
-              212,
-              88,
-              14,
-              125,
-              213,
-              100,
-              134,
-              175,
-              190
-            ])] ??
-            '') as String,
-        floatingScreenBottomPicPath: (p1NhDJbjIINbb[_obfStr(<int>[
-              214,
-              147,
-              133,
-              73,
-              124,
-              79,
-              171,
-              0,
-              204,
-              94,
-              211,
-              227
-            ], <int>[
-              149,
-              109,
-              85,
-              28,
-              206,
-              227,
-              22,
-              51,
-              64,
-              140,
-              200,
-              41,
-              206,
-              153,
-              102,
-              159,
-              9,
-              123,
-              116,
-              48,
-              234,
-              79,
-              221,
-              41,
-              201,
-              88,
+  factory tMBPGWbXWLIb.fromJson(Map<String, dynamic> p1GJKXboYdKfb) =>
+      tMBPGWbXWLIb(
+        floatingScreenBottomPic: (p1GJKXboYdKfb[_obfStr(<int>[
               251,
-              178,
-              143,
-              175,
-              90
-            ], <int>[
-              23,
-              82,
-              133,
+              253,
+              149,
+              237,
+              157,
+              9,
+              188,
+              168,
+              16,
+              139,
               42,
-              186,
-              14,
-              166,
-              143,
-              27,
+              123
+            ], <int>[
+              119,
+              219,
+              184,
               151,
-              158,
-              56,
-              134,
-              93,
+              72,
+              68,
+              174,
+              46,
+              22,
+              252,
+              42,
+              94,
+              90,
+              162,
+              102,
+              43,
+              22,
+              101,
+              8,
+              145,
+              35,
+              145,
               80,
-              184
+              151,
+              136,
+              171
+            ], <int>[
+              62,
+              83,
+              62,
+              205,
+              102,
+              8,
+              121,
+              251,
+              146,
+              35,
+              41,
+              113,
+              142,
+              151,
+              206,
+              172
             ])] ??
             '') as String,
-        floatingScreenNickColor: (p1NhDJbjIINbb[_obfStr(<int>[
-              139,
-              97,
-              110,
-              187,
-              176,
-              69,
-              217,
+        floatingScreenBottomPicPath: (p1GJKXboYdKfb[_obfStr(<int>[
               75,
-              5,
-              193,
-              138,
-              215
-            ], <int>[
-              49,
-              175,
-              95,
-              198,
-              19,
-              61,
-              222,
-              49,
-              228,
-              34,
-              16,
-              171,
-              32,
-              115,
-              88,
-              253,
-              157,
-              119,
-              181,
-              24,
-              234,
-              121,
-              119,
-              160,
-              97,
-              79
-            ], <int>[
-              35,
-              127,
-              114,
-              12,
+              174,
+              113,
+              58,
+              94,
               62,
-              23,
-              245,
-              14,
-              253,
-              193,
-              148,
+              9,
+              254,
+              7,
+              178,
+              197,
+              85
+            ], <int>[
+              227,
+              65,
+              158,
+              142,
+              70,
+              216,
+              90,
+              161,
+              186,
+              6,
+              8,
+              114,
+              38,
+              28,
+              3,
+              173,
               170,
-              122,
-              137,
-              196,
-              188
+              90,
+              124,
+              113,
+              202,
+              244,
+              47,
+              81,
+              136,
+              125,
+              32,
+              36,
+              58,
+              62,
+              168
+            ], <int>[
+              211,
+              251,
+              125,
+              54,
+              41,
+              17,
+              194,
+              123,
+              201,
+              223,
+              255,
+              238,
+              190,
+              170,
+              72,
+              181
+            ])] ??
+            '') as String,
+        floatingScreenNickColor: (p1GJKXboYdKfb[_obfStr(<int>[
+              215,
+              90,
+              219,
+              235,
+              79,
+              42,
+              76,
+              42,
+              0,
+              20,
+              209,
+              3
+            ], <int>[
+              136,
+              15,
+              243,
+              125,
+              166,
+              234,
+              171,
+              80,
+              203,
+              101,
+              29,
+              154,
+              251,
+              105,
+              177,
+              186,
+              86,
+              243,
+              240,
+              73,
+              56,
+              226,
+              148,
+              241,
+              19,
+              0
+            ], <int>[
+              45,
+              226,
+              245,
+              85,
+              153,
+              76,
+              155,
+              119,
+              45,
+              254,
+              174,
+              130,
+              10,
+              87,
+              195,
+              157
             ])] ??
             '') as String,
       );
@@ -7853,160 +7857,161 @@ class t4vkSVbWO6reb {
       };
 }
 
-class tMILGg3kNdv {
+class tmhoeUd9Cgfb {
   final String ar;
   final String en;
   final String zh;
   final String zhTw;
 
-  tMILGg3kNdv(
+  tmhoeUd9Cgfb(
       {required this.ar,
       required this.en,
       required this.zh,
       required this.zhTw});
 
-  factory tMILGg3kNdv.fromJson(Map<String, dynamic> pdA66O1IfgD) => tMILGg3kNdv(
-        ar: (pdA66O1IfgD[_obfStr(<int>[
-              134,
-              22,
-              242,
-              106,
-              5,
-              205,
-              216,
-              167,
-              215,
-              198,
-              223,
-              231
-            ], <int>[
-              245,
-              124
-            ], <int>[
-              215,
-              233,
-              83,
-              68,
-              161,
-              118,
-              198,
-              82,
-              155,
-              162,
-              216,
-              8,
-              248,
-              63,
-              18,
-              174
-            ])] ??
-            '') as String,
-        en: (pdA66O1IfgD[_obfStr(<int>[
-              15,
-              63,
-              137,
-              208,
-              146,
-              98,
-              123,
-              190,
-              3,
-              108,
-              173,
-              15
-            ], <int>[
-              77,
-              214
-            ], <int>[
-              223,
-              148,
-              207,
-              198,
-              208,
-              138,
-              230,
-              125,
-              169,
-              220,
-              253,
-              33,
-              75,
+  factory tmhoeUd9Cgfb.fromJson(Map<String, dynamic> pmAdLgGnsix) =>
+      tmhoeUd9Cgfb(
+        ar: (pmAdLgGnsix[_obfStr(<int>[
+              69,
+              152,
               122,
-              131,
-              154
-            ])] ??
-            '') as String,
-        zh: (pdA66O1IfgD[_obfStr(<int>[
-              175,
+              84,
+              239,
+              60,
+              60,
+              210,
+              10,
               155,
-              4,
-              41,
-              76,
-              215,
-              200,
-              108,
-              142,
-              163,
-              112,
-              254
+              198,
+              29
             ], <int>[
-              121,
-              187
+              85,
+              158
             ], <int>[
-              140,
-              19,
+              198,
+              199,
+              100,
+              135,
+              149,
+              152,
               175,
+              99,
+              224,
+              221,
+              104,
+              84,
+              114,
               49,
-              15,
-              229,
-              226,
-              240,
-              6,
-              163,
-              41,
-              109,
-              90,
-              225,
-              24,
-              63
+              28,
+              3
             ])] ??
             '') as String,
-        zhTw: (pdA66O1IfgD[_obfStr(<int>[
-              131,
-              44,
-              146,
-              153,
-              164,
-              27,
-              46,
-              116,
-              193,
-              245,
-              129,
-              135
+        en: (pmAdLgGnsix[_obfStr(<int>[
+              152,
+              118,
+              192,
+              104,
+              58,
+              42,
+              199,
+              66,
+              48,
+              163,
+              33,
+              149
+            ], <int>[
+              112,
+              37
             ], <int>[
               179,
-              174,
-              95,
-              9,
-              23
+              99,
+              31,
+              77,
+              124,
+              164,
+              24,
+              140,
+              29,
+              138,
+              202,
+              18,
+              58,
+              88,
+              222,
+              173
+            ])] ??
+            '') as String,
+        zh: (pmAdLgGnsix[_obfStr(<int>[
+              231,
+              202,
+              244,
+              62,
+              248,
+              90,
+              22,
+              71,
+              186,
+              54,
+              143,
+              146
             ], <int>[
-              87,
+              21,
+              28
+            ], <int>[
+              148,
               0,
-              200,
-              225,
-              190,
-              134,
-              118,
-              76,
-              191,
-              155,
-              239,
-              15,
-              91,
-              16,
-              15,
-              176
+              54,
+              80,
+              47,
+              211,
+              47,
+              111,
+              100,
+              138,
+              219,
+              253,
+              93,
+              218,
+              245,
+              251
+            ])] ??
+            '') as String,
+        zhTw: (pmAdLgGnsix[_obfStr(<int>[
+              230,
+              223,
+              7,
+              185,
+              188,
+              194,
+              232,
+              196,
+              111,
+              126,
+              172,
+              224
+            ], <int>[
+              192,
+              52,
+              34,
+              107,
+              241
+            ], <int>[
+              131,
+              180,
+              97,
+              84,
+              178,
+              57,
+              175,
+              245,
+              236,
+              153,
+              9,
+              212,
+              172,
+              119,
+              57,
+              146
             ])] ??
             '') as String,
       );
@@ -8015,17 +8020,17 @@ class tMILGg3kNdv {
       {'ar': ar, 'en': en, 'zh': zh, 'zh_tw': zhTw};
 }
 
-class tU17ty2R3JS {
+class tvudveFb1W4 {
   final num effectType;
   final String name;
   final String previewUrl;
-  final tHLYjtaeVDm? resExtObj;
+  final tf07hKoEEEd? resExtObj;
   final num resId;
   final num resImgType;
-  final ttUXHfcNkUZW? resName;
+  final tNFfafcmkoiv? resName;
   final String url;
 
-  tU17ty2R3JS({
+  tvudveFb1W4({
     required this.effectType,
     required this.name,
     required this.previewUrl,
@@ -8036,420 +8041,421 @@ class tU17ty2R3JS {
     required this.url,
   });
 
-  factory tU17ty2R3JS.fromJson(Map<String, dynamic> pWZBLGWlY1G) => tU17ty2R3JS(
-        effectType: pWZBLGWlY1G[_obfStr(<int>[
-              35,
-              34,
-              130,
-              122,
-              243,
-              142,
-              13,
-              56,
-              201,
-              159,
-              189,
-              164
-            ], <int>[
-              222,
-              85,
-              55,
-              153,
-              36,
-              70,
-              184,
-              84,
-              126,
-              135,
-              56
-            ], <int>[
-              93,
-              72,
-              46,
-              62,
-              252,
-              205,
-              83,
-              129,
-              131,
-              59,
-              229,
-              240,
-              17,
-              29,
-              208,
-              61
-            ])] as num? ??
-            0,
-        name: (pWZBLGWlY1G[_obfStr(<int>[
-              83,
-              46,
-              244,
-              249,
-              194,
-              32,
-              99,
-              247,
-              161,
-              125,
-              171,
-              73
-            ], <int>[
-              109,
-              231,
-              119,
-              252
-            ], <int>[
-              96,
-              67,
-              194,
-              47,
-              55,
-              72,
-              255,
-              203,
-              85,
-              128,
-              238,
-              10,
-              150,
-              191,
-              210,
-              107
-            ])] ??
-            '') as String,
-        previewUrl: (pWZBLGWlY1G[_obfStr(<int>[
-              88,
-              55,
-              220,
-              93,
-              176,
+  factory tvudveFb1W4.fromJson(Map<String, dynamic> p7qaqkbiTa3k) =>
+      tvudveFb1W4(
+        effectType: p7qaqkbiTa3k[_obfStr(<int>[
               181,
-              45,
-              27,
-              166,
-              203,
-              140,
-              180
-            ], <int>[
-              202,
-              125,
-              92,
-              237,
-              54,
-              10,
-              83,
-              238,
-              18,
-              204,
-              128
-            ], <int>[
-              97,
-              163,
-              241,
-              35,
-              141,
-              41,
-              20,
+              34,
+              59,
+              31,
+              94,
               56,
-              144,
-              13,
+              156,
+              102,
+              96,
               226,
-              154,
-              67,
-              215,
-              179,
-              126
-            ])] ??
-            '') as String,
-        resExtObj: pWZBLGWlY1G[_obfStr(<int>[
-                  4,
-                  172,
-                  133,
-                  27,
-                  146,
-                  143,
-                  6,
-                  29,
-                  177,
-                  241,
-                  106,
-                  122
-                ], <int>[
-                  31,
-                  229,
-                  230,
-                  208,
-                  184,
-                  115,
-                  133,
-                  168,
-                  81,
-                  8,
-                  85
-                ], <int>[
-                  166,
-                  41,
-                  19,
-                  177,
-                  218,
-                  153,
-                  188,
-                  43,
-                  69,
-                  36,
-                  246,
-                  97,
-                  223,
-                  59,
-                  91,
-                  87
-                ])] ==
-                null
-            ? null
-            : tHLYjtaeVDm.fromJson(pWZBLGWlY1G[_obfStr(<int>[
-                45,
-                106,
-                160,
-                223,
-                95,
-                82,
-                203,
-                47,
-                29,
-                172,
-                32,
-                170
-              ], <int>[
-                97,
-                127,
-                194,
-                97,
-                232,
-                222,
-                83,
-                169,
-                109,
-                232,
-                132
-              ], <int>[
-                123,
-                246,
-                24,
-                251,
-                161,
-                8,
-                245,
-                253,
-                249,
-                148,
-                60,
-                222,
-                25,
-                90,
-                231,
-                94
-              ])] as Map<String, dynamic>),
-        resId: pWZBLGWlY1G[_obfStr(<int>[
-              144,
-              85,
-              191,
-              78,
-              177,
-              127,
-              151,
-              142,
-              252,
-              150,
-              47,
-              123
+              0,
+              79
             ], <int>[
-              105,
-              66,
-              80,
-              45,
-              133,
-              44
+              198,
+              33,
+              114,
+              183,
+              76,
+              35,
+              97,
+              235,
+              181,
+              189,
+              185
             ], <int>[
-              211,
-              203,
-              103,
-              248,
-              5,
-              90,
-              197,
-              151,
-              106,
-              128,
               21,
               59,
-              243,
-              94,
-              75,
-              153
-            ])] as num? ??
-            0,
-        resImgType: pWZBLGWlY1G[_obfStr(<int>[
-              73,
-              135,
-              131,
-              208,
-              160,
-              73,
-              205,
-              11,
-              139,
-              89,
-              190,
-              201
-            ], <int>[
-              71,
-              248,
-              159,
-              214,
-              0,
-              214,
-              228,
-              150,
-              189,
-              197,
-              105,
-              94
-            ], <int>[
-              63,
-              199,
-              32,
-              183,
-              123,
+              184,
+              253,
+              200,
               74,
-              53,
-              124,
-              243,
-              154,
-              47,
-              103,
-              53,
-              33,
-              126,
-              184
+              16,
+              27,
+              11,
+              171,
+              94,
+              38,
+              187,
+              224,
+              241,
+              216
             ])] as num? ??
             0,
-        resName: pWZBLGWlY1G[_obfStr(<int>[
-                  134,
-                  134,
-                  226,
+        name: (p7qaqkbiTa3k[_obfStr(<int>[
+              84,
+              17,
+              73,
+              207,
+              184,
+              230,
+              149,
+              35,
+              254,
+              116,
+              85,
+              137
+            ], <int>[
+              117,
+              248,
+              124,
+              252
+            ], <int>[
+              204,
+              136,
+              98,
+              82,
+              71,
+              236,
+              24,
+              248,
+              96,
+              92,
+              42,
+              104,
+              173,
+              195,
+              99,
+              208
+            ])] ??
+            '') as String,
+        previewUrl: (p7qaqkbiTa3k[_obfStr(<int>[
+              21,
+              119,
+              173,
+              146,
+              150,
+              23,
+              132,
+              5,
+              143,
+              184,
+              150,
+              136
+            ], <int>[
+              137,
+              234,
+              43,
+              89,
+              25,
+              142,
+              111,
+              40,
+              24,
+              148,
+              171
+            ], <int>[
+              200,
+              128,
+              177,
+              152,
+              63,
+              217,
+              183,
+              196,
+              145,
+              240,
+              77,
+              146,
+              25,
+              190,
+              122,
+              15
+            ])] ??
+            '') as String,
+        resExtObj: p7qaqkbiTa3k[_obfStr(<int>[
+                  63,
+                  200,
+                  179,
+                  205,
                   172,
-                  177,
-                  172,
-                  121,
-                  70,
-                  242,
-                  224,
-                  68,
-                  205
-                ], <int>[
-                  237,
-                  86,
-                  124,
-                  211,
-                  121,
                   33,
-                  218,
-                  155
-                ], <int>[
-                  135,
-                  83,
+                  75,
+                  16,
+                  117,
                   223,
-                  88,
-                  135,
-                  101,
-                  199,
-                  170,
-                  78,
-                  71,
-                  241,
-                  77,
+                  192,
+                  84
+                ], <int>[
+                  190,
+                  75,
+                  253,
+                  154,
+                  80,
+                  73,
+                  40,
+                  211,
+                  65,
+                  127,
+                  239
+                ], <int>[
+                  47,
                   147,
-                  219,
-                  149,
-                  251
+                  68,
+                  148,
+                  126,
+                  23,
+                  93,
+                  113,
+                  207,
+                  196,
+                  220,
+                  248,
+                  202,
+                  74,
+                  100,
+                  159
                 ])] ==
                 null
             ? null
-            : ttUXHfcNkUZW.fromJson(pWZBLGWlY1G[_obfStr(<int>[
+            : tf07hKoEEEd.fromJson(p7qaqkbiTa3k[_obfStr(<int>[
+                121,
+                236,
+                137,
+                237,
+                35,
+                219,
+                220,
+                77,
+                200,
+                188,
+                97,
+                125
+              ], <int>[
+                76,
+                66,
+                83,
+                113,
+                237,
+                142,
+                123,
+                5,
+                232,
                 105,
-                80,
-                15,
-                215,
-                72,
-                242,
-                102,
-                103,
-                12,
-                69,
-                104,
-                46
+                231
               ], <int>[
-                167,
-                183,
-                181,
-                103,
-                16,
-                101,
-                37,
-                4
-              ], <int>[
-                79,
-                167,
-                108,
-                149,
-                255,
-                145,
-                186,
-                217,
-                191,
-                132,
-                192,
-                98,
-                249,
-                149,
-                128,
-                214
+                68,
+                26,
+                11,
+                238,
+                240,
+                226,
+                0,
+                83,
+                203,
+                204,
+                44,
+                5,
+                75,
+                172,
+                46,
+                221
               ])] as Map<String, dynamic>),
-        url: (pWZBLGWlY1G[_obfStr(<int>[
-              71,
-              213,
-              231,
-              246,
-              112,
-              206,
-              28,
-              212,
-              79,
-              253,
-              253,
-              0
+        resId: p7qaqkbiTa3k[_obfStr(<int>[
+              198,
+              151,
+              119,
+              60,
+              97,
+              29,
+              239,
+              97,
+              30,
+              139,
+              78,
+              228
             ], <int>[
-              76,
-              220,
-              232
+              169,
+              182,
+              60,
+              6,
+              154,
+              241
             ], <int>[
-              243,
-              235,
-              130,
-              218,
-              245,
-              140,
-              24,
-              8,
-              249,
-              187,
-              56,
-              41,
-              74,
-              25,
+              158,
               77,
-              244
+              0,
+              16,
+              230,
+              195,
+              94,
+              223,
+              58,
+              79,
+              165,
+              239,
+              101,
+              45,
+              6,
+              203
+            ])] as num? ??
+            0,
+        resImgType: p7qaqkbiTa3k[_obfStr(<int>[
+              241,
+              48,
+              249,
+              158,
+              64,
+              92,
+              194,
+              245,
+              195,
+              129,
+              247,
+              178
+            ], <int>[
+              110,
+              89,
+              43,
+              66,
+              82,
+              230,
+              130,
+              27,
+              79,
+              6,
+              52,
+              239
+            ], <int>[
+              163,
+              138,
+              13,
+              92,
+              63,
+              100,
+              134,
+              98,
+              214,
+              38,
+              33,
+              251,
+              127,
+              199,
+              193,
+              85
+            ])] as num? ??
+            0,
+        resName: p7qaqkbiTa3k[_obfStr(<int>[
+                  254,
+                  129,
+                  88,
+                  172,
+                  23,
+                  105,
+                  92,
+                  111,
+                  35,
+                  1,
+                  63,
+                  108
+                ], <int>[
+                  42,
+                  204,
+                  215,
+                  64,
+                  95,
+                  206,
+                  227,
+                  51
+                ], <int>[
+                  129,
+                  193,
+                  212,
+                  51,
+                  80,
+                  14,
+                  150,
+                  21,
+                  210,
+                  223,
+                  189,
+                  130,
+                  246,
+                  240,
+                  245,
+                  232
+                ])] ==
+                null
+            ? null
+            : tNFfafcmkoiv.fromJson(p7qaqkbiTa3k[_obfStr(<int>[
+                199,
+                170,
+                205,
+                171,
+                155,
+                228,
+                216,
+                238,
+                193,
+                254,
+                11,
+                146
+              ], <int>[
+                211,
+                187,
+                24,
+                29,
+                129,
+                114,
+                44,
+                81
+              ], <int>[
+                122,
+                232,
+                106,
+                64,
+                36,
+                42,
+                39,
+                213,
+                255,
+                109,
+                171,
+                77,
+                218,
+                180,
+                228,
+                222
+              ])] as Map<String, dynamic>),
+        url: (p7qaqkbiTa3k[_obfStr(<int>[
+              231,
+              216,
+              215,
+              230,
+              198,
+              1,
+              144,
+              17,
+              212,
+              54,
+              10,
+              88
+            ], <int>[
+              52,
+              82,
+              1
+            ], <int>[
+              63,
+              75,
+              156,
+              16,
+              187,
+              154,
+              21,
+              22,
+              17,
+              224,
+              131,
+              243,
+              229,
+              10,
+              213,
+              91
             ])] ??
             '') as String,
       );
@@ -8466,199 +8472,199 @@ class tU17ty2R3JS {
       };
 }
 
-class tHLYjtaeVDm {
+class tf07hKoEEEd {
   final String floatingScreenBottomPic;
   final String floatingScreenBottomPicPath;
   final String floatingScreenNickColor;
 
-  tHLYjtaeVDm({
+  tf07hKoEEEd({
     required this.floatingScreenBottomPic,
     required this.floatingScreenBottomPicPath,
     required this.floatingScreenNickColor,
   });
 
-  factory tHLYjtaeVDm.fromJson(Map<String, dynamic> p7Z1mkcJpcdfb) =>
-      tHLYjtaeVDm(
-        floatingScreenBottomPic: (p7Z1mkcJpcdfb[_obfStr(<int>[
-              144,
-              211,
-              5,
-              17,
-              35,
-              226,
-              137,
-              229,
+  factory tf07hKoEEEd.fromJson(Map<String, dynamic> pwMlOdc6oKc8) =>
+      tf07hKoEEEd(
+        floatingScreenBottomPic: (pwMlOdc6oKc8[_obfStr(<int>[
+              143,
               173,
-              42,
-              37,
-              136
-            ], <int>[
-              236,
-              229,
-              229,
-              36,
-              1,
-              246,
-              52,
-              153,
-              247,
-              163,
-              115,
-              174,
-              172,
-              219,
-              66,
-              44,
-              20,
-              99,
-              241,
-              32,
-              114,
-              210,
-              242,
-              123,
-              216,
-              68
-            ], <int>[
-              253,
-              215,
-              199,
-              89,
-              47,
-              99,
-              23,
-              132,
-              136,
-              239,
-              171,
-              23,
-              3,
-              210,
-              4,
-              234
-            ])] ??
-            '') as String,
-        floatingScreenBottomPicPath: (p7Z1mkcJpcdfb[_obfStr(<int>[
-              238,
-              54,
-              37,
-              186,
-              63,
-              242,
-              47,
-              59,
-              156,
-              223,
-              48,
-              129
-            ], <int>[
-              191,
-              99,
-              189,
-              199,
-              56,
-              112,
-              84,
-              23,
-              117,
-              191,
-              234,
-              135,
-              4,
-              162,
-              27,
-              178,
-              167,
-              97,
-              183,
-              141,
-              160,
-              186,
-              62,
-              100,
-              172,
-              154,
-              124,
-              147,
-              137,
+              77,
+              39,
+              177,
               237,
-              7
-            ], <int>[
-              113,
-              137,
-              56,
-              92,
-              58,
-              152,
-              106,
-              136,
-              199,
-              40,
-              199,
-              207,
-              32,
-              98,
-              72,
-              217
-            ])] ??
-            '') as String,
-        floatingScreenNickColor: (p7Z1mkcJpcdfb[_obfStr(<int>[
-              134,
-              100,
-              109,
-              119,
-              252,
-              53,
-              108,
-              117,
-              248,
-              154,
-              118,
-              29
-            ], <int>[
-              198,
-              172,
-              64,
-              83,
-              54,
-              20,
-              48,
+              204,
               175,
+              65,
+              142,
+              188,
+              243
+            ], <int>[
+              149,
+              131,
+              98,
+              222,
+              164,
+              168,
+              117,
+              78,
+              192,
+              59,
+              163,
+              17,
+              250,
+              48,
+              123,
+              159,
+              176,
+              184,
+              98,
+              128,
+              134,
+              232,
+              130,
+              212,
+              185,
+              152
+            ], <int>[
+              149,
+              192,
+              254,
+              34,
+              38,
+              64,
+              238,
+              9,
+              183,
+              228,
+              218,
               72,
               150,
-              40,
-              236,
-              149,
-              69,
-              229,
-              15,
-              177,
-              72,
-              161,
-              227,
-              174,
-              12,
-              224,
-              191,
+              126,
+              170,
+              81
+            ])] ??
+            '') as String,
+        floatingScreenBottomPicPath: (pwMlOdc6oKc8[_obfStr(<int>[
+              162,
               82,
-              178
+              105,
+              245,
+              14,
+              12,
+              70,
+              54,
+              172,
+              23,
+              131,
+              71
             ], <int>[
-              55,
-              20,
-              43,
-              217,
+              163,
+              29,
+              78,
+              239,
+              25,
               143,
-              208,
-              215,
-              235,
-              161,
-              56,
-              156,
-              137,
-              140,
+              152,
+              141,
+              48,
+              192,
+              182,
+              230,
+              13,
+              69,
+              57,
+              49,
+              9,
+              110,
+              253,
+              128,
+              178,
+              24,
+              250,
+              26,
+              186,
+              2,
+              60,
+              169,
+              94,
+              191,
+              162
+            ], <int>[
+              167,
+              24,
+              205,
+              244,
+              176,
+              233,
+              14,
+              97,
+              142,
+              69,
+              114,
+              211,
+              68,
+              6,
+              15,
+              207
+            ])] ??
+            '') as String,
+        floatingScreenNickColor: (pwMlOdc6oKc8[_obfStr(<int>[
+              155,
               113,
-              32,
-              43
+              65,
+              28,
+              103,
+              196,
+              10,
+              111,
+              143,
+              230,
+              184,
+              125
+            ], <int>[
+              185,
+              151,
+              169,
+              215,
+              12,
+              195,
+              249,
+              136,
+              178,
+              89,
+              113,
+              242,
+              127,
+              75,
+              22,
+              103,
+              127,
+              101,
+              181,
+              140,
+              132,
+              242,
+              149,
+              117,
+              160,
+              20
+            ], <int>[
+              89,
+              90,
+              194,
+              151,
+              220,
+              115,
+              158,
+              49,
+              64,
+              178,
+              225,
+              37,
+              221,
+              124,
+              78,
+              199
             ])] ??
             '') as String,
       );
@@ -8670,118 +8676,118 @@ class tHLYjtaeVDm {
       };
 }
 
-class ttUXHfcNkUZW {
+class tNFfafcmkoiv {
   final String ar;
   final String en;
   final String zh;
 
-  ttUXHfcNkUZW({required this.ar, required this.en, required this.zh});
+  tNFfafcmkoiv({required this.ar, required this.en, required this.zh});
 
-  factory ttUXHfcNkUZW.fromJson(Map<String, dynamic> p29DqvcIbdub) =>
-      ttUXHfcNkUZW(
-        ar: (p29DqvcIbdub[_obfStr(<int>[
-              209,
-              94,
-              99,
-              130,
-              140,
-              86,
-              116,
-              213,
-              244,
-              49,
-              15,
-              176
-            ], <int>[
-              130,
-              185
-            ], <int>[
-              44,
-              125,
-              7,
-              137,
-              110,
-              20,
-              64,
-              76,
-              164,
-              148,
-              109,
-              198,
-              187,
-              22,
-              219,
-              224
-            ])] ??
-            '') as String,
-        en: (p29DqvcIbdub[_obfStr(<int>[
-              28,
-              237,
-              227,
-              203,
-              47,
-              112,
-              156,
-              62,
-              41,
-              248,
-              254,
-              196
-            ], <int>[
-              221,
-              236
-            ], <int>[
-              156,
-              34,
-              97,
-              98,
-              123,
-              12,
-              134,
-              103,
-              30,
-              34,
-              221,
-              148,
-              81,
-              145,
-              15,
-              57
-            ])] ??
-            '') as String,
-        zh: (p29DqvcIbdub[_obfStr(<int>[
-              92,
-              135,
-              36,
-              232,
-              15,
-              250,
-              56,
-              117,
-              104,
-              13,
-              248,
-              187
-            ], <int>[
-              10,
-              23
-            ], <int>[
+  factory tNFfafcmkoiv.fromJson(Map<String, dynamic> piqAzTbAUAqJ) =>
+      tNFfafcmkoiv(
+        ar: (piqAzTbAUAqJ[_obfStr(<int>[
+              95,
               107,
+              5,
+              106,
+              61,
+              70,
+              208,
+              191,
+              225,
+              249,
+              210,
+              121
+            ], <int>[
+              61,
+              219
+            ], <int>[
+              186,
+              62,
+              16,
+              33,
+              89,
+              157,
+              89,
+              114,
+              75,
+              86,
+              222,
+              229,
+              50,
+              149,
+              251,
+              44
+            ])] ??
+            '') as String,
+        en: (piqAzTbAUAqJ[_obfStr(<int>[
+              85,
+              222,
+              31,
+              229,
+              63,
+              105,
+              229,
+              132,
+              103,
+              137,
+              21,
+              182
+            ], <int>[
+              134,
+              41
+            ], <int>[
               200,
-              113,
-              84,
-              233,
-              243,
-              126,
-              6,
-              43,
-              214,
-              49,
-              187,
-              67,
-              29,
-              43,
-              147
+              31,
+              0,
+              92,
+              19,
+              216,
+              231,
+              139,
+              44,
+              137,
+              184,
+              107,
+              100,
+              159,
+              213,
+              107
+            ])] ??
+            '') as String,
+        zh: (piqAzTbAUAqJ[_obfStr(<int>[
+              73,
+              74,
+              17,
+              24,
+              131,
+              19,
+              70,
+              27,
+              9,
+              132,
+              145,
+              254
+            ], <int>[
+              1,
+              98
+            ], <int>[
+              80,
+              120,
+              225,
+              221,
+              168,
+              102,
+              121,
+              208,
+              100,
+              28,
+              112,
+              109,
+              241,
+              102,
+              241,
+              61
             ])] ??
             '') as String,
       );
@@ -8789,7 +8795,7 @@ class ttUXHfcNkUZW {
   Map<String, dynamic> toJson() => {'ar': ar, 'en': en, 'zh': zh};
 }
 
-class t29NqdcVWqQ {
+class t9ik1sb19obF {
   final num currentLevelMax;
   final num currentLevelMin;
   final num currentValue;
@@ -8800,7 +8806,7 @@ class t29NqdcVWqQ {
   final String levelLabel;
   final num uid;
 
-  t29NqdcVWqQ({
+  t9ik1sb19obF({
     required this.currentLevelMax,
     required this.currentLevelMin,
     required this.currentValue,
@@ -8812,408 +8818,408 @@ class t29NqdcVWqQ {
     required this.uid,
   });
 
-  factory t29NqdcVWqQ.fromJson(Map<String, dynamic> pv5Cq1qqRtdb) =>
-      t29NqdcVWqQ(
-        currentLevelMax: pv5Cq1qqRtdb[_obfStr(<int>[
-              41,
-              49,
-              66,
-              30,
-              42,
-              113,
-              60,
-              7,
-              125,
-              45,
-              215,
-              70
-            ], <int>[
-              101,
-              78,
-              160,
-              188,
-              235,
-              110,
-              47,
-              28,
-              156,
-              65,
-              248,
-              4,
-              147,
-              131,
-              76,
-              173,
-              3
-            ], <int>[
-              185,
-              55,
-              170,
-              42,
-              65,
-              166,
-              186,
-              223,
-              156,
-              111,
-              84,
-              238,
-              133,
-              18,
-              188,
-              197
-            ])] as num? ??
-            0,
-        currentLevelMin: pv5Cq1qqRtdb[_obfStr(<int>[
-              131,
-              88,
-              163,
-              173,
-              205,
-              105,
-              185,
-              84,
-              65,
-              112,
-              171,
-              143
-            ], <int>[
-              87,
-              103,
-              35,
-              192,
-              244,
-              25,
-              240,
-              4,
-              212,
-              101,
-              3,
-              234,
-              240,
-              49,
-              225,
-              42,
-              208
-            ], <int>[
-              56,
-              39,
-              117,
-              241,
-              42,
-              165,
-              96,
-              97,
-              199,
-              0,
-              27,
-              251,
-              80,
-              142,
-              247,
-              99
-            ])] as num? ??
-            0,
-        currentValue: pv5Cq1qqRtdb[_obfStr(<int>[
-              250,
-              120,
-              179,
-              43,
-              48,
-              241,
-              250,
-              88,
-              142,
-              70,
-              129,
-              63
-            ], <int>[
-              129,
-              199,
-              1,
-              157,
-              231,
-              247,
-              103,
-              25,
-              4,
-              105,
-              10,
-              238,
-              195
-            ], <int>[
-              233,
-              118,
-              202,
-              185,
-              202,
-              12,
-              50,
-              255,
-              0,
-              9,
-              166,
-              97,
-              4,
-              142,
-              169,
-              155
-            ])] as num? ??
-            0,
-        distanceNext: pv5Cq1qqRtdb[_obfStr(<int>[
-              29,
-              69,
-              29,
-              188,
-              147,
-              42,
-              132,
-              26,
-              201,
-              48,
-              92,
-              7
-            ], <int>[
-              165,
-              189,
-              163,
-              19,
-              111,
-              117,
+  factory t9ik1sb19obF.fromJson(Map<String, dynamic> pSaA051dfQk) =>
+      t9ik1sb19obF(
+        currentLevelMax: pSaA051dfQk[_obfStr(<int>[
+              164,
+              158,
               194,
+              238,
+              78,
+              22,
+              248,
+              54,
+              0,
+              232,
+              205,
+              8
+            ], <int>[
               175,
-              69,
-              234,
-              19,
-              194,
-              205
-            ], <int>[
-              215,
-              167,
-              37,
-              168,
-              64,
-              29,
-              116,
-              80,
-              7,
-              52,
-              97,
-              248,
-              145,
-              227,
-              134,
-              187
-            ])] as num? ??
-            0,
-        level: pv5Cq1qqRtdb[_obfStr(<int>[
-              90,
-              59,
-              177,
-              200,
-              213,
-              131,
-              135,
-              95,
-              211,
-              66,
-              187,
-              101
-            ], <int>[
-              18,
-              78,
               184,
+              168,
+              174,
+              109,
+              135,
+              182,
+              246,
+              46,
+              43,
+              95,
+              150,
               243,
-              241
+              99,
+              50,
+              115,
+              135
             ], <int>[
-              33,
+              127,
+              182,
+              173,
+              69,
+              167,
+              215,
+              175,
               56,
-              147,
-              179,
-              154,
-              61,
-              160,
-              113,
-              203,
-              220,
-              193,
-              178,
-              93,
-              229,
-              23,
-              95
+              165,
+              15,
+              78,
+              197,
+              215,
+              192,
+              34,
+              246
             ])] as num? ??
             0,
-        levelBackground: (pv5Cq1qqRtdb[_obfStr(<int>[
-              24,
-              80,
-              36,
-              230,
-              194,
-              163,
-              213,
-              64,
-              87,
+        currentLevelMin: pSaA051dfQk[_obfStr(<int>[
+              101,
+              193,
+              26,
+              106,
+              128,
+              5,
+              227,
+              249,
+              45,
+              52,
+              72,
+              118
+            ], <int>[
+              92,
+              176,
+              68,
+              1,
+              48,
+              21,
+              249,
+              32,
+              26,
+              155,
+              200,
+              56,
+              27,
+              67,
+              209,
+              9,
+              45
+            ], <int>[
+              21,
+              242,
+              211,
+              52,
+              124,
+              46,
+              49,
+              133,
+              120,
+              169,
+              116,
+              2,
+              251,
+              91,
+              84,
+              225
+            ])] as num? ??
+            0,
+        currentValue: pSaA051dfQk[_obfStr(<int>[
+              254,
+              41,
+              73,
+              56,
+              99,
+              253,
+              41,
+              0,
+              189,
+              238,
+              1,
+              43
+            ], <int>[
+              107,
+              209,
+              52,
+              202,
+              229,
+              198,
+              202,
+              65,
+              254,
+              195,
+              74,
+              168,
+              97
+            ], <int>[
+              186,
+              78,
+              220,
+              166,
+              216,
+              27,
+              137,
+              67,
+              149,
+              38,
+              140,
+              125,
+              15,
+              93,
+              201,
+              102
+            ])] as num? ??
+            0,
+        distanceNext: pSaA051dfQk[_obfStr(<int>[
+              132,
+              200,
+              81,
+              74,
+              39,
+              218,
               187,
               158,
-              130
-            ], <int>[
-              17,
-              33,
-              36,
-              27,
-              194,
-              65,
-              73,
-              197,
-              155,
-              123,
-              214,
-              34,
-              80,
-              35,
-              57,
-              1
-            ], <int>[
-              135,
-              130,
-              162,
-              172,
-              147,
-              170,
-              71,
-              212,
-              21,
-              37,
-              73,
-              58,
-              48,
-              167,
-              120,
-              126
-            ])] ??
-            '') as String,
-        levelIcon: (pv5Cq1qqRtdb[_obfStr(<int>[
-              7,
-              202,
-              178,
-              130,
-              211,
-              148,
-              81,
-              126,
-              212,
-              209,
-              91,
-              247
-            ], <int>[
-              98,
-              200,
-              162,
-              234,
-              157,
-              93,
-              40,
-              193,
-              1,
-              37
-            ], <int>[
-              237,
-              200,
-              183,
-              21,
-              17,
-              59,
-              51,
-              14,
-              3,
-              33,
               127,
+              151,
               79,
-              185,
-              39,
-              146,
-              227
-            ])] ??
-            '') as String,
-        levelLabel: (pv5Cq1qqRtdb[_obfStr(<int>[
-              209,
-              176,
-              251,
-              42,
-              20,
-              81,
-              7,
-              144,
-              149,
-              112,
-              173,
-              178
+              106
             ], <int>[
-              31,
-              78,
-              169,
-              255,
-              10,
-              100,
-              63,
-              236,
-              130,
-              36,
-              117
-            ], <int>[
-              198,
-              40,
-              205,
-              96,
-              147,
-              234,
-              153,
-              181,
-              94,
-              2,
-              136,
-              240,
-              8,
-              160,
-              136,
-              127
-            ])] ??
-            '') as String,
-        uid: pv5Cq1qqRtdb[_obfStr(<int>[
-              155,
-              150,
-              177,
-              194,
-              104,
-              119,
-              131,
-              227,
-              190,
-              192,
-              174,
-              113
-            ], <int>[
-              9,
-              52,
-              76
-            ], <int>[
-              240,
-              173,
+              229,
+              242,
+              89,
+              221,
               226,
-              138,
-              131,
-              172,
-              92,
-              69,
-              192,
-              99,
-              158,
+              187,
+              206,
+              159,
+              80,
+              179,
+              249,
+              237,
+              170
+            ], <int>[
+              2,
+              237,
+              150,
+              100,
+              2,
+              135,
+              163,
+              199,
+              102,
+              85,
+              198,
+              33,
+              32,
+              108,
+              242,
+              109
+            ])] as num? ??
+            0,
+        level: pSaA051dfQk[_obfStr(<int>[
+              28,
+              246,
               73,
-              68,
+              119,
+              150,
+              82,
+              19,
+              18,
+              79,
+              133,
+              112,
+              97
+            ], <int>[
+              78,
+              100,
+              150,
+              137,
+              93
+            ], <int>[
+              79,
+              129,
+              36,
+              109,
+              220,
+              116,
+              200,
+              181,
+              212,
+              79,
+              66,
+              234,
+              151,
+              20,
+              184,
+              90
+            ])] as num? ??
+            0,
+        levelBackground: (pSaA051dfQk[_obfStr(<int>[
+              182,
+              150,
+              182,
+              134,
+              171,
+              42,
+              40,
+              118,
+              193,
+              96,
+              125,
+              50
+            ], <int>[
+              149,
+              175,
+              230,
+              61,
+              22,
+              154,
+              117,
+              107,
+              208,
+              235,
+              252,
+              103,
+              18,
+              223,
+              150,
+              158
+            ], <int>[
+              57,
+              240,
+              137,
+              177,
+              161,
+              75,
+              165,
+              221,
+              109,
+              226,
+              201,
+              233,
+              148,
+              86,
+              207,
+              171
+            ])] ??
+            '') as String,
+        levelIcon: (pSaA051dfQk[_obfStr(<int>[
+              214,
+              66,
+              240,
+              69,
+              114,
+              89,
+              193,
+              50,
+              202,
+              216,
+              171,
+              4
+            ], <int>[
+              191,
+              153,
+              34,
+              147,
+              246,
+              192,
+              129,
+              126,
+              93,
+              132
+            ], <int>[
+              122,
+              133,
+              1,
               205,
-              174,
-              165
+              139,
+              13,
+              4,
+              239,
+              142,
+              230,
+              99,
+              85,
+              85,
+              64,
+              33,
+              211
+            ])] ??
+            '') as String,
+        levelLabel: (pSaA051dfQk[_obfStr(<int>[
+              115,
+              153,
+              101,
+              66,
+              74,
+              75,
+              192,
+              58,
+              67,
+              156,
+              126,
+              136
+            ], <int>[
+              175,
+              255,
+              92,
+              222,
+              4,
+              100,
+              220,
+              194,
+              143,
+              39,
+              21
+            ], <int>[
+              65,
+              221,
+              202,
+              252,
+              59,
+              151,
+              208,
+              175,
+              127,
+              207,
+              216,
+              255,
+              101,
+              245,
+              143,
+              158
+            ])] ??
+            '') as String,
+        uid: pSaA051dfQk[_obfStr(<int>[
+              89,
+              105,
+              255,
+              224,
+              104,
+              183,
+              193,
+              77,
+              38,
+              156,
+              183,
+              42
+            ], <int>[
+              4,
+              62,
+              190
+            ], <int>[
+              206,
+              123,
+              207,
+              156,
+              186,
+              135,
+              156,
+              191,
+              192,
+              48,
+              252,
+              206,
+              14,
+              112,
+              141,
+              133
             ])] as num? ??
             0,
       );

@@ -1,25 +1,25 @@
 import 'package:get_storage/get_storage.dart';
 
-class tB9o9qb6xlnZ {
-  static final tB9o9qb6xlnZ _fAKndbHgVQS = tB9o9qb6xlnZ._();
-  factory tB9o9qb6xlnZ() => _fAKndbHgVQS;
+class tVzoNlcSXj4Z {
+  static final tVzoNlcSXj4Z _fgIM1abR82sM = tVzoNlcSXj4Z._();
+  factory tVzoNlcSXj4Z() => _fgIM1abR82sM;
 
-  final GetStorage _fjnzzMMPGgz = GetStorage();
+  final GetStorage _fkHqHngmwIs = GetStorage();
 
-  tB9o9qb6xlnZ._();
+  tVzoNlcSXj4Z._();
 
   // Generic methods
-  T? read<T>(String p8R5X7bpI5W6) => _fjnzzMMPGgz.read<T>(p8R5X7bpI5W6);
+  T? read<T>(String pNch2XbUojY1) => _fkHqHngmwIs.read<T>(pNch2XbUojY1);
 
-  Future<void> write(String pAEgqDoSbHD, dynamic pboQesTadwr) async {
-    await _fjnzzMMPGgz.write(pAEgqDoSbHD, pboQesTadwr);
+  Future<void> write(String p5b1fB7BbO2, dynamic pioCwsOZ949) async {
+    await _fkHqHngmwIs.write(p5b1fB7BbO2, pioCwsOZ949);
   }
 
-  Future<void> remove(String pdPdqncfXet8) async {
-    await _fjnzzMMPGgz.remove(pdPdqncfXet8);
+  Future<void> remove(String pVVQBrcoMEAM) async {
+    await _fkHqHngmwIs.remove(pVVQBrcoMEAM);
   }
 
   Future<void> clearAll() async {
-    await _fjnzzMMPGgz.erase();
+    await _fkHqHngmwIs.erase();
   }
 }

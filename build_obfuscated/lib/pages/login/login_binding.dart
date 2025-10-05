@@ -1,9 +1,9 @@
 import 'package:get/get.dart';
 import 'login_logic.dart';
 
-class tn3PRxbCiEBbb extends Bindings {
+class tA86jOb2VA6fb extends Bindings {
   @override
   void dependencies() {
-    Get.lazyPut(() => tMyXXFlKr4V());
+    Get.lazyPut(() => tqWvOLVFBmo());
   }
 }

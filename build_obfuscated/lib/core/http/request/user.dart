@@ -3,44 +3,44 @@ import '../../../data/models/user_models.dart' as um;
 import '../http_client.dart';
 import '../endpoints.dart';
 
-class t2uOfkc3ptsC {
-  static final tEeY76bzJVcw _fZ3kH4bnkmm2 = tEeY76bzJVcw();
+class tehbqEbJQ2fn {
+  static final twC25AbbdGjj _fs8RXDbjTvMbb = twC25AbbdGjj();
 
   /// 快速登录（返回解析后的数据，失败抛异常）
-  static Future<tNTeON4cU1eb> singleLogin(t77jR6bODaDX pfk3KHYB5JS) async {
-    return _fZ3kH4bnkmm2.postDataOrThrow<tNTeON4cU1eb>(
-      tA6uU42suh0.singleLogin,
-      data: pfk3KHYB5JS.toJson(),
-      fromJson: (p83fMZbsFIxo) =>
-          tNTeON4cU1eb.fromJson(p83fMZbsFIxo as Map<String, dynamic>),
+  static Future<trxgHqCvV5D> singleLogin(tUfxKNbWeoHr pO0jGcbRmDpl) async {
+    return _fs8RXDbjTvMbb.postDataOrThrow<trxgHqCvV5D>(
+      tREuZQzRNVP.singleLogin,
+      data: pO0jGcbRmDpl.toJson(),
+      fromJson: (pXDbdPbP7q1jb) =>
+          trxgHqCvV5D.fromJson(pXDbdPbP7q1jb as Map<String, dynamic>),
     );
   }
 
   /// 获取用户信息（强类型返回 UserInfo，失败抛异常）
-  static Future<um.tAZ5r0bEhciV> getUserInfo(int? pEmrQwT1qSN) async {
-    return _fZ3kH4bnkmm2.getDataOrThrow<um.tAZ5r0bEhciV>(
-      tA6uU42suh0.getUserInfo,
-      queryParameters: {"get_uid": pEmrQwT1qSN},
-      fromJson: (pmWXZHG7nAV) =>
-          um.tAZ5r0bEhciV.fromJson(pmWXZHG7nAV as Map<String, dynamic>),
+  static Future<um.tvgsvvbO9lMhb> getUserInfo(int? pwD6iiMypbkb) async {
+    return _fs8RXDbjTvMbb.getDataOrThrow<um.tvgsvvbO9lMhb>(
+      tREuZQzRNVP.getUserInfo,
+      queryParameters: {"get_uid": pwD6iiMypbkb},
+      fromJson: (pIGrcRPhnwo) =>
+          um.tvgsvvbO9lMhb.fromJson(pIGrcRPhnwo as Map<String, dynamic>),
     );
   }
 
   /// 搜索用户信息（GET）
   /// 参数：uid（必填，string），cv（可选）
   /// 返回：GetUserInfoSearchResponseData
-  static Future<um.tVNUrCXgijy> searchUserInfo({
+  static Future<um.thaj65EybMc> searchUserInfo({
     required String uid,
     String? cv,
   }) async {
-    return _fZ3kH4bnkmm2.getDataOrThrow<um.tVNUrCXgijy>(
-      tA6uU42suh0.userInfoSearch,
+    return _fs8RXDbjTvMbb.getDataOrThrow<um.thaj65EybMc>(
+      tREuZQzRNVP.userInfoSearch,
       queryParameters: {
         'uid': uid,
         if (cv != null) 'cv': cv,
       },
-      fromJson: (pa4NpHbwWwUC) =>
-          um.tVNUrCXgijy.fromJson(pa4NpHbwWwUC as Map<String, dynamic>),
+      fromJson: (pumZ6LbHTN6jb) =>
+          um.thaj65EybMc.fromJson(pumZ6LbHTN6jb as Map<String, dynamic>),
     );
   }
 }
