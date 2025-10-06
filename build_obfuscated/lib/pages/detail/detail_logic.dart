@@ -1,6 +1,6 @@
 import 'package:get/get.dart';
 
-class tao8ZZbKFnD6 extends GetxController {
+class tMm8Urc8damj extends GetxController {
   final Rxn<dynamic> args = Rxn<dynamic>();
 
   @override

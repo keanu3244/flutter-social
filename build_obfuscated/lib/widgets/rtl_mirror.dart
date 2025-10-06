@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 ///
 /// 用途：当内层控件（如第三方动画/图片组件）本身不支持 `matchTextDirection`
 /// 时，可用本组件在阿拉伯语等 RTL 语言下自动进行水平翻转。
-class t2NzhVXLvJZ extends StatelessWidget {
-  const t2NzhVXLvJZ(
+class tXZccJy0bxm extends StatelessWidget {
+  const tXZccJy0bxm(
       {super.key,
       required this.child,
       this.enabled = true,

@@ -14,22 +14,22 @@ import 'package:cryptography/cryptography.dart' as _obf;
 
 String _obfStr(List<int> nonce, List<int> cipherText, List<int> macBytes) {
   const keyBytes = <int>[
-    65,
-    76,
-    126,
-    62,
-    226,
-    68,
-    110,
-    137,
-    61,
-    167,
-    53,
-    142,
-    107,
-    154,
-    200,
-    15
+    67,
+    252,
+    136,
+    102,
+    204,
+    206,
+    191,
+    254,
+    115,
+    215,
+    162,
+    67,
+    89,
+    191,
+    32,
+    148
   ];
   final algorithm = _obf.AesGcm.with128bits();
   final secretKey = _obf.SecretKeyData(keyBytes);
@@ -45,8 +45,8 @@ String _obfStr(List<int> nonce, List<int> cipherText, List<int> macBytes) {
   return String.fromCharCodes(plain);
 }
 
-class tq4B4tbZI1PF extends GetView<tVxD065hKpcb> {
-  const tq4B4tbZI1PF({super.key});
+class ty7OHpcv0pk4 extends GetView<tAkIlg219ecb> {
+  const ty7OHpcv0pk4({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -56,9 +56,9 @@ class tq4B4tbZI1PF extends GetView<tVxD065hKpcb> {
         body: TabBarView(
           physics: NeverScrollableScrollPhysics(),
           children: <Widget>[
-            tNFY23bV2I4Z(child: ttEYNxbu9yis()),
-            tNFY23bV2I4Z(child: teStO1bGfm8n()),
-            tNFY23bV2I4Z(child: tpTYoccj46Vk()),
+            tFhOrFbDam4gb(child: tgnW4GbvfLOab()),
+            tFhOrFbDam4gb(child: trOFTKbJZcXab()),
+            tFhOrFbDam4gb(child: tpyorJbFRdZA()),
           ],
         ),
         bottomNavigationBar: Builder(
@@ -66,23 +66,23 @@ class tq4B4tbZI1PF extends GetView<tVxD065hKpcb> {
             return Obx(
               () => BottomNavigationBar(
                 currentIndex: controller.selectedTabIndex.value,
-                onTap: (int p7az3VbcoeHD) {
-                  controller.onTabSelected(p7az3VbcoeHD);
-                  final TabController? l3ISlbbnZheh = DefaultTabController.of(
+                onTap: (int pDmevMbUaj69) {
+                  controller.onTabSelected(pDmevMbUaj69);
+                  final TabController? laM4YfbwEtJl = DefaultTabController.of(
                     innerCtx,
                   );
-                  l3ISlbbnZheh?.animateTo(p7az3VbcoeHD);
+                  laM4YfbwEtJl?.animateTo(pDmevMbUaj69);
                 },
                 unselectedLabelStyle: TextStyle(
                   fontSize: 12,
-                  color: tz1sjEkoScd.textColorText6,
+                  color: tpjps1OZ9Qgb.textColorText6,
                 ),
                 selectedLabelStyle: TextStyle(
                   fontSize: 12,
-                  color: tz1sjEkoScd.primaryColorPrimary,
+                  color: tpjps1OZ9Qgb.primaryColorPrimary,
                 ),
-                selectedItemColor: tz1sjEkoScd.primaryColorPrimary,
-                unselectedItemColor: tz1sjEkoScd.textColorText6,
+                selectedItemColor: tpjps1OZ9Qgb.primaryColorPrimary,
+                unselectedItemColor: tpjps1OZ9Qgb.textColorText6,
                 type: BottomNavigationBarType.fixed,
                 items: <BottomNavigationBarItem>[
                   BottomNavigationBarItem(
@@ -96,24 +96,24 @@ class tq4B4tbZI1PF extends GetView<tVxD065hKpcb> {
                       height: 40,
                       matchTextDirection: true,
                     ),
-                    label: tisVcXJ1jBw.tabVideo.tr,
+                    label: tmECPabagQRf.tabVideo.tr,
                   ),
                   BottomNavigationBarItem(
-                    icon: _tWQ8I12iJuR(
+                    icon: _t8dcukbwgIBW(
                       icon: Assets.images.tabbarMessage.image(
                         width: 40,
                         height: 40,
                         matchTextDirection: true,
                       ),
                     ),
-                    activeIcon: _tWQ8I12iJuR(
+                    activeIcon: _t8dcukbwgIBW(
                       icon: Assets.images.tabbarMessageActive.image(
                         width: 40,
                         height: 40,
                         matchTextDirection: true,
                       ),
                     ),
-                    label: tisVcXJ1jBw.tabMessage.tr,
+                    label: tmECPabagQRf.tabMessage.tr,
                   ),
                   BottomNavigationBarItem(
                     icon: Assets.images.tabbarMe.image(
@@ -126,7 +126,7 @@ class tq4B4tbZI1PF extends GetView<tVxD065hKpcb> {
                       height: 40,
                       matchTextDirection: true,
                     ),
-                    label: tisVcXJ1jBw.tabMe.tr,
+                    label: tmECPabagQRf.tabMe.tr,
                   ),
                 ],
               ),
@@ -138,15 +138,15 @@ class tq4B4tbZI1PF extends GetView<tVxD065hKpcb> {
   }
 }
 
-class _tWQ8I12iJuR extends StatelessWidget {
+class _t8dcukbwgIBW extends StatelessWidget {
   final Widget icon;
-  const _tWQ8I12iJuR({required this.icon});
+  const _t8dcukbwgIBW({required this.icon});
 
   @override
   Widget build(BuildContext context) {
     final bool isRtl = Directionality.of(context) == TextDirection.rtl;
     return Obx(() {
-      final unread = tW7wmzbIf5vu.to.totalUnread.value;
+      final unread = tZDbEobVy2Cc.to.totalUnread.value;
       return Stack(
         clipBehavior: Clip.none,
         children: [
@@ -167,39 +167,39 @@ class _tWQ8I12iJuR extends StatelessWidget {
                 child: Text(
                   unread > 99
                       ? _obfStr(<int>[
-                          39,
-                          70,
-                          182,
-                          76,
-                          58,
-                          90,
-                          251,
-                          205,
+                          67,
+                          53,
+                          211,
+                          38,
+                          185,
+                          11,
+                          199,
                           253,
-                          125,
-                          203,
-                          190
+                          82,
+                          1,
+                          179,
+                          114
                         ], <int>[
-                          181,
-                          111,
-                          136
-                        ], <int>[
-                          13,
-                          120,
-                          71,
-                          161,
-                          175,
-                          178,
-                          21,
+                          14,
                           197,
+                          169
+                        ], <int>[
+                          97,
+                          197,
+                          161,
+                          86,
                           32,
-                          238,
-                          10,
-                          59,
-                          200,
-                          32,
-                          176,
-                          188
+                          105,
+                          9,
+                          24,
+                          11,
+                          0,
+                          178,
+                          152,
+                          185,
+                          30,
+                          21,
+                          236
                         ])
                       : '$unread',
                   style: const TextStyle(

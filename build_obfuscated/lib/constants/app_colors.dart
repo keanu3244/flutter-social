@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 /// - 常量命名遵循 lowerCamelCase，尽量与原 CSS 变量名对应，便于检索
 /// - 颜色值统一为 ARGB（0xAARRGGBB），处理了 #RRGGBB / #RGB / #RRGGBBAA 与 rgba()
 /// - 如存在同色值的不同命名，保留各自常量以保证语义可读性
-class tz1sjEkoScd {
+class tpjps1OZ9Qgb {
   // 基础 / 品牌色
   static const Color primaryColorPrimary =
       Color(0xFFFF811C); // ----primary-color-primary

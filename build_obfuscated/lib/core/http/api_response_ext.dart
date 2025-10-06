@@ -9,22 +9,22 @@ import 'package:cryptography/cryptography.dart' as _obf;
 
 String _obfStr(List<int> nonce, List<int> cipherText, List<int> macBytes) {
   const keyBytes = <int>[
-    65,
-    76,
-    126,
-    62,
-    226,
-    68,
-    110,
-    137,
-    61,
-    167,
-    53,
-    142,
-    107,
-    154,
-    200,
-    15
+    67,
+    252,
+    136,
+    102,
+    204,
+    206,
+    191,
+    254,
+    115,
+    215,
+    162,
+    67,
+    89,
+    191,
+    32,
+    148
   ];
   final algorithm = _obf.AesGcm.with128bits();
   final secretKey = _obf.SecretKeyData(keyBytes);
@@ -40,60 +40,60 @@ String _obfStr(List<int> nonce, List<int> cipherText, List<int> macBytes) {
   return String.fromCharCodes(plain);
 }
 
-extension ApiResponseX<T> on tadK8nl0ykk<T> {
+extension ApiResponseX<T> on t5u9ifbNbffgb<T> {
   /// Throws AppException when dm_error != 0
   void ensureSuccess() {
     if (isError) {
       // 业务约定：dm_error 为 604 表示 token 过期，需要退出到登录页
       if (dmError == 604) {
-        _uiyOysgkViG();
+        _uytsRcbBLZTm();
         // 抛出未授权异常，交给统一错误处理器（不再 toast）
-        throw tauhb9bd75Nj();
+        throw t88MikctsmLD();
       }
 
-      throw tnUW4xbqwcdQ(
+      throw tIkhMocjTS7n(
         message:
-            (errorMsg.isNotEmpty ? errorMsg : tisVcXJ1jBw.requestFailed.tr),
+            (errorMsg.isNotEmpty ? errorMsg : tmECPabagQRf.requestFailed.tr),
         code: _obfStr(<int>[
-          212,
-          18,
-          107,
-          105,
-          242,
-          26,
-          141,
-          128,
-          102,
-          94,
-          248,
-          191
-        ], <int>[
-          87,
-          194,
-          52,
-          111,
-          235,
-          75,
-          63,
-          224,
-          21
-        ], <int>[
-          65,
+          255,
+          149,
+          180,
+          209,
+          76,
+          215,
+          171,
+          114,
           137,
-          134,
-          25,
-          41,
-          98,
-          120,
-          39,
-          98,
-          32,
-          43,
-          118,
-          216,
-          4,
-          189,
-          167
+          27,
+          155,
+          151
+        ], <int>[
+          164,
+          131,
+          179,
+          103,
+          176,
+          244,
+          51,
+          204,
+          193
+        ], <int>[
+          30,
+          246,
+          248,
+          94,
+          220,
+          30,
+          180,
+          64,
+          145,
+          224,
+          5,
+          3,
+          247,
+          114,
+          20,
+          195
         ]),
         statusCode: dmError,
       );
@@ -103,30 +103,30 @@ extension ApiResponseX<T> on tadK8nl0ykk<T> {
   /// Ensure success and return non-null data, otherwise throws.
   T requireData() {
     ensureSuccess();
-    final lrAjUJS61RL = data;
-    if (lrAjUJS61RL == null) {
-      throw tn65MENMyDfb(message: tisVcXJ1jBw.systemError.tr);
+    final lt8Dy2IoY8J = data;
+    if (lt8Dy2IoY8J == null) {
+      throw tgMPhOBeVm2(message: tmECPabagQRf.systemError.tr);
     }
-    return lrAjUJS61RL as T;
+    return lt8Dy2IoY8J as T;
   }
 }
 
 // 防抖：避免并发请求同时触发多次跳转
-bool _vKOVR5bpgmajb = false;
+bool _vHqPWWb3isyj = false;
 
-void _uiyOysgkViG() {
-  if (_vKOVR5bpgmajb) return;
-  _vKOVR5bpgmajb = true;
+void _uytsRcbBLZTm() {
+  if (_vHqPWWb3isyj) return;
+  _vHqPWWb3isyj = true;
 
   try {
-    if (Get.isRegistered<tL4btwbgMsml>()) {
+    if (Get.isRegistered<tM1PembQ6SFA>()) {
       // 清理本地登录态
-      tL4btwbgMsml.to.clearAuth();
+      tM1PembQ6SFA.to.clearAuth();
     }
     // 跳转到登录页，替换路由栈
-    Get.offAllNamed(tVRCK5yxjD0.login);
+    Get.offAllNamed(tQay6fbMW8Oib.login);
   } finally {
     // 放到下一帧再允许二次触发，避免短时间内重复
-    Future.microtask(() => _vKOVR5bpgmajb = false);
+    Future.microtask(() => _vHqPWWb3isyj = false);
   }
 }

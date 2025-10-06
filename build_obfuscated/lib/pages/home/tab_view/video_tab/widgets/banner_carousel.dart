@@ -11,22 +11,22 @@ import 'package:cryptography/cryptography.dart' as _obf;
 
 String _obfStr(List<int> nonce, List<int> cipherText, List<int> macBytes) {
   const keyBytes = <int>[
-    65,
-    76,
-    126,
-    62,
-    226,
-    68,
-    110,
-    137,
-    61,
-    167,
-    53,
-    142,
-    107,
-    154,
-    200,
-    15
+    67,
+    252,
+    136,
+    102,
+    204,
+    206,
+    191,
+    254,
+    115,
+    215,
+    162,
+    67,
+    89,
+    191,
+    32,
+    148
   ];
   final algorithm = _obf.AesGcm.with128bits();
   final secretKey = _obf.SecretKeyData(keyBytes);
@@ -46,8 +46,8 @@ String _obfStr(List<int> nonce, List<int> cipherText, List<int> macBytes) {
 /// 顶部轮播图组件
 /// - 拉取后端活动配置（type=11），展示轮播图
 /// - 点击处理：按前端约定解析 `jmp_url` 参数并跳转（外部/内部/游戏）
-class txcrM3YJEA7 extends StatefulWidget {
-  const txcrM3YJEA7({
+class trcESScLAt extends StatefulWidget {
+  const trcESScLAt({
     this.onInteractionStart,
     this.onInteractionEnd,
     super.key,
@@ -57,477 +57,475 @@ class txcrM3YJEA7 extends StatefulWidget {
   final VoidCallback? onInteractionEnd;
 
   @override
-  State<txcrM3YJEA7> createState() => _tQo97ZbHtq68();
+  State<trcESScLAt> createState() => _tCfVnqcEQI50();
 }
 
-class _tQo97ZbHtq68 extends State<txcrM3YJEA7> {
-  final PageController _fQQQJEmFtct = PageController(viewportFraction: 1);
-  int _fkVOUHZ4Rwu = 0;
+class _tCfVnqcEQI50 extends State<trcESScLAt> {
+  final PageController _fnrNlfgOmxF = PageController(viewportFraction: 1);
+  int _fniiy2EATAl = 0;
 
   // 远端数据
-  List<tjhcIFxycf7> _fZTR5CLP0Vg = <tjhcIFxycf7>[];
-  bool _f0cbAWQg8vM = false;
+  List<tfjpoyM4GnX> _f8jkRWoLzAx = <tfjpoyM4GnX>[];
+  bool _fqudNjDOYvR = false;
 
   @override
   void initState() {
     super.initState();
-    _mTtJ3bckdW8W();
+    _mMNyMSbdt9rhb();
   }
 
-  Future<void> _mTtJ3bckdW8W() async {
-    if (_f0cbAWQg8vM) return;
-    _f0cbAWQg8vM = true;
+  Future<void> _mMNyMSbdt9rhb() async {
+    if (_fqudNjDOYvR) return;
+    _fqudNjDOYvR = true;
     try {
       // 使用枚举类型（已在 BannerResourceType 中加入 11 对应项）
-      final lAnT2SbRV2efb = await txrhMLbOtgkb.getActivityConfig(
-        type: eWIOASbRCsQcb.evyyON1bJqlh8,
+      final lF9ivSbSWNoy = await tntBvbcWz2bp.getActivityConfig(
+        type: eawaadcNO6Bv.evvvVlMbQg8Ov,
       );
       if (!mounted) return;
       setState(() {
-        _fZTR5CLP0Vg = lAnT2SbRV2efb.list;
+        _f8jkRWoLzAx = lF9ivSbSWNoy.list;
       });
     } catch (e, s) {
-      vv2M49bh76Ol.e('加载活动轮播失败: $e', e, s);
+      vQN4V4bC0alI.e('加载活动轮播失败: $e', e, s);
     } finally {
-      _f0cbAWQg8vM = false;
+      _fqudNjDOYvR = false;
     }
   }
 
   // 处理 Banner 点击，解析 jmp_url
-  Future<void> _meP2No11Chx(tjhcIFxycf7 pQah4nbwGiLjb) async {
+  Future<void> _mtxs3gXbnj8(tfjpoyM4GnX ppNHqZbL8o9n) async {
     try {
-      final lHNjcdbL5Vrib = pQah4nbwGiLjb.jmpUrl;
-      vv2M49bh76Ol.d(
-          'handleBannerClick item=${pQah4nbwGiLjb.entranceName}, url=$lHNjcdbL5Vrib');
-      if (lHNjcdbL5Vrib.isEmpty) return;
+      final lHBNudmsMfQ = ppNHqZbL8o9n.jmpUrl;
+      vQN4V4bC0alI.d(
+          'handleBannerClick item=${ppNHqZbL8o9n.entranceName}, url=$lHBNudmsMfQ');
+      if (lHBNudmsMfQ.isEmpty) return;
 
       // 解析 jmp_url 自身的参数（?后面的部分）
-      final lsqX74zRp0P = Uri.parse(lHNjcdbL5Vrib);
-      final lAmc74bwc5so = <String, String>{...lsqX74zRp0P.queryParameters};
-      final lfZGviccNPNgb = lAmc74bwc5so[_obfStr(<int>[
-        33,
-        161,
-        35,
-        254,
-        193,
-        252,
-        242,
-        137,
-        22,
-        96,
-        65,
-        252
-      ], <int>[
+      final lZ1OjGrUKGe = Uri.parse(lHBNudmsMfQ);
+      final lxrX8Zby3Jjr = <String, String>{...lZ1OjGrUKGe.queryParameters};
+      final lvIrHucEhER0 = lxrX8Zby3Jjr[_obfStr(<int>[
+        69,
+        226,
+        111,
+        123,
+        158,
+        122,
         4,
-        77,
-        182,
-        99,
-        98
+        17,
+        86,
+        159,
+        90,
+        14
       ], <int>[
-        179,
-        211,
-        168,
-        27,
-        208,
+        22,
+        167,
+        182,
+        253,
+        70
+      ], <int>[
+        142,
         19,
-        81,
-        16,
-        61,
-        171,
-        97,
-        42,
-        244,
-        41,
-        12,
-        2
+        122,
+        24,
+        67,
+        167,
+        40,
+        146,
+        10,
+        19,
+        241,
+        168,
+        70,
+        252,
+        159,
+        34
       ])];
-      if (lfZGviccNPNgb ==
+      if (lvIrHucEhER0 ==
           _obfStr(<int>[
-            23,
-            79,
-            49,
-            221,
-            99,
-            177,
-            232,
+            98,
             18,
-            2,
-            181,
-            133,
-            192
-          ], <int>[
-            112,
-            64,
-            174
-          ], <int>[
-            44,
+            187,
+            144,
+            125,
+            223,
+            108,
+            84,
+            235,
+            255,
             167,
-            10,
+            91
+          ], <int>[
+            171,
             147,
-            146,
-            63,
-            239,
-            101,
-            6,
-            239,
-            123,
-            230,
-            145,
-            123,
-            70,
-            119
+            227
+          ], <int>[
+            48,
+            165,
+            187,
+            251,
+            7,
+            19,
+            53,
+            197,
+            67,
+            109,
+            105,
+            205,
+            94,
+            164,
+            204,
+            166
           ])) {
-        final lg2YtYoMJL2 = lAmc74bwc5so[_obfStr(<int>[
-          252,
-          7,
-          36,
-          57,
-          62,
-          159,
-          209,
-          109,
-          50,
-          175,
-          230,
-          61
+        final ltHQV7p7ylP = lxrX8Zby3Jjr[_obfStr(<int>[
+          139,
+          234,
+          211,
+          28,
+          25,
+          48,
+          226,
+          141,
+          188,
+          223,
+          198,
+          227
         ], <int>[
-          244,
-          123,
+          83,
+          190,
+          16,
+          185,
+          204,
+          210,
+          232
+        ], <int>[
+          99,
+          147,
+          163,
+          104,
+          82,
+          184,
           222,
-          242,
-          64,
-          220,
-          193
-        ], <int>[
-          62,
-          127,
-          97,
-          33,
           51,
-          199,
+          243,
+          31,
+          10,
+          86,
+          90,
+          30,
           94,
-          254,
-          67,
-          97,
-          84,
-          122,
-          227,
-          254,
-          142,
-          76
+          83
         ])];
-        final lXa6g3b4hU4ab = lAmc74bwc5so[_obfStr(<int>[
-                  76,
-                  110,
-                  50,
-                  234,
-                  219,
-                  209,
-                  59,
-                  175,
-                  225,
-                  49,
-                  203,
-                  61
+        final lUjdhccYWmT0 = lxrX8Zby3Jjr[_obfStr(<int>[
+                  62,
+                  65,
+                  97,
+                  198,
+                  228,
+                  230,
+                  180,
+                  88,
+                  68,
+                  63,
+                  122,
+                  203
                 ], <int>[
-                  32,
-                  156,
-                  208
+                  12,
+                  53,
+                  151
                 ], <int>[
-                  75,
-                  162,
-                  254,
-                  39,
-                  10,
-                  176,
+                  200,
+                  180,
+                  52,
+                  84,
+                  244,
+                  252,
+                  70,
+                  98,
+                  128,
+                  246,
                   1,
-                  179,
-                  227,
-                  164,
-                  105,
-                  174,
-                  56,
-                  237,
-                  248,
-                  137
+                  156,
+                  76,
+                  195,
+                  87,
+                  180
                 ])] !=
                 null
-            ? Uri.decodeComponent(lAmc74bwc5so[_obfStr(<int>[
-                131,
-                6,
-                139,
-                198,
-                155,
-                70,
-                73,
-                13,
-                78,
-                175,
-                176,
-                197
-              ], <int>[
-                88,
-                161,
-                66
-              ], <int>[
-                225,
-                199,
-                1,
-                50,
-                182,
-                90,
-                122,
-                14,
-                228,
-                169,
-                14,
-                114,
-                253,
-                138,
+            ? Uri.decodeComponent(lxrX8Zby3Jjr[_obfStr(<int>[
                 77,
-                230
+                197,
+                150,
+                26,
+                74,
+                34,
+                249,
+                109,
+                83,
+                201,
+                227,
+                69
+              ], <int>[
+                70,
+                82,
+                192
+              ], <int>[
+                50,
+                203,
+                156,
+                192,
+                145,
+                135,
+                64,
+                182,
+                77,
+                194,
+                38,
+                228,
+                163,
+                101,
+                237,
+                34
               ])]!)
             : '';
-        if (lXa6g3b4hU4ab.isEmpty) return;
-        final l8bMBPbngygO = Uri.parse(lXa6g3b4hU4ab);
-        if (lg2YtYoMJL2 ==
+        if (lUjdhccYWmT0.isEmpty) return;
+        final lpmwdmcPLSnB = Uri.parse(lUjdhccYWmT0);
+        if (ltHQV7p7ylP ==
             _obfStr(<int>[
               51,
-              141,
+              5,
+              125,
+              210,
+              133,
+              16,
               173,
-              144,
-              74,
-              136,
-              118,
-              82,
-              108,
-              163,
-              106,
-              148
-            ], <int>[
-              35
-            ], <int>[
-              148,
-              226,
-              249,
-              104,
-              92,
-              173,
-              117,
-              132,
               180,
-              169,
-              249,
-              154,
-              220,
-              64,
-              193,
-              191
+              78,
+              173,
+              163,
+              127
+            ], <int>[
+              115
+            ], <int>[
+              70,
+              180,
+              61,
+              175,
+              84,
+              86,
+              241,
+              62,
+              156,
+              19,
+              151,
+              46,
+              108,
+              145,
+              108,
+              187
             ])) {
           // 外部浏览器
-          await _msaE5VtoXRcb(l8bMBPbngygO);
-        } else if (lg2YtYoMJL2 ==
+          await _m8ijyFoR09w(lpmwdmcPLSnB);
+        } else if (ltHQV7p7ylP ==
             _obfStr(<int>[
-              35,
-              26,
-              206,
-              19,
-              50,
-              175,
-              226,
-              35,
-              38,
-              189,
-              68,
-              146
-            ], <int>[
-              162
-            ], <int>[
-              246,
-              81,
-              166,
-              183,
-              169,
+              165,
+              82,
               160,
-              155,
-              153,
-              56,
-              175,
-              200,
-              203,
-              102,
-              171,
-              85,
-              164
+              8,
+              119,
+              231,
+              156,
+              218,
+              251,
+              120,
+              243,
+              4
+            ], <int>[
+              69
+            ], <int>[
+              64,
+              164,
+              121,
+              149,
+              52,
+              48,
+              63,
+              179,
+              180,
+              122,
+              9,
+              215,
+              126,
+              208,
+              142,
+              129
             ])) {
           // 游戏（占位处理：记录日志即可）
-          final lWFtqlbAbOLo = l8bMBPbngygO.queryParameters[_obfStr(<int>[
-            205,
-            31,
-            250,
-            8,
-            54,
-            226,
-            165,
-            215,
-            142,
-            3,
-            6,
-            49
+          final lHwTPmcpiYvI = lpmwdmcPLSnB.queryParameters[_obfStr(<int>[
+            168,
+            141,
+            233,
+            121,
+            70,
+            182,
+            25,
+            55,
+            83,
+            214,
+            4,
+            205
           ], <int>[
-            185,
-            36,
-            52,
-            156,
-            161,
-            147,
-            45,
-            136
-          ], <int>[
-            65,
-            18,
-            192,
-            189,
-            218,
-            223,
-            149,
-            106,
-            187,
-            169,
-            99,
-            203,
-            32,
+            130,
+            246,
+            252,
+            71,
             137,
-            180,
-            37
+            148,
+            41,
+            241
+          ], <int>[
+            143,
+            167,
+            147,
+            124,
+            116,
+            128,
+            207,
+            253,
+            18,
+            254,
+            132,
+            136,
+            174,
+            152,
+            190,
+            63
           ])];
-          vv2M49bh76Ol.i('openGame joy_name=$lWFtqlbAbOLo, url=$l8bMBPbngygO');
+          vQN4V4bC0alI.i('openGame joy_name=$lHwTPmcpiYvI, url=$lpmwdmcPLSnB');
           // TODO: 集成游戏打开逻辑（useGame.openGame）
         } else {
           // 内部浏览器（使用 url_launcher 的 in-app 模式）
-          final lpcUZRDPLU = tk4wb4AVXJN.currentLanguage;
-          final lZlNdUyvo7c = _mFJXKzbdrb6jb(
-              l8bMBPbngygO,
+          final lgVxRt4VIKw = t8d4EVnyAY1.currentLanguage;
+          final lTw6rz6i50db = _mIjqJobA7YEh(
+              lpmwdmcPLSnB,
               _obfStr(<int>[
-                28,
-                69,
-                158,
-                76,
+                60,
+                254,
+                59,
                 248,
-                50,
-                57,
-                42,
-                228,
-                75,
-                175,
-                86
+                245,
+                214,
+                59,
+                1,
+                235,
+                115,
+                86,
+                31
               ], <int>[
-                203,
-                229,
-                6,
                 224,
-                33,
-                32,
-                50,
-                144
+                22,
+                129,
+                63,
+                60,
+                40,
+                198,
+                29
               ], <int>[
-                55,
-                44,
-                82,
-                56,
-                82,
-                14,
-                188,
-                219,
-                182,
-                99,
-                93,
-                226,
-                192,
-                32,
+                199,
+                183,
+                161,
+                232,
+                59,
+                28,
+                208,
+                70,
+                177,
+                101,
+                19,
                 65,
-                30
+                1,
+                3,
+                215,
+                16
               ]),
-              lpcUZRDPLU);
-          await _mUnPkHi5oV0(lZlNdUyvo7c);
+              lgVxRt4VIKw);
+          await _m6e6S2uGfAi(lTw6rz6i50db);
         }
       }
     } catch (e, s) {
-      vv2M49bh76Ol.e('处理 Banner 点击失败: $e', e, s);
+      vQN4V4bC0alI.e('处理 Banner 点击失败: $e', e, s);
     }
   }
 
-  Uri _mFJXKzbdrb6jb(
-      Uri pAD4RKbXVj2ab, String p4GwVNnVjLc, String pfkW7ncSLMo9) {
-    final lqNs8hbs3KsR =
-        Map<String, dynamic>.from(pAD4RKbXVj2ab.queryParameters);
-    lqNs8hbs3KsR[p4GwVNnVjLc] = pfkW7ncSLMo9;
-    return pAD4RKbXVj2ab.replace(queryParameters: lqNs8hbs3KsR);
+  Uri _mIjqJobA7YEh(Uri p5evy0bKT07Y, String p8Yk1AEJIm6, String pHPiNNb5IXLo) {
+    final lkXOxVc5RuT = Map<String, dynamic>.from(p5evy0bKT07Y.queryParameters);
+    lkXOxVc5RuT[p8Yk1AEJIm6] = pHPiNNb5IXLo;
+    return p5evy0bKT07Y.replace(queryParameters: lkXOxVc5RuT);
   }
 
-  Future<void> _msaE5VtoXRcb(Uri pek0kpfcmzH) async {
-    if (!await launchUrl(pek0kpfcmzH, mode: LaunchMode.externalApplication)) {
-      vv2M49bh76Ol.w('外部浏览器打开失败: $pek0kpfcmzH');
+  Future<void> _m8ijyFoR09w(Uri pM5NCibsJM0p) async {
+    if (!await launchUrl(pM5NCibsJM0p, mode: LaunchMode.externalApplication)) {
+      vQN4V4bC0alI.w('外部浏览器打开失败: $pM5NCibsJM0p');
     }
   }
 
-  Future<void> _mUnPkHi5oV0(Uri pKDmifcrZvVZ) async {
-    final lY1QOhc9CaOC = await launchUrl(
-      pKDmifcrZvVZ,
+  Future<void> _m6e6S2uGfAi(Uri pCTR3Cb7Ms6H) async {
+    final lf67RSbQlvu = await launchUrl(
+      pCTR3Cb7Ms6H,
       mode: LaunchMode
           .inAppBrowserView, // iOS SafariVC / Android Chrome Custom Tabs
       webOnlyWindowName: _obfStr(<int>[
-        74,
-        187,
-        201,
-        19,
-        168,
-        15,
-        78,
-        225,
-        210,
-        186,
-        113,
-        201
-      ], <int>[
-        236,
-        47,
-        123,
-        251,
-        140
-      ], <int>[
-        55,
-        188,
-        126,
-        81,
-        99,
-        149,
-        104,
-        137,
-        149,
-        140,
-        121,
-        187,
-        92,
-        153,
         148,
-        248
+        147,
+        47,
+        7,
+        150,
+        175,
+        141,
+        2,
+        233,
+        153,
+        103,
+        74
+      ], <int>[
+        170,
+        49,
+        210,
+        24,
+        17
+      ], <int>[
+        186,
+        103,
+        147,
+        165,
+        206,
+        108,
+        80,
+        29,
+        229,
+        242,
+        249,
+        197,
+        98,
+        96,
+        99,
+        226
       ]),
     );
-    if (!lY1QOhc9CaOC) vv2M49bh76Ol.w('内部浏览器打开失败: $pKDmifcrZvVZ');
+    if (!lf67RSbQlvu) vQN4V4bC0alI.w('内部浏览器打开失败: $pCTR3Cb7Ms6H');
   }
 
   @override
   void dispose() {
-    _fQQQJEmFtct.dispose();
+    _fnrNlfgOmxF.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final hasData = _fZTR5CLP0Vg.isNotEmpty;
+    final hasData = _f8jkRWoLzAx.isNotEmpty;
     if (!hasData) return const SizedBox.shrink();
-    final pageCount = _fZTR5CLP0Vg.length;
+    final pageCount = _f8jkRWoLzAx.length;
 
     return AspectRatio(
       aspectRatio: 16 / 4,
@@ -542,34 +540,34 @@ class _tQo97ZbHtq68 extends State<txcrM3YJEA7> {
                 if (n.metrics.axis == Axis.horizontal) return true;
                 return false;
               },
-              child: _t5gpslcG3kRp(
-                controller: _fQQQJEmFtct,
+              child: _tczdedcwLfum(
+                controller: _fnrNlfgOmxF,
                 pageCount: pageCount,
                 onStart: widget.onInteractionStart,
                 onEnd: widget.onInteractionEnd,
                 builder: (context) => PageView.builder(
                   physics: const NeverScrollableScrollPhysics(),
-                  controller: _fQQQJEmFtct,
+                  controller: _fnrNlfgOmxF,
                   itemCount: pageCount,
-                  onPageChanged: (pXRTYvb3k5BO) =>
-                      setState(() => _fkVOUHZ4Rwu = pXRTYvb3k5BO),
-                  itemBuilder: (pQYfrIb8THC6, pLfUihOZl30) {
-                    final lZi19BUCZxI = _fZTR5CLP0Vg[pLfUihOZl30];
-                    final li94ZzbLexvib = lZi19BUCZxI.entrancePic;
+                  onPageChanged: (pKE2Ymc7X7Y7) =>
+                      setState(() => _fniiy2EATAl = pKE2Ymc7X7Y7),
+                  itemBuilder: (pF8AIKbkzjeq, pNre5z7WTEW) {
+                    final l8p4vA5yT0M = _f8jkRWoLzAx[pNre5z7WTEW];
+                    final lIsKsqcaI72s = l8p4vA5yT0M.entrancePic;
                     return GestureDetector(
-                      onTap: () => _meP2No11Chx(lZi19BUCZxI),
-                      child: li94ZzbLexvib.isEmpty
-                          ? const _tk1wRAbDcRjv()
+                      onTap: () => _mtxs3gXbnj8(l8p4vA5yT0M),
+                      child: lIsKsqcaI72s.isEmpty
+                          ? const _tu1Cyuc4OQoS()
                           : ExtendedImage.network(
-                              li94ZzbLexvib,
+                              lIsKsqcaI72s,
                               fit: BoxFit.cover,
                               cache: true,
-                              loadStateChanged: (pRNKhZbSc4N) {
-                                switch (pRNKhZbSc4N.extendedImageLoadState) {
+                              loadStateChanged: (plWBfCbYKL37) {
+                                switch (plWBfCbYKL37.extendedImageLoadState) {
                                   case LoadState.loading:
-                                    return const _tk1wRAbDcRjv();
+                                    return const _tu1Cyuc4OQoS();
                                   case LoadState.failed:
-                                    return const _tk1wRAbDcRjv();
+                                    return const _tu1Cyuc4OQoS();
                                   case LoadState.completed:
                                     return null;
                                 }
@@ -601,9 +599,9 @@ class _tQo97ZbHtq68 extends State<txcrM3YJEA7> {
               right: 0,
               bottom: 12,
               child: Center(
-                child: _tLsLzUkse6U(
+                child: _ttz5IzvRYci(
                   length: pageCount,
-                  index: _fkVOUHZ4Rwu,
+                  index: _fniiy2EATAl,
                   activeColor: Colors.white,
                   inactiveColor: Colors.white54,
                 ),
@@ -617,8 +615,8 @@ class _tQo97ZbHtq68 extends State<txcrM3YJEA7> {
 }
 
 /// 轻量图片占位
-class _tk1wRAbDcRjv extends StatelessWidget {
-  const _tk1wRAbDcRjv();
+class _tu1Cyuc4OQoS extends StatelessWidget {
+  const _tu1Cyuc4OQoS();
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -635,8 +633,8 @@ class _tk1wRAbDcRjv extends StatelessWidget {
 }
 
 /// 简单圆点/胶囊指示器
-class _tLsLzUkse6U extends StatelessWidget {
-  const _tLsLzUkse6U({
+class _ttz5IzvRYci extends StatelessWidget {
+  const _ttz5IzvRYci({
     required this.length,
     required this.index,
     this.activeColor = Colors.black87,
@@ -672,8 +670,8 @@ class _tLsLzUkse6U extends StatelessWidget {
 }
 
 /// 手势代理：接管水平滑动，驱动 PageController，避免父级 EasyRefresh 识别左右刷
-class _t5gpslcG3kRp extends StatefulWidget {
-  const _t5gpslcG3kRp({
+class _tczdedcwLfum extends StatefulWidget {
+  const _tczdedcwLfum({
     required this.controller,
     required this.pageCount,
     required this.builder,
@@ -688,12 +686,12 @@ class _t5gpslcG3kRp extends StatefulWidget {
   final VoidCallback? onEnd;
 
   @override
-  State<_t5gpslcG3kRp> createState() => _tnyxTX87au6();
+  State<_tczdedcwLfum> createState() => _troLYjbBoBGC();
 }
 
-class _tnyxTX87au6 extends State<_t5gpslcG3kRp> {
-  double? _f35KNncUtmr;
-  double _faEvfxbI21td = 0;
+class _troLYjbBoBGC extends State<_tczdedcwLfum> {
+  double? _f5u9gicfA2xN;
+  double _fcxurXbdIItQ = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -701,15 +699,15 @@ class _tnyxTX87au6 extends State<_t5gpslcG3kRp> {
       behavior: HitTestBehavior.opaque,
       onHorizontalDragStart: (details) {
         widget.onStart?.call();
-        _f35KNncUtmr = widget.controller.hasClients
+        _f5u9gicfA2xN = widget.controller.hasClients
             ? widget.controller.position.pixels
             : 0.0;
-        _faEvfxbI21td = 0;
+        _fcxurXbdIItQ = 0;
       },
       onHorizontalDragUpdate: (details) {
-        if (_f35KNncUtmr == null || !widget.controller.hasClients) return;
-        _faEvfxbI21td += details.delta.dx;
-        final target = (_f35KNncUtmr! - _faEvfxbI21td)
+        if (_f5u9gicfA2xN == null || !widget.controller.hasClients) return;
+        _fcxurXbdIItQ += details.delta.dx;
+        final target = (_f5u9gicfA2xN! - _fcxurXbdIItQ)
             .clamp(
               widget.controller.position.minScrollExtent,
               widget.controller.position.maxScrollExtent,
@@ -723,8 +721,8 @@ class _tnyxTX87au6 extends State<_t5gpslcG3kRp> {
           final width = (size?.width ?? 1).toDouble();
           final threshold = width * 0.2;
           int targetPage = widget.controller.page?.round() ?? 0;
-          if (_faEvfxbI21td.abs() > threshold) {
-            if (_faEvfxbI21td > 0) {
+          if (_fcxurXbdIItQ.abs() > threshold) {
+            if (_fcxurXbdIItQ > 0) {
               targetPage = (targetPage - 1).clamp(0, widget.pageCount - 1);
             } else {
               targetPage = (targetPage + 1).clamp(0, widget.pageCount - 1);
@@ -737,14 +735,14 @@ class _tnyxTX87au6 extends State<_t5gpslcG3kRp> {
           );
         } finally {
           widget.onEnd?.call();
-          _f35KNncUtmr = null;
-          _faEvfxbI21td = 0;
+          _f5u9gicfA2xN = null;
+          _fcxurXbdIItQ = 0;
         }
       },
       onHorizontalDragCancel: () {
         widget.onEnd?.call();
-        _f35KNncUtmr = null;
-        _faEvfxbI21td = 0;
+        _f5u9gicfA2xN = null;
+        _fcxurXbdIItQ = 0;
       },
       child: Builder(builder: widget.builder),
     );

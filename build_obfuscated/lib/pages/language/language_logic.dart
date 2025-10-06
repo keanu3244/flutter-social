@@ -10,22 +10,22 @@ import 'package:cryptography/cryptography.dart' as _obf;
 
 String _obfStr(List<int> nonce, List<int> cipherText, List<int> macBytes) {
   const keyBytes = <int>[
-    65,
-    76,
-    126,
-    62,
-    226,
-    68,
-    110,
-    137,
-    61,
-    167,
-    53,
-    142,
-    107,
-    154,
-    200,
-    15
+    67,
+    252,
+    136,
+    102,
+    204,
+    206,
+    191,
+    254,
+    115,
+    215,
+    162,
+    67,
+    89,
+    191,
+    32,
+    148
   ];
   final algorithm = _obf.AesGcm.with128bits();
   final secretKey = _obf.SecretKeyData(keyBytes);
@@ -42,62 +42,62 @@ String _obfStr(List<int> nonce, List<int> cipherText, List<int> macBytes) {
 }
 
 /// 语言页逻辑
-class tmjIrgbv3OjX extends GetxController {
+class tpP5NHaGtzk extends GetxController {
   /// 选中的语言代码：'system' | 'en' | 'zh' | 'ar'
   final RxString selected = ''.obs;
-  final tNZ1y4b8xraI _fSDVvPbZ3Fq0 = tNZ1y4b8xraI();
+  final tqHDOpcEBrUD _fU2HEPbf0JFhb = tqHDOpcEBrUD();
 
   @override
   void onInit() {
     super.onInit();
     // 优先读取持久化语言；否则使用当前语言；默认 en
-    final saved = _fSDVvPbZ3Fq0.read<String>(tCs6ozaUm2k.languageCode);
+    final saved = _fU2HEPbf0JFhb.read<String>(tqnIo2C5JLy.languageCode);
     if (saved != null && saved.isNotEmpty) {
       selected.value = saved;
     } else {
-      final current = tk4wb4AVXJN.currentLanguage;
+      final current = t8d4EVnyAY1.currentLanguage;
       selected.value = current.isNotEmpty
           ? current
           : _obfStr(<int>[
-              58,
-              196,
-              47,
-              91,
-              211,
-              113,
-              182,
-              31,
-              48,
-              230,
-              35,
-              141
-            ], <int>[
-              131,
-              49
-            ], <int>[
-              49,
-              174,
-              51,
-              12,
-              189,
-              48,
-              112,
+              167,
+              127,
+              45,
+              110,
               212,
-              155,
-              14,
-              205,
-              147,
-              231,
-              181,
-              176,
-              123
+              254,
+              220,
+              202,
+              118,
+              10,
+              106,
+              126
+            ], <int>[
+              255,
+              68
+            ], <int>[
+              233,
+              26,
+              30,
+              41,
+              114,
+              39,
+              133,
+              248,
+              139,
+              114,
+              191,
+              239,
+              255,
+              186,
+              192,
+              119
             ]);
     }
   }
 
-  void choose(String pvSb97bdH5Qt) {
-    selected.value = pvSb97bdH5Qt;
-    tk4wb4AVXJN.changeLocale(pvSb97bdH5Qt);
-    _fSDVvPbZ3Fq0.write(tCs6ozaUm2k.languageCode, pvSb97bdH5Qt);
+  void choose(String pPaJsJbwcZPy) {
+    selected.value = pPaJsJbwcZPy;
+    t8d4EVnyAY1.changeLocale(pPaJsJbwcZPy);
+    _fU2HEPbf0JFhb.write(tqnIo2C5JLy.languageCode, pPaJsJbwcZPy);
   }
 }

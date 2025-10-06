@@ -6,22 +6,22 @@ import 'package:cryptography/cryptography.dart' as _obf;
 
 String _obfStr(List<int> nonce, List<int> cipherText, List<int> macBytes) {
   const keyBytes = <int>[
-    65,
-    76,
-    126,
-    62,
-    226,
-    68,
-    110,
-    137,
-    61,
-    167,
-    53,
-    142,
-    107,
-    154,
-    200,
-    15
+    67,
+    252,
+    136,
+    102,
+    204,
+    206,
+    191,
+    254,
+    115,
+    215,
+    162,
+    67,
+    89,
+    191,
+    32,
+    148
   ];
   final algorithm = _obf.AesGcm.with128bits();
   final secretKey = _obf.SecretKeyData(keyBytes);
@@ -37,72 +37,72 @@ String _obfStr(List<int> nonce, List<int> cipherText, List<int> macBytes) {
   return String.fromCharCodes(plain);
 }
 
-class tcRAq9QSH6E extends Interceptor {
+class trPUglCexQ6 extends Interceptor {
   @override
   void onError(DioError err, ErrorInterceptorHandler handler) {
-    final exception = tKrnuecOVwTo.handleError(err);
+    final exception = t3Hdcmc00FoS.handleError(err);
 
     // 根据错误类型决定是否显示toast
-    if (_mD0QpqbuB4Ry(exception)) {
-      _mpwIQ4gYNRK(exception.message);
+    if (_m1pMppcn96rg(exception)) {
+      _mg3Y58rJTmy(exception.message);
     }
 
     super.onError(err, handler);
   }
 
-  bool _mD0QpqbuB4Ry(tn65MENMyDfb pSFWkhcDPvqO) {
+  bool _m1pMppcn96rg(tgMPhOBeVm2 pTc9eqcBGK3z) {
     // 以下情况不显示toast:
     // 1. 请求取消
     // 2. 401未授权（通常由登录逻辑处理）
-    if (pSFWkhcDPvqO.code ==
+    if (pTc9eqcBGK3z.code ==
         _obfStr(<int>[
-          49,
-          16,
-          186,
-          15,
-          122,
-          55,
-          106,
-          143,
-          2,
-          120,
-          164,
-          82
-        ], <int>[
           101,
-          64,
-          54,
-          105,
-          16,
-          180,
-          218,
-          46,
-          131
-        ], <int>[
-          4,
-          144,
-          52,
+          87,
+          164,
           158,
-          221,
-          15,
-          154,
-          228,
-          189,
-          31,
-          90,
-          232,
-          203,
-          7,
+          69,
+          160,
+          225,
+          106,
+          118,
+          97,
           197,
-          253
+          91
+        ], <int>[
+          246,
+          24,
+          221,
+          193,
+          251,
+          237,
+          123,
+          44,
+          99
+        ], <int>[
+          46,
+          17,
+          58,
+          98,
+          147,
+          5,
+          76,
+          167,
+          120,
+          100,
+          240,
+          164,
+          198,
+          127,
+          252,
+          197
         ])) return false;
-    if (pSFWkhcDPvqO is tauhb9bd75Nj) return false;
+    if (pTc9eqcBGK3z is t88MikctsmLD) return false;
 
     return true;
   }
 
-  void _mpwIQ4gYNRK(String pKyuEfbvAuR2) {
-    SmartDialog.showToast(pKyuEfbvAuR2,
+  void _mg3Y58rJTmy(String pFr4GsNs5Udb) {
+    SmartDialog.showToast(pFr4GsNs5Udb,
         displayType: SmartToastType.onlyRefresh);
   }
 }

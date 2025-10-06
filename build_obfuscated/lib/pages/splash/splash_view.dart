@@ -7,47 +7,47 @@ import '../../services/user_service.dart';
 import '../../services/im_service.dart';
 import '../../i18n/index.dart';
 
-class tb5HiHFJpAm extends StatefulWidget {
-  const tb5HiHFJpAm({super.key});
+class thkl0CngLkj extends StatefulWidget {
+  const thkl0CngLkj({super.key});
 
   @override
-  State<tb5HiHFJpAm> createState() => _tnbmKS3Tv8B();
+  State<thkl0CngLkj> createState() => _tVxxgTjtJz2();
 }
 
-class _tnbmKS3Tv8B extends State<tb5HiHFJpAm> {
+class _tVxxgTjtJz2 extends State<thkl0CngLkj> {
   @override
   void initState() {
     super.initState();
-    _mqpVjXje3yO();
+    _mTb5O2kQI0X();
   }
 
-  void _mqpVjXje3yO() async {
+  void _mTb5O2kQI0X() async {
     try {
       // 延迟一下，模拟启动页效果
       await Future.delayed(const Duration(seconds: 1));
 
-      final lVhO6ecQYdFx = Get.find<tL4btwbgMsml>();
-      if (lVhO6ecQYdFx.isLoggedIn) {
+      final lZbyHocAGctj = Get.find<tM1PembQ6SFA>();
+      if (lZbyHocAGctj.isLoggedIn) {
         // 已登录，初始化 IM 相关数据（会话列表 + 全局未读）
         try {
           await Future.wait([
             // 启动阶段同步刷新用户资料
-            tL4btwbgMsml.to.init(),
-            tW7wmzbIf5vu.to.init(),
+            tM1PembQ6SFA.to.init(),
+            tZDbEobVy2Cc.to.init(),
           ]);
         } catch (e) {
-          vv2M49bh76Ol.w('IM 初始化失败，继续进入首页: $e');
+          vQN4V4bC0alI.w('IM 初始化失败，继续进入首页: $e');
         }
         // 跳转到首页
-        Get.offAllNamed(tVRCK5yxjD0.home);
+        Get.offAllNamed(tQay6fbMW8Oib.home);
       } else {
         // 未登录，跳转到登录页
-        Get.offAllNamed(tVRCK5yxjD0.login);
+        Get.offAllNamed(tQay6fbMW8Oib.login);
       }
     } catch (e) {
-      vv2M49bh76Ol.e('启动页检查登录状态失败: $e');
+      vQN4V4bC0alI.e('启动页检查登录状态失败: $e');
       // 如果检查失败，默认跳转到登录页
-      Get.offAllNamed(tVRCK5yxjD0.login);
+      Get.offAllNamed(tQay6fbMW8Oib.login);
     }
   }
 

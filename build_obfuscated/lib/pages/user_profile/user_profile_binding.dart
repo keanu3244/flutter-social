@@ -7,22 +7,22 @@ import 'package:cryptography/cryptography.dart' as _obf;
 
 String _obfStr(List<int> nonce, List<int> cipherText, List<int> macBytes) {
   const keyBytes = <int>[
-    65,
-    76,
-    126,
-    62,
-    226,
-    68,
-    110,
-    137,
-    61,
-    167,
-    53,
-    142,
-    107,
-    154,
-    200,
-    15
+    67,
+    252,
+    136,
+    102,
+    204,
+    206,
+    191,
+    254,
+    115,
+    215,
+    162,
+    67,
+    89,
+    191,
+    32,
+    148
   ];
   final algorithm = _obf.AesGcm.with128bits();
   final secretKey = _obf.SecretKeyData(keyBytes);
@@ -38,7 +38,7 @@ String _obfStr(List<int> nonce, List<int> cipherText, List<int> macBytes) {
   return String.fromCharCodes(plain);
 }
 
-class t80hglbr5URN extends Bindings {
+class thO7wsbKxb3H extends Bindings {
   @override
   void dependencies() {
     // 为可重复打开的资料页创建带 tag 的独立 Logic 实例
@@ -46,157 +46,158 @@ class t80hglbr5URN extends Bindings {
     String tag;
     if (args is Map) {
       final dynamic uid = args[_obfStr(<int>[
-        188,
-        225,
-        74,
-        15,
-        56,
-        8,
-        188,
-        194,
-        206,
-        231,
-        185,
-        216
-      ], <int>[
-        31,
-        164,
-        1
-      ], <int>[
-        107,
-        83,
-        157,
-        164,
-        114,
-        212,
-        147,
+        79,
+        247,
         78,
-        35,
-        200,
-        231,
-        181,
-        37,
-        172,
-        103,
-        70
+        10,
+        105,
+        133,
+        26,
+        249,
+        209,
+        45,
+        124,
+        168
+      ], <int>[
+        250,
+        209,
+        42
+      ], <int>[
+        166,
+        125,
+        112,
+        141,
+        213,
+        45,
+        134,
+        129,
+        73,
+        214,
+        204,
+        214,
+        191,
+        238,
+        232,
+        160
       ])];
       // 优先使用 uid 作为 tag，保证同一用户页面共用同一个 Logic
       if (uid != null) {
         tag = uid.toString();
       } else {
-        tag = (args[_obfStr(<int>[
-                  6,
-                  188,
-                  210,
-                  243,
-                  191,
-                  170,
-                  6,
-                  210,
-                  180,
-                  103,
-                  135,
-                  230
-                ], <int>[
-                  8,
-                  70,
-                  205
-                ], <int>[
-                  153,
-                  231,
-                  188,
-                  129,
-                  107,
-                  46,
-                  55,
-                  150,
-                  237,
-                  11,
-                  120,
-                  209,
-                  170,
-                  161,
-                  226,
-                  255
-                ])] !=
-                null)
-            ? args[_obfStr(<int>[
-                222,
-                157,
-                50,
-                195,
-                125,
-                9,
-                196,
-                117,
-                70,
-                8,
-                5,
-                103
-              ], <int>[
-                176,
-                226,
-                145
-              ], <int>[
-                65,
-                0,
-                171,
-                255,
-                189,
-                147,
-                124,
-                169,
-                96,
-                149,
-                167,
-                227,
-                7,
-                69,
-                125,
-                91
-              ])]
-                .toString()
-            : UniqueKey().toString();
+        tag =
+            (args[_obfStr(<int>[
+                      201,
+                      213,
+                      113,
+                      65,
+                      215,
+                      35,
+                      219,
+                      242,
+                      246,
+                      164,
+                      66,
+                      190
+                    ], <int>[
+                      125,
+                      39,
+                      30
+                    ], <int>[
+                      13,
+                      110,
+                      192,
+                      199,
+                      173,
+                      99,
+                      39,
+                      11,
+                      145,
+                      80,
+                      44,
+                      171,
+                      167,
+                      154,
+                      45,
+                      32
+                    ])] !=
+                    null)
+                ? args[_obfStr(<int>[
+                    100,
+                    199,
+                    225,
+                    223,
+                    23,
+                    115,
+                    137,
+                    198,
+                    62,
+                    27,
+                    239,
+                    250
+                  ], <int>[
+                    74,
+                    127,
+                    30
+                  ], <int>[
+                    179,
+                    22,
+                    64,
+                    250,
+                    4,
+                    53,
+                    123,
+                    139,
+                    31,
+                    12,
+                    74,
+                    47,
+                    143,
+                    197,
+                    178,
+                    193
+                  ])]
+                    .toString()
+                : UniqueKey().toString();
       }
       // 回写 tag 供页面读取
       args[_obfStr(<int>[
-        255,
-        232,
-        195,
-        6,
-        40,
-        139,
+        181,
+        108,
+        20,
+        79,
+        136,
+        111,
+        94,
+        80,
+        112,
+        24,
+        226,
+        245
+      ], <int>[
+        225,
+        122,
+        48
+      ], <int>[
+        191,
+        140,
         157,
-        223,
-        99,
-        47,
-        120,
-        200
-      ], <int>[
-        96,
-        175,
-        166
-      ], <int>[
-        77,
-        250,
-        165,
-        2,
-        245,
-        35,
-        168,
-        164,
-        171,
-        233,
-        89,
-        218,
-        166,
-        236,
-        175,
-        88
+        22,
+        222,
+        57,
+        56,
+        130,
+        216,
+        158,
+        12,
+        249,
+        20,
+        169,
+        82,
+        128
       ])] = tag;
     } else {
       tag = UniqueKey().toString();
     }
-    Get.put<tZnyncDUD1N>(tZnyncDUD1N(), tag: tag);
+    Get.put<tBtyr3f8cUo>(tBtyr3f8cUo(), tag: tag);
   }
 }

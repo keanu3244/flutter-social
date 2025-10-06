@@ -3,7 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// 应用主题统一配置
 /// 将 ThemeData 抽离，便于集中维护与复用
-class tIXQ1VbUvCS {
+class thss57blbAwA {
   /// 构建浅色主题
   static ThemeData light() {
     return ThemeData(

@@ -1,6 +1,6 @@
 Obfuscation summary
 Mode: private
-Seed: 896917689
+Seed: 1955209187
 Format: true
 Include: [lib/**]
 Exclude: [lib/**.g.dart, lib/**.freezed.dart, lib/**.gen.dart, lib/**.chopper.dart, lib/generated/**, build/**, test/**]

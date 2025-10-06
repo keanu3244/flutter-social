@@ -14,22 +14,22 @@ import 'package:cryptography/cryptography.dart' as _obf;
 
 String _obfStr(List<int> nonce, List<int> cipherText, List<int> macBytes) {
   const keyBytes = <int>[
-    65,
-    76,
-    126,
-    62,
-    226,
-    68,
-    110,
-    137,
-    61,
-    167,
-    53,
-    142,
-    107,
-    154,
-    200,
-    15
+    67,
+    252,
+    136,
+    102,
+    204,
+    206,
+    191,
+    254,
+    115,
+    215,
+    162,
+    67,
+    89,
+    191,
+    32,
+    148
   ];
   final algorithm = _obf.AesGcm.with128bits();
   final secretKey = _obf.SecretKeyData(keyBytes);
@@ -45,21 +45,21 @@ String _obfStr(List<int> nonce, List<int> cipherText, List<int> macBytes) {
   return String.fromCharCodes(plain);
 }
 
-class teStO1bGfm8n extends StatefulWidget {
-  const teStO1bGfm8n({super.key});
+class trOFTKbJZcXab extends StatefulWidget {
+  const trOFTKbJZcXab({super.key});
 
   @override
-  State<teStO1bGfm8n> createState() => _tyB441b3XpUjb();
+  State<trOFTKbJZcXab> createState() => _tBpjmGbapDoY();
 }
 
-class _tyB441b3XpUjb extends State<teStO1bGfm8n> {
-  late final String _fjnq4vbeVCVt;
+class _tBpjmGbapDoY extends State<trOFTKbJZcXab> {
+  late final String _fg0xT3bZPSkK;
 
   @override
   void initState() {
     super.initState();
-    _fjnq4vbeVCVt = UniqueKey().toString();
-    final logic = Get.put(tYNtdLZDCIj(), tag: _fjnq4vbeVCVt);
+    _fg0xT3bZPSkK = UniqueKey().toString();
+    final logic = Get.put(tl1hkVrVhyg(), tag: _fg0xT3bZPSkK);
     // 尝试初始化会话/未读
     WidgetsBinding.instance.addPostFrameCallback((_) {
       logic.ensureInit();
@@ -68,7 +68,7 @@ class _tyB441b3XpUjb extends State<teStO1bGfm8n> {
 
   @override
   void dispose() {
-    Get.delete<tYNtdLZDCIj>(tag: _fjnq4vbeVCVt);
+    Get.delete<tl1hkVrVhyg>(tag: _fg0xT3bZPSkK);
     super.dispose();
   }
 
@@ -100,7 +100,7 @@ class _tyB441b3XpUjb extends State<teStO1bGfm8n> {
         Scaffold(
           appBar: AppBar(
             centerTitle: false,
-            title: Text(tisVcXJ1jBw.messageTitle.tr),
+            title: Text(tmECPabagQRf.messageTitle.tr),
             elevation: 0,
             backgroundColor: Colors.transparent,
             surfaceTintColor: Colors.transparent,
@@ -108,13 +108,13 @@ class _tyB441b3XpUjb extends State<teStO1bGfm8n> {
           ),
           backgroundColor: Colors.transparent,
           body: Obx(() {
-            final list = tW7wmzbIf5vu.to.conversations;
+            final list = tZDbEobVy2Cc.to.conversations;
             if (list.isEmpty) {
               return ListView(
                 padding: EdgeInsets.zero,
                 children: [
                   const SizedBox(height: 24),
-                  Center(child: Text(tisVcXJ1jBw.noConversations.tr)),
+                  Center(child: Text(tmECPabagQRf.noConversations.tr)),
                 ],
               );
             }
@@ -123,67 +123,67 @@ class _tyB441b3XpUjb extends State<teStO1bGfm8n> {
               padding: EdgeInsets.zero,
               itemCount: list.length,
               itemExtent: 80,
-              itemBuilder: (ppX24gF2Cx0, pB1N69bSmeoC) {
-                final lYtOPMbUEZnh = list[pB1N69bSmeoC];
-                final l0WHRRQxxpcb = lYtOPMbUEZnh.peerUser;
-                final lhMpaojqG5R = lYtOPMbUEZnh.lastMsg;
-                final lf12g8jbbms = lYtOPMbUEZnh.unreadCount ?? 0;
+              itemBuilder: (pqJmpAJvpNbb, ppqwD1b6lwpn) {
+                final lxDkhvceXPdd = list[ppqwD1b6lwpn];
+                final lU40NxJoXvj = lxDkhvceXPdd.peerUser;
+                final l6ElVibPYAiP = lxDkhvceXPdd.lastMsg;
+                final lqlazO2u9Px = lxDkhvceXPdd.unreadCount ?? 0;
                 // 是否显示背景图
-                final lFPwyJbtvV6ib =
-                    [0, 100].contains(lYtOPMbUEZnh.contactBusType);
+                final lUCMLSbxs6CG =
+                    [0, 100].contains(lxDkhvceXPdd.contactBusType);
 
-                String l8J6aPbHACAT = '';
-                if (lhMpaojqG5R != null) {
-                  switch (lhMpaojqG5R.msgType) {
-                    case im.eHVOmobNktJb.evL8aiBUok4P:
-                      l8J6aPbHACAT =
-                          lhMpaojqG5R.content?.textContent?.content ?? '';
+                String lVH2r3bBCq4 = '';
+                if (l6ElVibPYAiP != null) {
+                  switch (l6ElVibPYAiP.msgType) {
+                    case im.ePJrmtbVDVPj.evvPzoybHszR:
+                      lVH2r3bBCq4 =
+                          l6ElVibPYAiP.content?.textContent?.content ?? '';
                       break;
-                    case im.eHVOmobNktJb.ev2htaSnPrWz:
-                      l8J6aPbHACAT = tisVcXJ1jBw.msgTypeImage.tr;
+                    case im.ePJrmtbVDVPj.ev8Z1QbZUTMib:
+                      lVH2r3bBCq4 = tmECPabagQRf.msgTypeImage.tr;
                       break;
-                    case im.eHVOmobNktJb.ev25P5RbKBTp:
-                      l8J6aPbHACAT = tisVcXJ1jBw.msgTypeAudio.tr;
+                    case im.ePJrmtbVDVPj.evNNQTYA2pHjb:
+                      lVH2r3bBCq4 = tmECPabagQRf.msgTypeAudio.tr;
                       break;
-                    case im.eHVOmobNktJb.evlxGk1vcrmx:
-                      l8J6aPbHACAT = tisVcXJ1jBw.msgTypeGift.tr;
+                    case im.ePJrmtbVDVPj.evRjEnl6J3K9:
+                      lVH2r3bBCq4 = tmECPabagQRf.msgTypeGift.tr;
                       break;
-                    case im.eHVOmobNktJb.ev5OQMkbwpADx:
-                      l8J6aPbHACAT = lhMpaojqG5R.content?.tipsContent?.tips ??
-                          tisVcXJ1jBw.msgTypeTips.tr;
+                    case im.ePJrmtbVDVPj.evgC9AiyHVKE:
+                      lVH2r3bBCq4 = l6ElVibPYAiP.content?.tipsContent?.tips ??
+                          tmECPabagQRf.msgTypeTips.tr;
                       break;
-                    case im.eHVOmobNktJb.evmvUB9YheWb:
-                      l8J6aPbHACAT = lhMpaojqG5R.content?.cardContent?.title ??
-                          tisVcXJ1jBw.msgTypeCard.tr;
+                    case im.ePJrmtbVDVPj.evDK6xebJCH5r:
+                      lVH2r3bBCq4 = l6ElVibPYAiP.content?.cardContent?.title ??
+                          tmECPabagQRf.msgTypeCard.tr;
                       break;
-                    case im.eHVOmobNktJb.evGAMgdc40cjh:
-                      l8J6aPbHACAT = tisVcXJ1jBw.msgTypeShareRoom.tr;
+                    case im.ePJrmtbVDVPj.evkQvNCbpOYqs:
+                      lVH2r3bBCq4 = tmECPabagQRf.msgTypeShareRoom.tr;
                       break;
-                    case im.eHVOmobNktJb.evAJeTYbnjm51:
-                      l8J6aPbHACAT = tisVcXJ1jBw.msgTypeVideoChat.tr;
+                    case im.ePJrmtbVDVPj.evDpvgZbeEYzC:
+                      lVH2r3bBCq4 = tmECPabagQRf.msgTypeVideoChat.tr;
                       break;
-                    case im.eHVOmobNktJb.evw14F6bBUWJL:
-                      l8J6aPbHACAT = tisVcXJ1jBw.msgTypeVideo.tr;
+                    case im.ePJrmtbVDVPj.evW9OZKbhU5bs:
+                      lVH2r3bBCq4 = tmECPabagQRf.msgTypeVideo.tr;
                       break;
-                    case im.eHVOmobNktJb.evcUEchcMcBL:
-                      l8J6aPbHACAT = tisVcXJ1jBw.msgTypePrivateVideo.tr;
+                    case im.ePJrmtbVDVPj.evu2BFEb2nejd:
+                      lVH2r3bBCq4 = tmECPabagQRf.msgTypePrivateVideo.tr;
                       break;
-                    case im.eHVOmobNktJb.ev7D6ROb7qZSI:
-                      l8J6aPbHACAT = tisVcXJ1jBw.msgTypePrivateImage.tr;
+                    case im.ePJrmtbVDVPj.evmixoub34GLT:
+                      lVH2r3bBCq4 = tmECPabagQRf.msgTypePrivateImage.tr;
                       break;
                     case null:
-                      l8J6aPbHACAT = '';
+                      lVH2r3bBCq4 = '';
                       break;
                   }
                 }
 
-                final lme98sYUr1K = l0WHRRQxxpcb?.portrait;
-                final lR5mjjHTcsr = l0WHRRQxxpcb?.nick?.isNotEmpty == true
-                    ? l0WHRRQxxpcb!.nick!
-                    : (l0WHRRQxxpcb?.uid != null
-                        ? tisVcXJ1jBw.userWithId
-                            .trParams({'uid': '${l0WHRRQxxpcb!.uid}'})
-                        : tisVcXJ1jBw.conversation.tr);
+                final lDAJGxh9VzX = lU40NxJoXvj?.portrait;
+                final lY4ZDcbzyE8i = lU40NxJoXvj?.nick?.isNotEmpty == true
+                    ? lU40NxJoXvj!.nick!
+                    : (lU40NxJoXvj?.uid != null
+                        ? tmECPabagQRf.userWithId
+                            .trParams({'uid': '${lU40NxJoXvj!.uid}'})
+                        : tmECPabagQRf.conversation.tr);
 
                 return GestureDetector(
                   onTap: () {
@@ -194,7 +194,7 @@ class _tyB441b3XpUjb extends State<teStO1bGfm8n> {
                     // 显示背景图
                     decoration: BoxDecoration(
                       color: Colors.transparent,
-                      image: lFPwyJbtvV6ib
+                      image: lUCMLSbxs6CG
                           ? DecorationImage(
                               image: Assets.images.conversationListItemBg
                                   .provider(),
@@ -210,7 +210,7 @@ class _tyB441b3XpUjb extends State<teStO1bGfm8n> {
                         children: [
                           // 头像
                           ExtendedImage.network(
-                            lme98sYUr1K.toString(),
+                            lDAJGxh9VzX.toString(),
                             width: 58,
                             height: 58,
                             fit: BoxFit.cover,
@@ -226,22 +226,22 @@ class _tyB441b3XpUjb extends State<teStO1bGfm8n> {
                               spacing: 8,
                               children: [
                                 Text(
-                                  lR5mjjHTcsr,
+                                  lY4ZDcbzyE8i,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
                                     fontSize: 16,
                                     fontWeight: FontWeight.w600,
-                                    color: tz1sjEkoScd.textColorText9,
+                                    color: tpjps1OZ9Qgb.textColorText9,
                                   ),
                                 ),
                                 Text(
-                                  l8J6aPbHACAT,
+                                  lVH2r3bBCq4,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
                                     fontSize: 14,
-                                    color: tz1sjEkoScd.textColorText7,
+                                    color: tpjps1OZ9Qgb.textColorText7,
                                   ),
                                 ),
                               ],
@@ -254,13 +254,13 @@ class _tyB441b3XpUjb extends State<teStO1bGfm8n> {
                             spacing: 10,
                             children: [
                               Text(
-                                lYtOPMbUEZnh.updateTimeMs!.toSmartDateString(),
+                                lxDkhvceXPdd.updateTimeMs!.toSmartDateString(),
                                 style: TextStyle(
                                   fontSize: 12,
-                                  color: tz1sjEkoScd.textColorText5,
+                                  color: tpjps1OZ9Qgb.textColorText5,
                                 ),
                               ),
-                              lf12g8jbbms > 0
+                              lqlazO2u9Px > 0
                                   ? Container(
                                       constraints: const BoxConstraints(
                                         minWidth: 20,
@@ -275,43 +275,43 @@ class _tyB441b3XpUjb extends State<teStO1bGfm8n> {
                                         borderRadius: BorderRadius.circular(10),
                                       ),
                                       child: Text(
-                                        lf12g8jbbms > 99
+                                        lqlazO2u9Px > 99
                                             ? _obfStr(<int>[
-                                                95,
-                                                136,
-                                                244,
-                                                45,
-                                                62,
-                                                56,
-                                                47,
-                                                219,
-                                                197,
-                                                158,
-                                                22,
-                                                46
-                                              ], <int>[
-                                                223,
-                                                222,
+                                                177,
+                                                13,
+                                                232,
+                                                33,
+                                                183,
+                                                68,
+                                                86,
+                                                138,
+                                                101,
+                                                64,
+                                                201,
                                                 242
                                               ], <int>[
+                                                94,
                                                 205,
-                                                105,
-                                                212,
-                                                143,
-                                                87,
-                                                69,
-                                                44,
-                                                244,
-                                                23,
-                                                254,
-                                                63,
-                                                168,
-                                                102,
-                                                181,
-                                                29,
-                                                66
+                                                64
+                                              ], <int>[
+                                                70,
+                                                184,
+                                                236,
+                                                183,
+                                                42,
+                                                211,
+                                                171,
+                                                0,
+                                                237,
+                                                41,
+                                                50,
+                                                104,
+                                                84,
+                                                250,
+                                                187,
+                                                194
                                               ])
-                                            : '$lf12g8jbbms',
+                                            : '$lqlazO2u9Px',
                                         style: const TextStyle(
                                           color: Colors.white,
                                           fontSize: 12,

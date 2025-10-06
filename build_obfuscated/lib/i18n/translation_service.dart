@@ -5,22 +5,22 @@ import 'package:cryptography/cryptography.dart' as _obf;
 
 String _obfStr(List<int> nonce, List<int> cipherText, List<int> macBytes) {
   const keyBytes = <int>[
-    65,
-    76,
-    126,
-    62,
-    226,
-    68,
-    110,
-    137,
-    61,
-    167,
-    53,
-    142,
-    107,
-    154,
-    200,
-    15
+    67,
+    252,
+    136,
+    102,
+    204,
+    206,
+    191,
+    254,
+    115,
+    215,
+    162,
+    67,
+    89,
+    191,
+    32,
+    148
   ];
   final algorithm = _obf.AesGcm.with128bits();
   final secretKey = _obf.SecretKeyData(keyBytes);
@@ -36,50 +36,50 @@ String _obfStr(List<int> nonce, List<int> cipherText, List<int> macBytes) {
   return String.fromCharCodes(plain);
 }
 
-class tk4wb4AVXJN {
-  static tk4wb4AVXJN get to => Get.find<tk4wb4AVXJN>();
+class t8d4EVnyAY1 {
+  static t8d4EVnyAY1 get to => Get.find<t8d4EVnyAY1>();
 
   // 切换语言
-  static void changeLocale(String poevljcm7kHs, [String? pt6KilcNIX1O]) {
-    Get.updateLocale(Locale(poevljcm7kHs, pt6KilcNIX1O));
+  static void changeLocale(String pxZbl4bd95K1, [String? p82pPMbqOtSP]) {
+    Get.updateLocale(Locale(pxZbl4bd95K1, p82pPMbqOtSP));
   }
 
   // 获取当前语言
   static String get currentLanguage {
     return Get.locale?.languageCode ??
         _obfStr(<int>[
-          42,
-          195,
-          84,
-          185,
-          120,
-          113,
-          246,
-          225,
-          178,
-          54,
-          55,
-          254
+          48,
+          33,
+          241,
+          143,
+          51,
+          194,
+          47,
+          70,
+          97,
+          136,
+          70,
+          200
         ], <int>[
-          11,
-          124
+          221,
+          157
         ], <int>[
-          232,
-          148,
-          5,
-          67,
-          21,
-          4,
-          49,
-          238,
-          58,
-          207,
-          61,
-          225,
-          246,
-          208,
-          234,
-          133
+          95,
+          204,
+          145,
+          99,
+          170,
+          20,
+          221,
+          149,
+          138,
+          166,
+          188,
+          134,
+          213,
+          88,
+          48,
+          139
         ]);
   }
 }

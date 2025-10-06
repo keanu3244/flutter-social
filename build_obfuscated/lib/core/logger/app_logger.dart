@@ -5,22 +5,22 @@ import 'package:cryptography/cryptography.dart' as _obf;
 
 String _obfStr(List<int> nonce, List<int> cipherText, List<int> macBytes) {
   const keyBytes = <int>[
-    65,
-    76,
-    126,
-    62,
-    226,
-    68,
-    110,
-    137,
-    61,
-    167,
-    53,
-    142,
-    107,
-    154,
-    200,
-    15
+    67,
+    252,
+    136,
+    102,
+    204,
+    206,
+    191,
+    254,
+    115,
+    215,
+    162,
+    67,
+    89,
+    191,
+    32,
+    148
   ];
   final algorithm = _obf.AesGcm.with128bits();
   final secretKey = _obf.SecretKeyData(keyBytes);
@@ -36,16 +36,16 @@ String _obfStr(List<int> nonce, List<int> cipherText, List<int> macBytes) {
   return String.fromCharCodes(plain);
 }
 
-class top4OZklMEbb {
-  static final top4OZklMEbb _f0Omurci8KcW = top4OZklMEbb._();
-  factory top4OZklMEbb() => _f0Omurci8KcW;
+class t7kDFSbTdDg {
+  static final t7kDFSbTdDg _feNCJbcWZ1bb = t7kDFSbTdDg._();
+  factory t7kDFSbTdDg() => _feNCJbcWZ1bb;
 
-  late final Logger _fzPaClb3YZRg;
+  late final Logger _fsNNN6bCioUn;
 
-  top4OZklMEbb._() {
-    _fzPaClb3YZRg = Logger(
+  t7kDFSbTdDg._() {
+    _fsNNN6bCioUn = Logger(
       // Ensure logs appear in all modes based on our policy
-      filter: _t11zm71kBTS(),
+      filter: _t3ruYnVHpBZ(),
       // Human‑readable pretty output
       printer: PrettyPrinter(
         methodCount: 1,
@@ -56,106 +56,107 @@ class top4OZklMEbb {
         printTime: true,
       ),
       // Duplicate to developer.log to surface in all runners (web/IDE)
-      output: MultiOutput([ConsoleOutput(), _tfnUbG1oaWT()]),
+      output: MultiOutput([ConsoleOutput(), _tHRCfibcpnF1()]),
     );
   }
 
-  Logger get logger => _fzPaClb3YZRg;
+  Logger get logger => _fsNNN6bCioUn;
 
   // 便捷方法
-  void v(dynamic py3pSEhwyjs, [dynamic pesnqnbyoURj, StackTrace? prs09fAL5Ey]) {
-    _fzPaClb3YZRg.v(py3pSEhwyjs);
-    if (pesnqnbyoURj != null) _fzPaClb3YZRg.d('Error: $pesnqnbyoURj');
-    if (prs09fAL5Ey != null) _fzPaClb3YZRg.d('StackTrace: $prs09fAL5Ey');
+  void v(dynamic pxbUbVAcxQgb,
+      [dynamic pYB3n9bgCrVb, StackTrace? pyDEljbUbxJG]) {
+    _fsNNN6bCioUn.v(pxbUbVAcxQgb);
+    if (pYB3n9bgCrVb != null) _fsNNN6bCioUn.d('Error: $pYB3n9bgCrVb');
+    if (pyDEljbUbxJG != null) _fsNNN6bCioUn.d('StackTrace: $pyDEljbUbxJG');
   }
 
-  void d(dynamic pdkhwxC2SmH, [dynamic p62JZRlDzYF, StackTrace? p55VI5wr45y]) {
-    _fzPaClb3YZRg.d(pdkhwxC2SmH);
-    if (p62JZRlDzYF != null) _fzPaClb3YZRg.d('Error: $p62JZRlDzYF');
-    if (p55VI5wr45y != null) _fzPaClb3YZRg.d('StackTrace: $p55VI5wr45y');
+  void d(dynamic pSakzh2tzB7, [dynamic pzGlKyfocPt, StackTrace? pnySPfb4gTYj]) {
+    _fsNNN6bCioUn.d(pSakzh2tzB7);
+    if (pzGlKyfocPt != null) _fsNNN6bCioUn.d('Error: $pzGlKyfocPt');
+    if (pnySPfb4gTYj != null) _fsNNN6bCioUn.d('StackTrace: $pnySPfb4gTYj');
   }
 
-  void i(dynamic pwjOdMVf0kfb,
-      [dynamic pqZ8wgAn46T, StackTrace? pvaiPAbl9N5T]) {
-    _fzPaClb3YZRg.i(pwjOdMVf0kfb);
-    if (pqZ8wgAn46T != null) _fzPaClb3YZRg.i('Error: $pqZ8wgAn46T');
-    if (pvaiPAbl9N5T != null) _fzPaClb3YZRg.i('StackTrace: $pvaiPAbl9N5T');
+  void i(dynamic pVt3xksY6HB,
+      [dynamic pyBhijbE0caP, StackTrace? pZDR88bRwUXC]) {
+    _fsNNN6bCioUn.i(pVt3xksY6HB);
+    if (pyBhijbE0caP != null) _fsNNN6bCioUn.i('Error: $pyBhijbE0caP');
+    if (pZDR88bRwUXC != null) _fsNNN6bCioUn.i('StackTrace: $pZDR88bRwUXC');
   }
 
-  void w(dynamic pImHdgcXxG1,
-      [dynamic ptYy93bJYKLJ, StackTrace? pdSkvjbhQRx0]) {
-    _fzPaClb3YZRg.w(pImHdgcXxG1);
-    if (ptYy93bJYKLJ != null) _fzPaClb3YZRg.w('Error: $ptYy93bJYKLJ');
-    if (pdSkvjbhQRx0 != null) _fzPaClb3YZRg.w('StackTrace: $pdSkvjbhQRx0');
+  void w(dynamic pPxrZVbXmOvB,
+      [dynamic pIMcpZbdg6Jkb, StackTrace? p4Hhss02at0]) {
+    _fsNNN6bCioUn.w(pPxrZVbXmOvB);
+    if (pIMcpZbdg6Jkb != null) _fsNNN6bCioUn.w('Error: $pIMcpZbdg6Jkb');
+    if (p4Hhss02at0 != null) _fsNNN6bCioUn.w('StackTrace: $p4Hhss02at0');
   }
 
-  void e(dynamic pe1225bcFBV4,
-      [dynamic p7ArWmcC1gqY, StackTrace? pJkGbcbht8dX]) {
-    _fzPaClb3YZRg.e(pe1225bcFBV4);
-    if (p7ArWmcC1gqY != null) _fzPaClb3YZRg.e('Error: $p7ArWmcC1gqY');
-    if (pJkGbcbht8dX != null) _fzPaClb3YZRg.e('StackTrace: $pJkGbcbht8dX');
+  void e(dynamic pJnW8QbuCuxe,
+      [dynamic pjjvLbcMcmkm, StackTrace? pEfPS618Vbeb]) {
+    _fsNNN6bCioUn.e(pJnW8QbuCuxe);
+    if (pjjvLbcMcmkm != null) _fsNNN6bCioUn.e('Error: $pjjvLbcMcmkm');
+    if (pEfPS618Vbeb != null) _fsNNN6bCioUn.e('StackTrace: $pEfPS618Vbeb');
   }
 
-  void f(dynamic pTmkETbBRCrd,
-      [dynamic pFmVFoU9uWM, StackTrace? pNfWXrcghz0Y]) {
+  void f(dynamic p6yPHtbn5emQ,
+      [dynamic pFfmeRYvAPm, StackTrace? ptZm6tbGcJiL]) {
     // Map fatal to the highest severity available
-    _fzPaClb3YZRg.wtf(pTmkETbBRCrd);
-    if (pFmVFoU9uWM != null) _fzPaClb3YZRg.wtf('Error: $pFmVFoU9uWM');
-    if (pNfWXrcghz0Y != null) _fzPaClb3YZRg.wtf('StackTrace: $pNfWXrcghz0Y');
+    _fsNNN6bCioUn.wtf(p6yPHtbn5emQ);
+    if (pFfmeRYvAPm != null) _fsNNN6bCioUn.wtf('Error: $pFfmeRYvAPm');
+    if (ptZm6tbGcJiL != null) _fsNNN6bCioUn.wtf('StackTrace: $ptZm6tbGcJiL');
   }
 }
 
-class _tfnUbG1oaWT extends LogOutput {
+class _tHRCfibcpnF1 extends LogOutput {
   @override
   void output(OutputEvent event) {
     for (final line in event.lines) {
       dev.log(line,
           name: _obfStr(<int>[
-            202,
-            226,
-            87,
-            109,
-            60,
-            228,
-            70,
-            171,
-            60,
-            239,
-            34,
-            54
-          ], <int>[
-            77,
-            178,
-            93,
-            145,
-            98,
-            12,
-            211,
-            214,
-            39
-          ], <int>[
-            140,
-            97,
-            85,
-            224,
-            71,
-            162,
-            114,
-            214,
-            198,
-            53,
-            139,
-            97,
+            191,
+            219,
+            66,
             39,
-            192,
-            84,
-            35
+            143,
+            35,
+            162,
+            106,
+            151,
+            179,
+            16,
+            229
+          ], <int>[
+            139,
+            38,
+            182,
+            37,
+            135,
+            135,
+            94,
+            3,
+            136
+          ], <int>[
+            224,
+            124,
+            66,
+            110,
+            204,
+            242,
+            23,
+            250,
+            46,
+            69,
+            135,
+            220,
+            81,
+            38,
+            114,
+            160
           ]));
     }
   }
 }
 
-class _t11zm71kBTS extends LogFilter {
+class _t3ruYnVHpBZ extends LogFilter {
   @override
   bool shouldLog(LogEvent event) {
     // 在生产环境中：默认仅显示警告及以上；可用 DEBUG=true 放开
@@ -171,4 +172,4 @@ class _t11zm71kBTS extends LogFilter {
 }
 
 // 全局实例
-final top4OZklMEbb vv2M49bh76Ol = top4OZklMEbb();
+final t7kDFSbTdDg vQN4V4bC0alI = t7kDFSbTdDg();

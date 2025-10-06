@@ -2,22 +2,22 @@ import 'package:cryptography/cryptography.dart' as _obf;
 
 String _obfStr(List<int> nonce, List<int> cipherText, List<int> macBytes) {
   const keyBytes = <int>[
-    65,
-    76,
-    126,
-    62,
-    226,
-    68,
-    110,
-    137,
-    61,
-    167,
-    53,
-    142,
-    107,
-    154,
-    200,
-    15
+    67,
+    252,
+    136,
+    102,
+    204,
+    206,
+    191,
+    254,
+    115,
+    215,
+    162,
+    67,
+    89,
+    191,
+    32,
+    148
   ];
   final algorithm = _obf.AesGcm.with128bits();
   final secretKey = _obf.SecretKeyData(keyBytes);
@@ -34,7 +34,7 @@ String _obfStr(List<int> nonce, List<int> cipherText, List<int> macBytes) {
 }
 
 /// 应用信息模型
-class t25s2kP3l6z {
+class tjHzxjbEjyDE {
   final String appName;
   final String packageName;
   final String version;
@@ -42,7 +42,7 @@ class t25s2kP3l6z {
   final String buildSignature;
   final String? installerStore;
 
-  const t25s2kP3l6z({
+  const tjHzxjbEjyDE({
     required this.appName,
     required this.packageName,
     required this.version,
@@ -60,7 +60,7 @@ class t25s2kP3l6z {
 }
 
 /// Android设备信息模型
-class t9WuOTbTF7Zc {
+class t7i1PwbhAHmx {
   final String brand;
   final String device;
   final String model;
@@ -85,7 +85,7 @@ class t9WuOTbTF7Zc {
   final bool isPhysicalDevice;
   final List<String> systemFeatures;
 
-  const t9WuOTbTF7Zc({
+  const t7i1PwbhAHmx({
     required this.brand,
     required this.device,
     required this.model,
@@ -121,14 +121,14 @@ class t9WuOTbTF7Zc {
 }
 
 /// iOS设备UTSName信息
-class tb56h9bUvNAe {
+class tW0PLhcWjQwfb {
   final String sysname;
   final String nodename;
   final String release;
   final String version;
   final String machine;
 
-  const tb56h9bUvNAe({
+  const tW0PLhcWjQwfb({
     required this.sysname,
     required this.nodename,
     required this.release,
@@ -143,7 +143,7 @@ class tb56h9bUvNAe {
 }
 
 /// iOS设备信息模型
-class twEo7ncUn6tib {
+class tWHuTxbfAmgt {
   final String name;
   final String systemName;
   final String systemVersion;
@@ -151,9 +151,9 @@ class twEo7ncUn6tib {
   final String localizedModel;
   final String? identifierForVendor;
   final bool isPhysicalDevice;
-  final tb56h9bUvNAe utsname;
+  final tW0PLhcWjQwfb utsname;
 
-  const twEo7ncUn6tib({
+  const tWHuTxbfAmgt({
     required this.name,
     required this.systemName,
     required this.systemVersion,
@@ -173,15 +173,15 @@ class twEo7ncUn6tib {
 }
 
 /// 完整设备信息模型
-class tXbEhHSIBUS {
+class tOIf3CD4jWV {
   final String platform;
   final String udid;
-  final t25s2kP3l6z appInfo;
-  final t9WuOTbTF7Zc? androidInfo;
-  final twEo7ncUn6tib? iosInfo;
+  final tjHzxjbEjyDE appInfo;
+  final t7i1PwbhAHmx? androidInfo;
+  final tWHuTxbfAmgt? iosInfo;
   final DateTime timestamp;
 
-  const tXbEhHSIBUS({
+  const tOIf3CD4jWV({
     required this.platform,
     required this.udid,
     required this.appInfo,
@@ -197,43 +197,43 @@ class tXbEhHSIBUS {
       return iosInfo!.model;
     }
     return _obfStr(<int>[
-      46,
-      220,
-      60,
-      71,
-      149,
-      166,
-      237,
-      15,
-      193,
-      133,
-      74,
-      1
-    ], <int>[
-      160,
-      253,
-      113,
-      172,
-      243,
-      23,
-      73
-    ], <int>[
-      181,
-      21,
-      125,
-      90,
-      227,
-      74,
-      107,
-      178,
-      252,
-      210,
-      48,
-      105,
+      153,
       54,
-      109,
-      152,
-      140
+      0,
+      141,
+      28,
+      12,
+      171,
+      244,
+      46,
+      122,
+      110,
+      169
+    ], <int>[
+      61,
+      252,
+      235,
+      58,
+      220,
+      193,
+      182
+    ], <int>[
+      125,
+      183,
+      16,
+      0,
+      202,
+      58,
+      181,
+      23,
+      193,
+      54,
+      126,
+      54,
+      94,
+      28,
+      65,
+      46
     ]);
   }
 

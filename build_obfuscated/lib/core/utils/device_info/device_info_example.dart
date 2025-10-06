@@ -6,22 +6,22 @@ import 'package:cryptography/cryptography.dart' as _obf;
 
 String _obfStr(List<int> nonce, List<int> cipherText, List<int> macBytes) {
   const keyBytes = <int>[
-    65,
-    76,
-    126,
-    62,
-    226,
-    68,
-    110,
-    137,
-    61,
-    167,
-    53,
-    142,
-    107,
-    154,
-    200,
-    15
+    67,
+    252,
+    136,
+    102,
+    204,
+    206,
+    191,
+    254,
+    115,
+    215,
+    162,
+    67,
+    89,
+    191,
+    32,
+    148
   ];
   final algorithm = _obf.AesGcm.with128bits();
   final secretKey = _obf.SecretKeyData(keyBytes);
@@ -38,15 +38,15 @@ String _obfStr(List<int> nonce, List<int> cipherText, List<int> macBytes) {
 }
 
 /// 设备信息使用示例
-class tAdluZOkY9F {
+class t2L7psD4FMy {
   /// 获取完整设备信息示例
   static Future<void> getAllDeviceInfoExample() async {
     try {
-      final tXbEhHSIBUS lH5yziccLWgA = await t18R1jbOQRX.getAllDeviceInfo();
-      debugPrint('完整设备信息: $lH5yziccLWgA');
-      debugPrint('设备型号: ${lH5yziccLWgA.deviceModel}');
-      debugPrint('系统版本: ${lH5yziccLWgA.iosInfo?.systemVersion}');
-      debugPrint('应用版本: ${lH5yziccLWgA.appInfo.fullVersion}');
+      final tOIf3CD4jWV lSUj1sb8Gqkw = await tRdQJ55qzsjb.getAllDeviceInfo();
+      debugPrint('完整设备信息: $lSUj1sb8Gqkw');
+      debugPrint('设备型号: ${lSUj1sb8Gqkw.deviceModel}');
+      debugPrint('系统版本: ${lSUj1sb8Gqkw.iosInfo?.systemVersion}');
+      debugPrint('应用版本: ${lSUj1sb8Gqkw.appInfo.fullVersion}');
     } catch (e) {
       debugPrint('获取设备信息失败: $e');
     }
@@ -54,20 +54,20 @@ class tAdluZOkY9F {
 
   /// 获取设备ID示例
   static Future<void> getDeviceIdExample() async {
-    final String lhPyJvh7UyC = await t18R1jbOQRX.getDeviceId();
-    debugPrint('设备ID: $lhPyJvh7UyC');
+    final String lApLJLEsZFw = await tRdQJ55qzsjb.getDeviceId();
+    debugPrint('设备ID: $lApLJLEsZFw');
   }
 
   /// 获取应用信息示例
   static Future<void> getAppInfoExample() async {
     try {
-      final t25s2kP3l6z laXwHeMajOM = await t18R1jbOQRX.getAppInfo();
-      debugPrint('应用名称: ${laXwHeMajOM.appName}');
-      debugPrint('包名: ${laXwHeMajOM.packageName}');
-      debugPrint('版本: ${laXwHeMajOM.fullVersion}');
-      debugPrint('构建签名: ${laXwHeMajOM.buildSignature}');
-      if (laXwHeMajOM.installerStore != null) {
-        debugPrint('安装来源: ${laXwHeMajOM.installerStore}');
+      final tjHzxjbEjyDE lbodYKpNzehb = await tRdQJ55qzsjb.getAppInfo();
+      debugPrint('应用名称: ${lbodYKpNzehb.appName}');
+      debugPrint('包名: ${lbodYKpNzehb.packageName}');
+      debugPrint('版本: ${lbodYKpNzehb.fullVersion}');
+      debugPrint('构建签名: ${lbodYKpNzehb.buildSignature}');
+      if (lbodYKpNzehb.installerStore != null) {
+        debugPrint('安装来源: ${lbodYKpNzehb.installerStore}');
       }
     } catch (e) {
       debugPrint('获取应用信息失败: $e');
@@ -77,60 +77,60 @@ class tAdluZOkY9F {
   /// 获取Android设备信息示例
   static Future<void> getAndroidDeviceInfoExample() async {
     try {
-      final t9WuOTbTF7Zc? lgB1pmckB4h2 =
-          await t18R1jbOQRX.getAndroidDeviceInfo();
-      if (lgB1pmckB4h2 != null) {
-        debugPrint('Android设备信息: $lgB1pmckB4h2');
-        debugPrint('设备型号: ${lgB1pmckB4h2.deviceModel}');
-        debugPrint('制造商: ${lgB1pmckB4h2.manufacturer}');
-        debugPrint('系统版本: ${lgB1pmckB4h2.fullSystemVersion}');
-        debugPrint('SDK版本: ${lgB1pmckB4h2.sdkInt}');
-        debugPrint('是否真机: ${lgB1pmckB4h2.isPhysicalDevice}');
+      final t7i1PwbhAHmx? lcUNnIbgxIZ5 =
+          await tRdQJ55qzsjb.getAndroidDeviceInfo();
+      if (lcUNnIbgxIZ5 != null) {
+        debugPrint('Android设备信息: $lcUNnIbgxIZ5');
+        debugPrint('设备型号: ${lcUNnIbgxIZ5.deviceModel}');
+        debugPrint('制造商: ${lcUNnIbgxIZ5.manufacturer}');
+        debugPrint('系统版本: ${lcUNnIbgxIZ5.fullSystemVersion}');
+        debugPrint('SDK版本: ${lcUNnIbgxIZ5.sdkInt}');
+        debugPrint('是否真机: ${lcUNnIbgxIZ5.isPhysicalDevice}');
       } else {
         debugPrint(_obfStr(<int>[
+          182,
+          218,
+          191,
+          227,
+          102,
           38,
-          215,
-          193,
+          121,
+          61,
+          40,
+          204,
           253,
-          38,
-          211,
-          122,
+          213
+        ], <int>[
+          185,
+          37,
+          224,
+          45,
+          174,
+          168,
+          209,
+          116,
+          216,
+          28,
+          41,
+          21,
+          70
+        ], <int>[
+          117,
+          48,
+          60,
+          43,
+          60,
+          3,
+          41,
+          99,
+          23,
+          92,
+          155,
           180,
-          249,
-          51,
-          104,
-          146
-        ], <int>[
-          0,
-          108,
-          207,
-          142,
-          24,
-          207,
-          199,
-          193,
-          169,
-          207,
-          15,
-          150,
-          4
-        ], <int>[
-          109,
-          13,
-          237,
-          201,
-          120,
-          49,
-          13,
-          251,
-          114,
-          167,
-          114,
-          221,
-          51,
-          94,
-          129,
-          182
+          101,
+          158,
+          22,
+          45
         ]));
       }
     } catch (e) {
@@ -141,56 +141,56 @@ class tAdluZOkY9F {
   /// 获取iOS设备信息示例
   static Future<void> getIOSDeviceInfoExample() async {
     try {
-      final twEo7ncUn6tib? leGfMichWiIE = await t18R1jbOQRX.getIOSDeviceInfo();
-      if (leGfMichWiIE != null) {
-        debugPrint('iOS设备信息: $leGfMichWiIE');
-        debugPrint('设备名称: ${leGfMichWiIE.name}');
-        debugPrint('设备型号: ${leGfMichWiIE.model}');
-        debugPrint('系统版本: ${leGfMichWiIE.fullSystemVersion}');
-        debugPrint('本地化型号: ${leGfMichWiIE.localizedModel}');
-        debugPrint('是否真机: ${leGfMichWiIE.isPhysicalDevice}');
-        debugPrint('机器类型: ${leGfMichWiIE.utsname.machine}');
+      final tWHuTxbfAmgt? lnhSCSbVleH3 = await tRdQJ55qzsjb.getIOSDeviceInfo();
+      if (lnhSCSbVleH3 != null) {
+        debugPrint('iOS设备信息: $lnhSCSbVleH3');
+        debugPrint('设备名称: ${lnhSCSbVleH3.name}');
+        debugPrint('设备型号: ${lnhSCSbVleH3.model}');
+        debugPrint('系统版本: ${lnhSCSbVleH3.fullSystemVersion}');
+        debugPrint('本地化型号: ${lnhSCSbVleH3.localizedModel}');
+        debugPrint('是否真机: ${lnhSCSbVleH3.isPhysicalDevice}');
+        debugPrint('机器类型: ${lnhSCSbVleH3.utsname.machine}');
       } else {
         debugPrint(_obfStr(<int>[
-          67,
-          186,
+          254,
+          29,
+          91,
+          246,
+          109,
+          65,
+          200,
           66,
-          154,
-          76,
-          30,
-          186,
-          207,
-          47,
-          116,
-          253,
-          238
+          213,
+          163,
+          75,
+          72
         ], <int>[
-          172,
-          3,
-          217,
-          79,
-          57,
-          166,
-          17,
-          79,
-          225
+          129,
+          196,
+          232,
+          16,
+          251,
+          93,
+          4,
+          240,
+          132
         ], <int>[
-          3,
-          70,
-          128,
-          45,
-          94,
-          243,
-          137,
-          6,
-          42,
-          108,
-          13,
-          223,
-          11,
+          66,
+          211,
+          95,
+          229,
           190,
-          130,
-          147
+          194,
+          93,
+          235,
+          0,
+          47,
+          41,
+          244,
+          44,
+          166,
+          242,
+          141
         ]));
       }
     } catch (e) {
@@ -200,34 +200,34 @@ class tAdluZOkY9F {
 }
 
 /// Flutter Widget 中使用设备信息的示例
-class twaE8CbjejUw extends StatefulWidget {
-  const twaE8CbjejUw({super.key});
+class tZfk5acyPonI extends StatefulWidget {
+  const tZfk5acyPonI({super.key});
 
   @override
-  State<twaE8CbjejUw> createState() => _t4E1SGTCDDC();
+  State<tZfk5acyPonI> createState() => _tqsBLPKBO0D();
 }
 
-class _t4E1SGTCDDC extends State<twaE8CbjejUw> {
-  tXbEhHSIBUS? deviceInfo;
+class _tqsBLPKBO0D extends State<tZfk5acyPonI> {
+  tOIf3CD4jWV? deviceInfo;
   bool isLoading = true;
   String? error;
 
   @override
   void initState() {
     super.initState();
-    _mbim2ofYzZ8();
+    _mdjrbHvyjey();
   }
 
-  Future<void> _mbim2ofYzZ8() async {
+  Future<void> _mdjrbHvyjey() async {
     try {
       setState(() {
         isLoading = true;
         error = null;
       });
 
-      final lEP8JgcupQwo = await t18R1jbOQRX.getAllDeviceInfo();
+      final lUslf8bWbuCZ = await tRdQJ55qzsjb.getAllDeviceInfo();
       setState(() {
-        deviceInfo = lEP8JgcupQwo;
+        deviceInfo = lUslf8bWbuCZ;
         isLoading = false;
       });
     } catch (e) {
@@ -251,7 +251,7 @@ class _t4E1SGTCDDC extends State<twaE8CbjejUw> {
                     children: [
                       Text('获取设备信息失败: $error'),
                       ElevatedButton(
-                          onPressed: _mbim2ofYzZ8, child: const Text('重试')),
+                          onPressed: _mdjrbHvyjey, child: const Text('重试')),
                     ],
                   ),
                 )
@@ -260,1152 +260,1152 @@ class _t4E1SGTCDDC extends State<twaE8CbjejUw> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _m7vrwbW656Y(_obfStr(<int>[
-                        78,
-                        171,
-                        143,
-                        237,
-                        69,
-                        29,
-                        78,
-                        226,
-                        181,
-                        64,
-                        176,
-                        6
+                      _mBaHUG5i6Ao(_obfStr(<int>[
+                        118,
+                        206,
+                        3,
+                        46,
+                        149,
+                        11,
+                        157,
+                        172,
+                        41,
+                        184,
+                        214,
+                        90
                       ], <int>[
-                        119,
-                        25,
-                        91,
-                        221
+                        113,
+                        51,
+                        214,
+                        93
                       ], <int>[
-                        34,
-                        27,
-                        245,
-                        126,
-                        136,
-                        110,
-                        19,
-                        152,
-                        189,
-                        71,
+                        141,
+                        180,
+                        76,
+                        232,
+                        250,
+                        185,
+                        101,
+                        31,
+                        73,
+                        188,
+                        0,
+                        61,
                         197,
-                        231,
-                        150,
-                        209,
-                        255,
-                        6
+                        172,
+                        241,
+                        83
                       ])),
-                      _mr8F349SKOV(
+                      _mjZExkbqzCjH(
                           _obfStr(<int>[
-                            177,
-                            29,
-                            56,
-                            167,
-                            140,
-                            97,
-                            144,
-                            51,
-                            214,
-                            167,
-                            217,
-                            141
-                          ], <int>[
-                            210,
-                            69
-                          ], <int>[
-                            197,
-                            252,
-                            178,
-                            135,
-                            38,
-                            191,
-                            137,
-                            136,
-                            118,
-                            247,
-                            173,
-                            21,
-                            199,
-                            183,
+                            163,
+                            73,
+                            142,
+                            190,
+                            11,
+                            151,
+                            110,
+                            100,
+                            171,
+                            145,
                             141,
-                            211
+                            166
+                          ], <int>[
+                            154,
+                            114
+                          ], <int>[
+                            16,
+                            3,
+                            76,
+                            241,
+                            91,
+                            251,
+                            164,
+                            1,
+                            65,
+                            52,
+                            142,
+                            99,
+                            195,
+                            91,
+                            95,
+                            179
                           ]),
                           deviceInfo!.platform),
-                      _mr8F349SKOV(
+                      _mjZExkbqzCjH(
                           _obfStr(<int>[
-                            123,
-                            78,
-                            231,
-                            84,
-                            164,
-                            123,
-                            11,
-                            148,
-                            246,
-                            124,
-                            220,
-                            81
-                          ], <int>[
-                            109,
-                            86,
-                            63,
-                            147
-                          ], <int>[
-                            40,
-                            91,
-                            217,
-                            17,
-                            198,
-                            236,
-                            70,
-                            242,
-                            114,
-                            107,
-                            206,
-                            81,
+                            172,
+                            16,
+                            223,
+                            35,
                             174,
-                            73,
-                            228,
-                            35
+                            116,
+                            128,
+                            65,
+                            245,
+                            75,
+                            170,
+                            5
+                          ], <int>[
+                            87,
+                            115,
+                            17,
+                            97
+                          ], <int>[
+                            31,
+                            250,
+                            158,
+                            27,
+                            199,
+                            130,
+                            111,
+                            178,
+                            221,
+                            92,
+                            180,
+                            220,
+                            197,
+                            89,
+                            24,
+                            19
                           ]),
                           deviceInfo!.udid),
-                      _mr8F349SKOV(
+                      _mjZExkbqzCjH(
                           _obfStr(<int>[
-                            109,
-                            16,
-                            6,
-                            210,
-                            6,
-                            170,
-                            85,
-                            208,
-                            109,
-                            119,
-                            160,
-                            118
-                          ], <int>[
-                            47,
-                            110,
-                            248,
-                            131
-                          ], <int>[
-                            222,
-                            107,
+                            27,
+                            98,
+                            177,
+                            74,
+                            82,
+                            183,
                             247,
-                            56,
-                            238,
-                            228,
-                            131,
-                            145,
-                            173,
-                            248,
-                            163,
-                            113,
-                            155,
-                            195,
-                            186,
-                            143
+                            14,
+                            103,
+                            20,
+                            96,
+                            45
+                          ], <int>[
+                            123,
+                            76,
+                            103,
+                            217
+                          ], <int>[
+                            24,
+                            117,
+                            190,
+                            140,
+                            172,
+                            152,
+                            20,
+                            98,
+                            164,
+                            140,
+                            95,
+                            50,
+                            132,
+                            10,
+                            24,
+                            247
                           ]),
                           deviceInfo!.deviceModel),
-                      _mr8F349SKOV(
+                      _mjZExkbqzCjH(
                           _obfStr(<int>[
-                            197,
-                            93,
-                            62,
-                            168,
-                            194,
-                            177,
-                            82,
-                            31,
-                            73,
-                            110,
-                            190,
-                            241
+                            109,
+                            232,
+                            100,
+                            199,
+                            99,
+                            208,
+                            209,
+                            154,
+                            0,
+                            103,
+                            187,
+                            50
                           ], <int>[
-                            235,
-                            27,
-                            246,
-                            196
+                            19,
+                            171,
+                            135,
+                            166
                           ], <int>[
-                            239,
-                            26,
-                            183,
-                            2,
-                            191,
-                            38,
-                            33,
-                            206,
-                            63,
-                            40,
-                            255,
+                            64,
+                            17,
+                            22,
                             218,
-                            72,
-                            167,
-                            151,
-                            223
+                            98,
+                            253,
+                            212,
+                            200,
+                            29,
+                            117,
+                            103,
+                            74,
+                            114,
+                            140,
+                            51,
+                            13
                           ]),
                           deviceInfo!.iosInfo?.systemVersion ?? ''),
-                      _mr8F349SKOV(
+                      _mjZExkbqzCjH(
                           _obfStr(<int>[
-                            228,
-                            202,
+                            98,
+                            170,
+                            179,
+                            97,
+                            39,
+                            234,
+                            150,
+                            159,
                             197,
-                            198,
-                            173,
-                            94,
-                            227,
-                            226,
+                            96,
+                            179,
+                            132
+                          ], <int>[
+                            95,
+                            253,
+                            99,
+                            135
+                          ], <int>[
                             248,
-                            140,
-                            6,
-                            101
-                          ], <int>[
-                            35,
-                            162,
-                            158,
-                            94
-                          ], <int>[
-                            205,
-                            51,
-                            252,
-                            235,
-                            121,
-                            197,
-                            46,
-                            33,
-                            2,
-                            83,
-                            59,
-                            240,
-                            222,
-                            202,
-                            110,
-                            23
+                            39,
+                            44,
+                            129,
+                            7,
+                            125,
+                            215,
+                            23,
+                            113,
+                            254,
+                            167,
+                            56,
+                            74,
+                            147,
+                            107,
+                            88
                           ]),
                           deviceInfo!.isPhysicalDevice
                               ? _obfStr(<int>[
-                                  61,
-                                  223,
-                                  86,
-                                  124,
-                                  66,
-                                  95,
-                                  253,
-                                  18,
-                                  1,
-                                  52,
-                                  49,
-                                  241
-                                ], <int>[
-                                  209
-                                ], <int>[
-                                  154,
-                                  106,
-                                  229,
-                                  71,
-                                  234,
-                                  114,
-                                  236,
-                                  226,
-                                  174,
-                                  95,
-                                  73,
-                                  230,
-                                  244,
+                                  53,
+                                  136,
                                   33,
-                                  247,
-                                  143
+                                  199,
+                                  86,
+                                  109,
+                                  108,
+                                  68,
+                                  234,
+                                  50,
+                                  236,
+                                  171
+                                ], <int>[
+                                  149
+                                ], <int>[
+                                  108,
+                                  188,
+                                  220,
+                                  124,
+                                  40,
+                                  124,
+                                  138,
+                                  94,
+                                  11,
+                                  218,
+                                  195,
+                                  205,
+                                  133,
+                                  139,
+                                  152,
+                                  231
                                 ])
                               : _obfStr(<int>[
-                                  81,
-                                  137,
-                                  34,
-                                  151,
-                                  227,
-                                  76,
-                                  250,
-                                  168,
-                                  118,
-                                  155,
-                                  158,
-                                  125
-                                ], <int>[
-                                  197
-                                ], <int>[
-                                  80,
-                                  148,
-                                  71,
-                                  55,
-                                  193,
-                                  54,
+                                  24,
+                                  211,
+                                  99,
+                                  36,
+                                  8,
                                   169,
-                                  202,
-                                  205,
-                                  193,
-                                  240,
-                                  15,
-                                  156,
-                                  49,
-                                  18,
-                                  249
+                                  43,
+                                  125,
+                                  54,
+                                  179,
+                                  150,
+                                  54
+                                ], <int>[
+                                  92
+                                ], <int>[
+                                  212,
+                                  10,
+                                  25,
+                                  77,
+                                  201,
+                                  203,
+                                  43,
+                                  93,
+                                  128,
+                                  252,
+                                  4,
+                                  41,
+                                  171,
+                                  99,
+                                  55,
+                                  54
                                 ])),
                       const SizedBox(height: 20),
-                      _m7vrwbW656Y(_obfStr(<int>[
-                        11,
-                        66,
-                        50,
-                        172,
-                        91,
-                        244,
-                        46,
-                        51,
-                        130,
-                        172,
-                        141,
-                        80
-                      ], <int>[
-                        102,
-                        148,
-                        171,
-                        219
-                      ], <int>[
-                        162,
-                        72,
-                        149,
-                        1,
-                        103,
-                        25,
+                      _mBaHUG5i6Ao(_obfStr(<int>[
+                        173,
+                        157,
+                        118,
                         62,
-                        249,
-                        45,
-                        148,
-                        239,
-                        90,
-                        132,
+                        207,
+                        42,
+                        115,
+                        117,
+                        119,
+                        194,
+                        215,
+                        102
+                      ], <int>[
+                        141,
+                        240,
+                        28,
+                        14
+                      ], <int>[
+                        61,
+                        147,
+                        195,
+                        255,
+                        222,
+                        185,
+                        244,
+                        10,
+                        221,
+                        47,
+                        138,
+                        142,
+                        115,
+                        186,
                         15,
-                        35,
-                        52
+                        209
                       ])),
-                      _mr8F349SKOV(
+                      _mjZExkbqzCjH(
                           _obfStr(<int>[
-                            15,
-                            127,
-                            72,
-                            65,
-                            198,
-                            138,
-                            17,
-                            133,
-                            170,
-                            226,
-                            235,
-                            71
+                            125,
+                            238,
+                            35,
+                            161,
+                            102,
+                            141,
+                            234,
+                            1,
+                            174,
+                            87,
+                            57,
+                            209
                           ], <int>[
-                            26,
-                            29,
-                            149,
-                            218
+                            212,
+                            184,
+                            143,
+                            144
                           ], <int>[
-                            124,
-                            47,
-                            201,
-                            115,
-                            113,
-                            133,
+                            74,
+                            143,
+                            111,
+                            222,
+                            14,
                             167,
-                            158,
-                            103,
-                            133,
-                            179,
-                            70,
-                            159,
-                            19,
-                            105,
-                            92
+                            119,
+                            195,
+                            240,
+                            4,
+                            194,
+                            9,
+                            28,
+                            13,
+                            238,
+                            204
                           ]),
                           deviceInfo!.appInfo.appName),
-                      _mr8F349SKOV(
+                      _mjZExkbqzCjH(
                           _obfStr(<int>[
-                            221,
-                            56,
-                            85,
-                            246,
+                            228,
+                            43,
+                            17,
+                            119,
+                            131,
+                            187,
+                            42,
+                            160,
                             153,
-                            19,
-                            167,
-                            205,
-                            186,
-                            208,
-                            116,
-                            93
+                            26,
+                            230,
+                            47
                           ], <int>[
-                            95,
-                            109
+                            51,
+                            218
                           ], <int>[
-                            147,
-                            237,
-                            229,
-                            93,
-                            97,
-                            249,
-                            252,
-                            176,
-                            239,
-                            146,
-                            33,
-                            124,
-                            58,
+                            57,
+                            5,
+                            183,
+                            62,
+                            164,
+                            23,
+                            29,
+                            159,
                             218,
-                            168,
-                            6
+                            148,
+                            149,
+                            16,
+                            43,
+                            70,
+                            145,
+                            242
                           ]),
                           deviceInfo!.appInfo.packageName),
-                      _mr8F349SKOV(
+                      _mjZExkbqzCjH(
                           _obfStr(<int>[
-                            163,
-                            32,
-                            17,
-                            95,
-                            6,
-                            173,
-                            76,
-                            20,
-                            96,
-                            242,
-                            159,
+                            41,
+                            203,
+                            234,
+                            75,
+                            125,
+                            50,
+                            167,
+                            217,
+                            87,
+                            218,
+                            63,
                             96
                           ], <int>[
-                            168,
-                            245
+                            194,
+                            20
                           ], <int>[
+                            34,
+                            232,
+                            47,
+                            143,
                             171,
-                            189,
-                            16,
-                            58,
-                            64,
-                            172,
-                            36,
-                            199,
-                            129,
-                            70,
-                            124,
-                            250,
-                            74,
-                            111,
-                            158,
-                            231
+                            0,
+                            106,
+                            127,
+                            40,
+                            46,
+                            241,
+                            253,
+                            242,
+                            45,
+                            41,
+                            159
                           ]),
                           deviceInfo!.appInfo.fullVersion),
-                      _mr8F349SKOV(
+                      _mjZExkbqzCjH(
                           _obfStr(<int>[
-                            59,
-                            84,
-                            146,
-                            185,
-                            107,
-                            2,
-                            226,
-                            146,
-                            109,
-                            93,
-                            231,
-                            23
-                          ], <int>[
-                            16,
-                            30,
-                            7,
-                            10
-                          ], <int>[
-                            22,
-                            169,
-                            129,
-                            50,
-                            30,
-                            203,
-                            67,
-                            236,
-                            236,
-                            37,
-                            98,
-                            6,
+                            11,
+                            62,
+                            29,
+                            106,
+                            143,
+                            159,
                             148,
-                            142,
-                            84,
-                            188
+                            227,
+                            98,
+                            86,
+                            91,
+                            136
+                          ], <int>[
+                            59,
+                            225,
+                            111,
+                            114
+                          ], <int>[
+                            26,
+                            129,
+                            21,
+                            45,
+                            105,
+                            43,
+                            239,
+                            232,
+                            233,
+                            196,
+                            143,
+                            85,
+                            223,
+                            240,
+                            19,
+                            68
                           ]),
                           deviceInfo!.appInfo.buildSignature),
                       if (deviceInfo!.appInfo.installerStore != null)
-                        _mr8F349SKOV(
+                        _mjZExkbqzCjH(
                             _obfStr(<int>[
-                              105,
-                              215,
-                              102,
-                              93,
-                              156,
-                              233,
-                              201,
-                              42,
-                              90,
-                              216,
-                              171,
-                              202
-                            ], <int>[
-                              85,
-                              55,
-                              43,
-                              148
-                            ], <int>[
-                              234,
-                              107,
-                              194,
-                              63,
-                              101,
-                              116,
-                              27,
-                              120,
-                              204,
-                              187,
-                              123,
-                              84,
-                              236,
-                              85,
                               119,
-                              191
+                              89,
+                              147,
+                              157,
+                              66,
+                              245,
+                              220,
+                              113,
+                              233,
+                              8,
+                              10,
+                              111
+                            ], <int>[
+                              4,
+                              245,
+                              53,
+                              200
+                            ], <int>[
+                              211,
+                              99,
+                              237,
+                              164,
+                              152,
+                              138,
+                              118,
+                              63,
+                              244,
+                              87,
+                              241,
+                              236,
+                              136,
+                              253,
+                              22,
+                              220
                             ]),
                             deviceInfo!.appInfo.installerStore!),
                       if (deviceInfo!.androidInfo != null) ...[
                         const SizedBox(height: 20),
-                        _m7vrwbW656Y(_obfStr(<int>[
-                          255,
-                          98,
-                          219,
-                          37,
-                          163,
-                          69,
-                          63,
-                          71,
-                          237,
-                          248,
-                          199,
-                          167
-                        ], <int>[
-                          181,
-                          230,
-                          158,
-                          37,
-                          109,
-                          223,
-                          224,
-                          17,
-                          136,
-                          174,
-                          9
-                        ], <int>[
-                          29,
-                          230,
-                          97,
-                          242,
-                          114,
-                          64,
-                          115,
+                        _mBaHUG5i6Ao(_obfStr(<int>[
+                          2,
+                          171,
+                          87,
                           209,
-                          32,
-                          10,
-                          135,
-                          26,
+                          143,
+                          227,
                           86,
-                          161,
-                          125,
-                          224
+                          105,
+                          222,
+                          80,
+                          208,
+                          13
+                        ], <int>[
+                          215,
+                          214,
+                          192,
+                          60,
+                          62,
+                          246,
+                          96,
+                          2,
+                          154,
+                          35,
+                          228
+                        ], <int>[
+                          133,
+                          76,
+                          135,
+                          190,
+                          160,
+                          152,
+                          2,
+                          164,
+                          117,
+                          52,
+                          252,
+                          86,
+                          194,
+                          60,
+                          128,
+                          45
                         ])),
-                        _mr8F349SKOV(
+                        _mjZExkbqzCjH(
                             _obfStr(<int>[
-                              15,
-                              223,
-                              115,
-                              185,
-                              121,
-                              162,
-                              251,
-                              209,
-                              88,
-                              16,
-                              151,
-                              190
-                            ], <int>[
-                              242,
-                              120
-                            ], <int>[
-                              219,
-                              231,
-                              184,
-                              228,
-                              117,
-                              210,
-                              125,
-                              187,
-                              167,
-                              113,
-                              210,
-                              117,
-                              223,
-                              197,
-                              140,
-                              239
-                            ]),
-                            deviceInfo!.androidInfo!.brand),
-                        _mr8F349SKOV(
-                            _obfStr(<int>[
-                              110,
-                              211,
-                              6,
-                              98,
-                              19,
-                              75,
-                              214,
-                              208,
-                              55,
-                              82,
-                              109,
-                              146
-                            ], <int>[
-                              255,
-                              34,
-                              250
-                            ], <int>[
-                              23,
-                              172,
-                              100,
-                              140,
-                              5,
-                              166,
-                              213,
-                              82,
-                              207,
-                              156,
-                              28,
-                              3,
-                              32,
-                              36,
-                              99,
-                              41
-                            ]),
-                            deviceInfo!.androidInfo!.manufacturer),
-                        _mr8F349SKOV(
-                            _obfStr(<int>[
-                              246,
-                              176,
-                              41,
-                              184,
-                              214,
-                              217,
-                              212,
-                              87,
-                              110,
-                              166,
-                              80,
-                              75
-                            ], <int>[
-                              66,
-                              177
-                            ], <int>[
-                              231,
-                              134,
-                              171,
-                              94,
-                              252,
-                              101,
-                              147,
-                              123,
-                              253,
-                              124,
-                              23,
-                              223,
-                              10,
-                              196,
-                              48,
-                              88
-                            ]),
-                            deviceInfo!.androidInfo!.product),
-                        _mr8F349SKOV(
-                            _obfStr(<int>[
-                              192,
-                              125,
-                              163,
-                              154,
-                              28,
-                              203,
-                              220,
-                              31,
-                              91,
-                              95,
-                              49,
-                              147
-                            ], <int>[
-                              87,
-                              236
-                            ], <int>[
-                              167,
-                              14,
-                              89,
-                              200,
-                              66,
-                              104,
+                              218,
+                              218,
+                              137,
                               217,
                               128,
-                              142,
-                              224,
-                              120,
-                              251,
+                              238,
+                              217,
+                              52,
+                              60,
+                              82,
+                              139,
+                              139
+                            ], <int>[
+                              128,
+                              93
+                            ], <int>[
+                              79,
+                              122,
+                              196,
+                              250,
+                              167,
+                              80,
                               253,
-                              64,
-                              29,
-                              26
+                              49,
+                              203,
+                              65,
+                              145,
+                              57,
+                              158,
+                              62,
+                              26,
+                              30
+                            ]),
+                            deviceInfo!.androidInfo!.brand),
+                        _mjZExkbqzCjH(
+                            _obfStr(<int>[
+                              233,
+                              130,
+                              190,
+                              149,
+                              151,
+                              245,
+                              215,
+                              208,
+                              39,
+                              82,
+                              74,
+                              13
+                            ], <int>[
+                              108,
+                              199,
+                              39
+                            ], <int>[
+                              23,
+                              216,
+                              20,
+                              35,
+                              115,
+                              37,
+                              20,
+                              153,
+                              55,
+                              4,
+                              25,
+                              202,
+                              195,
+                              140,
+                              159,
+                              163
+                            ]),
+                            deviceInfo!.androidInfo!.manufacturer),
+                        _mjZExkbqzCjH(
+                            _obfStr(<int>[
+                              171,
+                              139,
+                              176,
+                              134,
+                              37,
+                              165,
+                              249,
+                              120,
+                              165,
+                              170,
+                              135,
+                              240
+                            ], <int>[
+                              9,
+                              64
+                            ], <int>[
+                              62,
+                              186,
+                              172,
+                              232,
+                              154,
+                              86,
+                              190,
+                              40,
+                              47,
+                              97,
+                              41,
+                              67,
+                              120,
+                              154,
+                              78,
+                              93
+                            ]),
+                            deviceInfo!.androidInfo!.product),
+                        _mjZExkbqzCjH(
+                            _obfStr(<int>[
+                              108,
+                              225,
+                              205,
+                              48,
+                              188,
+                              47,
+                              145,
+                              211,
+                              135,
+                              9,
+                              139,
+                              131
+                            ], <int>[
+                              42,
+                              181
+                            ], <int>[
+                              26,
+                              8,
+                              54,
+                              20,
+                              208,
+                              13,
+                              202,
+                              120,
+                              94,
+                              35,
+                              208,
+                              167,
+                              242,
+                              146,
+                              42,
+                              59
                             ]),
                             deviceInfo!.androidInfo!.hardware),
-                        _mr8F349SKOV(
+                        _mjZExkbqzCjH(
                             _obfStr(<int>[
-                              247,
-                              98,
+                              173,
+                              187,
+                              251,
+                              124,
+                              125,
+                              146,
+                              47,
+                              145,
+                              250,
+                              166,
+                              252,
+                              230
+                            ], <int>[
+                              152,
+                              118,
+                              28,
+                              55,
+                              198
+                            ], <int>[
+                              163,
+                              180,
+                              174,
                               36,
-                              24,
-                              38,
-                              130,
-                              8,
-                              221,
-                              14,
-                              210,
-                              238,
-                              222
-                            ], <int>[
-                              12,
-                              131,
-                              205,
-                              224,
-                              36
-                            ], <int>[
-                              15,
-                              13,
-                              83,
-                              75,
-                              240,
-                              184,
-                              225,
-                              90,
-                              168,
-                              99,
-                              132,
-                              16,
-                              7,
-                              32,
-                              192,
-                              129
+                              123,
+                              227,
+                              170,
+                              111,
+                              246,
+                              191,
+                              50,
+                              54,
+                              127,
+                              44,
+                              202,
+                              171
                             ]),
                             deviceInfo!.androidInfo!.sdkInt.toString()),
-                        _mr8F349SKOV(
+                        _mjZExkbqzCjH(
                             _obfStr(<int>[
-                              139,
-                              137,
-                              123,
-                              255,
-                              218,
-                              244,
-                              212,
-                              187,
-                              204,
-                              4,
-                              140,
-                              105
-                            ], <int>[
-                              191,
-                              211,
-                              147,
-                              214,
-                              17,
-                              243,
-                              4,
-                              33,
-                              5,
-                              88
-                            ], <int>[
-                              34,
-                              219,
+                              61,
                               62,
-                              172,
-                              176,
-                              214,
-                              73,
-                              8,
-                              40,
-                              79,
-                              125,
-                              206,
-                              31,
-                              59,
-                              94,
-                              3
+                              80,
+                              46,
+                              212,
+                              0,
+                              80,
+                              107,
+                              108,
+                              185,
+                              54,
+                              249
+                            ], <int>[
+                              235,
+                              245,
+                              220,
+                              236,
+                              93,
+                              128,
+                              181,
+                              209,
+                              252,
+                              109
+                            ], <int>[
+                              42,
+                              53,
+                              169,
+                              141,
+                              92,
+                              187,
+                              115,
+                              149,
+                              230,
+                              183,
+                              144,
+                              5,
+                              254,
+                              143,
+                              22,
+                              81
                             ]),
                             deviceInfo!.androidInfo!.androidId),
                       ],
                       if (deviceInfo!.iosInfo != null) ...[
                         const SizedBox(height: 20),
-                        _m7vrwbW656Y(_obfStr(<int>[
-                          110,
-                          143,
-                          138,
-                          103,
-                          51,
-                          110,
-                          170,
-                          58,
-                          44,
-                          64,
-                          156,
-                          73
-                        ], <int>[
-                          36,
-                          103,
-                          92,
-                          63,
-                          8,
-                          216,
-                          136
-                        ], <int>[
-                          244,
-                          250,
-                          124,
-                          79,
+                        _mBaHUG5i6Ao(_obfStr(<int>[
+                          155,
+                          184,
+                          189,
+                          117,
+                          1,
+                          73,
+                          139,
+                          15,
+                          212,
+                          207,
                           140,
-                          122,
-                          235,
-                          70,
-                          64,
-                          157,
-                          83,
-                          137,
+                          102
+                        ], <int>[
+                          207,
+                          212,
+                          175,
+                          41,
+                          115,
+                          131,
+                          184
+                        ], <int>[
+                          132,
+                          50,
+                          203,
+                          108,
+                          46,
+                          91,
+                          20,
+                          22,
+                          159,
+                          215,
+                          114,
+                          86,
+                          127,
                           185,
-                          52,
-                          192,
-                          135
+                          168,
+                          59
                         ])),
-                        _mr8F349SKOV(
+                        _mjZExkbqzCjH(
                             _obfStr(<int>[
-                              154,
-                              121,
-                              119,
-                              107,
-                              132,
-                              183,
-                              152,
-                              25,
-                              230,
-                              119,
-                              22,
-                              147
-                            ], <int>[
-                              239,
-                              64,
-                              197,
-                              215
-                            ], <int>[
-                              157,
-                              126,
-                              102,
-                              107,
-                              104,
-                              35,
-                              100,
+                              83,
+                              94,
+                              202,
+                              111,
+                              229,
+                              5,
+                              48,
                               221,
-                              50,
-                              45,
-                              132,
-                              104,
-                              226,
-                              210,
-                              54,
-                              40
+                              3,
+                              141,
+                              33,
+                              201
+                            ], <int>[
+                              34,
+                              152,
+                              72,
+                              252
+                            ], <int>[
+                              74,
+                              175,
+                              227,
+                              233,
+                              118,
+                              85,
+                              81,
+                              60,
+                              10,
+                              18,
+                              6,
+                              111,
+                              2,
+                              31,
+                              106,
+                              181
                             ]),
                             deviceInfo!.iosInfo!.name),
-                        _mr8F349SKOV(
+                        _mjZExkbqzCjH(
                             _obfStr(<int>[
-                              236,
-                              69,
-                              104,
-                              111,
-                              135,
-                              22,
-                              37,
-                              171,
-                              214,
-                              39,
-                              197,
-                              61
-                            ], <int>[
-                              56,
-                              176,
-                              246,
+                              134,
+                              50,
+                              138,
+                              48,
+                              182,
                               242,
-                              154
+                              61,
+                              241,
+                              218,
+                              237,
+                              240,
+                              42
                             ], <int>[
-                              142,
-                              190,
-                              7,
-                              28,
-                              146,
-                              31,
-                              249,
-                              30,
-                              172,
-                              142,
-                              153,
-                              98,
-                              67,
-                              117,
-                              148,
-                              83
+                              246,
+                              254,
+                              11,
+                              230,
+                              130
+                            ], <int>[
+                              26,
+                              243,
+                              204,
+                              152,
+                              154,
+                              236,
+                              208,
+                              195,
+                              235,
+                              79,
+                              164,
+                              225,
+                              132,
+                              223,
+                              128,
+                              119
                             ]),
                             deviceInfo!.iosInfo!.localizedModel),
-                        _mr8F349SKOV(
+                        _mjZExkbqzCjH(
                             _obfStr(<int>[
-                              250,
-                              149,
-                              154,
-                              192,
-                              254,
-                              198,
-                              230,
-                              197,
+                              70,
+                              9,
+                              181,
+                              112,
+                              169,
+                              175,
+                              231,
+                              86,
+                              182,
+                              144,
                               21,
-                              16,
-                              241,
-                              205
+                              117
                             ], <int>[
-                              118,
-                              172,
-                              200,
-                              69
+                              35,
+                              24,
+                              96,
+                              172
                             ], <int>[
-                              85,
-                              37,
-                              124,
-                              75,
-                              210,
-                              6,
-                              117,
-                              133,
-                              38,
-                              23,
-                              25,
-                              132,
-                              42,
-                              141,
+                              191,
+                              116,
+                              201,
                               208,
-                              253
+                              234,
+                              65,
+                              106,
+                              207,
+                              105,
+                              15,
+                              146,
+                              249,
+                              77,
+                              178,
+                              227,
+                              143
                             ]),
                             deviceInfo!.iosInfo!.utsname.machine),
                         if (deviceInfo!.iosInfo!.identifierForVendor != null)
-                          _mr8F349SKOV(
+                          _mjZExkbqzCjH(
                               _obfStr(<int>[
-                                45,
-                                123,
-                                128,
                                 112,
-                                72,
-                                227,
-                                49,
-                                221,
-                                230,
-                                226,
-                                120,
-                                186
-                              ], <int>[
-                                134,
-                                192,
-                                182,
-                                187,
-                                149
-                              ], <int>[
-                                43,
-                                227,
-                                173,
-                                191,
-                                175,
-                                196,
-                                29,
-                                247,
-                                152,
-                                63,
+                                2,
+                                88,
+                                62,
                                 250,
-                                140,
-                                186,
+                                238,
+                                91,
+                                55,
+                                109,
+                                67,
+                                44,
+                                66
+                              ], <int>[
+                                203,
+                                204,
+                                110,
+                                227,
+                                131
+                              ], <int>[
+                                215,
+                                217,
+                                255,
+                                223,
+                                47,
+                                195,
+                                178,
+                                84,
+                                51,
                                 45,
-                                249,
-                                50
+                                45,
+                                103,
+                                168,
+                                45,
+                                209,
+                                203
                               ]),
                               deviceInfo!.iosInfo!.identifierForVendor!),
                       ],
                       const SizedBox(height: 20),
-                      _m7vrwbW656Y(_obfStr(<int>[
+                      _mBaHUG5i6Ao(_obfStr(<int>[
+                        175,
+                        35,
+                        240,
+                        136,
+                        248,
+                        45,
+                        133,
+                        188,
+                        205,
+                        45,
+                        248,
+                        174
+                      ], <int>[
+                        43,
+                        174,
+                        135,
+                        240
+                      ], <int>[
+                        219,
+                        133,
+                        160,
                         94,
-                        7,
-                        236,
-                        24,
+                        167,
+                        85,
+                        114,
                         92,
-                        106,
-                        187,
-                        82,
-                        65,
-                        139,
-                        56,
-                        210
-                      ], <int>[
-                        232,
-                        149,
+                        46,
+                        175,
                         177,
-                        92
-                      ], <int>[
-                        141,
-                        253,
-                        28,
-                        130,
-                        109,
-                        20,
-                        22,
-                        201,
-                        145,
-                        121,
-                        15,
-                        33,
-                        206,
-                        105,
-                        14,
-                        11
+                        163,
+                        210,
+                        36,
+                        42,
+                        185
                       ])),
-                      _mr8F349SKOV(
+                      _mjZExkbqzCjH(
                         _obfStr(<int>[
-                          191,
-                          65,
-                          213,
-                          219,
-                          211,
-                          237,
-                          184,
-                          170,
-                          255,
-                          249,
-                          153,
-                          204
-                        ], <int>[
-                          162,
-                          11,
-                          209,
-                          43
-                        ], <int>[
-                          190,
-                          123,
-                          96,
-                          128,
-                          58,
-                          100,
-                          40,
-                          102,
-                          177,
-                          59,
-                          7,
-                          245,
-                          3,
+                          212,
                           168,
-                          58,
-                          143
+                          176,
+                          10,
+                          207,
+                          200,
+                          11,
+                          169,
+                          57,
+                          13,
+                          128,
+                          110
+                        ], <int>[
+                          206,
+                          201,
+                          190,
+                          59
+                        ], <int>[
+                          9,
+                          69,
+                          61,
+                          217,
+                          125,
+                          66,
+                          105,
+                          23,
+                          83,
+                          65,
+                          65,
+                          201,
+                          152,
+                          115,
+                          39,
+                          175
                         ]),
                         '${deviceInfo!.timestamp.year}-${deviceInfo!.timestamp.month.toString().padLeft(2, _obfStr(<int>[
-                                  223,
-                                  213,
-                                  81,
-                                  0,
-                                  255,
-                                  209,
-                                  22,
-                                  139,
-                                  170,
-                                  13,
-                                  195,
-                                  26
+                                  123,
+                                  36,
+                                  206,
+                                  212,
+                                  55,
+                                  74,
+                                  151,
+                                  216,
+                                  177,
+                                  159,
+                                  168,
+                                  156
                                 ], <int>[
-                                  24
+                                  173
                                 ], <int>[
-                                  149,
-                                  202,
-                                  176,
-                                  62,
-                                  26,
-                                  239,
+                                  182,
+                                  14,
+                                  52,
+                                  158,
+                                  69,
                                   96,
-                                  235,
-                                  172,
-                                  56,
-                                  190,
-                                  59,
-                                  80,
-                                  243,
-                                  24,
-                                  226
-                                ]))}-${deviceInfo!.timestamp.day.toString().padLeft(2, _obfStr(<int>[225, 45, 87, 33, 120, 133, 70, 104, 103, 132, 208, 140], <int>[233], <int>[131, 200, 57, 183, 12, 150, 3, 250, 199, 193, 240, 38, 106, 15, 131, 160]))} '
-                        '${deviceInfo!.timestamp.hour.toString().padLeft(2, _obfStr(<int>[243, 9, 96, 53, 147, 209, 162, 106, 171, 45, 48, 60], <int>[240], <int>[141, 53, 135, 167, 158, 139, 217, 202, 251, 179, 199, 47, 186, 169, 181, 53]))}:${deviceInfo!.timestamp.minute.toString().padLeft(2, _obfStr(<int>[
-                                  225,
-                                  144,
-                                  224,
-                                  142,
-                                  31,
-                                  42,
-                                  58,
-                                  130,
-                                  48,
-                                  137,
-                                  173,
-                                  116
-                                ], <int>[
-                                  148
-                                ], <int>[
-                                  127,
-                                  109,
-                                  236,
-                                  92,
-                                  235,
-                                  141,
-                                  62,
-                                  226,
+                                  5,
+                                  128,
+                                  131,
+                                  186,
                                   164,
-                                  117,
-                                  8,
-                                  80,
-                                  116,
-                                  76,
-                                  223,
-                                  169
-                                ]))}:${deviceInfo!.timestamp.second.toString().padLeft(2, _obfStr(<int>[234, 107, 193, 192, 5, 132, 67, 166, 242, 240, 145, 128], <int>[12], <int>[11, 116, 122, 144, 41, 146, 66, 38, 248, 195, 205, 78, 140, 191, 221, 33]))}',
+                                  33,
+                                  219,
+                                  89,
+                                  43,
+                                  108
+                                ]))}-${deviceInfo!.timestamp.day.toString().padLeft(2, _obfStr(<int>[17, 162, 89, 136, 158, 38, 65, 211, 228, 253, 190, 107], <int>[51], <int>[36, 173, 208, 135, 203, 164, 201, 226, 230, 186, 9, 132, 123, 72, 252, 180]))} '
+                        '${deviceInfo!.timestamp.hour.toString().padLeft(2, _obfStr(<int>[
+                                  12,
+                                  224,
+                                  235,
+                                  241,
+                                  202,
+                                  244,
+                                  179,
+                                  179,
+                                  66,
+                                  209,
+                                  238,
+                                  247
+                                ], <int>[
+                                  113
+                                ], <int>[
+                                  205,
+                                  114,
+                                  106,
+                                  34,
+                                  216,
+                                  166,
+                                  106,
+                                  152,
+                                  96,
+                                  250,
+                                  78,
+                                  141,
+                                  41,
+                                  145,
+                                  121,
+                                  217
+                                ]))}:${deviceInfo!.timestamp.minute.toString().padLeft(2, _obfStr(<int>[242, 31, 190, 196, 25, 195, 33, 67, 121, 153, 165, 201], <int>[205], <int>[45, 247, 80, 145, 57, 223, 215, 61, 85, 22, 37, 32, 49, 18, 85, 131]))}:${deviceInfo!.timestamp.second.toString().padLeft(2, _obfStr(<int>[238, 232, 130, 164, 157, 91, 220, 249, 129, 79, 140, 35], <int>[228], <int>[86, 193, 199, 76, 94, 65, 217, 207, 64, 209, 162, 140, 145, 178, 153, 1]))}',
                       ),
                     ],
                   ),
                 ),
       floatingActionButton: FloatingActionButton(
-          onPressed: _mbim2ofYzZ8, child: const Icon(Icons.refresh)),
+          onPressed: _mdjrbHvyjey, child: const Icon(Icons.refresh)),
     );
   }
 
-  Widget _m7vrwbW656Y(String ppjfrx2xZ2T) {
+  Widget _mBaHUG5i6Ao(String pIDIanYYUOf) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Text(
-        ppjfrx2xZ2T,
+        pIDIanYYUOf,
         style: const TextStyle(
             fontSize: 18, fontWeight: FontWeight.bold, color: Colors.blue),
       ),
     );
   }
 
-  Widget _mr8F349SKOV(String pCRE9EbDthpg, String pKuQFEbmKXRe) {
+  Widget _mjZExkbqzCjH(String pvysONb0nXjB, String pmPYWYbUrgDx) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Row(
@@ -1414,13 +1414,13 @@ class _t4E1SGTCDDC extends State<twaE8CbjejUw> {
           SizedBox(
             width: 100,
             child: Text(
-              '$pCRE9EbDthpg:',
+              '$pvysONb0nXjB:',
               style: const TextStyle(
                   fontWeight: FontWeight.w500, color: Colors.grey),
             ),
           ),
           Expanded(
-              child: Text(pKuQFEbmKXRe, style: const TextStyle(fontSize: 14))),
+              child: Text(pmPYWYbUrgDx, style: const TextStyle(fontSize: 14))),
         ],
       ),
     );
@@ -1428,59 +1428,59 @@ class _t4E1SGTCDDC extends State<twaE8CbjejUw> {
 }
 
 /// 在应用启动时收集设备信息的示例
-class tqqjutbivUqq {
-  static Future<tXbEhHSIBUS?> collectDeviceInfo() async {
+class tA7jzscoda1b {
+  static Future<tOIf3CD4jWV?> collectDeviceInfo() async {
     try {
-      final lIxEvBb4sLmI = await t18R1jbOQRX.getAllDeviceInfo();
+      final lmM5JCbinraJ = await tRdQJ55qzsjb.getAllDeviceInfo();
 
       debugPrint(_obfStr(<int>[
-        142,
-        67,
-        38,
-        115,
-        42,
-        244,
-        105,
-        50,
-        48,
-        58,
-        102,
-        138
+        35,
+        135,
+        164,
+        160,
+        104,
+        144,
+        217,
+        194,
+        94,
+        129,
+        218,
+        248
       ], <int>[
-        242,
-        161,
-        5,
-        220,
-        65,
-        22,
+        228,
+        121,
+        165,
+        125,
+        70,
+        16,
         27,
-        161,
-        5
+        54,
+        71
       ], <int>[
-        123,
-        182,
-        41,
-        127,
-        181,
-        169,
-        0,
-        79,
-        95,
-        175,
-        220,
         213,
-        77,
-        197,
-        20,
-        121
+        146,
+        128,
+        116,
+        236,
+        124,
+        22,
+        2,
+        90,
+        178,
+        171,
+        211,
+        202,
+        192,
+        232,
+        196
       ]));
-      debugPrint('- 设备ID: ${lIxEvBb4sLmI.udid}');
-      debugPrint('- 设备型号: ${lIxEvBb4sLmI.deviceModel}');
-      debugPrint('- 系统版本: ${lIxEvBb4sLmI.iosInfo?.systemVersion}');
-      debugPrint('- 应用版本: ${lIxEvBb4sLmI.appInfo.fullVersion}');
-      debugPrint('- 是否真机: ${lIxEvBb4sLmI.isPhysicalDevice}');
+      debugPrint('- 设备ID: ${lmM5JCbinraJ.udid}');
+      debugPrint('- 设备型号: ${lmM5JCbinraJ.deviceModel}');
+      debugPrint('- 系统版本: ${lmM5JCbinraJ.iosInfo?.systemVersion}');
+      debugPrint('- 应用版本: ${lmM5JCbinraJ.appInfo.fullVersion}');
+      debugPrint('- 是否真机: ${lmM5JCbinraJ.isPhysicalDevice}');
 
-      return lIxEvBb4sLmI;
+      return lmM5JCbinraJ;
     } catch (e) {
       debugPrint('收集设备信息失败: $e');
       return null;
@@ -1488,93 +1488,93 @@ class tqqjutbivUqq {
   }
 
   /// 构建用于发送到服务器的设备信息负载
-  static Map<String, dynamic> buildDevicePayload(tXbEhHSIBUS pqDMghcvSvM8) {
-    final lEkhjUQv1Gkb = {
-      'device_id': pqDMghcvSvM8.udid,
-      'platform': pqDMghcvSvM8.platform,
-      'device_model': pqDMghcvSvM8.deviceModel,
-      'system_version': pqDMghcvSvM8.iosInfo?.systemVersion,
-      'is_physical_device': pqDMghcvSvM8.isPhysicalDevice,
-      'app_name': pqDMghcvSvM8.appInfo.appName,
-      'app_version': pqDMghcvSvM8.appInfo.fullVersion,
-      'package_name': pqDMghcvSvM8.appInfo.packageName,
-      'timestamp': pqDMghcvSvM8.timestamp.millisecondsSinceEpoch,
+  static Map<String, dynamic> buildDevicePayload(tOIf3CD4jWV pE1ByKbnhVjF) {
+    final lGgTEdbHCl76 = {
+      'device_id': pE1ByKbnhVjF.udid,
+      'platform': pE1ByKbnhVjF.platform,
+      'device_model': pE1ByKbnhVjF.deviceModel,
+      'system_version': pE1ByKbnhVjF.iosInfo?.systemVersion,
+      'is_physical_device': pE1ByKbnhVjF.isPhysicalDevice,
+      'app_name': pE1ByKbnhVjF.appInfo.appName,
+      'app_version': pE1ByKbnhVjF.appInfo.fullVersion,
+      'package_name': pE1ByKbnhVjF.appInfo.packageName,
+      'timestamp': pE1ByKbnhVjF.timestamp.millisecondsSinceEpoch,
     };
 
-    if (pqDMghcvSvM8.androidInfo != null) {
-      lEkhjUQv1Gkb.addAll({
-        'android_brand': pqDMghcvSvM8.androidInfo!.brand,
-        'android_manufacturer': pqDMghcvSvM8.androidInfo!.manufacturer,
-        'android_sdk_int': pqDMghcvSvM8.androidInfo!.sdkInt,
-        'android_id': pqDMghcvSvM8.androidInfo!.androidId,
+    if (pE1ByKbnhVjF.androidInfo != null) {
+      lGgTEdbHCl76.addAll({
+        'android_brand': pE1ByKbnhVjF.androidInfo!.brand,
+        'android_manufacturer': pE1ByKbnhVjF.androidInfo!.manufacturer,
+        'android_sdk_int': pE1ByKbnhVjF.androidInfo!.sdkInt,
+        'android_id': pE1ByKbnhVjF.androidInfo!.androidId,
       });
     }
 
-    if (pqDMghcvSvM8.iosInfo != null) {
-      final l1u8iN029wo = {
-        'ios_name': pqDMghcvSvM8.iosInfo!.name,
-        'ios_machine': pqDMghcvSvM8.iosInfo!.utsname.machine
+    if (pE1ByKbnhVjF.iosInfo != null) {
+      final lCziHD1dkPhb = {
+        'ios_name': pE1ByKbnhVjF.iosInfo!.name,
+        'ios_machine': pE1ByKbnhVjF.iosInfo!.utsname.machine
       };
 
-      if (pqDMghcvSvM8.iosInfo!.identifierForVendor != null) {
-        l1u8iN029wo[_obfStr(<int>[
-          206,
-          182,
-          226,
-          12,
-          220,
-          211,
-          233,
-          235,
-          145,
-          68,
-          67,
-          242
-        ], <int>[
-          90,
-          79,
-          186,
-          106,
-          37,
+      if (pE1ByKbnhVjF.iosInfo!.identifierForVendor != null) {
+        lCziHD1dkPhb[_obfStr(<int>[
+          29,
+          126,
+          155,
+          184,
+          137,
+          255,
+          243,
+          120,
           97,
-          198,
-          105,
-          98,
-          182,
-          199,
-          160,
-          66
+          150,
+          79,
+          103
         ], <int>[
-          104,
-          108,
-          94,
-          64,
-          168,
-          37,
-          215,
-          38,
-          232,
-          163,
+          172,
+          129,
+          127,
+          114,
+          56,
+          228,
+          131,
+          35,
+          17,
+          4,
+          251,
+          214,
+          115
+        ], <int>[
           152,
-          22,
-          57,
-          174,
-          6,
-          250
-        ])] = pqDMghcvSvM8.iosInfo!.identifierForVendor!;
+          58,
+          235,
+          114,
+          228,
+          233,
+          36,
+          79,
+          166,
+          145,
+          103,
+          34,
+          100,
+          26,
+          38,
+          103
+        ])] = pE1ByKbnhVjF.iosInfo!.identifierForVendor!;
       }
 
-      lEkhjUQv1Gkb.addAll(l1u8iN029wo);
+      lGgTEdbHCl76.addAll(lCziHD1dkPhb);
     }
 
-    return lEkhjUQv1Gkb;
+    return lGgTEdbHCl76;
   }
 
   /// 发送设备信息到服务器的示例
-  static Future<void> sendDeviceInfoToServer(tXbEhHSIBUS ppLuXsclNoEj) async {
+  static Future<void> sendDeviceInfoToServer(tOIf3CD4jWV pBCd1wbcSLag) async {
     try {
-      final lhU2Bdbhnr6U = buildDevicePayload(ppLuXsclNoEj);
-      debugPrint('准备发送设备信息: $lhU2Bdbhnr6U');
+      final lWMWvqGuiEm = buildDevicePayload(pBCd1wbcSLag);
+      debugPrint('准备发送设备信息: $lWMWvqGuiEm');
 
       // 这里可以使用Dio或其他HTTP客户端发送到服务器
       // await DioClient.instance.post('/api/device-info', data: payload);
