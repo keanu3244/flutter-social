@@ -19,7 +19,8 @@ class ImEndpoints {
   static const String contactPeerQuery = '/api/v1/im/contact/peer/query';
   static const String peer1v1MessageSend = '/api/v1/im/message/peer/1v1/send';
   static const String peerReadReceipt = '/api/v1/im/message/peer/read_receipt';
-  static const String videoMessageSend = '/api/v1/im/message/peer/im/message/send';
+  static const String videoMessageSend =
+      '/api/v1/im/message/peer/im/message/send';
   static const String quickMessageQuery = '/api/v1/quick_message/query';
 }
 

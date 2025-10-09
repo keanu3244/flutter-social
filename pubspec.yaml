@@ -1,5 +1,5 @@
 name: inke_1v1_demo
-description: "A new Flutter project."
+description: 'A new Flutter project.'
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -38,7 +38,7 @@ dependencies:
   flutter_screenutil: ^5.8.4 # 尺寸适配
   dio: 5.0.1 # 网络请求
   get: 4.6.6 # 提供状态管理、路由管理、依赖管理，提供如国际化、主题等等更多实用工具
-  get_storage: 2.0.3 # 本地存储
+  get_storage: 2.1.1 # 本地存储
   package_info_plus: 8.0.0 # 版本信息
   permission_handler: ^10.2.0 # 权限
   device_info_plus: 10.1.0 # 设备信息
@@ -87,7 +87,6 @@ dev_dependencies:
 
 # The following section is specific to Flutter packages.
 flutter:
-
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
   # the material Icons class.

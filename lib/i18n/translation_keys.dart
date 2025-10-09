@@ -93,7 +93,6 @@ class TranslationKeys {
   static const String erHeaderFailed = 'EASY_REFRESH_HEADER_FAILED';
   static const String erHeaderNoMore = 'EASY_REFRESH_HEADER_NO_MORE';
   static const String erHeaderMessage = 'EASY_REFRESH_HEADER_MESSAGE';
-
   static const String erFooterDrag = 'EASY_REFRESH_FOOTER_DRAG';
   static const String erFooterArmed = 'EASY_REFRESH_FOOTER_ARMED';
   static const String erFooterReady = 'EASY_REFRESH_FOOTER_READY';

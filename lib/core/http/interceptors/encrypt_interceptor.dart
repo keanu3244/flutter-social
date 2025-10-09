@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'package:dio/dio.dart';
-import 'package:inke_1v1_demo/core/logger/index.dart';
+import '../../logger/app_logger.dart';
 import '../../utils/encrypt/encrypt_utils.dart';
 
 class EncryptInterceptor extends Interceptor {
@@ -33,7 +33,9 @@ class EncryptInterceptor extends Interceptor {
         // 检查是否有is_encrypt字段，根据该字段判断是否需要解密
         final isEncrypt = responseData['is_encrypt'] as int? ?? 0;
 
-        if (isEncrypt == 1 && responseData.containsKey('encrypt_data') && responseData['encrypt_data'] is String) {
+        if (isEncrypt == 1 &&
+            responseData.containsKey('encrypt_data') &&
+            responseData['encrypt_data'] is String) {
           final encryptedData = responseData['encrypt_data'] as String;
 
           // 解密data字段
