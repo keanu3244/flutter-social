@@ -15,7 +15,6 @@ class H5BLogic extends GetxController {
 
   String get uuid => DeviceInfoUtils.allDeviceInfo?.udid ?? '';
 
-  // String get baseUrl => 'https://testapp5.mottomeet.com/#/';
   String get baseUrl => 'https://192.168.152.146:5173/#/';
 
   // 固定 URL

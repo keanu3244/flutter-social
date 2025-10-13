@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import '../../constants/app.dart';
 import '../../data/models/api_response.dart';
 import 'api_response_ext.dart';
 import 'interceptors/auth_interceptor.dart';
@@ -25,7 +26,7 @@ class HttpClient {
 
     dio = Dio(
       BaseOptions(
-        baseUrl: const String.fromEnvironment('BASE_URL', defaultValue: 'https://testservice.mottomeet.com'),
+        baseUrl: AppConstants.apiUrl,
         connectTimeout: const Duration(seconds: 10),
         receiveTimeout: const Duration(seconds: 20),
         sendTimeout: const Duration(seconds: 20),

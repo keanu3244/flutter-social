@@ -8,6 +8,4 @@ export 'device_info_model.dart';
 
 // 核心工具类
 export 'device_info_utils.dart';
-
-// 使用示例
-export 'device_info_example.dart';
+export 'app_info_utils.dart';

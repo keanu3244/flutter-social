@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'package:device_info_plus/device_info_plus.dart' as device_info;
-import 'package:package_info_plus/package_info_plus.dart';
 import 'package:flutter_udid/flutter_udid.dart';
+import 'app_info_utils.dart';
 import 'device_info_model.dart';
 
 class DeviceInfoUtils {
@@ -11,14 +11,14 @@ class DeviceInfoUtils {
   static DeviceInfo? allDeviceInfo;
 
   static Future<void> init() async {
+    await AppInfoUtils.init();
     allDeviceInfo = await getAllDeviceInfo();
   }
 
   static Future<DeviceInfo> getAllDeviceInfo() async {
     try {
       final udid = await FlutterUdid.udid;
-      final packageInfo = await PackageInfo.fromPlatform();
-      final appInfo = _buildAppInfo(packageInfo);
+      final appInfo = await AppInfoUtils.getAppInfo();
 
       if (Platform.isAndroid) {
         final androidInfo = await _deviceInfo.androidInfo;
@@ -60,8 +60,7 @@ class DeviceInfoUtils {
 
   static Future<AppInfo> getAppInfo() async {
     try {
-      final packageInfo = await PackageInfo.fromPlatform();
-      return _buildAppInfo(packageInfo);
+      return await AppInfoUtils.getAppInfo();
     } catch (e) {
       rethrow;
     }
@@ -89,17 +88,6 @@ class DeviceInfoUtils {
     } catch (e) {
       rethrow;
     }
-  }
-
-  static AppInfo _buildAppInfo(PackageInfo packageInfo) {
-    return AppInfo(
-      appName: packageInfo.appName,
-      packageName: packageInfo.packageName,
-      version: packageInfo.version,
-      buildNumber: packageInfo.buildNumber,
-      buildSignature: packageInfo.buildSignature,
-      installerStore: packageInfo.installerStore,
-    );
   }
 
   static AndroidDeviceInfo _buildAndroidInfo(device_info.AndroidDeviceInfo android) {

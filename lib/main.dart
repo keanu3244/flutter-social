@@ -18,6 +18,7 @@ import 'core/theme/app_theme.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await AppInfoUtils.init();
   await DeviceInfoUtils.init();
   await GetStorage.init();
   // EasyRefresh 全局 Header/Footer 文案（使用项目 i18n）

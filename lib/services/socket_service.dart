@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:inke_1v1_demo/core/logger/app_logger.dart';
 import 'package:socket_io_client/socket_io_client.dart' as IO;
 
+import '../constants/app.dart';
 import 'user_service.dart';
 
 class SocketService extends GetxService {
@@ -11,7 +12,7 @@ class SocketService extends GetxService {
 
   IO.Socket? socket;
 
-  String url = "wss://testnode.mottomeet.com";
+  String url = "wss://testnode.${AppConstants.domain}";
 
   /// 连接 socket
   void _connectSocket() {
