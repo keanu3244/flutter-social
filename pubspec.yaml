@@ -67,6 +67,9 @@ dependencies:
   flutter_inappwebview: ^6.0.0
   flutter_localizations:
     sdk: flutter
+  pointycastle: ^3.9.1
+  basic_utils: ^5.7.0
+  connectivity_plus: ^6.0.3
 
 dev_dependencies:
   flutter_test:
