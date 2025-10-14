@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:inke_1v1_demo/core/logger/app_logger.dart';
 
 import '../constants/app.dart';
+import '../core/http/request/app.dart';
 import '../socket_connection/socket_connection.dart';
 import 'user_service.dart';
 
@@ -35,14 +36,13 @@ class SocketService2 extends GetxService {
 
   final listener = MySocketListener();
 
-  String url = "https://testnode.${AppConstants.domain}";
-
   /// 连接 socket
   void _connectSocket() async {
     if (!UserService.to.isLoggedIn) return;
+    var res = await AppRequest.getWsNodes();
     final config = _service.config;
     _service.addSocketListener(listener);
-    config.host = "10.100.132.55";
+    config.host = res.singleIps.first;
     config.port = 3101;
     config.timeoutSeconds = 15;
     config.heartbeatIntervalSeconds = 5;

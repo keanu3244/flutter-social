@@ -26,6 +26,7 @@ class ImEndpoints {
 
 class AppEndpoints {
   static const String activityConfig = '/api/app/active/activity_conf/get';
+  static const String wsNodes = '/api/ws-nodes';
 }
 
 class AlbumEndpoints {
