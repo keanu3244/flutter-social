@@ -35,7 +35,7 @@ class SocketService2 extends GetxService {
 
   final listener = MySocketListener();
 
-  String url = "wss://testnode.${AppConstants.domain}";
+  String url = "https://testnode.${AppConstants.domain}";
 
   /// 连接 socket
   void _connectSocket() async {
