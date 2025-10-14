@@ -93,7 +93,7 @@ class _VideoTabViewState extends State<VideoTabView> {
               controller: _scrollController,
               thumbVisibility: true,
               child: EasyRefresh(
-                onRefresh: _disableRefreshAndLoad ? null : logic.refresh,
+                onRefresh: _disableRefreshAndLoad ? null : logic.loadData,
                 onLoad: _disableRefreshAndLoad ? null : logic.loadMore,
                 child: CustomScrollView(
                   controller: _scrollController,
@@ -200,7 +200,10 @@ class _AnchorCard extends StatelessWidget {
         // 跳转到用户资料页，携带 uid 与 from（枚举）
         Get.toNamed(
           AppRoutes.userProfile,
-          arguments: {'uid': item.uid, 'from': ToUserProfileFrom.homeAnchorCover},
+          arguments: {
+            'uid': item.uid,
+            'from': ToUserProfileFrom.homeAnchorCover,
+          },
         );
       },
       child: ClipRRect(

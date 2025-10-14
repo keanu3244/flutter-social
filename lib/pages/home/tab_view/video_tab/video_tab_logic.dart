@@ -14,7 +14,7 @@ class VideoTabLogic extends GetxController {
   // 无限加载模式：不进入 noMore 状态，随时可继续尝试上拉
   bool get canLoadMore => !_loading;
 
-  Future<void> refresh() async {
+  Future<void> loadData() async {
     if (_loading) return;
     _loading = true;
     try {
@@ -53,12 +53,7 @@ class VideoTabLogic extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    // 延迟执行初始刷新，确保UI已经构建完成
-    Future.delayed(const Duration(milliseconds: 100), () {
-      if (!isClosed) {
-        refresh();
-      }
-    });
+    loadData();
   }
 
   @override
