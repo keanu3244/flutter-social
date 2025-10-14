@@ -49,6 +49,6 @@ class FinanceEndpoints {
 
 /// 在线状态相关接口
 class OnlineStatusEndpoints {
-  /// 刷新在线状态
+  /// 获取在线状态
   static const String refresh = '/api/v1/online_status/refresh';
 }

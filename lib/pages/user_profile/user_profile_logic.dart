@@ -35,7 +35,10 @@ class UserProfileLogic extends GetxController {
     final args = Get.arguments;
     if (args is Map) {
       final argUid = args['uid'];
-      if (argUid is int) uid.value = argUid; else if (argUid is num) uid.value = argUid.toInt();
+      if (argUid is int)
+        uid.value = argUid;
+      else if (argUid is num)
+        uid.value = argUid.toInt();
       final f = args['from'];
       if (f is ToUserProfileFrom) {
         from.value = f;
@@ -79,7 +82,7 @@ class UserProfileLogic extends GetxController {
     final id = uid.value;
     if (id == null) return;
     try {
-      final list = await OnlineStatusRequest.refresh(uids: [id]);
+      final list = await OnlineStatusRequest.getStatus(uids: [id]);
       if (list.isNotEmpty) {
         // 取匹配 uid 的项（若后端未保证顺序）
         final item = list.firstWhere(
@@ -95,7 +98,10 @@ class UserProfileLogic extends GetxController {
 
   void _startStatusTimer() {
     _statusTimer?.cancel();
-    _statusTimer = Timer.periodic(const Duration(seconds: 30), (_) => _refreshStatus());
+    _statusTimer = Timer.periodic(
+      const Duration(seconds: 30),
+      (_) => _refreshStatus(),
+    );
   }
 
   @override

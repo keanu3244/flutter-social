@@ -6,16 +6,16 @@ import '../../../data/models/online_status_models.dart';
 class OnlineStatusRequest {
   static final HttpClient _httpClient = HttpClient();
 
-  /// 刷新在线状态
+  /// 获取在线状态
   ///
   /// 参数：uids - 用户ID列表
   /// 响应：OnlineStatusData 列表
-  static Future<List<OnlineStatusData>> refresh({required List<int> uids}) async {
+  static Future<List<OnlineStatusData>> getStatus({
+    required List<int> uids,
+  }) async {
     return _httpClient.postDataOrThrow<List<OnlineStatusData>>(
       OnlineStatusEndpoints.refresh,
-      data: {
-        'uids': uids,
-      },
+      data: {'uids': uids},
       fromJson: (d) {
         final list = (d as List<dynamic>? ?? const []);
         return list
@@ -25,4 +25,3 @@ class OnlineStatusRequest {
     );
   }
 }
-
