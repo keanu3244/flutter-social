@@ -134,7 +134,10 @@ class _VideoTabViewState extends State<VideoTabView> {
                               ),
                           delegate: SliverChildBuilderDelegate(
                             // 使用 builder 懒加载子项
-                            (context, index) => _AnchorCard(item: items[index]),
+                            (context, index) => _AnchorCard(
+                              item: items[index],
+                              logic: logic,
+                            ),
                             childCount: items.length,
                             // 性能优化：不需要为无状态子项保活，减少元素树开销
                             addAutomaticKeepAlives: false,
@@ -160,19 +163,62 @@ class _VideoTabViewState extends State<VideoTabView> {
 
 // 顶部背景图已移至 HomeView 外层，此处不再需要固定头图委托
 
-class _AnchorCard extends StatelessWidget {
-  const _AnchorCard({required this.item});
+/// 单个主播卡片：
+/// - 负责在生命周期回调中通知 Logic 当前 UID 是否处于渲染状态；
+/// - 使用生命周期而非几何计算判断可见性，保证实现简单可靠；
+/// - 同时承担用户点击跳转、展示在线状态、基础信息等 UI。
+class _AnchorCard extends StatefulWidget {
+  const _AnchorCard({
+    required this.item,
+    required this.logic,
+  });
 
   final AnchorItem item;
+  final VideoTabLogic logic;
+
+  @override
+  State<_AnchorCard> createState() => _AnchorCardState();
+}
+
+class _AnchorCardState extends State<_AnchorCard> {
+  @override
+  void initState() {
+    super.initState();
+    // 列表项刚挂载即视为可见（Sliver 会确保缓存范围内即触发 initState）
+    widget.logic.updateAnchorVisibility(widget.item.uid.toInt(), true);
+  }
+
+  @override
+  void didUpdateWidget(covariant _AnchorCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.logic != widget.logic) {
+      // 父级更新了 Logic 实例，需先解绑旧 UID 再绑定新 UID
+      oldWidget.logic.updateAnchorVisibility(oldWidget.item.uid.toInt(), false);
+      widget.logic.updateAnchorVisibility(widget.item.uid.toInt(), true);
+      return;
+    }
+    if (oldWidget.item.uid != widget.item.uid) {
+      // 复用 State 渲染新数据时，主动回收旧 UID 避免重复请求
+      widget.logic.updateAnchorVisibility(oldWidget.item.uid.toInt(), false);
+      widget.logic.updateAnchorVisibility(widget.item.uid.toInt(), true);
+    }
+  }
+
+  @override
+  void dispose() {
+    // 列表项被回收后立即移除可见 UID，避免后台轮询多余用户
+    widget.logic.updateAnchorVisibility(widget.item.uid.toInt(), false);
+    super.dispose();
+  }
 
   String? get _statusText {
-    final txt = item.clientShow?.showText;
+    final txt = widget.item.clientShow?.showText;
     if (txt == null || txt.trim().isEmpty) return null;
     return txt.trim();
   }
 
   Color? get _statusColor {
-    final colorStr = item.clientShow?.statusColor; // like '#01df85'
+    final colorStr = widget.item.clientShow?.statusColor; // like '#01df85'
     if (colorStr == null || colorStr.isEmpty) return null;
     try {
       final value = int.parse(colorStr.replaceFirst('#', '0xff'));
@@ -183,18 +229,21 @@ class _AnchorCard extends StatelessWidget {
   }
 
   // 是否在线
-  bool get _isOnline => item.clientShow?.status == ClientShowStatus.online;
+  bool get _isOnline =>
+      widget.item.clientShow?.status == ClientShowStatus.online;
 
   // 是否忙碌
-  bool get _isBusy => item.clientShow?.status == ClientShowStatus.busy;
+  bool get _isBusy => widget.item.clientShow?.status == ClientShowStatus.busy;
 
   // 是否正在通话
-  bool get _isInCall => item.clientShow?.status == ClientShowStatus.inCall;
+  bool get _isInCall =>
+      widget.item.clientShow?.status == ClientShowStatus.inCall;
 
-  ClientShowStatus? get _status => item.clientShow?.status;
+  ClientShowStatus? get _status => widget.item.clientShow?.status;
 
   @override
   Widget build(BuildContext context) {
+    final AnchorItem item = widget.item;
     return GestureDetector(
       onTap: () {
         // 跳转到用户资料页，携带 uid 与 from（枚举）
