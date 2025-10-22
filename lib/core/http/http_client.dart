@@ -1,15 +1,15 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import '../../constants/app.dart';
 import '../../data/models/api_response.dart';
 import 'api_response_ext.dart';
 import 'interceptors/auth_interceptor.dart';
 import 'interceptors/retry_interceptor.dart';
-import 'interceptors/log_interceptor.dart';
-import 'interceptors/encrypt_interceptor.dart';
 import 'interceptors/error_interceptor.dart';
 import 'interceptors/curl_interceptor.dart';
-import '../utils/encrypt/encrypt_utils.dart';
 import '../logger/app_logger.dart';
+import 'interceptors/agw_interceptor.dart';
 
 export 'package:dio/dio.dart';
 export 'api_response_ext.dart';
@@ -21,16 +21,13 @@ class HttpClient {
   late final Dio dio;
 
   HttpClient._() {
-    // 初始化加密工具
-    encryptUtils.init();
-
     dio = Dio(
       BaseOptions(
         baseUrl: AppConstants.apiUrl,
         connectTimeout: const Duration(seconds: 10),
         receiveTimeout: const Duration(seconds: 20),
         sendTimeout: const Duration(seconds: 20),
-        responseType: ResponseType.json,
+        responseType: ResponseType.plain,
         followRedirects: true,
       ),
     );
@@ -40,14 +37,11 @@ class HttpClient {
 
   void _setupInterceptors() {
     dio.interceptors.addAll([
-      EncryptInterceptor(),
       AuthInterceptor(),
+      AgwInterceptor(),
       RetryInterceptor(dio: dio),
       ErrorInterceptor(),
-      if (const bool.fromEnvironment('DEBUG', defaultValue: true)) ...[
-        CurlInterceptor(printCurl: true),
-        CustomLogInterceptor(logger: appLogger.logger),
-      ],
+      CurlInterceptor(printCurl: true),
     ]);
   }
 
@@ -60,14 +54,15 @@ class HttpClient {
     ProgressCallback? onReceiveProgress,
     R Function(dynamic)? fromJson,
   }) async {
-    final res = await dio.request<Map<String, dynamic>>(
+    final res = await dio.request<dynamic>(
       path,
       queryParameters: queryParameters,
       options: (options ?? Options()).copyWith(method: 'GET'),
       cancelToken: cancelToken,
       onReceiveProgress: onReceiveProgress,
     );
-    return ApiResponse.fromJson(res.data ?? <String, dynamic>{}, fromJson);
+    final payload = _ensureJsonMap(res);
+    return ApiResponse.fromJson(payload, fromJson);
   }
 
   Future<ApiResponse<R>> postApi<R>(
@@ -80,7 +75,7 @@ class HttpClient {
     ProgressCallback? onReceiveProgress,
     R Function(dynamic)? fromJson,
   }) async {
-    final res = await dio.request<Map<String, dynamic>>(
+    final res = await dio.request<dynamic>(
       path,
       data: data,
       queryParameters: queryParameters,
@@ -89,7 +84,8 @@ class HttpClient {
       onSendProgress: onSendProgress,
       onReceiveProgress: onReceiveProgress,
     );
-    return ApiResponse.fromJson(res.data ?? <String, dynamic>{}, fromJson);
+    final payload = _ensureJsonMap(res);
+    return ApiResponse.fromJson(payload, fromJson);
   }
 
   // Convenience: directly return parsed data or throw on business error
@@ -187,7 +183,7 @@ class HttpClient {
     ProgressCallback? onReceiveProgress,
     R Function(dynamic)? fromJson,
   }) async {
-    final res = await dio.request<Map<String, dynamic>>(
+    final res = await dio.request<dynamic>(
       path,
       data: data,
       queryParameters: queryParameters,
@@ -196,7 +192,8 @@ class HttpClient {
       onSendProgress: onSendProgress,
       onReceiveProgress: onReceiveProgress,
     );
-    return ApiResponse.fromJson(res.data ?? <String, dynamic>{}, fromJson);
+    final payload = _ensureJsonMap(res);
+    return ApiResponse.fromJson(payload, fromJson);
   }
 
   Future<ApiResponse<R>> deleteApi<R>(
@@ -207,14 +204,15 @@ class HttpClient {
     CancelToken? cancelToken,
     R Function(dynamic)? fromJson,
   }) async {
-    final res = await dio.request<Map<String, dynamic>>(
+    final res = await dio.request<dynamic>(
       path,
       data: data,
       queryParameters: queryParameters,
       options: (options ?? Options()).copyWith(method: 'DELETE'),
       cancelToken: cancelToken,
     );
-    return ApiResponse.fromJson(res.data ?? <String, dynamic>{}, fromJson);
+    final payload = _ensureJsonMap(res);
+    return ApiResponse.fromJson(payload, fromJson);
   }
 
   Future<Response<T>> get<T>(
@@ -235,7 +233,7 @@ class HttpClient {
         onReceiveProgress: onReceiveProgress,
       );
     } catch (e) {
-      appLogger.e('GET request failed: $path - $e');
+      appLogger.logger.e('GET request failed: $path - $e');
       rethrow;
     }
   }
@@ -260,7 +258,7 @@ class HttpClient {
         onReceiveProgress: onReceiveProgress,
       );
     } catch (e) {
-      appLogger.e('POST request failed: $path - $e');
+      appLogger.logger.e('POST request failed: $path - $e');
       rethrow;
     }
   }
@@ -285,7 +283,7 @@ class HttpClient {
         onReceiveProgress: onReceiveProgress,
       );
     } catch (e) {
-      appLogger.e('PUT request failed: $path - $e');
+      appLogger.logger.e('PUT request failed: $path - $e');
       rethrow;
     }
   }
@@ -306,7 +304,7 @@ class HttpClient {
         cancelToken: cancelToken,
       );
     } catch (e) {
-      appLogger.e('DELETE request failed: $path - $e');
+      appLogger.logger.e('DELETE request failed: $path - $e');
       rethrow;
     }
   }
@@ -335,7 +333,7 @@ class HttpClient {
         options: options,
       );
     } catch (e) {
-      appLogger.e('Download failed: $urlPath - $e');
+      appLogger.logger.e('Download failed: $urlPath - $e');
       rethrow;
     }
   }
@@ -354,6 +352,31 @@ class HttpClient {
 
   void updateHeaders(Map<String, dynamic> headers) {
     dio.options.headers.addAll(headers);
+  }
+
+  Map<String, dynamic> _ensureJsonMap(Response response) {
+    final data = response.data;
+    if (data is Map<String, dynamic>) {
+      return data;
+    }
+
+    if (data is String && data.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(data);
+        if (decoded is Map<String, dynamic>) {
+          return decoded;
+        }
+      } catch (_) {
+        // ignore and fall through to error.
+      }
+    }
+
+    throw DioError(
+      requestOptions: response.requestOptions,
+      response: response,
+      error: 'AGW response is not a JSON map',
+      type: DioErrorType.badResponse,
+    );
   }
 
   /// 生成curl命令字符串

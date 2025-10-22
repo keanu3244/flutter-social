@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:get/get.dart';
 import 'package:inke_1v1_demo/core/logger/app_logger.dart';
 
-import '../constants/app.dart';
 import '../core/http/request/app.dart';
 import '../socket_connection/socket_connection.dart';
 import 'user_service.dart';

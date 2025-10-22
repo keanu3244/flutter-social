@@ -11,7 +11,7 @@ class CurlInterceptor extends Interceptor {
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
     if (printCurl) {
       final curl = _generateCurlCommand(options);
-      appLogger.d('cURL: $curl');
+      appLogger.logger.d('cURL: $curl');
     }
     super.onRequest(options, handler);
   }

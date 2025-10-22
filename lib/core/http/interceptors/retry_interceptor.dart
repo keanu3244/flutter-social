@@ -6,7 +6,11 @@ class RetryInterceptor extends Interceptor {
   final int maxRetries;
   final Duration retryDelay;
 
-  RetryInterceptor({required this.dio, this.maxRetries = 3, this.retryDelay = const Duration(seconds: 1)});
+  RetryInterceptor({
+    required this.dio,
+    this.maxRetries = 3,
+    this.retryDelay = const Duration(seconds: 1),
+  });
 
   @override
   void onError(DioError err, ErrorInterceptorHandler handler) async {
@@ -19,7 +23,9 @@ class RetryInterceptor extends Interceptor {
     if (_shouldRetry(err) && retryCount < maxRetries) {
       err.requestOptions.extra['retryCount'] = retryCount + 1;
 
-      appLogger.w('Retrying request (${retryCount + 1}/$maxRetries): ${err.requestOptions.uri}');
+      appLogger.logger.w(
+        'Retrying request (${retryCount + 1}/$maxRetries): ${err.requestOptions.uri}',
+      );
 
       await Future.delayed(retryDelay * (retryCount + 1));
 
@@ -29,7 +35,7 @@ class RetryInterceptor extends Interceptor {
         handler.resolve(response);
         return;
       } catch (e) {
-        appLogger.e('Retry failed: $e');
+        appLogger.logger.e('Retry failed: $e');
       }
     }
 
@@ -42,6 +48,8 @@ class RetryInterceptor extends Interceptor {
         err.type == DioErrorType.sendTimeout ||
         err.type == DioErrorType.unknown ||
         (err.response?.statusCode != null &&
-            (err.response!.statusCode! >= 500 || err.response!.statusCode == 408 || err.response!.statusCode == 429));
+            (err.response!.statusCode! >= 500 ||
+                err.response!.statusCode == 408 ||
+                err.response!.statusCode == 429));
   }
 }

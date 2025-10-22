@@ -17,7 +17,9 @@ extension ApiResponseX<T> on ApiResponse<T> {
       }
 
       throw ServerException(
-        message: (errorMsg.isNotEmpty ? errorMsg : TranslationKeys.requestFailed.tr),
+        message: (errorMsg.isNotEmpty
+            ? errorMsg
+            : TranslationKeys.requestFailed.tr),
         code: 'API_ERROR',
         statusCode: dmError,
       );
@@ -27,11 +29,7 @@ extension ApiResponseX<T> on ApiResponse<T> {
   /// Ensure success and return non-null data, otherwise throws.
   T requireData() {
     ensureSuccess();
-    final value = data;
-    if (value == null) {
-      throw AppException(message: TranslationKeys.systemError.tr);
-    }
-    return value as T;
+    return data as T;
   }
 }
 
