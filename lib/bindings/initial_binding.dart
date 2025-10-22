@@ -10,7 +10,7 @@ class InitialBinding extends Bindings {
     // 注入全局服务，使用permanent保持常驻
     Get.put<TranslationService>(TranslationService(), permanent: true);
     Get.put<UserService>(UserService(), permanent: true);
-    Get.put<SocketService2>(SocketService2(), permanent: true);
+    Get.put<LongLinkService>(LongLinkService(), permanent: true);
     Get.put<ImService>(ImService(), permanent: true);
   }
 }

@@ -26,10 +26,11 @@ class MySocketListener extends SocketListener {
   }
 }
 
-class SocketService2 extends GetxService {
-  static SocketService2 get to => Get.isRegistered<SocketService2>()
+/// 长连接服务
+class LongLinkService extends GetxService {
+  static LongLinkService get to => Get.isRegistered<LongLinkService>()
       ? Get.find()
-      : Get.put(SocketService2());
+      : Get.put(LongLinkService());
 
   SocketService get _service => SocketService.shared;
 
