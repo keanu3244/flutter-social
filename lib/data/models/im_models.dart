@@ -721,12 +721,35 @@ enum MediaLongLinkMsgType {
 }
 
 // Socket 通用消息数据
-class SocketMessageData {
-  final String? b;
+class SocketMessageBaseData {
+  final String? ev;
+  final String? id;
+  final String? c;
+  final int? err;
+
+  const SocketMessageBaseData({this.ev, this.id, this.c, this.err});
+
+  factory SocketMessageBaseData.fromJson(Map<String, dynamic> json) => SocketMessageBaseData(
+        ev: json['ev']?.toString(),
+        id: json['id']?.toString(),
+        c: json['c']?.toString(),
+        err: json['err'] as int?,
+      );
+
+  Map<String, dynamic> toJson() => {
+        'ev': ev,
+        'id': id,
+        'c': c,
+        'err': err,
+      };
+}
+
+class SocketMessageData<T> {
+  final SocketMessageBaseData? b;
   final int? dest;
   final String? liveid;
   final String? messageId;
-  final dynamic ms;
+  final List<T>? ms;
   final String? awData;
   final int? uid;
   final int? userid;
@@ -742,23 +765,62 @@ class SocketMessageData {
     this.userid,
   });
 
-  factory SocketMessageData.fromJson(Map<String, dynamic> json) => SocketMessageData(
-        b: json['b']?.toString(),
-        dest: json['dest'] as int?,
-        liveid: json['liveid']?.toString(),
-        messageId: json['messageId']?.toString(),
-        ms: json['ms'],
-        awData: json['awData']?.toString(),
-        uid: json['uid'] as int?,
-        userid: json['userid'] as int?,
-      );
+  factory SocketMessageData.fromJson(
+    Map<String, dynamic> json, {
+    T Function(Map<String, dynamic> json)? parseMs,
+  }) {
+    final rawB = json['b'];
+    SocketMessageBaseData? base;
+    if (rawB is Map<String, dynamic>) {
+      base = SocketMessageBaseData.fromJson(rawB);
+    }
 
-  Map<String, dynamic> toJson() => {
-        'b': b,
+    return SocketMessageData(
+      b: base,
+      dest: json['dest'] as int?,
+      liveid: json['liveid']?.toString(),
+      messageId: json['messageId']?.toString(),
+      ms: _parseMs(json['ms'], parseMs),
+      awData: json['awData']?.toString(),
+      uid: json['uid'] as int?,
+      userid: json['userid'] as int?,
+    );
+  }
+
+  static List<T>? _parseMs<T>(
+    dynamic value,
+    T Function(Map<String, dynamic> json)? parse,
+  ) {
+    if (value == null) return null;
+
+    if (value is List) {
+      if (parse != null) {
+        return value.whereType<Map<String, dynamic>>().map(parse).toList();
+      }
+      return value.whereType<T>().toList();
+    }
+
+    if (parse != null && value is Map<String, dynamic>) {
+      return [parse(value)];
+    }
+
+    if (value is T) {
+      return [value];
+    }
+
+    return null;
+  }
+
+  Map<String, dynamic> toJson({Map<String, dynamic> Function(T value)? toMsJson}) => {
+        'b': b?.toJson(),
         'dest': dest,
         'liveid': liveid,
         'messageId': messageId,
-        'ms': ms,
+        'ms': ms == null
+            ? null
+            : toMsJson != null
+                ? ms!.map(toMsJson).toList()
+                : ms,
         'awData': awData,
         'uid': uid,
         'userid': userid,
