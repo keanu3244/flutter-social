@@ -15,88 +15,77 @@ class HomeView extends GetView<HomeLogic> {
 
   @override
   Widget build(BuildContext context) {
-    return DefaultTabController(
-      length: 3,
-      child: Scaffold(
-        body: const TabBarView(
-          physics: NeverScrollableScrollPhysics(),
-          children: <Widget>[
-            KeepAliveWrapper(child: VideoTabView()),
-            KeepAliveWrapper(child: MessageTabView()),
-            KeepAliveWrapper(child: MeTabView()),
-          ],
-        ),
-        bottomNavigationBar: Builder(
-          builder: (BuildContext innerCtx) {
-            return Obx(
-              () => BottomNavigationBar(
-                currentIndex: controller.selectedTabIndex.value,
-                onTap: (int index) {
-                  controller.onTabSelected(index);
-                  final TabController? tabController = DefaultTabController.of(
-                    innerCtx,
-                  );
-                  tabController?.animateTo(index);
-                },
-                unselectedLabelStyle: const TextStyle(
-                  fontSize: 12,
-                  color: AppColors.textColorText6,
-                ),
-                selectedLabelStyle: const TextStyle(
-                  fontSize: 12,
-                  color: AppColors.primaryColorPrimary,
-                ),
-                selectedItemColor: AppColors.primaryColorPrimary,
-                unselectedItemColor: AppColors.textColorText6,
-                type: BottomNavigationBarType.fixed,
-                items: <BottomNavigationBarItem>[
-                  BottomNavigationBarItem(
-                    icon: Assets.images.tabbarVideo.image(
-                      width: 40,
-                      height: 40,
-                      matchTextDirection: true,
-                    ),
-                    activeIcon: Assets.images.tabbarVideoActive.image(
-                      width: 40,
-                      height: 40,
-                      matchTextDirection: true,
-                    ),
-                    label: TranslationKeys.tabVideo.tr,
-                  ),
-                  BottomNavigationBarItem(
-                    icon: _MessageTabIcon(
-                      icon: Assets.images.tabbarMessage.image(
-                        width: 40,
-                        height: 40,
-                        matchTextDirection: true,
-                      ),
-                    ),
-                    activeIcon: _MessageTabIcon(
-                      icon: Assets.images.tabbarMessageActive.image(
-                        width: 40,
-                        height: 40,
-                        matchTextDirection: true,
-                      ),
-                    ),
-                    label: TranslationKeys.tabMessage.tr,
-                  ),
-                  BottomNavigationBarItem(
-                    icon: Assets.images.tabbarMe.image(
-                      width: 40,
-                      height: 40,
-                      matchTextDirection: true,
-                    ),
-                    activeIcon: Assets.images.tabbarMeActive.image(
-                      width: 40,
-                      height: 40,
-                      matchTextDirection: true,
-                    ),
-                    label: TranslationKeys.tabMe.tr,
-                  ),
-                ],
+    return Scaffold(
+      body: PageView(
+        controller: controller.pageController,
+        physics: const NeverScrollableScrollPhysics(),
+        onPageChanged: controller.onPageChanged,
+        children: const <Widget>[
+          KeepAliveWrapper(child: VideoTabView()),
+          KeepAliveWrapper(child: MessageTabView()),
+          KeepAliveWrapper(child: MeTabView()),
+        ],
+      ),
+      bottomNavigationBar: Obx(
+        () => BottomNavigationBar(
+          currentIndex: controller.selectedTabIndex.value,
+          onTap: controller.onTabSelected,
+          unselectedLabelStyle: const TextStyle(
+            fontSize: 12,
+            color: AppColors.textColorText6,
+          ),
+          selectedLabelStyle: const TextStyle(
+            fontSize: 12,
+            color: AppColors.primaryColorPrimary,
+          ),
+          selectedItemColor: AppColors.primaryColorPrimary,
+          unselectedItemColor: AppColors.textColorText6,
+          type: BottomNavigationBarType.fixed,
+          items: <BottomNavigationBarItem>[
+            BottomNavigationBarItem(
+              icon: Assets.images.tabbarVideo.image(
+                width: 40,
+                height: 40,
+                matchTextDirection: true,
               ),
-            );
-          },
+              activeIcon: Assets.images.tabbarVideoActive.image(
+                width: 40,
+                height: 40,
+                matchTextDirection: true,
+              ),
+              label: TranslationKeys.tabVideo.tr,
+            ),
+            BottomNavigationBarItem(
+              icon: _MessageTabIcon(
+                icon: Assets.images.tabbarMessage.image(
+                  width: 40,
+                  height: 40,
+                  matchTextDirection: true,
+                ),
+              ),
+              activeIcon: _MessageTabIcon(
+                icon: Assets.images.tabbarMessageActive.image(
+                  width: 40,
+                  height: 40,
+                  matchTextDirection: true,
+                ),
+              ),
+              label: TranslationKeys.tabMessage.tr,
+            ),
+            BottomNavigationBarItem(
+              icon: Assets.images.tabbarMe.image(
+                width: 40,
+                height: 40,
+                matchTextDirection: true,
+              ),
+              activeIcon: Assets.images.tabbarMeActive.image(
+                width: 40,
+                height: 40,
+                matchTextDirection: true,
+              ),
+              label: TranslationKeys.tabMe.tr,
+            ),
+          ],
         ),
       ),
     );
