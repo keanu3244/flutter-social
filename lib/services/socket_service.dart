@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:inke_1v1_demo/core/logger/app_logger.dart';
 
 import '../core/http/request/app.dart';
+import '../data/models/im_models.dart';
 import '../socket_connection/socket_connection.dart';
 import 'user_service.dart';
 
@@ -22,7 +23,37 @@ class MySocketListener extends SocketListener {
   void connectionDidReceiveMessage(int cmd, SocketSendMessageResult result) {
     appLogger.logger.d('收到消息：cmd=$cmd, payload=${result.responseDict}');
     // 处理消息
-    appLogger.logger.i(result.responseDict);
+    if (result.responseDict != null) {
+      appLogger.logger.i(result.responseDict);
+      final message = SocketMessageData.fromJson(result.responseDict!);
+      if (message.b?.ev != null) {
+        if (message.b?.ev == SocketEvent.imPeer && message.ms != null) {
+          final data = SocketMessageData<SocketImPeerMessageData>.fromJson(
+            result.responseDict!,
+            parseMs: (json) => SocketImPeerMessageData.fromJson(json),
+          );
+          onImPeer(data.ms!);
+        }
+        if (message.b?.ev == SocketEvent.media) {
+          // 处理多媒体消息
+          final data = SocketMessageData<SocketMediaMessageData>.fromJson(
+            result.responseDict!,
+            parseMs: (json) => SocketMediaMessageData.fromJson(json),
+          );
+          onMedia(data.ms!);
+        }
+      }
+    }
+  }
+
+  void onImPeer(List<SocketImPeerMessageData> data) {
+    appLogger.logger.i('收到即时消息: ${data}');
+    // 在这里处理即时消息逻辑
+  }
+
+  void onMedia(List<SocketMediaMessageData> data) {
+    appLogger.logger.i('收到多媒体消息: ${data}');
+    // 在这里处理多媒体消息逻辑
   }
 }
 

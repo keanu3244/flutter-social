@@ -35,11 +35,11 @@ class GetQuickMessageResponseData {
   }
 
   Map<String, dynamic> toJson() => {
-        ...entries,
-        if (hiText != null) 'hi_text': hiText,
-        if (enText != null) 'en_text': enText,
-        if (arText != null) 'ar_text': arText,
-      };
+    ...entries,
+    if (hiText != null) 'hi_text': hiText,
+    if (enText != null) 'en_text': enText,
+    if (arText != null) 'ar_text': arText,
+  };
 }
 
 class GetUnreadCountResponseData {
@@ -92,11 +92,11 @@ class GetConversationListResponseData {
       );
 
   Map<String, dynamic> toJson() => {
-        'contacts': contacts?.map((e) => e.toJson()).toList(),
-        'has_more': hasMore?.value,
-        'next_bus_type': nextBusType,
-        'next_version_id': nextVersionId,
-      };
+    'contacts': contacts?.map((e) => e.toJson()).toList(),
+    'has_more': hasMore?.value,
+    'next_bus_type': nextBusType,
+    'next_version_id': nextVersionId,
+  };
 }
 
 class GetMessageListResponseData {
@@ -104,22 +104,28 @@ class GetMessageListResponseData {
   final int? hasMore; // 1 有更多 0 没有更多
   final int? nextVersionId;
 
-  const GetMessageListResponseData({this.list, this.hasMore, this.nextVersionId});
+  const GetMessageListResponseData({
+    this.list,
+    this.hasMore,
+    this.nextVersionId,
+  });
 
   factory GetMessageListResponseData.fromJson(Map<String, dynamic> json) =>
       GetMessageListResponseData(
         list: (json['list'] as List?)
-            ?.map((e) => ContactsMessageData.fromJson(e as Map<String, dynamic>))
+            ?.map(
+              (e) => ContactsMessageData.fromJson(e as Map<String, dynamic>),
+            )
             .toList(),
         hasMore: json['has_more'] as int?,
         nextVersionId: json['next_version_id'] as int?,
       );
 
   Map<String, dynamic> toJson() => {
-        'list': list?.map((e) => e.toJson()).toList(),
-        'has_more': hasMore,
-        'next_version_id': nextVersionId,
-      };
+    'list': list?.map((e) => e.toJson()).toList(),
+    'has_more': hasMore,
+    'next_version_id': nextVersionId,
+  };
 }
 
 // 1 单聊 2 群聊
@@ -168,38 +174,42 @@ class ContactsData {
   });
 
   factory ContactsData.fromJson(Map<String, dynamic> json) => ContactsData(
-        contactId: json['contact_id'] as int?,
-        contactType: ContactType.fromJson(json['contact_type']),
-        contactBusType: json['contact_bus_type'] as int?,
-        peerUser: json['peer_user'] == null
-            ? null
-            : ContactsPeerUserData.fromJson(json['peer_user'] as Map<String, dynamic>),
-        versionId: json['version_id'] as int?,
-        updateTime: json['update_time'] as int?,
-        updateTimeMs: json['update_time_ms'] as int?,
-        lastMsg: json['last_msg'] == null
-            ? null
-            : ContactsMessageData.fromJson(json['last_msg'] as Map<String, dynamic>),
-        unreadGiftCount: json['unread_gift_count'] as int?,
-        unreadCount: json['unread_count'] as int?,
-        unreadContent: json['unread_content']?.toString(),
-        isOfficial: json['is_official'] as bool?,
-      );
+    contactId: json['contact_id'] as int?,
+    contactType: ContactType.fromJson(json['contact_type']),
+    contactBusType: json['contact_bus_type'] as int?,
+    peerUser: json['peer_user'] == null
+        ? null
+        : ContactsPeerUserData.fromJson(
+            json['peer_user'] as Map<String, dynamic>,
+          ),
+    versionId: json['version_id'] as int?,
+    updateTime: json['update_time'] as int?,
+    updateTimeMs: json['update_time_ms'] as int?,
+    lastMsg: json['last_msg'] == null
+        ? null
+        : ContactsMessageData.fromJson(
+            json['last_msg'] as Map<String, dynamic>,
+          ),
+    unreadGiftCount: json['unread_gift_count'] as int?,
+    unreadCount: json['unread_count'] as int?,
+    unreadContent: json['unread_content']?.toString(),
+    isOfficial: json['is_official'] as bool?,
+  );
 
   Map<String, dynamic> toJson() => {
-        'contact_id': contactId,
-        'contact_type': contactType?.value,
-        'contact_bus_type': contactBusType,
-        'peer_user': peerUser?.toJson(),
-        'version_id': versionId,
-        'update_time': updateTime,
-        'update_time_ms': updateTimeMs,
-        'last_msg': lastMsg?.toJson(),
-        'unread_gift_count': unreadGiftCount,
-        'unread_count': unreadCount,
-        'unread_content': unreadContent,
-        'is_official': isOfficial,
-      };
+    'contact_id': contactId,
+    'contact_type': contactType?.value,
+    'contact_bus_type': contactBusType,
+    'peer_user': peerUser?.toJson(),
+    'version_id': versionId,
+    'update_time': updateTime,
+    'update_time_ms': updateTimeMs,
+    'last_msg': lastMsg?.toJson(),
+    'unread_gift_count': unreadGiftCount,
+    'unread_count': unreadCount,
+    'unread_content': unreadContent,
+    'is_official': isOfficial,
+  };
 }
 
 // 消息类型 1 文本 | 2 图片 | 3 语音 | 4 礼物 | 5 Tips | 6 卡片 | 7 分享房间 | 8 视频聊天 | 9 视频 | 10 私密视频 | 11 私密图片
@@ -266,18 +276,25 @@ class ContactsMessageData {
     this.updateTimeMs,
   });
 
-  factory ContactsMessageData.fromJson(Map<String, dynamic> json) => ContactsMessageData(
+  factory ContactsMessageData.fromJson(Map<String, dynamic> json) =>
+      ContactsMessageData(
         contactId: json['contact_id'] as int?,
         sendUser: json['send_user'] == null
             ? null
-            : ContactsSendUserData.fromJson(json['send_user'] as Map<String, dynamic>),
+            : ContactsSendUserData.fromJson(
+                json['send_user'] as Map<String, dynamic>,
+              ),
         senderUid: json['sender_uid'] as int?,
         content: json['content'] == null
             ? null
-            : ContactsMessageContentData.fromJson(json['content'] as Map<String, dynamic>),
+            : ContactsMessageContentData.fromJson(
+                json['content'] as Map<String, dynamic>,
+              ),
         meta: json['meta'] == null
             ? null
-            : ContactsMessageMetaData.fromJson(json['meta'] as Map<String, dynamic>),
+            : ContactsMessageMetaData.fromJson(
+                json['meta'] as Map<String, dynamic>,
+              ),
         showRewardInfo: json['show_reward_info'] as bool?,
         diamondPrice: json['diamond_price'] as num?,
         liveId: json['live_id']?.toString(),
@@ -292,23 +309,23 @@ class ContactsMessageData {
       );
 
   Map<String, dynamic> toJson() => {
-        'contact_id': contactId,
-        'send_user': sendUser?.toJson(),
-        'sender_uid': senderUid,
-        'content': content?.toJson(),
-        'meta': meta?.toJson(),
-        'show_reward_info': showRewardInfo,
-        'diamond_price': diamondPrice,
-        'live_id': liveId,
-        'create_time': createTime,
-        'create_time_ms': createTimeMs,
-        'msg_id': msgId,
-        'msg_type': msgType?.value,
-        'peer_uid': peerUid,
-        'receiver_uid': receiverUid,
-        'update_time': updateTime,
-        'update_time_ms': updateTimeMs,
-      };
+    'contact_id': contactId,
+    'send_user': sendUser?.toJson(),
+    'sender_uid': senderUid,
+    'content': content?.toJson(),
+    'meta': meta?.toJson(),
+    'show_reward_info': showRewardInfo,
+    'diamond_price': diamondPrice,
+    'live_id': liveId,
+    'create_time': createTime,
+    'create_time_ms': createTimeMs,
+    'msg_id': msgId,
+    'msg_type': msgType?.value,
+    'peer_uid': peerUid,
+    'receiver_uid': receiverUid,
+    'update_time': updateTime,
+    'update_time_ms': updateTimeMs,
+  };
 }
 
 class ContactsMessageContentData {
@@ -332,32 +349,44 @@ class ContactsMessageContentData {
       ContactsMessageContentData(
         textContent: json['text_content'] == null
             ? null
-            : TextMessageContentData.fromJson(json['text_content'] as Map<String, dynamic>),
+            : TextMessageContentData.fromJson(
+                json['text_content'] as Map<String, dynamic>,
+              ),
         imageContent: json['image_content'] == null
             ? null
-            : ImageMessageContentData.fromJson(json['image_content'] as Map<String, dynamic>),
+            : ImageMessageContentData.fromJson(
+                json['image_content'] as Map<String, dynamic>,
+              ),
         giftContent: json['gift_content'] == null
             ? null
-            : GiftMessageContentData.fromJson(json['gift_content'] as Map<String, dynamic>),
+            : GiftMessageContentData.fromJson(
+                json['gift_content'] as Map<String, dynamic>,
+              ),
         audioContent: json['audio_content'] == null
             ? null
-            : AudioMessageContentData.fromJson(json['audio_content'] as Map<String, dynamic>),
+            : AudioMessageContentData.fromJson(
+                json['audio_content'] as Map<String, dynamic>,
+              ),
         tipsContent: json['tips_content'] == null
             ? null
-            : TipsMessageContentData.fromJson(json['tips_content'] as Map<String, dynamic>),
+            : TipsMessageContentData.fromJson(
+                json['tips_content'] as Map<String, dynamic>,
+              ),
         cardContent: json['card_content'] == null
             ? null
-            : CardMessageContentData.fromJson(json['card_content'] as Map<String, dynamic>),
+            : CardMessageContentData.fromJson(
+                json['card_content'] as Map<String, dynamic>,
+              ),
       );
 
   Map<String, dynamic> toJson() => {
-        'text_content': textContent?.toJson(),
-        'image_content': imageContent?.toJson(),
-        'gift_content': giftContent?.toJson(),
-        'audio_content': audioContent?.toJson(),
-        'tips_content': tipsContent?.toJson(),
-        'card_content': cardContent?.toJson(),
-      };
+    'text_content': textContent?.toJson(),
+    'image_content': imageContent?.toJson(),
+    'gift_content': giftContent?.toJson(),
+    'audio_content': audioContent?.toJson(),
+    'tips_content': tipsContent?.toJson(),
+    'card_content': cardContent?.toJson(),
+  };
 }
 
 class CardMessageContentData {
@@ -379,7 +408,8 @@ class CardMessageContentData {
     this.text,
   });
 
-  factory CardMessageContentData.fromJson(Map<String, dynamic> json) => CardMessageContentData(
+  factory CardMessageContentData.fromJson(Map<String, dynamic> json) =>
+      CardMessageContentData(
         fromOpt: json['from_opt'] as bool?,
         imageHeight: json['image_height'] as int?,
         imageWidth: json['image_width'] as int?,
@@ -390,14 +420,14 @@ class CardMessageContentData {
       );
 
   Map<String, dynamic> toJson() => {
-        'from_opt': fromOpt,
-        'image_height': imageHeight,
-        'image_width': imageWidth,
-        'image_url': imageUrl,
-        'title': title,
-        'link': link,
-        'text': text,
-      };
+    'from_opt': fromOpt,
+    'image_height': imageHeight,
+    'image_width': imageWidth,
+    'image_url': imageUrl,
+    'title': title,
+    'link': link,
+    'text': text,
+  };
 }
 
 class TextMessageContentData {
@@ -406,23 +436,33 @@ class TextMessageContentData {
   final List<TextMessageContentHighlightsData>? highlights;
   final List<String>? leading;
 
-  const TextMessageContentData({this.content, this.highlightContent, this.highlights, this.leading});
+  const TextMessageContentData({
+    this.content,
+    this.highlightContent,
+    this.highlights,
+    this.leading,
+  });
 
-  factory TextMessageContentData.fromJson(Map<String, dynamic> json) => TextMessageContentData(
+  factory TextMessageContentData.fromJson(Map<String, dynamic> json) =>
+      TextMessageContentData(
         content: json['content']?.toString(),
         highlightContent: json['highlight_content']?.toString(),
         highlights: (json['highlights'] as List?)
-            ?.map((e) => TextMessageContentHighlightsData.fromJson(e as Map<String, dynamic>))
+            ?.map(
+              (e) => TextMessageContentHighlightsData.fromJson(
+                e as Map<String, dynamic>,
+              ),
+            )
             .toList(),
         leading: (json['leading'] as List?)?.map((e) => e.toString()).toList(),
       );
 
   Map<String, dynamic> toJson() => {
-        'content': content,
-        'highlight_content': highlightContent,
-        'highlights': highlights?.map((e) => e.toJson()).toList(),
-        'leading': leading,
-      };
+    'content': content,
+    'highlight_content': highlightContent,
+    'highlights': highlights?.map((e) => e.toJson()).toList(),
+    'leading': leading,
+  };
 }
 
 class ImageMessageContentData {
@@ -432,13 +472,18 @@ class ImageMessageContentData {
 
   const ImageMessageContentData({this.url, this.width, this.height});
 
-  factory ImageMessageContentData.fromJson(Map<String, dynamic> json) => ImageMessageContentData(
+  factory ImageMessageContentData.fromJson(Map<String, dynamic> json) =>
+      ImageMessageContentData(
         url: json['url']?.toString(),
         width: json['width'] as int?,
         height: json['height'] as int?,
       );
 
-  Map<String, dynamic> toJson() => {'url': url, 'width': width, 'height': height};
+  Map<String, dynamic> toJson() => {
+    'url': url,
+    'width': width,
+    'height': height,
+  };
 }
 
 class AudioMessageContentData {
@@ -448,7 +493,10 @@ class AudioMessageContentData {
   const AudioMessageContentData({this.url, this.duration});
 
   factory AudioMessageContentData.fromJson(Map<String, dynamic> json) =>
-      AudioMessageContentData(url: json['url']?.toString(), duration: json['duration'] as int?);
+      AudioMessageContentData(
+        url: json['url']?.toString(),
+        duration: json['duration'] as int?,
+      );
 
   Map<String, dynamic> toJson() => {'url': url, 'duration': duration};
 }
@@ -482,7 +530,8 @@ class GiftMessageContentData {
     this.highlights,
   });
 
-  factory GiftMessageContentData.fromJson(Map<String, dynamic> json) => GiftMessageContentData(
+  factory GiftMessageContentData.fromJson(Map<String, dynamic> json) =>
+      GiftMessageContentData(
         sender: json['sender'] as int?,
         receiver: json['receiver'] as int?,
         giftNameI18N: json['gift_name_i18_n'] == null
@@ -500,19 +549,19 @@ class GiftMessageContentData {
       );
 
   Map<String, dynamic> toJson() => {
-        'sender': sender,
-        'receiver': receiver,
-        'gift_name_i18_n': giftNameI18N?.toJson(),
-        'gift_pic': giftPic,
-        'gift_id': giftId,
-        'num': num,
-        'res_id': resId,
-        'gift_price': giftPrice,
-        'gift_gold': giftGold,
-        'gift_point': giftPoint,
-        'content': content,
-        'highlights': highlights,
-      };
+    'sender': sender,
+    'receiver': receiver,
+    'gift_name_i18_n': giftNameI18N?.toJson(),
+    'gift_pic': giftPic,
+    'gift_id': giftId,
+    'num': num,
+    'res_id': resId,
+    'gift_price': giftPrice,
+    'gift_gold': giftGold,
+    'gift_point': giftPoint,
+    'content': content,
+    'highlights': highlights,
+  };
 }
 
 class TipsMessageContentData {
@@ -520,17 +569,22 @@ class TipsMessageContentData {
   final List<TextMessageContentHighlightsData>? highlights;
   const TipsMessageContentData({this.tips, this.highlights});
 
-  factory TipsMessageContentData.fromJson(Map<String, dynamic> json) => TipsMessageContentData(
+  factory TipsMessageContentData.fromJson(Map<String, dynamic> json) =>
+      TipsMessageContentData(
         tips: json['tips']?.toString(),
         highlights: (json['highlights'] as List?)
-            ?.map((e) => TextMessageContentHighlightsData.fromJson(e as Map<String, dynamic>))
+            ?.map(
+              (e) => TextMessageContentHighlightsData.fromJson(
+                e as Map<String, dynamic>,
+              ),
+            )
             .toList(),
       );
 
   Map<String, dynamic> toJson() => {
-        'tips': tips,
-        'highlights': highlights?.map((e) => e.toJson()).toList(),
-      };
+    'tips': tips,
+    'highlights': highlights?.map((e) => e.toJson()).toList(),
+  };
 }
 
 class HighlightActionParam {
@@ -539,7 +593,10 @@ class HighlightActionParam {
   const HighlightActionParam({this.links, this.textColor});
 
   factory HighlightActionParam.fromJson(Map<String, dynamic> json) =>
-      HighlightActionParam(links: json['links']?.toString(), textColor: json['textColor']?.toString());
+      HighlightActionParam(
+        links: json['links']?.toString(),
+        textColor: json['textColor']?.toString(),
+      );
 
   Map<String, dynamic> toJson() => {'links': links, 'textColor': textColor};
 }
@@ -550,7 +607,14 @@ class HighlightAction {
   const HighlightAction({this.name, this.param});
 
   factory HighlightAction.fromJson(Map<String, dynamic> json) =>
-      HighlightAction(name: json['name']?.toString(), param: json['param'] == null ? null : HighlightActionParam.fromJson(json['param'] as Map<String, dynamic>));
+      HighlightAction(
+        name: json['name']?.toString(),
+        param: json['param'] == null
+            ? null
+            : HighlightActionParam.fromJson(
+                json['param'] as Map<String, dynamic>,
+              ),
+      );
 
   Map<String, dynamic> toJson() => {'name': name, 'param': param?.toJson()};
 }
@@ -561,7 +625,11 @@ class TextMessageContentHighlightsData {
   // 支持二维数组或长度为2的一维数组
   final List<List<int>>? ranges;
 
-  const TextMessageContentHighlightsData({this.actions, this.baseActions, this.ranges});
+  const TextMessageContentHighlightsData({
+    this.actions,
+    this.baseActions,
+    this.ranges,
+  });
 
   factory TextMessageContentHighlightsData.fromJson(Map<String, dynamic> json) {
     List<List<int>>? parseRanges(dynamic v) {
@@ -580,17 +648,21 @@ class TextMessageContentHighlightsData {
     }
 
     return TextMessageContentHighlightsData(
-      actions: (json['actions'] as List?)?.map((e) => HighlightAction.fromJson(e as Map<String, dynamic>)).toList(),
-      baseActions: (json['baseActions'] as List?)?.map((e) => HighlightAction.fromJson(e as Map<String, dynamic>)).toList(),
+      actions: (json['actions'] as List?)
+          ?.map((e) => HighlightAction.fromJson(e as Map<String, dynamic>))
+          .toList(),
+      baseActions: (json['baseActions'] as List?)
+          ?.map((e) => HighlightAction.fromJson(e as Map<String, dynamic>))
+          .toList(),
       ranges: parseRanges(json['ranges']),
     );
   }
 
   Map<String, dynamic> toJson() => {
-        'actions': actions?.map((e) => e.toJson()).toList(),
-        'baseActions': baseActions?.map((e) => e.toJson()).toList(),
-        'ranges': ranges,
-      };
+    'actions': actions?.map((e) => e.toJson()).toList(),
+    'baseActions': baseActions?.map((e) => e.toJson()).toList(),
+    'ranges': ranges,
+  };
 }
 
 class ContactsMessageMetaData {
@@ -599,9 +671,15 @@ class ContactsMessageMetaData {
   final int? rewardReceiverUid;
   final String? liveId;
 
-  const ContactsMessageMetaData({this.diamondPrice, this.showRewardInfo, this.rewardReceiverUid, this.liveId});
+  const ContactsMessageMetaData({
+    this.diamondPrice,
+    this.showRewardInfo,
+    this.rewardReceiverUid,
+    this.liveId,
+  });
 
-  factory ContactsMessageMetaData.fromJson(Map<String, dynamic> json) => ContactsMessageMetaData(
+  factory ContactsMessageMetaData.fromJson(Map<String, dynamic> json) =>
+      ContactsMessageMetaData(
         diamondPrice: json['diamond_price'] as int?,
         showRewardInfo: json['show_reward_info'] as bool?,
         rewardReceiverUid: json['reward_receiver_uid'] as int?,
@@ -609,11 +687,11 @@ class ContactsMessageMetaData {
       );
 
   Map<String, dynamic> toJson() => {
-        'diamond_price': diamondPrice,
-        'show_reward_info': showRewardInfo,
-        'reward_receiver_uid': rewardReceiverUid,
-        'live_id': liveId,
-      };
+    'diamond_price': diamondPrice,
+    'show_reward_info': showRewardInfo,
+    'reward_receiver_uid': rewardReceiverUid,
+    'live_id': liveId,
+  };
 }
 
 class ContactsSendUserData {
@@ -622,16 +700,27 @@ class ContactsSendUserData {
   final int? uid;
   final String? nick;
 
-  const ContactsSendUserData({this.headframe, this.portrait, this.uid, this.nick});
+  const ContactsSendUserData({
+    this.headframe,
+    this.portrait,
+    this.uid,
+    this.nick,
+  });
 
-  factory ContactsSendUserData.fromJson(Map<String, dynamic> json) => ContactsSendUserData(
+  factory ContactsSendUserData.fromJson(Map<String, dynamic> json) =>
+      ContactsSendUserData(
         headframe: json['headframe'],
         portrait: json['portrait']?.toString(),
         uid: json['uid'] as int?,
         nick: json['nick']?.toString(),
       );
 
-  Map<String, dynamic> toJson() => {'headframe': headframe, 'portrait': portrait, 'uid': uid, 'nick': nick};
+  Map<String, dynamic> toJson() => {
+    'headframe': headframe,
+    'portrait': portrait,
+    'uid': uid,
+    'nick': nick,
+  };
 }
 
 class ContactsPeerUserData {
@@ -640,16 +729,27 @@ class ContactsPeerUserData {
   final String? portrait;
   final dynamic headframe; // 结构不确定，保持动态
 
-  const ContactsPeerUserData({this.uid, this.nick, this.portrait, this.headframe});
+  const ContactsPeerUserData({
+    this.uid,
+    this.nick,
+    this.portrait,
+    this.headframe,
+  });
 
-  factory ContactsPeerUserData.fromJson(Map<String, dynamic> json) => ContactsPeerUserData(
+  factory ContactsPeerUserData.fromJson(Map<String, dynamic> json) =>
+      ContactsPeerUserData(
         uid: json['uid'] as int?,
         nick: json['nick']?.toString(),
         portrait: json['portrait']?.toString(),
         headframe: json['headframe'],
       );
 
-  Map<String, dynamic> toJson() => {'uid': uid, 'nick': nick, 'portrait': portrait, 'headframe': headframe};
+  Map<String, dynamic> toJson() => {
+    'uid': uid,
+    'nick': nick,
+    'portrait': portrait,
+    'headframe': headframe,
+  };
 }
 
 /// 媒体类型
@@ -679,10 +779,12 @@ enum IMFrom {
 
   final int value;
   const IMFrom(this.value);
-  static IMFrom? fromJson(dynamic v) => v is int ? IMFrom.values.firstWhere(
-        (e) => e.value == v,
-        orElse: () => IMFrom.other,
-      ) : null;
+  static IMFrom? fromJson(dynamic v) => v is int
+      ? IMFrom.values.firstWhere(
+          (e) => e.value == v,
+          orElse: () => IMFrom.other,
+        )
+      : null;
 }
 
 /// 单聊下发 link_msg.tp
@@ -720,28 +822,55 @@ enum MediaLongLinkMsgType {
       : null;
 }
 
+enum SocketEvent {
+  /// 即时消息
+  imPeer('im.peer'),
+
+  /// 多媒体消息
+  media('media'),
+
+  /// 心愿单礼物消息
+  wishlistGift('wishlist_gift'),
+
+  /// 登录
+  login('login'),
+
+  /// 收到全局消息
+  globalClient('global.client');
+
+  final String value;
+  const SocketEvent(this.value);
+  static SocketEvent? fromJson(dynamic v) => v is String
+      ? SocketEvent.values.firstWhere(
+          (e) => e.value == v,
+          orElse: () => SocketEvent.imPeer,
+        )
+      : null;
+}
+
 // Socket 通用消息数据
 class SocketMessageBaseData {
-  final String? ev;
+  final SocketEvent? ev;
   final String? id;
   final String? c;
   final int? err;
 
   const SocketMessageBaseData({this.ev, this.id, this.c, this.err});
 
-  factory SocketMessageBaseData.fromJson(Map<String, dynamic> json) => SocketMessageBaseData(
-        ev: json['ev']?.toString(),
+  factory SocketMessageBaseData.fromJson(Map<String, dynamic> json) =>
+      SocketMessageBaseData(
+        ev: SocketEvent.fromJson(json['ev']),
         id: json['id']?.toString(),
         c: json['c']?.toString(),
         err: json['err'] as int?,
       );
 
   Map<String, dynamic> toJson() => {
-        'ev': ev,
-        'id': id,
-        'c': c,
-        'err': err,
-      };
+    'ev': ev?.value,
+    'id': id,
+    'c': c,
+    'err': err,
+  };
 }
 
 class SocketMessageData<T> {
@@ -811,20 +940,22 @@ class SocketMessageData<T> {
     return null;
   }
 
-  Map<String, dynamic> toJson({Map<String, dynamic> Function(T value)? toMsJson}) => {
-        'b': b?.toJson(),
-        'dest': dest,
-        'liveid': liveid,
-        'messageId': messageId,
-        'ms': ms == null
-            ? null
-            : toMsJson != null
-                ? ms!.map(toMsJson).toList()
-                : ms,
-        'awData': awData,
-        'uid': uid,
-        'userid': userid,
-      };
+  Map<String, dynamic> toJson({
+    Map<String, dynamic> Function(T value)? toMsJson,
+  }) => {
+    'b': b?.toJson(),
+    'dest': dest,
+    'liveid': liveid,
+    'messageId': messageId,
+    'ms': ms == null
+        ? null
+        : toMsJson != null
+        ? ms!.map(toMsJson).toList()
+        : ms,
+    'awData': awData,
+    'uid': uid,
+    'userid': userid,
+  };
 }
 
 class SocketImPeerMessageData {
@@ -833,23 +964,31 @@ class SocketImPeerMessageData {
   final String? liveId;
   final int? priority;
 
-  const SocketImPeerMessageData({this.dest, this.linkMsg, this.liveId, this.priority});
+  const SocketImPeerMessageData({
+    this.dest,
+    this.linkMsg,
+    this.liveId,
+    this.priority,
+  });
 
-  factory SocketImPeerMessageData.fromJson(Map<String, dynamic> json) => SocketImPeerMessageData(
+  factory SocketImPeerMessageData.fromJson(Map<String, dynamic> json) =>
+      SocketImPeerMessageData(
         dest: json['dest'] as int?,
         linkMsg: json['link_msg'] == null
             ? null
-            : SocketImPeerLinkMsg.fromJson(json['link_msg'] as Map<String, dynamic>),
+            : SocketImPeerLinkMsg.fromJson(
+                json['link_msg'] as Map<String, dynamic>,
+              ),
         liveId: json['live_id']?.toString(),
         priority: json['priority'] as int?,
       );
 
   Map<String, dynamic> toJson() => {
-        'dest': dest,
-        'link_msg': linkMsg?.toJson(),
-        'live_id': liveId,
-        'priority': priority,
-      };
+    'dest': dest,
+    'link_msg': linkMsg?.toJson(),
+    'live_id': liveId,
+    'priority': priority,
+  };
 }
 
 class SocketImPeerLinkMsg {
@@ -877,7 +1016,8 @@ class SocketImPeerLinkMsg {
     this.tp,
   });
 
-  factory SocketImPeerLinkMsg.fromJson(Map<String, dynamic> json) => SocketImPeerLinkMsg(
+  factory SocketImPeerLinkMsg.fromJson(Map<String, dynamic> json) =>
+      SocketImPeerLinkMsg(
         accepte: json['accepte'] as bool?,
         closer: json['closer'] as int?,
         costUnit: json['cost_unit'] as num?,
@@ -886,22 +1026,26 @@ class SocketImPeerLinkMsg {
         receiverUid: json['receiver_uid'] as int?,
         senderUid: json['sender_uid'] as int?,
         toastType: json['toast_type'] as int?,
-        info: json['info'] == null ? null : ContactsMessageData.fromJson(json['info'] as Map<String, dynamic>),
+        info: json['info'] == null
+            ? null
+            : ContactsMessageData.fromJson(
+                json['info'] as Map<String, dynamic>,
+              ),
         tp: ImPeerLinkMsgType.fromJson(json['tp']),
       );
 
   Map<String, dynamic> toJson() => {
-        'accepte': accepte,
-        'closer': closer,
-        'cost_unit': costUnit,
-        'live_id': liveId,
-        'media_type': mediaType?.value,
-        'receiver_uid': receiverUid,
-        'sender_uid': senderUid,
-        'toast_type': toastType,
-        'info': info?.toJson(),
-        'tp': tp?.value,
-      };
+    'accepte': accepte,
+    'closer': closer,
+    'cost_unit': costUnit,
+    'live_id': liveId,
+    'media_type': mediaType?.value,
+    'receiver_uid': receiverUid,
+    'sender_uid': senderUid,
+    'toast_type': toastType,
+    'info': info?.toJson(),
+    'tp': tp?.value,
+  };
 }
 
 class SocketMediaMessageData {
@@ -909,23 +1053,31 @@ class SocketMediaMessageData {
   final int? priority;
   final String? liveId;
   final SocketMediaLongLinkMessageData? linkMsg;
-  const SocketMediaMessageData({this.dest, this.priority, this.liveId, this.linkMsg});
+  const SocketMediaMessageData({
+    this.dest,
+    this.priority,
+    this.liveId,
+    this.linkMsg,
+  });
 
-  factory SocketMediaMessageData.fromJson(Map<String, dynamic> json) => SocketMediaMessageData(
+  factory SocketMediaMessageData.fromJson(Map<String, dynamic> json) =>
+      SocketMediaMessageData(
         dest: json['dest'] as int?,
         priority: json['priority'] as int?,
         liveId: json['live_id']?.toString(),
         linkMsg: json['link_msg'] == null
             ? null
-            : SocketMediaLongLinkMessageData.fromJson(json['link_msg'] as Map<String, dynamic>),
+            : SocketMediaLongLinkMessageData.fromJson(
+                json['link_msg'] as Map<String, dynamic>,
+              ),
       );
 
   Map<String, dynamic> toJson() => {
-        'dest': dest,
-        'priority': priority,
-        'live_id': liveId,
-        'link_msg': linkMsg?.toJson(),
-      };
+    'dest': dest,
+    'priority': priority,
+    'live_id': liveId,
+    'link_msg': linkMsg?.toJson(),
+  };
 }
 
 class SocketMediaLongLinkMessageData {
@@ -936,13 +1088,14 @@ class SocketMediaLongLinkMessageData {
   final SocketMediaLiveInfo? liveInfo;
   final MediaType? mediaType; // 1:视频, 2:语音
   final bool? accepted;
-  final num? costUnit;
+  final int? costUnit;
   final int? closer;
   final int? toastType;
   final AppI18n? sysTipsI18n;
   final AppI18n? toastContentI18n;
   final ContactsMessageContentData? content;
   final ContactsSendUserData? sendUser;
+  final MediaLongLinkMsgPeerOnlineStatus? peerOnlineStatus;
 
   const SocketMediaLongLinkMessageData({
     this.tp,
@@ -959,41 +1112,89 @@ class SocketMediaLongLinkMessageData {
     this.toastContentI18n,
     this.content,
     this.sendUser,
+    this.peerOnlineStatus,
   });
 
-  factory SocketMediaLongLinkMessageData.fromJson(Map<String, dynamic> json) => SocketMediaLongLinkMessageData(
+  factory SocketMediaLongLinkMessageData.fromJson(Map<String, dynamic> json) =>
+      SocketMediaLongLinkMessageData(
         tp: MediaLongLinkMsgType.fromJson(json['tp']),
         receiverUid: json['receiver_uid'] as int?,
         senderUid: json['sender_uid'] as int?,
         liveId: json['live_id']?.toString(),
-        liveInfo: json['live_info'] == null ? null : SocketMediaLiveInfo.fromJson(json['live_info'] as Map<String, dynamic>),
+        liveInfo: json['live_info'] == null
+            ? null
+            : SocketMediaLiveInfo.fromJson(
+                json['live_info'] as Map<String, dynamic>,
+              ),
         mediaType: MediaType.fromJson(json['media_type']),
         accepted: json['accepted'] as bool?,
-        costUnit: json['cost_unit'] as num?,
+        costUnit: json['cost_unit'] as int?,
         closer: json['closer'] as int?,
         toastType: json['toast_type'] as int?,
-        sysTipsI18n: json['sys_tips_i18n'] == null ? null : AppI18n.fromJson(json['sys_tips_i18n'] as Map<String, dynamic>),
-        toastContentI18n: json['toast_content_i18n'] == null ? null : AppI18n.fromJson(json['toast_content_i18n'] as Map<String, dynamic>),
-        content: json['content'] == null ? null : ContactsMessageContentData.fromJson(json['content'] as Map<String, dynamic>),
-        sendUser: json['send_user'] == null ? null : ContactsSendUserData.fromJson(json['send_user'] as Map<String, dynamic>),
+        sysTipsI18n: json['sys_tips_i18n'] == null
+            ? null
+            : AppI18n.fromJson(json['sys_tips_i18n'] as Map<String, dynamic>),
+        toastContentI18n: json['toast_content_i18n'] == null
+            ? null
+            : AppI18n.fromJson(
+                json['toast_content_i18n'] as Map<String, dynamic>,
+              ),
+        content: json['content'] == null
+            ? null
+            : ContactsMessageContentData.fromJson(
+                json['content'] as Map<String, dynamic>,
+              ),
+        sendUser: json['send_user'] == null
+            ? null
+            : ContactsSendUserData.fromJson(
+                json['send_user'] as Map<String, dynamic>,
+              ),
       );
 
   Map<String, dynamic> toJson() => {
-        'tp': tp?.value,
-        'receiver_uid': receiverUid,
-        'sender_uid': senderUid,
-        'live_id': liveId,
-        'live_info': liveInfo?.toJson(),
-        'media_type': mediaType?.value,
-        'accepted': accepted,
-        'cost_unit': costUnit,
-        'closer': closer,
-        'toast_type': toastType,
-        'sys_tips_i18n': sysTipsI18n?.toJson(),
-        'toast_content_i18n': toastContentI18n?.toJson(),
-        'content': content?.toJson(),
-        'send_user': sendUser?.toJson(),
-      };
+    'tp': tp?.value,
+    'receiver_uid': receiverUid,
+    'sender_uid': senderUid,
+    'live_id': liveId,
+    'live_info': liveInfo?.toJson(),
+    'media_type': mediaType?.value,
+    'accepted': accepted,
+    'cost_unit': costUnit,
+    'closer': closer,
+    'toast_type': toastType,
+    'sys_tips_i18n': sysTipsI18n?.toJson(),
+    'toast_content_i18n': toastContentI18n?.toJson(),
+    'content': content?.toJson(),
+    'send_user': sendUser?.toJson(),
+  };
+}
+
+class MediaLongLinkMsgPeerOnlineStatus {
+  final int? uid;
+  final bool? online;
+  final bool? call;
+  final int? onlineTs;
+  const MediaLongLinkMsgPeerOnlineStatus({
+    this.uid,
+    this.online,
+    this.call,
+    this.onlineTs,
+  });
+  factory MediaLongLinkMsgPeerOnlineStatus.fromJson(
+    Map<String, dynamic> json,
+  ) => MediaLongLinkMsgPeerOnlineStatus(
+    uid: json['uid'] as int?,
+    online: json['online'] as bool?,
+    call: json['call'] as bool?,
+    onlineTs: json['online_ts'],
+  );
+
+  Map<String, dynamic> toJson() => {
+    'uid': uid,
+    'online': online,
+    'call': call,
+    'online_ts': onlineTs,
+  };
 }
 
 class SocketMediaLiveInfo {
@@ -1002,25 +1203,34 @@ class SocketMediaLiveInfo {
   final String? roomId;
   final int? roomStatus;
   final List<SocketMediaStreamUser>? stream;
-  const SocketMediaLiveInfo({this.appName, this.owner, this.roomId, this.roomStatus, this.stream});
+  const SocketMediaLiveInfo({
+    this.appName,
+    this.owner,
+    this.roomId,
+    this.roomStatus,
+    this.stream,
+  });
 
-  factory SocketMediaLiveInfo.fromJson(Map<String, dynamic> json) => SocketMediaLiveInfo(
+  factory SocketMediaLiveInfo.fromJson(Map<String, dynamic> json) =>
+      SocketMediaLiveInfo(
         appName: json['app_name']?.toString(),
         owner: json['owner'] as int?,
         roomId: json['room_id']?.toString(),
         roomStatus: json['room_status'] as int?,
         stream: (json['stream'] as List?)
-            ?.map((e) => SocketMediaStreamUser.fromJson(e as Map<String, dynamic>))
+            ?.map(
+              (e) => SocketMediaStreamUser.fromJson(e as Map<String, dynamic>),
+            )
             .toList(),
       );
 
   Map<String, dynamic> toJson() => {
-        'app_name': appName,
-        'owner': owner,
-        'room_id': roomId,
-        'room_status': roomStatus,
-        'stream': stream?.map((e) => e.toJson()).toList(),
-      };
+    'app_name': appName,
+    'owner': owner,
+    'room_id': roomId,
+    'room_status': roomStatus,
+    'stream': stream?.map((e) => e.toJson()).toList(),
+  };
 }
 
 class SocketMediaStreamUser {
@@ -1029,7 +1239,10 @@ class SocketMediaStreamUser {
   const SocketMediaStreamUser({this.streamId, this.uid});
 
   factory SocketMediaStreamUser.fromJson(Map<String, dynamic> json) =>
-      SocketMediaStreamUser(streamId: json['stream_id']?.toString(), uid: json['uid'] as int?);
+      SocketMediaStreamUser(
+        streamId: json['stream_id']?.toString(),
+        uid: json['uid'] as int?,
+      );
 
   Map<String, dynamic> toJson() => {'stream_id': streamId, 'uid': uid};
 }
@@ -1040,23 +1253,31 @@ class SocketGlobalClientMessageData {
   final String? liveId;
   final SocketGlobalClientLinkMsg? linkMsg;
 
-  const SocketGlobalClientMessageData({this.dest, this.priority, this.liveId, this.linkMsg});
+  const SocketGlobalClientMessageData({
+    this.dest,
+    this.priority,
+    this.liveId,
+    this.linkMsg,
+  });
 
-  factory SocketGlobalClientMessageData.fromJson(Map<String, dynamic> json) => SocketGlobalClientMessageData(
+  factory SocketGlobalClientMessageData.fromJson(Map<String, dynamic> json) =>
+      SocketGlobalClientMessageData(
         dest: json['dest'] as int?,
         priority: json['priority'] as int?,
         liveId: json['live_id']?.toString(),
         linkMsg: json['link_msg'] == null
             ? null
-            : SocketGlobalClientLinkMsg.fromJson(json['link_msg'] as Map<String, dynamic>),
+            : SocketGlobalClientLinkMsg.fromJson(
+                json['link_msg'] as Map<String, dynamic>,
+              ),
       );
 
   Map<String, dynamic> toJson() => {
-        'dest': dest,
-        'priority': priority,
-        'live_id': liveId,
-        'link_msg': linkMsg?.toJson(),
-      };
+    'dest': dest,
+    'priority': priority,
+    'live_id': liveId,
+    'link_msg': linkMsg?.toJson(),
+  };
 }
 
 class SocketGlobalClientLinkMsg {
@@ -1065,7 +1286,10 @@ class SocketGlobalClientLinkMsg {
   const SocketGlobalClientLinkMsg({this.tp, this.uid});
 
   factory SocketGlobalClientLinkMsg.fromJson(Map<String, dynamic> json) =>
-      SocketGlobalClientLinkMsg(tp: json['tp']?.toString(), uid: json['uid'] as int?);
+      SocketGlobalClientLinkMsg(
+        tp: json['tp']?.toString(),
+        uid: json['uid'] as int?,
+      );
 
   Map<String, dynamic> toJson() => {'tp': tp, 'uid': uid};
 }
@@ -1076,23 +1300,31 @@ class SocketWishlistGiftMessageData {
   final String? liveId;
   final SocketWishlistGiftLinkMsg? linkMsg;
 
-  const SocketWishlistGiftMessageData({this.dest, this.priority, this.liveId, this.linkMsg});
+  const SocketWishlistGiftMessageData({
+    this.dest,
+    this.priority,
+    this.liveId,
+    this.linkMsg,
+  });
 
-  factory SocketWishlistGiftMessageData.fromJson(Map<String, dynamic> json) => SocketWishlistGiftMessageData(
+  factory SocketWishlistGiftMessageData.fromJson(Map<String, dynamic> json) =>
+      SocketWishlistGiftMessageData(
         dest: json['dest'] as int?,
         priority: json['priority'] as int?,
         liveId: json['live_id']?.toString(),
         linkMsg: json['link_msg'] == null
             ? null
-            : SocketWishlistGiftLinkMsg.fromJson(json['link_msg'] as Map<String, dynamic>),
+            : SocketWishlistGiftLinkMsg.fromJson(
+                json['link_msg'] as Map<String, dynamic>,
+              ),
       );
 
   Map<String, dynamic> toJson() => {
-        'dest': dest,
-        'priority': priority,
-        'live_id': liveId,
-        'link_msg': linkMsg?.toJson(),
-      };
+    'dest': dest,
+    'priority': priority,
+    'live_id': liveId,
+    'link_msg': linkMsg?.toJson(),
+  };
 }
 
 class SocketWishlistGiftLinkMsg {
@@ -1100,11 +1332,14 @@ class SocketWishlistGiftLinkMsg {
   final SocketWishlistGiftInfo? giftInfo;
   const SocketWishlistGiftLinkMsg({this.tp, this.giftInfo});
 
-  factory SocketWishlistGiftLinkMsg.fromJson(Map<String, dynamic> json) => SocketWishlistGiftLinkMsg(
+  factory SocketWishlistGiftLinkMsg.fromJson(Map<String, dynamic> json) =>
+      SocketWishlistGiftLinkMsg(
         tp: json['tp']?.toString(),
         giftInfo: json['gift_info'] == null
             ? null
-            : SocketWishlistGiftInfo.fromJson(json['gift_info'] as Map<String, dynamic>),
+            : SocketWishlistGiftInfo.fromJson(
+                json['gift_info'] as Map<String, dynamic>,
+              ),
       );
 
   Map<String, dynamic> toJson() => {'tp': tp, 'gift_info': giftInfo?.toJson()};
@@ -1137,14 +1372,18 @@ class SocketWishlistGiftInfo {
     this.vipConf,
   });
 
-  factory SocketWishlistGiftInfo.fromJson(Map<String, dynamic> json) => SocketWishlistGiftInfo(
+  factory SocketWishlistGiftInfo.fromJson(Map<String, dynamic> json) =>
+      SocketWishlistGiftInfo(
         busiType: json['busi_type'] as int?,
         giftAttr: json['gift_attr'] as int?,
         giftPic: json['gift_pic']?.toString(),
         giftType: json['gift_type'] as int?,
         giftName: json['i18n_conf'] == null
             ? null
-            : AppI18n.fromJson((json['i18n_conf'] as Map<String, dynamic>)['gift_name'] as Map<String, dynamic>),
+            : AppI18n.fromJson(
+                (json['i18n_conf'] as Map<String, dynamic>)['gift_name']
+                    as Map<String, dynamic>,
+              ),
         iconId: json['icon_id'] as int?,
         id: json['id'] as int?,
         price: json['price'] as num?,
@@ -1154,18 +1393,16 @@ class SocketWishlistGiftInfo {
       );
 
   Map<String, dynamic> toJson() => {
-        'busi_type': busiType,
-        'gift_attr': giftAttr,
-        'gift_pic': giftPic,
-        'gift_type': giftType,
-        'i18n_conf': {
-          if (giftName != null) 'gift_name': giftName!.toJson(),
-        },
-        'icon_id': iconId,
-        'id': id,
-        'price': price,
-        'res_id': resId,
-        'status': status,
-        'vip_conf': vipConf,
-      };
+    'busi_type': busiType,
+    'gift_attr': giftAttr,
+    'gift_pic': giftPic,
+    'gift_type': giftType,
+    'i18n_conf': {if (giftName != null) 'gift_name': giftName!.toJson()},
+    'icon_id': iconId,
+    'id': id,
+    'price': price,
+    'res_id': resId,
+    'status': status,
+    'vip_conf': vipConf,
+  };
 }
