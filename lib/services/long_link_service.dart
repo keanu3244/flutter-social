@@ -23,7 +23,6 @@ class MySocketListener extends SocketListener {
   void connectionDidReceiveMessage(int cmd, SocketSendMessageResult result) {
     // 处理消息
     if (result.responseDict != null) {
-      appLogger.logger.d('收到消息：cmd=$cmd, payload=${result.responseDict}');
       appLogger.logger.i(result.responseDict);
       final message = SocketMessageData.fromJson(result.responseDict!);
       if (message.b?.ev != null) {
