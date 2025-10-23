@@ -1,6 +1,6 @@
 import 'package:get/get.dart';
 import '../i18n/translation_service.dart';
-import '../services/socket_service.dart';
+import '../services/long_link_service.dart';
 import '../services/user_service.dart';
 import '../services/im_service.dart';
 
