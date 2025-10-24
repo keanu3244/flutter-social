@@ -52,16 +52,15 @@ dependencies:
   flutter_smart_dialog: 4.9.5+1 # 弹窗
   extended_tabs: 4.1.0 # tab扩展
   flutter_sound: 9.2.13 # 录音
-  audio_session: 0.1.14 # 录音
+  audio_session: 0.1.25 # 录音
   just_audio: 0.9.37 # 音频播放器
   in_app_purchase: 3.0.8 #应用内购买
   keyboard_height_plugin: 0.0.5 # 键盘高度
-  flutter_keyboard_visibility: 5.2.0 #监听键盘弹起
+  flutter_keyboard_visibility: 6.0.0 #监听键盘弹起
   wakelock_plus: 1.2.5 # 屏幕常亮
   video_player: 2.6.1 # 视频播放
   svgaplayer_flutter_rhr: 2.2.1 #  svg动画
   encrypt: 5.0.3 # 加密
-  flutter_native_timezone_updated_gradle: 2.0.3 # 时区
   flutter_inappwebview: ^6.0.0
   flutter_localizations:
     sdk: flutter
