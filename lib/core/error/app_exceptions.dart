@@ -14,13 +14,11 @@ class AppException implements Exception {
 }
 
 class NetworkException extends AppException {
-  NetworkException({required String message, String? code, int? statusCode})
-    : super(message: message, code: code, statusCode: statusCode);
+  NetworkException({required super.message, super.code, super.statusCode});
 }
 
 class ServerException extends AppException {
-  ServerException({required String message, String? code, int? statusCode})
-    : super(message: message, code: code, statusCode: statusCode);
+  ServerException({required super.message, super.code, super.statusCode});
 }
 
 class UnauthorizedException extends AppException {
