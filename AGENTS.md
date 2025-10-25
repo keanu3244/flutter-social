@@ -93,6 +93,11 @@
 - 仅当业务需要一致性快照时，才额外引入派生只读 view model，并保持其生成逻辑集中于控制器内部。
 - 路由参数统一封装为专用数据类（如 `UserProfileArguments`），绑定层负责解构并以 `uid` 作为唯一 tag 注册逻辑，页面通过 `logic.args` 或 `logic.state` 读取。
 
+## 路由参数规范
+- 所有路由跳转若需传递参数，必须定义类型明确的数据模型（如 `XXXArguments`），禁止直接使用 `Map` / `dynamic` 传参。
+- 页面绑定层负责校验并注入该数据模型，Logic 仅接受强类型参数，确保编译期可发现字段变更。
+- 旧有 Map 传参场景在迭代时需补充数据模型并迁移完成后移除兼容代码。
+
 ## 静态资源与映射（FlutterGen）
 - 目录与注册：统一存放于 `assets/`（图片默认放在 `assets/images/`）。已在 `pubspec.yaml` 的 `flutter.assets` 中注册：`- assets/`、`- assets/images/`。
 - 生成映射：使用 `build_runner` + `flutter_gen_runner` 自动生成资源映射到 `lib/gen/assets.gen.dart`。

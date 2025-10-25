@@ -34,25 +34,6 @@ class ChatArguments {
     );
   }
 
-  /// 兼容旧式 Map 传值。
-  factory ChatArguments.fromMap(Map<dynamic, dynamic> raw) {
-    int parseInt(dynamic value) {
-      if (value is int) return value;
-      if (value is num) return value.toInt();
-      if (value is String) return int.tryParse(value) ?? 0;
-      return 0;
-    }
-
-    String parseString(dynamic value) => value?.toString() ?? '';
-
-    return ChatArguments(
-      contactId: parseInt(raw['contactId']),
-      peerUid: parseInt(raw['peerUid']),
-      peerName: parseString(raw['peerName']),
-      peerAvatar: parseString(raw['peerAvatar']),
-    );
-  }
-
   Map<String, dynamic> toMap() => <String, dynamic>{
     'contactId': contactId,
     'peerUid': peerUid,

@@ -10,11 +10,9 @@ class ChatBinding extends Bindings {
     late final ChatArguments parsed;
     if (args is ChatArguments) {
       parsed = args;
-    } else if (args is Map<dynamic, dynamic>) {
-      parsed = ChatArguments.fromMap(args);
     } else {
       throw ArgumentError(
-        'Chat route requires ChatArguments or Map payload. Received: ${args.runtimeType}',
+        'Chat route requires ChatArguments. Received: ${args.runtimeType}',
       );
     }
 

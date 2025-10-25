@@ -68,17 +68,12 @@ class ChatView extends StatelessWidget {
 
   ChatLogic _resolveLogic() {
     final dynamic raw = Get.arguments;
-    late final int contactId;
-    if (raw is ChatArguments) {
-      contactId = raw.contactId;
-    } else if (raw is Map<dynamic, dynamic>) {
-      contactId = ChatArguments.fromMap(raw).contactId;
-    } else {
+    if (raw is! ChatArguments) {
       throw ArgumentError(
         'Chat route requires ChatArguments. Received: ${raw.runtimeType}',
       );
     }
-    return Get.find<ChatLogic>(tag: contactId.toString());
+    return Get.find<ChatLogic>(tag: raw.contactId.toString());
   }
 }
 

@@ -13,25 +13,6 @@ class UserProfileArguments {
   /// 路由来源，可影响页面展示或埋点。
   final ToUserProfileFrom from;
 
-  /// 便捷的 Map 解析方法，兼容旧逻辑。
-  factory UserProfileArguments.fromMap(Map<dynamic, dynamic> map) {
-    final dynamic rawUid = map['uid'];
-    final int parsedUid = rawUid is int
-        ? rawUid
-        : rawUid is num
-            ? rawUid.toInt()
-        : 0;
-
-    final dynamic rawFrom = map['from'];
-    final ToUserProfileFrom parsedFrom = switch (rawFrom) {
-      ToUserProfileFrom value => value,
-      int index => ToUserProfileFrom.fromJson(index) ?? ToUserProfileFrom.other,
-      _ => ToUserProfileFrom.other,
-    };
-
-    return UserProfileArguments(uid: parsedUid, from: parsedFrom);
-  }
-
   /// 转换为 Map，便于路由 pushNamed 传值。
   Map<String, dynamic> toMap() => {'uid': uid, 'from': from.value};
 }
