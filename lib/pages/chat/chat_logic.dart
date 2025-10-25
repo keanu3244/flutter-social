@@ -587,8 +587,10 @@ class ChatLogic extends GetxController {
     if (!scrollController.hasClients) return;
     Future<void>.delayed(const Duration(milliseconds: 100), () {
       if (!scrollController.hasClients) return;
+      final position = scrollController.position;
+      final double target = position.minScrollExtent;
       scrollController.animateTo(
-        scrollController.position.maxScrollExtent,
+        target,
         duration: const Duration(milliseconds: 250),
         curve: Curves.easeOut,
       );

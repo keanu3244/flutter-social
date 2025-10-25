@@ -45,6 +45,9 @@ class $AssetsImagesGen {
   /// File path: assets/images/copy_ico.png
   AssetGenImage get copyIco => const AssetGenImage('assets/images/copy_ico.png');
 
+  /// File path: assets/images/emoji_ico.png
+  AssetGenImage get emojiIco => const AssetGenImage('assets/images/emoji_ico.png');
+
   /// File path: assets/images/empty_ico.png
   AssetGenImage get emptyIco => const AssetGenImage('assets/images/empty_ico.png');
 
@@ -118,6 +121,7 @@ class $AssetsImagesGen {
     coinCardBg,
     conversationListItemBg,
     copyIco,
+    emojiIco,
     emptyIco,
     femaleIco,
     giftIco,

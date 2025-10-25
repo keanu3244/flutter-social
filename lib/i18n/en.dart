@@ -58,6 +58,7 @@ const Map<String, String> en = {
   TranslationKeys.chatActionGift: 'Gift',
   TranslationKeys.chatActionCamera: 'Camera',
   TranslationKeys.chatActionPhoto: 'Photo',
+  TranslationKeys.chatHintSayHello: 'Say hello…',
 
   // Chat page
   TranslationKeys.chatLoadMore: 'View earlier messages',

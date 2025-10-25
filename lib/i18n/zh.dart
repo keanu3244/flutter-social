@@ -57,6 +57,7 @@ const Map<String, String> zh = {
   TranslationKeys.chatActionGift: '礼物',
   TranslationKeys.chatActionCamera: '相机',
   TranslationKeys.chatActionPhoto: '相册',
+  TranslationKeys.chatHintSayHello: '打个招呼…',
 
   // 聊天页
   TranslationKeys.chatLoadMore: '查看更多消息',

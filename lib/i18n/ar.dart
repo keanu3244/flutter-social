@@ -58,6 +58,7 @@ const Map<String, String> ar = {
   TranslationKeys.chatActionGift: 'هدية',
   TranslationKeys.chatActionCamera: 'كاميرا',
   TranslationKeys.chatActionPhoto: 'صور',
+  TranslationKeys.chatHintSayHello: 'قل مرحبًا…',
 
   // صفحة الدردشة
   TranslationKeys.chatLoadMore: 'عرض رسائل أقدم',

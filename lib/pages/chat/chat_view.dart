@@ -102,97 +102,107 @@ class _MessageList extends StatelessWidget {
           GestureDetector(
             behavior: HitTestBehavior.translucent,
             onTap: logic.dismissKeyboard,
-            child: ListView.builder(
-              controller: logic.scrollController,
-              padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 16.h),
-              itemCount: totalCount,
-              itemBuilder: (context, index) {
-                if (showLoadMore && index == 0) {
-                  return Padding(
-                    padding: EdgeInsets.only(bottom: 12.h),
-                    child: Center(
-                      child: state.loadingMore.value
-                          ? Row(
-                              mainAxisSize: MainAxisSize.min,
-                              spacing: 8.w,
-                              children: [
-                                SizedBox(
-                                  width: 16.w,
-                                  height: 16.w,
-                                  child: const CircularProgressIndicator(
-                                    strokeWidth: 2,
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: ListView.builder(
+                controller: logic.scrollController,
+                reverse: true,
+                shrinkWrap: true,
+                padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 16.h),
+                itemCount: totalCount,
+                itemBuilder: (context, index) {
+                  final int messageCountWithoutExtra = showLoadMore
+                      ? totalCount - 1
+                      : totalCount;
+
+                  if (showLoadMore && index == totalCount - 1) {
+                    return Padding(
+                      padding: EdgeInsets.only(bottom: 12.h),
+                      child: Center(
+                        child: state.loadingMore.value
+                            ? Row(
+                                mainAxisSize: MainAxisSize.min,
+                                spacing: 8.w,
+                                children: [
+                                  SizedBox(
+                                    width: 16.w,
+                                    height: 16.w,
+                                    child: const CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
                                   ),
-                                ),
-                                Text(
-                                  TranslationKeys.chatLoadingHistory.tr,
-                                  style: TextStyle(
-                                    fontSize: 12.sp,
-                                    color: Colors.grey,
+                                  Text(
+                                    TranslationKeys.chatLoadingHistory.tr,
+                                    style: TextStyle(
+                                      fontSize: 12.sp,
+                                      color: Colors.grey,
+                                    ),
                                   ),
+                                ],
+                              )
+                            : Text(
+                                TranslationKeys.chatLoadMore.tr,
+                                style: TextStyle(
+                                  fontSize: 12.sp,
+                                  color: Colors.grey,
                                 ),
-                              ],
-                            )
-                          : Text(
-                              TranslationKeys.chatLoadMore.tr,
-                              style: TextStyle(
-                                fontSize: 12.sp,
-                                color: Colors.grey,
                               ),
+                      ),
+                    );
+                  }
+
+                  final int messageIndex = messageCountWithoutExtra - 1 - index;
+                  final im.ContactsMessageData message = messages[messageIndex];
+                  final int previousIndex = messageIndex - 1;
+                  final DateTime currentTime = _messageTime(message);
+                  final DateTime? previousTime = previousIndex >= 0
+                      ? _messageTime(messages[previousIndex])
+                      : null;
+                  final bool showTime =
+                      previousTime == null ||
+                      currentTime.difference(previousTime).inMinutes.abs() >= 5;
+
+                  return Column(
+                    children: [
+                      if (showTime)
+                        Padding(
+                          padding: EdgeInsets.symmetric(vertical: 8.h),
+                          child: Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 8.w,
+                              vertical: 4.h,
                             ),
-                    ),
-                  );
-                }
-
-                final int dataIndex = showLoadMore ? index - 1 : index;
-                final im.ContactsMessageData message = messages[dataIndex];
-                final int previousIndex = dataIndex - 1;
-                final DateTime currentTime = _messageTime(message);
-                final DateTime? previousTime = previousIndex >= 0
-                    ? _messageTime(messages[previousIndex])
-                    : null;
-                final bool showTime =
-                    previousTime == null ||
-                    currentTime.difference(previousTime).inMinutes.abs() >= 5;
-
-                return Column(
-                  children: [
-                    if (showTime)
-                      Padding(
-                        padding: EdgeInsets.symmetric(vertical: 8.h),
-                        child: Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 8.w,
-                            vertical: 4.h,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.black.withValues(alpha: 0.1),
-                            borderRadius: BorderRadius.circular(6.r),
-                          ),
-                          child: Text(
-                            _formatTime(currentTime),
-                            style: TextStyle(
-                              fontSize: 11.sp,
-                              color: Colors.white,
+                            decoration: BoxDecoration(
+                              color: Colors.black.withValues(alpha: 0.1),
+                              borderRadius: BorderRadius.circular(6.r),
+                            ),
+                            child: Text(
+                              _formatTime(currentTime),
+                              style: TextStyle(
+                                fontSize: 11.sp,
+                                color: Colors.white,
+                              ),
                             ),
                           ),
                         ),
+                      KeepAliveWrapper(
+                        child: ChatMessageBubble(
+                          message: message,
+                          isMine: message.senderUid == logic.selfUid,
+                          peerAvatar: logic.args.peerAvatar,
+                          selfAvatar: logic.selfAvatar.isNotEmpty
+                              ? logic.selfAvatar
+                              : UserService.to.userInfo?.portrait ?? '',
+                          playing:
+                              logic.state.playingMessageId.value ==
+                              message.msgId,
+                          onPlayVoice: () => logic.playVoice(message),
+                        ),
                       ),
-                    KeepAliveWrapper(
-                      child: ChatMessageBubble(
-                        message: message,
-                        isMine: message.senderUid == logic.selfUid,
-                        peerAvatar: logic.args.peerAvatar,
-                        selfAvatar: logic.selfAvatar.isNotEmpty
-                            ? logic.selfAvatar
-                            : UserService.to.userInfo?.portrait ?? '',
-                        playing:
-                            logic.state.playingMessageId.value == message.msgId,
-                        onPlayVoice: () => logic.playVoice(message),
-                      ),
-                    ),
-                  ],
-                );
-              },
+                    ],
+                  );
+                },
+              ),
             ),
           ),
         ],
@@ -279,17 +289,19 @@ class _ChatInputBar extends StatelessWidget {
               children: [
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.end,
-                  spacing: 8.w,
+                  spacing: 12.w,
                   children: [
                     _ToolbarButton(
+                      size: 28.w,
+                      backgroundColor: Colors.transparent,
                       iconWidget: voiceMode
                           ? const Icon(
                               Icons.keyboard_alt_outlined,
                               color: Colors.black54,
                             )
                           : Assets.images.microphoneIco.image(
-                              width: 20.w,
-                              height: 20.w,
+                              width: 28.w,
+                              height: 28.w,
                             ),
                       onTap: logic.toggleVoiceMode,
                     ),
@@ -315,32 +327,49 @@ class _ChatInputBar extends StatelessWidget {
                             )
                           : ConstrainedBox(
                               constraints: BoxConstraints(
-                                minHeight: 44.h,
+                                minHeight: 40.w,
                                 maxHeight: 120.h,
                               ),
                               child: TextField(
                                 controller: logic.textController,
                                 focusNode: logic.textFocusNode,
                                 textInputAction: TextInputAction.send,
-                                onSubmitted: (_) => logic.sendTextMessage(),
+                                onEditingComplete: logic.sendTextMessage,
                                 minLines: 1,
                                 maxLines: 5,
                                 decoration: InputDecoration(
                                   contentPadding: EdgeInsets.symmetric(
-                                    horizontal: 12.w,
-                                    vertical: 10.h,
+                                    horizontal: 8.w,
+                                    vertical: 6.w,
                                   ),
-                                  hintText:
-                                      TranslationKeys.chatInputPlaceholder.tr,
+                                  hintText: TranslationKeys.chatHintSayHello.tr,
                                   hintStyle: TextStyle(
-                                    fontSize: 15.sp,
-                                    color: Colors.grey,
+                                    fontSize: 14.sp,
+                                    color: const Color(0xFFB3B3B3),
                                   ),
                                   filled: true,
                                   fillColor: const Color(0xFFF5F5F5),
                                   border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(8.r),
+                                    borderRadius: BorderRadius.circular(20.w),
                                     borderSide: BorderSide.none,
+                                  ),
+                                  suffixIcon: Padding(
+                                    padding: EdgeInsets.only(right: 4.w),
+                                    child: GestureDetector(
+                                      onTap: () => SmartDialog.showToast(
+                                        'Emoji panel TBD',
+                                      ),
+                                      child: SizedBox(
+                                        width: 40.w,
+                                        height: 40.w,
+                                        child: Center(
+                                          child: Assets.images.emojiIco.image(
+                                            width: 28.w,
+                                            height: 28.w,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
                                   ),
                                 ),
                               ),
@@ -350,7 +379,7 @@ class _ChatInputBar extends StatelessWidget {
                       sending: state.sending.value,
                       enabled: !voiceMode && canSend,
                       onTap: !voiceMode && canSend
-                          ? logic.sendTextMessage
+                          ? () => logic.sendTextMessage()
                           : null,
                     ),
                   ],
@@ -367,25 +396,41 @@ class _ChatInputBar extends StatelessWidget {
 }
 
 class _ToolbarButton extends StatelessWidget {
-  const _ToolbarButton({this.icon, this.iconWidget, required this.onTap});
+  const _ToolbarButton({
+    this.icon,
+    this.iconWidget,
+    this.size,
+    this.backgroundColor = const Color(0xFFF0F0F0),
+    required this.onTap,
+  });
 
   final IconData? icon;
   final Widget? iconWidget;
+  final double? size;
+  final Color backgroundColor;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    final double visualSize = size ?? 36.w;
+    final double containerSize = visualSize > 40.w ? visualSize : 40.w;
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        width: 36.w,
-        height: 36.w,
+        width: containerSize,
+        height: containerSize,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: const Color(0xFFF0F0F0),
-          borderRadius: BorderRadius.circular(18.w),
+          color: backgroundColor,
+          borderRadius: BorderRadius.circular(containerSize / 2),
         ),
-        child: iconWidget ?? Icon(icon, size: 20.w, color: Colors.black54),
+        child: SizedBox(
+          width: visualSize,
+          height: visualSize,
+          child: Center(
+            child: iconWidget ?? Icon(icon, size: 20.w, color: Colors.black54),
+          ),
+        ),
       ),
     );
   }
@@ -406,24 +451,16 @@ class _SendButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: !sending && enabled ? onTap : null,
-      child: Container(
-        width: 48.w,
-        height: 36.h,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: !enabled || sending ? Colors.grey : const Color(0xFF07C160),
-          borderRadius: BorderRadius.circular(18.w),
+      child: SizedBox(
+        width: 40.w,
+        height: 40.w,
+        child: Center(
+          child: Assets.images.sendIco.image(
+            width: 28.w,
+            height: 28.w,
+            color: !enabled || sending ? const Color(0xFFB3B3B3) : null,
+          ),
         ),
-        child: sending
-            ? SizedBox(
-                width: 16.w,
-                height: 16.w,
-                child: const CircularProgressIndicator(
-                  strokeWidth: 2,
-                  valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                ),
-              )
-            : Assets.images.sendIco.image(width: 20.w, height: 20.w),
       ),
     );
   }

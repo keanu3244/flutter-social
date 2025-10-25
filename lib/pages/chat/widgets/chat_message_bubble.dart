@@ -43,30 +43,35 @@ class ChatMessageBubble extends StatelessWidget {
         mainAxisAlignment: isMine
             ? MainAxisAlignment.end
             : MainAxisAlignment.start,
-        crossAxisAlignment: CrossAxisAlignment.end,
+        crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 8.w,
         children: [
           if (!isMine) avatar,
           Flexible(
             child: Align(
               alignment: isMine ? Alignment.centerRight : Alignment.centerLeft,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: isMine ? const Color(0xFF07C160) : Colors.white,
-                  borderRadius: radius,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.04),
-                      offset: const Offset(0, 2),
-                      blurRadius: 6,
-                    ),
-                  ],
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: MediaQuery.of(Get.context!).size.width * 0.7,
                 ),
-                child: _MessageContent(
-                  message: message,
-                  isMine: isMine,
-                  playing: playing,
-                  onPlayVoice: onPlayVoice,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: isMine ? const Color(0xFF07C160) : Colors.white,
+                    borderRadius: radius,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.04),
+                        offset: const Offset(0, 2),
+                        blurRadius: 6,
+                      ),
+                    ],
+                  ),
+                  child: _MessageContent(
+                    message: message,
+                    isMine: isMine,
+                    playing: playing,
+                    onPlayVoice: onPlayVoice,
+                  ),
                 ),
               ),
             ),

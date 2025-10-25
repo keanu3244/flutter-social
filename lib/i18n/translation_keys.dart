@@ -55,6 +55,7 @@ class TranslationKeys {
   static const String chatActionGift = 'CHAT_ACTION_GIFT';
   static const String chatActionCamera = 'CHAT_ACTION_CAMERA';
   static const String chatActionPhoto = 'CHAT_ACTION_PHOTO';
+  static const String chatHintSayHello = 'CHAT_HINT_SAY_HELLO';
 
   // 聊天页
   static const String chatLoadMore = 'CHAT_LOAD_MORE';
