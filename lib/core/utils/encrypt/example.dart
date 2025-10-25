@@ -1,5 +1,6 @@
 // 加密工具使用示例
 // 此文件演示如何使用加密工具，对应JavaScript版本的功能
+// ignore_for_file: avoid_print
 
 import 'index.dart';
 
@@ -23,7 +24,11 @@ void demonstrateEncryptUtils() {
   print('解密是否正确: ${testData == decryptedData}');
 
   // 4. AES加密JSON数据
-  final jsonData = {'userId': 12345, 'username': 'testUser', 'timestamp': DateTime.now().millisecondsSinceEpoch};
+  final jsonData = {
+    'userId': 12345,
+    'username': 'testUser',
+    'timestamp': DateTime.now().millisecondsSinceEpoch,
+  };
   final encryptedJson = aesEncrypt(jsonData);
   print('JSON加密后: $encryptedJson');
 
@@ -38,8 +43,8 @@ void demonstrateEncryptUtils() {
   print('Base64编码: $encodedText');
 
   // 7. 大数字JSON处理示例
-  final bigNumber = BigInt.parse('123456789012345678901234567890');
-  final jsonWithBigInt = {'bigNumber': bigNumber, 'name': 'test'};
+  // final bigNumber = BigInt.parse('123456789012345678901234567890');
+  // final jsonWithBigInt = {'bigNumber': bigNumber, 'name': 'test'};
   // final bigIntJson = encryptUtils.jsonBigStringify(jsonWithBigInt);
   // print('大数字JSON: $bigIntJson');
 }

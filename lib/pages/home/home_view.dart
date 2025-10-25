@@ -33,14 +33,14 @@ class HomeView extends GetView<HomeLogic> {
           onTap: controller.onTabSelected,
           unselectedLabelStyle: TextStyle(
             fontSize: 12.sp,
-            color: AppColors.textColorText6,
+            color: AppColor.textColorText6.color,
           ),
           selectedLabelStyle: TextStyle(
             fontSize: 12.sp,
-            color: AppColors.primaryColorPrimary,
+            color: AppColor.primaryColorPrimary.color,
           ),
-          selectedItemColor: AppColors.primaryColorPrimary,
-          unselectedItemColor: AppColors.textColorText6,
+          selectedItemColor: AppColor.primaryColorPrimary.color,
+          unselectedItemColor: AppColor.textColorText6.color,
           type: BottomNavigationBarType.fixed,
           items: <BottomNavigationBarItem>[
             BottomNavigationBarItem(

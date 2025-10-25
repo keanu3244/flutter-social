@@ -47,10 +47,10 @@ class UserProfileActionsBar extends StatelessWidget {
                 height: 50.h,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
+                  gradient: LinearGradient(
                     colors: [
-                      AppColors.buttonColorPrimaryBtnDefault,
-                      AppColors.orangeOrange4,
+                      AppColor.buttonColorPrimaryBtnDefault.color,
+                      AppColor.orangeOrange4.color,
                     ],
                     begin: Alignment.centerLeft,
                     end: Alignment.centerRight,

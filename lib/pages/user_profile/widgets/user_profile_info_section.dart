@@ -54,7 +54,7 @@ class _ProfileInfo extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 20.sp,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.textColorText10,
+                  color: AppColor.textColorText10.color,
                 ),
               ),
               WidgetSpan(child: SizedBox(width: 5.w)),
@@ -66,8 +66,8 @@ class _ProfileInfo extends StatelessWidget {
                     padding: EdgeInsets.symmetric(horizontal: 4.w),
                     decoration: BoxDecoration(
                       color: userInfo.gender == Gender.female
-                          ? AppColors.secondaryColorSecondaryRed
-                          : AppColors.v05BuleV05Bule6,
+                          ? AppColor.secondaryColorSecondaryRed.color
+                          : AppColor.v05BuleV05Bule6.color,
                       borderRadius: BorderRadius.circular(8.r),
                     ),
                     alignment: Alignment.center,
@@ -89,7 +89,7 @@ class _ProfileInfo extends StatelessWidget {
                           userInfo.age.toString(),
                           style: TextStyle(
                             fontSize: 12.sp,
-                            color: AppColors.textColorText0,
+                            color: AppColor.textColorText0.color,
                             height: 1,
                           ),
                         ),
@@ -119,7 +119,7 @@ class _ProfileInfo extends StatelessWidget {
             Container(
               height: 18.h,
               decoration: BoxDecoration(
-                color: AppColors.fillColorFillGrey1,
+                color: AppColor.fillColorFillGrey1.color,
                 borderRadius: BorderRadius.circular(9.r),
               ),
               child: Row(
@@ -130,7 +130,7 @@ class _ProfileInfo extends StatelessWidget {
                     width: 18.w,
                     height: 18.w,
                     decoration: BoxDecoration(
-                      color: AppColors.primaryColorPrimaryLightDefault,
+                      color: AppColor.primaryColorPrimaryLightDefault.color,
                       shape: BoxShape.circle,
                     ),
                     alignment: Alignment.center,
@@ -138,7 +138,7 @@ class _ProfileInfo extends StatelessWidget {
                       'ID',
                       style: TextStyle(
                         fontSize: 12.sp,
-                        color: AppColors.primaryColorPrimary,
+                        color: AppColor.primaryColorPrimary.color,
                       ),
                     ),
                   ),
@@ -146,7 +146,7 @@ class _ProfileInfo extends StatelessWidget {
                     userInfo.uid.toString(),
                     style: TextStyle(
                       fontSize: 12.sp,
-                      color: AppColors.textColorText8,
+                      color: AppColor.textColorText8.color,
                       height: 1,
                     ),
                   ),
@@ -166,7 +166,7 @@ class _ProfileInfo extends StatelessWidget {
             Container(
               width: 2.w,
               height: 10.h,
-              color: AppColors.fillColorFillGrey3,
+              color: AppColor.fillColorFillGrey3.color,
             ),
             if (status != null) _StatusBadge(status: status!),
           ],

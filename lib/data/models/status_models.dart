@@ -1,4 +1,4 @@
-/// 通用的客户端展示状态模型与枚举
+// 通用的客户端展示状态模型与枚举
 
 // Client show status（增强枚举，显式携带后端数值）
 enum ClientShowStatus {
@@ -46,6 +46,7 @@ class StatusClientShow {
   final bool isCallable;
   final String showText;
   final String showTextColor;
+
   /// 1=online 2=in_call 3=busy 4=just_active 5=active_one_day_ago 6=active_tow_day_ago 7=other
   final ClientShowStatus status;
   final String statusBgColor;
@@ -60,22 +61,24 @@ class StatusClientShow {
     required this.statusColor,
   });
 
-  factory StatusClientShow.fromJson(Map<String, dynamic> json) => StatusClientShow(
+  factory StatusClientShow.fromJson(Map<String, dynamic> json) =>
+      StatusClientShow(
         isCallable: (json['is_callable'] ?? false) as bool,
         showText: (json['show_text'] ?? '') as String,
         showTextColor: (json['show_text_color'] ?? '') as String,
-        status: ClientShowStatus.fromCode((json['status'] as num? ?? 7).toInt()),
+        status: ClientShowStatus.fromCode(
+          (json['status'] as num? ?? 7).toInt(),
+        ),
         statusBgColor: (json['status_bg_color'] ?? '') as String,
         statusColor: (json['status_color'] ?? '') as String,
       );
 
   Map<String, dynamic> toJson() => {
-        'is_callable': isCallable,
-        'show_text': showText,
-        'show_text_color': showTextColor,
-        'status': status.code,
-        'status_bg_color': statusBgColor,
-        'status_color': statusColor,
-      };
+    'is_callable': isCallable,
+    'show_text': showText,
+    'show_text_color': showTextColor,
+    'status': status.code,
+    'status_bg_color': statusBgColor,
+    'status_color': statusColor,
+  };
 }
-

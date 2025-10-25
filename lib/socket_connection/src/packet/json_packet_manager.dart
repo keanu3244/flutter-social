@@ -2,7 +2,6 @@ import 'dart:async';
 
 import '../log/socket_logger.dart';
 import '../manager/packet_manager_protocol.dart';
-import '../service/socket_error.dart';
 import '../service/socket_listener.dart';
 import '../service/socket_service.dart';
 import 'json_packet_builder.dart';
@@ -11,9 +10,10 @@ import 'socket_packet.dart';
 import 'socket_packet_json.dart';
 import '../socket/socket_connector.dart';
 
-class JsonPacketManager implements PacketManagerProtocol, SocketConnectorDelegate {
+class JsonPacketManager
+    implements PacketManagerProtocol, SocketConnectorDelegate {
   JsonPacketManager({required int timeoutSeconds})
-      : _connector = SocketConnector(timeoutSeconds: timeoutSeconds);
+    : _connector = SocketConnector(timeoutSeconds: timeoutSeconds);
 
   SocketListener? _listener;
   PacketManagerDelegate? _delegate;
@@ -93,8 +93,9 @@ class JsonPacketManager implements PacketManagerProtocol, SocketConnectorDelegat
       _delegate?.socketDidReceiveError(SocketPacketError.needHandshake);
       return;
     }
-    final packet = JsonPacketBuilder(sequence: _nextSequence)
-        .loginPacket(userRc4Key: _rc4Key);
+    final packet = JsonPacketBuilder(
+      sequence: _nextSequence,
+    ).loginPacket(userRc4Key: _rc4Key);
     _sendPacket(
       packet,
       onSuccess: (SocketPacketJson response) {
@@ -141,18 +142,24 @@ class JsonPacketManager implements PacketManagerProtocol, SocketConnectorDelegat
       userRc4Key: _rc4Key,
       gid: _gid,
     );
-    _sendPacket(packet, onSuccess: (SocketPacketJson response) {
-      completion(response);
-    });
+    _sendPacket(
+      packet,
+      onSuccess: (SocketPacketJson response) {
+        completion(response);
+      },
+    );
   }
 
   @override
   void requestJoinGroup(String groupId) {
     _gid = groupId;
     final packet = JsonPacketBuilder(sequence: _nextSequence).heartbeatPacket();
-    _sendPacket(packet, onSuccess: (SocketPacketJson _) {
-      _listener?.connectionDidJoinGroupSuccess();
-    });
+    _sendPacket(
+      packet,
+      onSuccess: (SocketPacketJson _) {
+        _listener?.connectionDidJoinGroupSuccess();
+      },
+    );
   }
 
   @override
@@ -161,9 +168,12 @@ class JsonPacketManager implements PacketManagerProtocol, SocketConnectorDelegat
       _gid = '';
     }
     final packet = JsonPacketBuilder(sequence: _nextSequence).heartbeatPacket();
-    _sendPacket(packet, onSuccess: (SocketPacketJson _) {
-      _listener?.connectionDidLeaveGroupSuccess();
-    });
+    _sendPacket(
+      packet,
+      onSuccess: (SocketPacketJson _) {
+        _listener?.connectionDidLeaveGroupSuccess();
+      },
+    );
   }
 
   void dispose() {
@@ -196,7 +206,8 @@ class JsonPacketManager implements PacketManagerProtocol, SocketConnectorDelegat
         }
         if (response.responseCode == ResCodeType.success.rawValue) {
           onSuccess(response);
-        } else if (response.responseCode == ResCodeType.needHandshake.rawValue) {
+        } else if (response.responseCode ==
+            ResCodeType.needHandshake.rawValue) {
           _delegate?.socketDidReceiveError(SocketPacketError.needHandshake);
         } else if (response.responseCode == ResCodeType.needLogin.rawValue) {
           _delegate?.socketDidReceiveError(SocketPacketError.needLogin);
@@ -229,8 +240,7 @@ class JsonPacketManager implements PacketManagerProtocol, SocketConnectorDelegat
 
     _delegate?.socketDidReceiveMessage(packet.cmd, packet);
 
-    if (packet.cmd == CmdType.unicast.rawValue &&
-        packet.responseDict != null) {
+    if (packet.cmd == CmdType.unicast.rawValue && packet.responseDict != null) {
       _listener?.connectionDidReceivePayload(packet.responseDict!);
     }
   }

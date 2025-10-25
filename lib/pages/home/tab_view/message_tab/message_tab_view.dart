@@ -193,7 +193,7 @@ class _MessageTabViewState extends State<MessageTabView> {
                                   style: TextStyle(
                                     fontSize: 16.sp,
                                     fontWeight: FontWeight.w600,
-                                    color: AppColors.textColorText9,
+                                    color: AppColor.textColorText9.color,
                                   ),
                                 ),
                                 Text(
@@ -202,7 +202,7 @@ class _MessageTabViewState extends State<MessageTabView> {
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
                                     fontSize: 14.sp,
-                                    color: AppColors.textColorText7,
+                                    color: AppColor.textColorText7.color,
                                   ),
                                 ),
                               ],
@@ -218,7 +218,7 @@ class _MessageTabViewState extends State<MessageTabView> {
                                 item.updateTimeMs!.toSmartDateString(),
                                 style: TextStyle(
                                   fontSize: 12.sp,
-                                  color: AppColors.textColorText5,
+                                  color: AppColor.textColorText5.color,
                                 ),
                               ),
                               unread > 0

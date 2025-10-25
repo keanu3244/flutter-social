@@ -1,8 +1,16 @@
-class StorageKeys {
-  // Authentication keys
-  static const String authSession = 'auth_session';
-  static const String userUid = 'user_uid';
+/// 本地存储键枚举，统一维护所有持久化键值
+enum StorageKey {
+  /// 授权 Session
+  authSession('auth_session'),
 
-  // Settings & preferences
-  static const String languageCode = 'language_code';
+  /// 用户 UID
+  userUid('user_uid'),
+
+  /// 语言偏好
+  languageCode('language_code');
+
+  const StorageKey(this.value);
+
+  /// 对应的实际存储键名
+  final String value;
 }

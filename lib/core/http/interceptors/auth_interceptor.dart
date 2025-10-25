@@ -45,7 +45,7 @@ class AuthInterceptor extends Interceptor {
     if (Get.isRegistered<UserService>()) {
       Get.find<UserService>().clearAuth();
     } else {
-      _storage.remove(StorageKeys.authSession);
+      _storage.remove(StorageKey.authSession);
     }
 
     Get.offAllNamed('/login');

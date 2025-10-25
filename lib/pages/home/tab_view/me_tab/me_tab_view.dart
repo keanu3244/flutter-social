@@ -43,7 +43,7 @@ class _MeTabViewState extends State<MeTabView> {
     return Stack(
       children: [
         // 底色（可按需更换）
-        Container(color: AppColors.bgColorBg3),
+        Container(color: AppColor.bgColorBg3.color),
         // 顶部背景图（在 Scaffold 外层，位于状态栏下方，覆盖到 AppBar 区域后面）
         Positioned(
           top: 0,
@@ -100,97 +100,92 @@ class _UserHeaderCard extends StatelessWidget {
       final portrait = info?.portrait ?? '';
       final nick = info?.nick ?? TranslationKeys.notLoggedIn.tr;
       final uid =
-          info?.uid?.toString() ?? (UserService.to.uid?.toString() ?? '-');
+          info?.uid.toString() ?? (UserService.to.uid?.toString() ?? '-');
       final isFemale = info?.gender?.code == 1;
-      final avatar = portrait.isNotEmpty
-          ? NetworkImage(portrait)
-          : Assets.images.emptyIco.provider();
 
       return GestureDetector(
         onTap: () => _goSelfCenter(),
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: 16.w),
-          child: Container(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              spacing: 16.w,
-              children: [
-                ExtendedImage.network(
-                  portrait,
-                  width: 72.w,
-                  height: 72.w,
-                  fit: BoxFit.cover,
-                  cache: true,
-                  borderRadius: BorderRadius.circular(36.r),
-                  border: Border.all(color: Colors.white, width: 2.w),
-                  shape: BoxShape.circle,
-                ),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: 4.h,
-                    children: [
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        spacing: 4.w,
-                        children: [
-                          Flexible(
-                            child: Text(
-                              nick,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 16.sp,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.textColorText10,
-                              ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            spacing: 16.w,
+            children: [
+              ExtendedImage.network(
+                portrait,
+                width: 72.w,
+                height: 72.w,
+                fit: BoxFit.cover,
+                cache: true,
+                borderRadius: BorderRadius.circular(36.r),
+                border: Border.all(color: Colors.white, width: 2.w),
+                shape: BoxShape.circle,
+              ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 4.h,
+                  children: [
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: 4.w,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            nick,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 16.sp,
+                              fontWeight: FontWeight.w600,
+                              color: AppColor.textColorText10.color,
                             ),
                           ),
-                          Image.asset(
-                            isFemale
-                                ? Assets.images.femaleIco.path
-                                : Assets.images.maleIco.path,
-                            width: 18.w,
-                            height: 18.w,
+                        ),
+                        Image.asset(
+                          isFemale
+                              ? Assets.images.femaleIco.path
+                              : Assets.images.maleIco.path,
+                          width: 18.w,
+                          height: 18.w,
+                          fit: BoxFit.contain,
+                          matchTextDirection: true,
+                        ),
+                      ],
+                    ),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          TranslationKeys.idLabel.trParams({'uid': uid}),
+                          style: TextStyle(
+                            fontSize: 12.sp,
+                            color: AppColor.textColorText5.color,
+                          ),
+                        ),
+                        SizedBox(width: 6.w),
+                        GestureDetector(
+                          onTap: () => _copy(uid),
+                          child: Assets.images.copyIco.image(
+                            width: 16.w,
+                            height: 16.w,
                             fit: BoxFit.contain,
                             matchTextDirection: true,
                           ),
-                        ],
-                      ),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            TranslationKeys.idLabel.trParams({'uid': uid}),
-                            style: TextStyle(
-                              fontSize: 12.sp,
-                              color: AppColors.textColorText5,
-                            ),
-                          ),
-                          SizedBox(width: 6.w),
-                          GestureDetector(
-                            onTap: () => _copy(uid),
-                            child: Assets.images.copyIco.image(
-                              width: 16.w,
-                              height: 16.w,
-                              fit: BoxFit.contain,
-                              matchTextDirection: true,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
-                // 使用 Image.asset 的 matchTextDirection 支持 RTL 自动镜像
-                Assets.images.rightArrowIco.image(
-                  width: 18.w,
-                  height: 18.w,
-                  fit: BoxFit.contain,
-                  matchTextDirection: true,
-                ),
-              ],
-            ),
+              ),
+              // 使用 Image.asset 的 matchTextDirection 支持 RTL 自动镜像
+              Assets.images.rightArrowIco.image(
+                width: 18.w,
+                height: 18.w,
+                fit: BoxFit.contain,
+                matchTextDirection: true,
+              ),
+            ],
           ),
         ),
       );
@@ -256,7 +251,7 @@ class _WalletCard extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 16.sp,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.textColorText9,
+                  color: AppColor.textColorText9.color,
                 ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -317,11 +312,19 @@ class _EntryList extends StatelessWidget {
         child: Row(
           spacing: 8.w,
           children: [
-            Image.asset(iconPath, width: 24.w, height: 24.w, fit: BoxFit.contain),
+            Image.asset(
+              iconPath,
+              width: 24.w,
+              height: 24.w,
+              fit: BoxFit.contain,
+            ),
             Expanded(
               child: Text(
                 title,
-                style: TextStyle(fontSize: 14.sp, color: const Color(0xFF222222)),
+                style: TextStyle(
+                  fontSize: 14.sp,
+                  color: const Color(0xFF222222),
+                ),
               ),
             ),
             // 使用 Image.asset 的 matchTextDirection 支持 RTL 自动镜像
@@ -329,7 +332,7 @@ class _EntryList extends StatelessWidget {
               width: 18.w,
               height: 18.w,
               fit: BoxFit.contain,
-              color: AppColors.textColorText5,
+              color: AppColor.textColorText5.color,
               matchTextDirection: true,
             ),
           ],

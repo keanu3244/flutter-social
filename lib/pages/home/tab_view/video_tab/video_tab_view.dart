@@ -289,7 +289,7 @@ class _AnchorCardState extends State<_AnchorCard> {
               child: Container(
                 padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
                 decoration: BoxDecoration(
-                  color: AppColors.opacityColorBlack30,
+                  color: AppColor.opacityColorBlack30.color,
                   borderRadius: BorderRadius.circular(12.r),
                 ),
                 child: Row(
