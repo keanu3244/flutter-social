@@ -25,20 +25,9 @@ class _UserProfileViewState extends State<UserProfileView> {
   @override
   void initState() {
     super.initState();
-    final args = Get.arguments;
-    String? tag;
-    if (args is Map) {
-      if (args['tag'] != null) {
-        tag = args['tag'].toString();
-      } else if (args['uid'] != null) {
-        tag = args['uid'].toString();
-      }
-    } else if (args is UserProfileArguments) {
-      tag = args.uid.toString();
-    }
-    _logic = tag != null
-        ? Get.find<UserProfileLogic>(tag: tag)
-        : Get.find<UserProfileLogic>();
+    final UserProfileArguments args = Get.arguments as UserProfileArguments;
+    final String tag = args.uid.toString();
+    _logic = Get.find<UserProfileLogic>(tag: tag);
   }
 
   @override
@@ -51,12 +40,7 @@ class _UserProfileViewState extends State<UserProfileView> {
         final List<UserAlbum> displayAlbums = _logic.state.albums
             .where((album) => album.pic.isNotEmpty)
             .toList();
-        final int resolvedUid =
-            _logic.state.uid.value ?? (userInfo?.uid.toInt() ?? 0);
-        final List<Object> albumHeroTags = List<Object>.generate(
-          displayAlbums.length,
-          (index) => HeroTagFactory.album(resolvedUid, index),
-        );
+        final int resolvedUid = _logic.args.uid;
         final Object portraitHeroTag = HeroTagFactory.portrait(resolvedUid);
         final Size screen = MediaQuery.of(context).size;
         final double topHeight = screen.width * 4 / 3;
@@ -88,7 +72,6 @@ class _UserProfileViewState extends State<UserProfileView> {
                 currentIndex: _logic.state.currentAlbumIndex.value,
                 uid: resolvedUid,
                 portraitHeroTag: portraitHeroTag,
-                albumHeroTags: albumHeroTags,
                 onPageChanged: _logic.updateCurrentAlbumIndex,
               ),
               bottom: PreferredSize(

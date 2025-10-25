@@ -16,7 +16,6 @@ class UserProfileHeader extends StatelessWidget {
     required this.currentIndex,
     required this.uid,
     required this.portraitHeroTag,
-    required this.albumHeroTags,
     required this.onPageChanged,
   });
 
@@ -33,13 +32,10 @@ class UserProfileHeader extends StatelessWidget {
   final int currentIndex;
 
   /// 用户 ID，用于生成 Hero 标识。
-  final int? uid;
+  final int uid;
 
   /// 头像 Hero tag。
   final Object? portraitHeroTag;
-
-  /// 相册 Hero tag 列表。
-  final List<Object> albumHeroTags;
   final ValueChanged<int> onPageChanged;
 
   @override
@@ -57,19 +53,19 @@ class UserProfileHeader extends StatelessWidget {
                   onPageChanged: onPageChanged,
                   itemBuilder: (context, index) {
                     final String url = albumUrls[index];
-                    final Object? heroTag = index < albumHeroTags.length
-                        ? albumHeroTags[index]
-                        : null;
+                    final Object? heroTag = HeroTagFactory.album(uid, index);
                     return GestureDetector(
                       behavior: HitTestBehavior.opaque,
                       onTap: () => showFullscreenImageGallery(
                         context: context,
-                        urls: albumUrls,
-                        initialIndex: index,
-                        heroTags: albumHeroTags,
+                        config: ImagePreviewConfig(
+                          urls: albumUrls,
+                          initialIndex: index,
+                          heroTagBuilder: (i) => HeroTagFactory.album(uid, i),
+                        ),
                       ),
                       child: Hero(
-                        tag: heroTag ?? '${uid ?? 0}_album_$index',
+                        tag: heroTag ?? '${uid}_album_$index',
                         child: ExtendedImage.network(
                           url,
                           fit: BoxFit.cover,
@@ -118,11 +114,14 @@ class UserProfileHeader extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       onTap: () => showFullscreenImageGallery(
         context: context,
-        urls: [portraitUrl],
-        heroTags: [portraitHeroTag ?? HeroTagFactory.portrait(uid ?? 0)],
+        config: ImagePreviewConfig(
+          urls: [portraitUrl],
+          heroTagBuilder: (_) =>
+              portraitHeroTag ?? HeroTagFactory.portrait(uid),
+        ),
       ),
       child: Hero(
-        tag: portraitHeroTag ?? HeroTagFactory.portrait(uid ?? 0),
+        tag: portraitHeroTag ?? HeroTagFactory.portrait(uid),
         child: ExtendedImage.network(
           portraitUrl,
           fit: BoxFit.cover,

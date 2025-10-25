@@ -27,7 +27,8 @@ class UserProfileLogic extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    _initStateFromArgs();
+    state.uid.value = args.uid;
+    state.from.value = args.from;
     _fetchUserInfo();
     _fetchAlbums();
     _subscribeOnlineStatus();
@@ -40,14 +41,8 @@ class UserProfileLogic extends GetxController {
     state.currentAlbumIndex.value = index;
   }
 
-  void _initStateFromArgs() {
-    state.uid.value = args.uid;
-    state.from.value = args.from;
-  }
-
   Future<void> _fetchUserInfo() async {
-    final int targetUid = state.uid.value ?? 0;
-    if (targetUid == 0) return;
+    final int targetUid = args.uid;
     if (state.userLoading.value == ProfileLoadingStatus.loading) return;
 
     state.userLoading.value = ProfileLoadingStatus.loading;
@@ -62,8 +57,7 @@ class UserProfileLogic extends GetxController {
   }
 
   Future<void> _fetchAlbums() async {
-    final int targetUid = state.uid.value ?? 0;
-    if (targetUid == 0) return;
+    final int targetUid = args.uid;
     if (state.albumLoading.value == ProfileLoadingStatus.loading) return;
 
     state.albumLoading.value = ProfileLoadingStatus.loading;
@@ -79,8 +73,7 @@ class UserProfileLogic extends GetxController {
 
   void _subscribeOnlineStatus() {
     _statusSubscription?.cancel();
-    final int targetUid = state.uid.value ?? 0;
-    if (targetUid == 0) return;
+    final int targetUid = args.uid;
 
     state.statusLoading.value = ProfileLoadingStatus.loading;
     _statusSubscription = _onlineStatusRepository

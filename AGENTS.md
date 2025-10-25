@@ -91,6 +91,7 @@
 ## GetX 状态管理约定
 - 控制器中的响应式字段需按职责拆分为细粒度 `Rx`（例如 `Rxn<UserInfo>`、`RxList<UserAlbum>`、`Rx<ProfileLoadingStatus>` 等），避免大型聚合对象统一 `.obs`，以便未来扩展与局部刷新。
 - 仅当业务需要一致性快照时，才额外引入派生只读 view model，并保持其生成逻辑集中于控制器内部。
+- 路由参数统一封装为专用数据类（如 `UserProfileArguments`），绑定层负责解构并以 `uid` 作为唯一 tag 注册逻辑，页面通过 `logic.args` 或 `logic.state` 读取。
 
 ## 静态资源与映射（FlutterGen）
 - 目录与注册：统一存放于 `assets/`（图片默认放在 `assets/images/`）。已在 `pubspec.yaml` 的 `flutter.assets` 中注册：`- assets/`、`- assets/images/`。

@@ -9,6 +9,7 @@ import 'package:svgaplayer_flutter_rhr/svgaplayer_flutter.dart';
 import '../../../../widgets/rtl_mirror.dart';
 import '../../../../routes/app_routes.dart';
 import '../../../../constants/to_user_profile_from.dart';
+import '../../../user_profile/user_profile_route.dart';
 
 import '../../../../data/models/anchor_models.dart';
 import 'video_tab_logic.dart';
@@ -249,10 +250,10 @@ class _AnchorCardState extends State<_AnchorCard> {
         // 跳转到用户资料页，携带 uid 与 from（枚举）
         Get.toNamed(
           AppRoutes.userProfile,
-          arguments: {
-            'uid': item.uid,
-            'from': ToUserProfileFrom.homeAnchorCover,
-          },
+          arguments: UserProfileArguments(
+            uid: item.uid.toInt(),
+            from: ToUserProfileFrom.homeAnchorCover,
+          ),
         );
       },
       child: ClipRRect(

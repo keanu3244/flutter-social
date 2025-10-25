@@ -3,15 +3,24 @@ import 'dart:math' as math;
 import 'package:extended_image/extended_image.dart';
 import 'package:flutter/material.dart';
 
+class ImagePreviewConfig {
+  ImagePreviewConfig({
+    required this.urls,
+    this.initialIndex = 0,
+    this.heroTagBuilder,
+  }) : assert(urls.isNotEmpty, 'urls must not be empty');
+
+  final List<String> urls;
+  final int initialIndex;
+  final Object? Function(int index)? heroTagBuilder;
+}
+
 /// 基于 ExtendedImage 的全屏图片预览，支持缩放、双击、拖动关闭与索引显示。
 Future<void> showFullscreenImageGallery({
   required BuildContext context,
-  required List<String> urls,
-  int initialIndex = 0,
-  List<Object>? heroTags,
+  required ImagePreviewConfig config,
 }) async {
-  if (urls.isEmpty) return;
-  final int start = initialIndex.clamp(0, urls.length - 1);
+  final int start = config.initialIndex.clamp(0, config.urls.length - 1);
 
   await Navigator.of(context, rootNavigator: true).push(
     PageRouteBuilder(
@@ -20,11 +29,7 @@ Future<void> showFullscreenImageGallery({
       transitionDuration: const Duration(milliseconds: 220),
       reverseTransitionDuration: const Duration(milliseconds: 180),
       pageBuilder: (context, animation, secondaryAnimation) =>
-          _FullscreenImageGallery(
-            urls: urls,
-            initialIndex: start,
-            heroTags: heroTags,
-          ),
+          _FullscreenImageGallery(config: config, initialIndex: start),
       transitionsBuilder: (context, animation, secondaryAnimation, child) {
         return FadeTransition(
           opacity: CurvedAnimation(parent: animation, curve: Curves.easeInOut),
@@ -37,14 +42,12 @@ Future<void> showFullscreenImageGallery({
 
 class _FullscreenImageGallery extends StatefulWidget {
   const _FullscreenImageGallery({
-    required this.urls,
+    required this.config,
     required this.initialIndex,
-    this.heroTags,
   });
 
-  final List<String> urls;
+  final ImagePreviewConfig config;
   final int initialIndex;
-  final List<Object>? heroTags;
 
   @override
   State<_FullscreenImageGallery> createState() =>
@@ -87,15 +90,14 @@ class _FullscreenImageGalleryState extends State<_FullscreenImageGallery> {
             Positioned.fill(
               child: ExtendedImageGesturePageView.builder(
                 controller: _pageController,
-                itemCount: widget.urls.length,
+                itemCount: widget.config.urls.length,
                 physics: const BouncingScrollPhysics(),
                 onPageChanged: (index) => setState(() => _currentIndex = index),
                 itemBuilder: (context, index) {
-                  final String url = widget.urls[index];
-                  final Object? heroTag =
-                      widget.heroTags != null && index < widget.heroTags!.length
-                      ? widget.heroTags![index]
-                      : null;
+                  final String url = widget.config.urls[index];
+                  final Object? heroTag = widget.config.heroTagBuilder?.call(
+                    index,
+                  );
 
                   Widget image = ExtendedImage.network(
                     url,
@@ -178,7 +180,7 @@ class _FullscreenImageGalleryState extends State<_FullscreenImageGallery> {
                     borderRadius: BorderRadius.circular(18),
                   ),
                   child: Text(
-                    '${_currentIndex + 1}/${widget.urls.length}',
+                    '${_currentIndex + 1}/${widget.config.urls.length}',
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 15,
