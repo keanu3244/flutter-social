@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 
 import '../pages/detail/detail_binding.dart';
 import '../pages/detail/detail_view.dart';
+import '../pages/chat/chat_arguments.dart';
 import '../pages/chat/chat_binding.dart';
 import '../pages/chat/chat_view.dart';
 import '../pages/user_profile/user_profile_binding.dart';
@@ -32,7 +33,15 @@ class AppPages {
     ),
     GetPage(
       name: AppRoute.chat.path,
-      page: () => const ChatView(),
+      page: () {
+        final dynamic raw = Get.arguments;
+        if (raw is! ChatArguments) {
+          throw ArgumentError(
+            'Chat route requires ChatArguments. Received: ${raw.runtimeType}',
+          );
+        }
+        return ChatView(args: raw);
+      },
       binding: ChatBinding(),
       transition: Transition.cupertino,
     ),

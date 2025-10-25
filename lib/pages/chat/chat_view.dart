@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
@@ -14,15 +16,17 @@ import 'chat_state.dart';
 import 'widgets/chat_message_bubble.dart';
 
 class ChatView extends StatelessWidget {
-  const ChatView({super.key});
+  const ChatView({super.key, required this.args});
+
+  final ChatArguments args;
 
   @override
   Widget build(BuildContext context) {
-    final ChatLogic logic = _resolveLogic();
-    final ChatArguments args = logic.args;
+    final ChatLogic logic = Get.find<ChatLogic>(tag: args.contactId.toString());
 
     return Scaffold(
       backgroundColor: const Color(0xFFF5F5F5),
+      resizeToAvoidBottomInset: true,
       appBar: AppBar(
         title: Text(
           args.peerName,
@@ -55,25 +59,13 @@ class ChatView extends StatelessWidget {
           ),
         ],
       ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(child: _MessageList(logic: logic)),
-            _ChatInputBar(logic: logic),
-          ],
-        ),
+      body: Column(
+        children: [
+          Expanded(child: _MessageList(logic: logic)),
+          _ChatInputBar(logic: logic),
+        ],
       ),
     );
-  }
-
-  ChatLogic _resolveLogic() {
-    final dynamic raw = Get.arguments;
-    if (raw is! ChatArguments) {
-      throw ArgumentError(
-        'Chat route requires ChatArguments. Received: ${raw.runtimeType}',
-      );
-    }
-    return Get.find<ChatLogic>(tag: raw.contactId.toString());
   }
 }
 
@@ -108,121 +100,102 @@ class _MessageList extends StatelessWidget {
 
       return Stack(
         children: [
-          ListView.builder(
-            controller: logic.scrollController,
-            reverse: true,
-            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 16.h),
-            itemCount: totalCount,
-            itemBuilder: (context, index) {
-              if (showLoadMore && index == totalCount - 1) {
-                return Padding(
-                  padding: EdgeInsets.symmetric(vertical: 12.h),
-                  child: Center(
-                    child: state.loadingMore.value
-                        ? Row(
-                            mainAxisSize: MainAxisSize.min,
-                            spacing: 8.w,
-                            children: [
-                              SizedBox(
-                                width: 16.w,
-                                height: 16.w,
-                                child: const CircularProgressIndicator(
-                                  strokeWidth: 2,
+          GestureDetector(
+            behavior: HitTestBehavior.translucent,
+            onTap: logic.dismissKeyboard,
+            child: ListView.builder(
+              controller: logic.scrollController,
+              padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 16.h),
+              itemCount: totalCount,
+              itemBuilder: (context, index) {
+                if (showLoadMore && index == 0) {
+                  return Padding(
+                    padding: EdgeInsets.only(bottom: 12.h),
+                    child: Center(
+                      child: state.loadingMore.value
+                          ? Row(
+                              mainAxisSize: MainAxisSize.min,
+                              spacing: 8.w,
+                              children: [
+                                SizedBox(
+                                  width: 16.w,
+                                  height: 16.w,
+                                  child: const CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
                                 ),
-                              ),
-                              Text(
-                                TranslationKeys.chatLoadingHistory.tr,
-                                style: TextStyle(
-                                  fontSize: 12.sp,
-                                  color: Colors.grey,
+                                Text(
+                                  TranslationKeys.chatLoadingHistory.tr,
+                                  style: TextStyle(
+                                    fontSize: 12.sp,
+                                    color: Colors.grey,
+                                  ),
                                 ),
+                              ],
+                            )
+                          : Text(
+                              TranslationKeys.chatLoadMore.tr,
+                              style: TextStyle(
+                                fontSize: 12.sp,
+                                color: Colors.grey,
                               ),
-                            ],
-                          )
-                        : Text(
-                            TranslationKeys.chatLoadMore.tr,
-                            style: TextStyle(
-                              fontSize: 12.sp,
-                              color: Colors.grey,
                             ),
+                    ),
+                  );
+                }
+
+                final int dataIndex = showLoadMore ? index - 1 : index;
+                final im.ContactsMessageData message = messages[dataIndex];
+                final int previousIndex = dataIndex - 1;
+                final DateTime currentTime = _messageTime(message);
+                final DateTime? previousTime = previousIndex >= 0
+                    ? _messageTime(messages[previousIndex])
+                    : null;
+                final bool showTime =
+                    previousTime == null ||
+                    currentTime.difference(previousTime).inMinutes.abs() >= 5;
+
+                return Column(
+                  children: [
+                    if (showTime)
+                      Padding(
+                        padding: EdgeInsets.symmetric(vertical: 8.h),
+                        child: Container(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 8.w,
+                            vertical: 4.h,
                           ),
-                  ),
-                );
-              }
-
-              final int dataIndex = messageCount - 1 - index;
-              final im.ContactsMessageData message = messages[dataIndex];
-              final previousIndex = dataIndex + 1;
-              final DateTime currentTime = _messageTime(message);
-              final DateTime? previousTime = previousIndex < messageCount
-                  ? _messageTime(messages[previousIndex])
-                  : null;
-              final bool showTime =
-                  previousTime == null ||
-                  currentTime.difference(previousTime).inMinutes.abs() >= 5;
-
-              return Column(
-                children: [
-                  if (showTime)
-                    Padding(
-                      padding: EdgeInsets.symmetric(vertical: 8.h),
-                      child: Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 8.w,
-                          vertical: 4.h,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(6.r),
-                        ),
-                        child: Text(
-                          _formatTime(currentTime),
-                          style: TextStyle(
-                            fontSize: 11.sp,
-                            color: Colors.white,
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(6.r),
+                          ),
+                          child: Text(
+                            _formatTime(currentTime),
+                            style: TextStyle(
+                              fontSize: 11.sp,
+                              color: Colors.white,
+                            ),
                           ),
                         ),
                       ),
+                    KeepAliveWrapper(
+                      child: ChatMessageBubble(
+                        message: message,
+                        isMine: message.senderUid == logic.selfUid,
+                        peerAvatar: logic.args.peerAvatar,
+                        selfAvatar: logic.selfAvatar.isNotEmpty
+                            ? logic.selfAvatar
+                            : UserService.to.userInfo?.portrait ?? '',
+                        playing:
+                            logic.state.playingMessageId.value == message.msgId,
+                        onPlayVoice: () => logic.playVoice(message),
+                      ),
                     ),
-                  KeepAliveWrapper(
-                    child: ChatMessageBubble(
-                      message: message,
-                      isMine: message.senderUid == logic.selfUid,
-                      peerAvatar: logic.args.peerAvatar,
-                      selfAvatar: logic.selfAvatar.isNotEmpty
-                          ? logic.selfAvatar
-                          : UserService.to.userInfo?.portrait ?? '',
-                      playing:
-                          logic.state.playingMessageId.value == message.msgId,
-                      onPlayVoice: () => logic.playVoice(message),
-                    ),
-                  ),
-                ],
-              );
-            },
-          ),
-          if (loading && messages.isNotEmpty)
-            Positioned(
-              top: 8.h,
-              left: 0,
-              right: 0,
-              child: Center(
-                child: Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 12.w,
-                    vertical: 6.h,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(12.r),
-                  ),
-                  child: Text(
-                    TranslationKeys.chatSyncing.tr,
-                    style: TextStyle(fontSize: 12.sp, color: Colors.white),
-                  ),
-                ),
-              ),
+                  ],
+                );
+              },
             ),
+          ),
         ],
       );
     });
@@ -266,96 +239,107 @@ class _ChatInputBar extends StatelessWidget {
       final bool canSend = state.composerText.value.trim().isNotEmpty;
       final int recordingMs = state.recordingDurationMs.value;
 
-      return Container(
-        padding: EdgeInsets.fromLTRB(
-          12.w,
-          8.h,
-          12.w,
-          12.h + MediaQuery.of(context).padding.bottom / 2,
+      final List<_ChatActionData> actions = <_ChatActionData>[
+        _ChatActionData(
+          icon: Icons.phone_in_talk_outlined,
+          onTap: logic.onTapCallAction,
         ),
+        _ChatActionData(
+          icon: Icons.photo_outlined,
+          onTap: () => logic.pickImageAndSend(),
+        ),
+      ];
+
+      return Container(
         decoration: const BoxDecoration(
           color: Colors.white,
           border: Border(top: BorderSide(color: Color(0xFFE5E5E5), width: 0.5)),
         ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          spacing: 8.w,
-          children: [
-            _ToolbarButton(
-              icon: voiceMode
-                  ? Icons.keyboard_alt_outlined
-                  : Icons.mic_none_outlined,
-              onTap: logic.toggleVoiceMode,
-            ),
-            Expanded(
-              child: voiceMode
-                  ? GestureDetector(
-                      onLongPressStart: (_) => logic.startRecording(),
-                      onLongPressEnd: (details) {
-                        final bool cancel =
-                            details.velocity.pixelsPerSecond.dy < -50;
-                        logic.stopRecording(discard: cancel);
-                        if (cancel) {
-                          SmartDialog.showToast(
-                            TranslationKeys.chatCancelRecording.tr,
-                          );
-                        }
-                      },
-                      onLongPressUp: () => logic.stopRecording(),
-                      child: _RecordButton(
-                        recording: recording,
-                        durationMs: recordingMs,
-                      ),
-                    )
-                  : ConstrainedBox(
-                      constraints: BoxConstraints(
-                        minHeight: 44.h,
-                        maxHeight: 120.h,
-                      ),
-                      child: TextField(
-                        controller: logic.textController,
-                        focusNode: logic.textFocusNode,
-                        textInputAction: TextInputAction.send,
-                        onSubmitted: (_) => logic.sendTextMessage(),
-                        minLines: 1,
-                        maxLines: 5,
-                        decoration: InputDecoration(
-                          contentPadding: EdgeInsets.symmetric(
-                            horizontal: 12.w,
-                            vertical: 10.h,
-                          ),
-                          hintText: TranslationKeys.chatInputPlaceholder.tr,
-                          hintStyle: TextStyle(
-                            fontSize: 15.sp,
-                            color: Colors.grey,
-                          ),
-                          filled: true,
-                          fillColor: const Color(0xFFF5F5F5),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(8.r),
-                            borderSide: BorderSide.none,
-                          ),
-                        ),
-                      ),
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(12.w, 8.h, 12.w, 12.h),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 0,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  spacing: 8.w,
+                  children: [
+                    _ToolbarButton(
+                      icon: voiceMode
+                          ? Icons.keyboard_alt_outlined
+                          : Icons.mic_none_outlined,
+                      onTap: logic.toggleVoiceMode,
                     ),
+                    Expanded(
+                      child: voiceMode
+                          ? GestureDetector(
+                              onLongPressStart: (_) => logic.startRecording(),
+                              onLongPressEnd: (details) {
+                                final bool cancel =
+                                    details.velocity.pixelsPerSecond.dy < -50;
+                                logic.stopRecording(discard: cancel);
+                                if (cancel) {
+                                  SmartDialog.showToast(
+                                    TranslationKeys.chatCancelRecording.tr,
+                                  );
+                                }
+                              },
+                              onLongPressUp: () => logic.stopRecording(),
+                              child: _RecordButton(
+                                recording: recording,
+                                durationMs: recordingMs,
+                              ),
+                            )
+                          : ConstrainedBox(
+                              constraints: BoxConstraints(
+                                minHeight: 44.h,
+                                maxHeight: 120.h,
+                              ),
+                              child: TextField(
+                                controller: logic.textController,
+                                focusNode: logic.textFocusNode,
+                                textInputAction: TextInputAction.send,
+                                onSubmitted: (_) => logic.sendTextMessage(),
+                                minLines: 1,
+                                maxLines: 5,
+                                decoration: InputDecoration(
+                                  contentPadding: EdgeInsets.symmetric(
+                                    horizontal: 12.w,
+                                    vertical: 10.h,
+                                  ),
+                                  hintText:
+                                      TranslationKeys.chatInputPlaceholder.tr,
+                                  hintStyle: TextStyle(
+                                    fontSize: 15.sp,
+                                    color: Colors.grey,
+                                  ),
+                                  filled: true,
+                                  fillColor: const Color(0xFFF5F5F5),
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(8.r),
+                                    borderSide: BorderSide.none,
+                                  ),
+                                ),
+                              ),
+                            ),
+                    ),
+                    _SendButton(
+                      sending: state.sending.value,
+                      enabled: !voiceMode && canSend,
+                      onTap: !voiceMode && canSend
+                          ? logic.sendTextMessage
+                          : null,
+                    ),
+                  ],
+                ),
+                if (actions.isNotEmpty) SizedBox(height: 12.h),
+                if (actions.isNotEmpty) _ChatActionPanel(actions: actions),
+              ],
             ),
-            if (!voiceMode) ...[
-              if (!canSend)
-                _ToolbarButton(
-                  icon: Icons.photo_outlined,
-                  onTap: logic.pickImageAndSend,
-                ),
-              if (canSend)
-                _SendButton(
-                  sending: state.sending.value,
-                  onTap: logic.sendTextMessage,
-                ),
-            ] else
-              _ToolbarButton(
-                icon: Icons.photo_outlined,
-                onTap: logic.pickImageAndSend,
-              ),
-          ],
+          ),
         ),
       );
     });
@@ -387,21 +371,26 @@ class _ToolbarButton extends StatelessWidget {
 }
 
 class _SendButton extends StatelessWidget {
-  const _SendButton({required this.sending, required this.onTap});
+  const _SendButton({
+    required this.sending,
+    required this.enabled,
+    required this.onTap,
+  });
 
   final bool sending;
-  final VoidCallback onTap;
+  final bool enabled;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: sending ? null : onTap,
+      onTap: !sending && enabled ? onTap : null,
       child: Container(
         width: 64.w,
         height: 36.h,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: sending ? Colors.grey : const Color(0xFF07C160),
+          color: !enabled || sending ? Colors.grey : const Color(0xFF07C160),
           borderRadius: BorderRadius.circular(18.w),
         ),
         child: sending
@@ -421,6 +410,49 @@ class _SendButton extends StatelessWidget {
                   fontWeight: FontWeight.w600,
                 ),
               ),
+      ),
+    );
+  }
+}
+
+class _ChatActionData {
+  const _ChatActionData({required this.icon, required this.onTap});
+
+  final IconData icon;
+  final VoidCallback onTap;
+}
+
+class _ChatActionPanel extends StatelessWidget {
+  const _ChatActionPanel({required this.actions});
+
+  final List<_ChatActionData> actions;
+
+  @override
+  Widget build(BuildContext context) {
+    if (actions.isEmpty) return const SizedBox.shrink();
+    return SizedBox(
+      height: 56.w,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: actions.map((action) {
+          return Padding(
+            padding: EdgeInsets.only(right: 12.w),
+            child: GestureDetector(
+              onTap: action.onTap,
+              child: Container(
+                width: 48.w,
+                height: 48.w,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF5F5F5),
+                  borderRadius: BorderRadius.circular(12.r),
+                ),
+                alignment: Alignment.center,
+                child: Icon(action.icon, size: 22.w, color: Colors.black87),
+              ),
+            ),
+          );
+        }).toList(),
       ),
     );
   }

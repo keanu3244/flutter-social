@@ -50,6 +50,15 @@ class ChatLogic extends GetxController {
   int? get selfUid => _userService.uid;
   String get selfAvatar => _userService.userInfo?.portrait ?? '';
 
+  void dismissKeyboard() {
+    textFocusNode.unfocus();
+    FocusManager.instance.primaryFocus?.unfocus();
+  }
+
+  void onTapCallAction() {
+    SmartDialog.showToast(TranslationKeys.call.tr);
+  }
+
   void handleMenuAction(int index) {
     switch (index) {
       case 0:
@@ -122,6 +131,9 @@ class ChatLogic extends GetxController {
       state.hasMore.value = false;
     } finally {
       state.initialLoading.value = false;
+      if (state.messages.isNotEmpty) {
+        _scrollToBottom();
+      }
     }
   }
 
@@ -562,7 +574,7 @@ class ChatLogic extends GetxController {
     Future<void>.delayed(const Duration(milliseconds: 100), () {
       if (!scrollController.hasClients) return;
       scrollController.animateTo(
-        0,
+        scrollController.position.maxScrollExtent,
         duration: const Duration(milliseconds: 250),
         curve: Curves.easeOut,
       );
@@ -582,7 +594,7 @@ class ChatLogic extends GetxController {
     if (!scrollController.hasClients) return;
     final ScrollPosition position = scrollController.position;
     if (!position.hasPixels || !position.hasContentDimensions) return;
-    if (position.pixels >= position.maxScrollExtent - 40) {
+    if (position.pixels <= 40) {
       loadMore();
     }
   }
