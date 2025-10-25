@@ -23,7 +23,7 @@ class HttpClient {
   HttpClient._() {
     dio = Dio(
       BaseOptions(
-        baseUrl: AppConstants.apiUrl,
+        baseUrl: AppConstants.apiUrl.toString(),
         connectTimeout: const Duration(seconds: 10),
         receiveTimeout: const Duration(seconds: 20),
         sendTimeout: const Duration(seconds: 20),
