@@ -9,6 +9,7 @@ import '../../data/models/user_models.dart';
 import '../../data/models/status_models.dart';
 import '../../gen/assets.gen.dart';
 import '../../i18n/index.dart';
+import '../../widgets/image_preview/fullscreen_image_gallery.dart';
 import 'user_profile_logic.dart';
 
 class UserProfileView extends StatefulWidget {
@@ -46,6 +47,20 @@ class _UserProfileViewState extends State<UserProfileView> {
         final portrait = info?.portrait ?? '';
         final albums = _logic.albums;
         final screen = MediaQuery.of(context).size;
+        final List<UserAlbum> displayAlbums = albums
+            .where((album) => album.pic.isNotEmpty)
+            .toList();
+        final List<String> albumPreviewUrls = displayAlbums
+            .map((album) => album.pic)
+            .toList();
+        final List<Object> albumHeroTags = List<Object>.generate(
+          albumPreviewUrls.length,
+          (index) => 'user_profile_${_tag}_album_$index',
+        );
+        final bool hasAlbumImages = albumPreviewUrls.isNotEmpty;
+        final int currentPageIndex = hasAlbumImages
+            ? _pageIndex.clamp(0, albumPreviewUrls.length - 1)
+            : 0;
         final double topHeight = screen.width * 4 / 3; // 比例近似截图
         return CustomScrollView(
           slivers: [
@@ -70,42 +85,55 @@ class _UserProfileViewState extends State<UserProfileView> {
                 ),
               ],
               flexibleSpace: FlexibleSpaceBar(
-                background: albums.isNotEmpty
+                background: hasAlbumImages
                     ? Stack(
                         children: [
                           PageView.builder(
                             controller: _pageController,
-                            itemCount: albums.length,
+                            itemCount: displayAlbums.length,
                             onPageChanged: (i) =>
                                 setState(() => _pageIndex = i),
                             itemBuilder: (context, index) {
-                              final pic = albums[index].pic;
-                              return ExtendedImage.network(
-                                pic,
-                                fit: BoxFit.cover,
-                                cache: true,
-                                loadStateChanged: (state) {
-                                  switch (state.extendedImageLoadState) {
-                                    case LoadState.loading:
-                                      return const _ImagePlaceholder();
-                                    case LoadState.failed:
-                                      return const _ImagePlaceholder();
-                                    case LoadState.completed:
-                                      return null;
-                                  }
-                                },
+                              final pic = displayAlbums[index].pic;
+                              final heroTag = albumHeroTags[index];
+                              return GestureDetector(
+                                behavior: HitTestBehavior.opaque,
+                                onTap: () => showFullscreenImageGallery(
+                                  context: context,
+                                  urls: albumPreviewUrls,
+                                  initialIndex: index,
+                                  heroTags: albumHeroTags,
+                                ),
+                                child: Hero(
+                                  tag: heroTag,
+                                  child: ExtendedImage.network(
+                                    pic,
+                                    fit: BoxFit.cover,
+                                    cache: true,
+                                    loadStateChanged: (state) {
+                                      switch (state.extendedImageLoadState) {
+                                        case LoadState.loading:
+                                          return const _ImagePlaceholder();
+                                        case LoadState.failed:
+                                          return const _ImagePlaceholder();
+                                        case LoadState.completed:
+                                          return null;
+                                      }
+                                    },
+                                  ),
+                                ),
                               );
                             },
                           ),
                           // 指示器
-                          if (albums.length > 1)
+                          if (displayAlbums.length > 1)
                             Positioned(
                               left: 0,
                               right: 0,
                               bottom: 30,
                               child: _DotsIndicator(
-                                data: albums,
-                                i: _pageIndex,
+                                data: displayAlbums,
+                                i: currentPageIndex,
                                 pageController: _pageController,
                               ),
                             ),
@@ -113,20 +141,31 @@ class _UserProfileViewState extends State<UserProfileView> {
                       )
                     : portrait.isEmpty
                     ? const _ImagePlaceholder()
-                    : ExtendedImage.network(
-                        portrait,
-                        fit: BoxFit.cover,
-                        cache: true,
-                        loadStateChanged: (state) {
-                          switch (state.extendedImageLoadState) {
-                            case LoadState.loading:
-                              return const _ImagePlaceholder();
-                            case LoadState.failed:
-                              return const _ImagePlaceholder();
-                            case LoadState.completed:
-                              return null;
-                          }
-                        },
+                    : GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => showFullscreenImageGallery(
+                          context: context,
+                          urls: [portrait],
+                          heroTags: <Object>['user_profile_${_tag}_portrait'],
+                        ),
+                        child: Hero(
+                          tag: 'user_profile_${_tag}_portrait',
+                          child: ExtendedImage.network(
+                            portrait,
+                            fit: BoxFit.cover,
+                            cache: true,
+                            loadStateChanged: (state) {
+                              switch (state.extendedImageLoadState) {
+                                case LoadState.loading:
+                                  return const _ImagePlaceholder();
+                                case LoadState.failed:
+                                  return const _ImagePlaceholder();
+                                case LoadState.completed:
+                                  return null;
+                              }
+                            },
+                          ),
+                        ),
                       ),
               ),
               // 将“卡片”放在 AppBar 的 bottom 中，并稍微上移以产生重叠
@@ -243,28 +282,6 @@ class _UserProfileViewState extends State<UserProfileView> {
   void dispose() {
     _pageController.dispose();
     super.dispose();
-  }
-}
-
-class _CircleIconButton extends StatelessWidget {
-  const _CircleIconButton({required this.icon, required this.onPressed});
-  final IconData icon;
-  final VoidCallback onPressed;
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Colors.black45,
-      shape: const CircleBorder(),
-      child: InkWell(
-        customBorder: const CircleBorder(),
-        onTap: onPressed,
-        child: SizedBox(
-          width: 36,
-          height: 36,
-          child: Icon(icon, color: Colors.white, size: 18),
-        ),
-      ),
-    );
   }
 }
 
