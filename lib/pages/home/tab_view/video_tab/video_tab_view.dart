@@ -115,30 +115,29 @@ class _VideoTabViewState extends State<VideoTabView> {
                       ),
                     ),
                     if (items.isEmpty)
-                    SliverFillRemaining(
-                      hasScrollBody: false,
-                      child: Container(
-                        padding: EdgeInsets.symmetric(vertical: 48.h),
-                        child: const _EmptyPlaceholder(),
-                      ),
-                    )
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: Container(
+                          padding: EdgeInsets.symmetric(vertical: 48.h),
+                          child: const _EmptyPlaceholder(),
+                        ),
+                      )
                     else ...[
                       SliverToBoxAdapter(child: SizedBox(height: 12.h)),
                       SliverPadding(
                         padding: EdgeInsets.symmetric(horizontal: 16.w),
                         sliver: SliverGrid(
-                          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 2,
-                            crossAxisSpacing: 12.w,
-                            mainAxisSpacing: 12.h,
-                            childAspectRatio: 332 / 458,
-                          ),
+                          gridDelegate:
+                              SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 2,
+                                crossAxisSpacing: 12.w,
+                                mainAxisSpacing: 12.h,
+                                childAspectRatio: 332 / 458,
+                              ),
                           delegate: SliverChildBuilderDelegate(
                             // 使用 builder 懒加载子项
-                            (context, index) => _AnchorCard(
-                              item: items[index],
-                              logic: logic,
-                            ),
+                            (context, index) =>
+                                _AnchorCard(item: items[index], logic: logic),
                             childCount: items.length,
                             // 性能优化：不需要为无状态子项保活，减少元素树开销
                             addAutomaticKeepAlives: false,
@@ -169,10 +168,7 @@ class _VideoTabViewState extends State<VideoTabView> {
 /// - 使用生命周期而非几何计算判断可见性，保证实现简单可靠；
 /// - 同时承担用户点击跳转、展示在线状态、基础信息等 UI。
 class _AnchorCard extends StatefulWidget {
-  const _AnchorCard({
-    required this.item,
-    required this.logic,
-  });
+  const _AnchorCard({required this.item, required this.logic});
 
   final AnchorItem item;
   final VideoTabLogic logic;
@@ -248,8 +244,7 @@ class _AnchorCardState extends State<_AnchorCard> {
     return GestureDetector(
       onTap: () {
         // 跳转到用户资料页，携带 uid 与 from（枚举）
-        Get.toNamed(
-          AppRoutes.userProfile,
+        AppRoute.userProfile.toNamed(
           arguments: UserProfileArguments(
             uid: item.uid.toInt(),
             from: ToUserProfileFrom.homeAnchorCover,
@@ -308,10 +303,7 @@ class _AnchorCardState extends State<_AnchorCard> {
                     if (_statusText != null)
                       Text(
                         _statusText!,
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 12.sp,
-                        ),
+                        style: TextStyle(color: Colors.white, fontSize: 12.sp),
                       ),
                   ],
                 ),
@@ -471,11 +463,7 @@ class _EmptyPlaceholder extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            Icons.person_search_outlined,
-            size: 48.r,
-            color: Colors.black26,
-          ),
+          Icon(Icons.person_search_outlined, size: 48.r, color: Colors.black26),
           SizedBox(height: 8.h),
           Text(
             TranslationKeys.noData.tr,

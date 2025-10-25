@@ -24,54 +24,54 @@ class AppPages {
 
   static final List<GetPage<dynamic>> pages = <GetPage<dynamic>>[
     GetPage(
-      name: AppRoutes.splash,
+      name: AppRoute.splash.path,
       page: () => const SplashView(),
       transition: Transition.cupertino,
     ),
     GetPage(
-      name: AppRoutes.login,
+      name: AppRoute.login.path,
       page: () => const LoginView(),
       binding: LoginBinding(),
       transition: Transition.noTransition,
     ),
     GetPage(
-      name: AppRoutes.home,
+      name: AppRoute.home.path,
       page: () => const HomeView(),
       binding: HomeBinding(),
       transition: Transition.cupertino,
     ),
     GetPage(
-      name: AppRoutes.detail,
+      name: AppRoute.detail.path,
       page: () => const DetailView(),
       binding: DetailBinding(),
       transition: Transition.cupertino,
     ),
     GetPage(
-      name: AppRoutes.userProfile,
+      name: AppRoute.userProfile.path,
       page: () => const UserProfileView(),
       binding: UserProfileBinding(),
       transition: Transition.cupertino,
     ),
     GetPage(
-      name: AppRoutes.videoCall,
+      name: AppRoute.videoCall.path,
       page: () => const VideoCallView(),
       binding: VideoCallBinding(),
       transition: Transition.cupertino,
     ),
     GetPage(
-      name: AppRoutes.h5B,
+      name: AppRoute.h5B.path,
       page: () => const H5BView(),
       binding: H5BBinding(),
       transition: Transition.cupertino,
     ),
     GetPage(
-      name: AppRoutes.settings,
+      name: AppRoute.settings.path,
       page: () => const SettingsView(),
       binding: SettingsBinding(),
       transition: Transition.cupertino,
     ),
     GetPage(
-      name: AppRoutes.language,
+      name: AppRoute.language.path,
       page: () => const LanguageView(),
       binding: LanguageBinding(),
       transition: Transition.cupertino,

@@ -66,7 +66,7 @@ class MyApp extends StatelessWidget {
         // 使用语言码作为 Key，回退语言改为不含国家码
         fallbackLocale: const Locale('en'),
         initialBinding: InitialBinding(),
-        initialRoute: AppRoutes.splash,
+        initialRoute: AppRoute.splash.path,
         getPages: AppPages.pages,
         builder: FlutterSmartDialog.init(),
         navigatorObservers: [FlutterSmartDialog.observer],

@@ -20,7 +20,7 @@ class SettingsView extends GetView<SettingsLogic> {
           ListTile(
             title: Text(TranslationKeys.language.tr),
             trailing: const Icon(Icons.chevron_right),
-            onTap: () => Get.toNamed(AppRoutes.language),
+            onTap: () => AppRoute.language.toNamed(),
           ),
         ],
       ),

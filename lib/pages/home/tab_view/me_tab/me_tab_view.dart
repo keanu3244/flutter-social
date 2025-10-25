@@ -284,14 +284,14 @@ class _EntryList extends StatelessWidget {
               title: TranslationKeys.helpAndFeedback.tr,
               onTap: () {
                 // 进入 H5 容器页（当前为固定 URL）
-                Get.toNamed('/h5_b');
+                AppRoute.h5B.toNamed();
               },
             ),
             _entry(
               iconPath: Assets.images.settingIco.path,
               title: TranslationKeys.settings.tr,
               onTap: () {
-                Get.toNamed(AppRoutes.settings);
+                AppRoute.settings.toNamed();
               },
             ),
           ],

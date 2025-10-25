@@ -5,6 +5,7 @@ import '../../../constants/storage_keys.dart';
 import '../../storage/storage_service.dart';
 import '../../utils/device_info/index.dart';
 import '../../../services/user_service.dart';
+import '../../../routes/app_routes.dart';
 
 class AuthInterceptor extends Interceptor {
   final StorageService _storage = StorageService();
@@ -48,6 +49,6 @@ class AuthInterceptor extends Interceptor {
       _storage.remove(StorageKey.authSession);
     }
 
-    Get.offAllNamed('/login');
+    AppRoute.login.offAllNamed();
   }
 }
