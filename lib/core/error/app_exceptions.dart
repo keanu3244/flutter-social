@@ -23,23 +23,35 @@ class ServerException extends AppException {
 
 class UnauthorizedException extends AppException {
   UnauthorizedException({String? message})
-    : super(message: message ?? TranslationKeys.unauthorized.tr, code: 'UNAUTHORIZED', statusCode: 401);
+    : super(
+        message: message ?? TranslationKeys.unauthorized.tr,
+        code: 'UNAUTHORIZED',
+        statusCode: 401,
+      );
 }
 
 class ForbiddenException extends AppException {
   ForbiddenException({String? message})
-    : super(message: message ?? TranslationKeys.forbidden.tr, code: 'FORBIDDEN', statusCode: 403);
+    : super(
+        message: message ?? TranslationKeys.forbidden.tr,
+        code: 'FORBIDDEN',
+        statusCode: 403,
+      );
 }
 
 class NotFoundException extends AppException {
   NotFoundException({String? message})
-    : super(message: message ?? TranslationKeys.notFound.tr, code: 'NOT_FOUND', statusCode: 404);
+    : super(
+        message: message ?? TranslationKeys.notFound.tr,
+        code: 'NOT_FOUND',
+        statusCode: 404,
+      );
 }
 
 class ExceptionHandler {
   static AppException handleError(dynamic error) {
-    if (error is DioError) {
-      return _handleDioError(error);
+    if (error is DioException) {
+      return _handleDioException(error);
     }
 
     if (error is AppException) {
@@ -49,22 +61,43 @@ class ExceptionHandler {
     return AppException(message: error.toString());
   }
 
-  static AppException _handleDioError(DioError error) {
+  static AppException _handleDioException(DioException error) {
     switch (error.type) {
-      case DioErrorType.connectionTimeout:
-        return NetworkException(message: TranslationKeys.httpConnectTimeout.tr, code: 'TIMEOUT');
-      case DioErrorType.sendTimeout:
-        return NetworkException(message: TranslationKeys.httpSendTimeout.tr, code: 'TIMEOUT');
-      case DioErrorType.receiveTimeout:
-        return NetworkException(message: TranslationKeys.httpReceiveTimeout.tr, code: 'TIMEOUT');
+      case DioExceptionType.connectionTimeout:
+        return NetworkException(
+          message: TranslationKeys.httpConnectTimeout.tr,
+          code: 'TIMEOUT',
+        );
+      case DioExceptionType.sendTimeout:
+        return NetworkException(
+          message: TranslationKeys.httpSendTimeout.tr,
+          code: 'TIMEOUT',
+        );
+      case DioExceptionType.receiveTimeout:
+        return NetworkException(
+          message: TranslationKeys.httpReceiveTimeout.tr,
+          code: 'TIMEOUT',
+        );
 
-      case DioErrorType.unknown:
-        return NetworkException(message: TranslationKeys.networkError.tr, code: 'NETWORK_ERROR');
+      case DioExceptionType.badCertificate:
+        return NetworkException(
+          message: TranslationKeys.networkError.tr,
+          code: 'BAD_CERTIFICATE',
+        );
 
-      case DioErrorType.cancel:
-        return NetworkException(message: TranslationKeys.httpCancel.tr, code: 'CANCELLED');
+      case DioExceptionType.unknown:
+        return NetworkException(
+          message: TranslationKeys.networkError.tr,
+          code: 'NETWORK_ERROR',
+        );
 
-      case DioErrorType.badResponse:
+      case DioExceptionType.cancel:
+        return NetworkException(
+          message: TranslationKeys.httpCancel.tr,
+          code: 'CANCELLED',
+        );
+
+      case DioExceptionType.badResponse:
         return _handleStatusCodeError(error);
 
       default:
@@ -72,13 +105,16 @@ class ExceptionHandler {
     }
   }
 
-  static AppException _handleStatusCodeError(DioError error) {
+  static AppException _handleStatusCodeError(DioException error) {
     final statusCode = error.response?.statusCode;
     final message = _extractErrorMessage(error.response?.data);
 
     switch (statusCode) {
       case 400:
-        return ServerException(message: message ?? TranslationKeys.requestFailed.tr, statusCode: statusCode);
+        return ServerException(
+          message: message ?? TranslationKeys.requestFailed.tr,
+          statusCode: statusCode,
+        );
 
       case 401:
         return UnauthorizedException(message: message);
@@ -90,16 +126,25 @@ class ExceptionHandler {
         return NotFoundException(message: message);
 
       case 422:
-        return ServerException(message: message ?? TranslationKeys.requestFailed.tr, statusCode: statusCode);
+        return ServerException(
+          message: message ?? TranslationKeys.requestFailed.tr,
+          statusCode: statusCode,
+        );
 
       case 500:
       case 502:
       case 503:
       case 504:
-        return ServerException(message: message ?? TranslationKeys.internalServerError.tr, statusCode: statusCode);
+        return ServerException(
+          message: message ?? TranslationKeys.internalServerError.tr,
+          statusCode: statusCode,
+        );
 
       default:
-        return ServerException(message: message ?? TranslationKeys.systemError.tr, statusCode: statusCode);
+        return ServerException(
+          message: message ?? TranslationKeys.systemError.tr,
+          statusCode: statusCode,
+        );
     }
   }
 
@@ -107,7 +152,9 @@ class ExceptionHandler {
     if (responseData == null) return null;
 
     if (responseData is Map<String, dynamic>) {
-      return responseData['message'] ?? responseData['error'] ?? responseData['msg'];
+      return responseData['message'] ??
+          responseData['error'] ??
+          responseData['msg'];
     }
 
     if (responseData is String) {

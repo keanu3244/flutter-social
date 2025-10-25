@@ -54,19 +54,19 @@ class AgwCipher {
     );
 
     if (packet == null) {
-      throw DioError(
+      throw DioException(
         requestOptions: options,
         error: 'AGW payload encode failed',
-        type: DioErrorType.unknown,
+        type: DioExceptionType.unknown,
       );
     }
 
     final encoded = _generateSecretData(packet);
     if (encoded == null) {
-      throw DioError(
+      throw DioException(
         requestOptions: options,
         error: 'AGW payload encryption failed',
-        type: DioErrorType.unknown,
+        type: DioExceptionType.unknown,
       );
     }
 
@@ -105,19 +105,19 @@ class AgwCipher {
     );
 
     if (packet == null) {
-      throw DioError(
+      throw DioException(
         requestOptions: options,
         error: 'AGW payload encode failed',
-        type: DioErrorType.unknown,
+        type: DioExceptionType.unknown,
       );
     }
 
     final encoded = _generateSecretData(packet);
     if (encoded == null) {
-      throw DioError(
+      throw DioException(
         requestOptions: options,
         error: 'AGW payload encryption failed',
-        type: DioErrorType.unknown,
+        type: DioExceptionType.unknown,
       );
     }
 
@@ -157,11 +157,11 @@ class AgwCipher {
 
     final decrypted = _decodeData(hexString);
     if (decrypted == null) {
-      throw DioError(
+      throw DioException(
         requestOptions: response.requestOptions,
         response: response,
         error: 'AGW response decrypt failed',
-        type: DioErrorType.badResponse,
+        type: DioExceptionType.badResponse,
       );
     }
 

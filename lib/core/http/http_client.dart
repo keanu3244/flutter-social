@@ -371,11 +371,11 @@ class HttpClient {
       }
     }
 
-    throw DioError(
+    throw DioException(
       requestOptions: response.requestOptions,
       response: response,
       error: 'AGW response is not a JSON map',
-      type: DioErrorType.badResponse,
+      type: DioExceptionType.badResponse,
     );
   }
 
