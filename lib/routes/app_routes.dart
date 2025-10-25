@@ -7,6 +7,7 @@ enum AppRoute<T> {
   login('/login'),
   home('/home'),
   detail('/detail'),
+  chat('/chat'),
   userProfile('/user_profile'),
   videoCall('/video_call'),
   h5B('/h5_b'),

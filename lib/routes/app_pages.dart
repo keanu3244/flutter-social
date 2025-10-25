@@ -2,6 +2,8 @@ import 'package:get/get.dart';
 
 import '../pages/detail/detail_binding.dart';
 import '../pages/detail/detail_view.dart';
+import '../pages/chat/chat_binding.dart';
+import '../pages/chat/chat_view.dart';
 import '../pages/user_profile/user_profile_binding.dart';
 import '../pages/user_profile/user_profile_view.dart';
 import '../pages/home/home_binding.dart';
@@ -26,6 +28,12 @@ class AppPages {
     GetPage(
       name: AppRoute.splash.path,
       page: () => const SplashView(),
+      transition: Transition.cupertino,
+    ),
+    GetPage(
+      name: AppRoute.chat.path,
+      page: () => const ChatView(),
+      binding: ChatBinding(),
       transition: Transition.cupertino,
     ),
     GetPage(

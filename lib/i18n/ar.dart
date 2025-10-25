@@ -19,7 +19,8 @@ const Map<String, String> ar = {
   TranslationKeys.appName: 'إنكي 1v1 عرض',
   TranslationKeys.loginWelcome: 'مرحبًا بعودتك',
   TranslationKeys.loginButton: 'تسجيل الدخول',
-  TranslationKeys.loginAgreement: 'بتسجيل الدخول فإنك توافق على اتفاقية المستخدم وسياسة الخصوصية',
+  TranslationKeys.loginAgreement:
+      'بتسجيل الدخول فإنك توافق على اتفاقية المستخدم وسياسة الخصوصية',
 
   // Login process prompts
   TranslationKeys.loginLoading: 'جاري تسجيل الدخول...',
@@ -47,6 +48,24 @@ const Map<String, String> ar = {
   TranslationKeys.msgTypeVideo: '[فيديو]',
   TranslationKeys.msgTypePrivateVideo: '[فيديو خاص]',
   TranslationKeys.msgTypePrivateImage: '[صورة خاصة]',
+
+  // عام
+  TranslationKeys.commonCancel: 'إلغاء',
+  TranslationKeys.commonReport: 'إبلاغ',
+  TranslationKeys.commonBlock: 'حظر',
+  TranslationKeys.commonClearChat: 'مسح سجل الدردشة',
+
+  // صفحة الدردشة
+  TranslationKeys.chatLoadMore: 'عرض رسائل أقدم',
+  TranslationKeys.chatLoadingHistory: 'جارٍ تحميل السجل...',
+  TranslationKeys.chatSyncing: 'جارٍ المزامنة...',
+  TranslationKeys.chatHoldToTalk: 'اضغط مع الاستمرار للتحدث',
+  TranslationKeys.chatReleaseToSend: 'حرر للإرسال',
+  TranslationKeys.chatCancelRecording: 'تم إلغاء التسجيل',
+  TranslationKeys.chatRecordTooShort: 'التسجيل قصير جدًا',
+  TranslationKeys.chatAudioUnavailable: 'الصوت غير متاح',
+  TranslationKeys.chatInputPlaceholder: 'اكتب رسالة...',
+  TranslationKeys.chatSend: 'إرسال',
 
   // Me tab
   TranslationKeys.notLoggedIn: 'غير مسجل الدخول',

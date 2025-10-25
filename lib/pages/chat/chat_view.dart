@@ -1,0 +1,472 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+import 'package:get/get.dart';
+
+import '../../data/models/im_models.dart' as im;
+import '../../i18n/index.dart';
+import '../../services/user_service.dart';
+import '../../widgets/global_action_sheet.dart';
+import '../../widgets/keep_alive_wrapper.dart';
+import 'chat_arguments.dart';
+import 'chat_logic.dart';
+import 'chat_state.dart';
+import 'widgets/chat_message_bubble.dart';
+
+class ChatView extends StatelessWidget {
+  const ChatView({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final ChatLogic logic = _resolveLogic();
+    final ChatArguments args = logic.args;
+
+    return Scaffold(
+      backgroundColor: const Color(0xFFF5F5F5),
+      appBar: AppBar(
+        title: Text(
+          args.peerName,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontSize: 18.sp,
+            fontWeight: FontWeight.w600,
+            color: Colors.black87,
+          ),
+        ),
+        centerTitle: true,
+        elevation: 0.5,
+        shadowColor: Colors.black12,
+        backgroundColor: Colors.white,
+        actions: [
+          IconButton(
+            onPressed: () {
+              GlobalActionSheet.show(
+                context: context,
+                items: [
+                  TranslationKeys.commonReport.tr,
+                  TranslationKeys.commonBlock.tr,
+                  TranslationKeys.commonClearChat.tr,
+                ],
+                onItemTap: logic.handleMenuAction,
+              );
+            },
+            icon: const Icon(Icons.more_horiz),
+          ),
+        ],
+      ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(child: _MessageList(logic: logic)),
+            _ChatInputBar(logic: logic),
+          ],
+        ),
+      ),
+    );
+  }
+
+  ChatLogic _resolveLogic() {
+    final dynamic raw = Get.arguments;
+    late final int contactId;
+    if (raw is ChatArguments) {
+      contactId = raw.contactId;
+    } else if (raw is Map<dynamic, dynamic>) {
+      contactId = ChatArguments.fromMap(raw).contactId;
+    } else {
+      throw ArgumentError(
+        'Chat route requires ChatArguments. Received: ${raw.runtimeType}',
+      );
+    }
+    return Get.find<ChatLogic>(tag: contactId.toString());
+  }
+}
+
+class _MessageList extends StatelessWidget {
+  const _MessageList({required this.logic});
+
+  final ChatLogic logic;
+
+  @override
+  Widget build(BuildContext context) {
+    return Obx(() {
+      final ChatState state = logic.state;
+      final messages = state.messages;
+      final bool loading = state.initialLoading.value;
+      final bool showLoadMore = state.hasMore.value;
+
+      if (loading && messages.isEmpty) {
+        return const Center(child: CircularProgressIndicator());
+      }
+
+      if (messages.isEmpty) {
+        return Center(
+          child: Text(
+            TranslationKeys.noConversations.tr,
+            style: TextStyle(fontSize: 16.sp, color: Colors.grey),
+          ),
+        );
+      }
+
+      final int messageCount = messages.length;
+      final int totalCount = messageCount + (showLoadMore ? 1 : 0);
+
+      return Stack(
+        children: [
+          ListView.builder(
+            controller: logic.scrollController,
+            reverse: true,
+            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 16.h),
+            itemCount: totalCount,
+            itemBuilder: (context, index) {
+              if (showLoadMore && index == totalCount - 1) {
+                return Padding(
+                  padding: EdgeInsets.symmetric(vertical: 12.h),
+                  child: Center(
+                    child: state.loadingMore.value
+                        ? Row(
+                            mainAxisSize: MainAxisSize.min,
+                            spacing: 8.w,
+                            children: [
+                              SizedBox(
+                                width: 16.w,
+                                height: 16.w,
+                                child: const CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              ),
+                              Text(
+                                TranslationKeys.chatLoadingHistory.tr,
+                                style: TextStyle(
+                                  fontSize: 12.sp,
+                                  color: Colors.grey,
+                                ),
+                              ),
+                            ],
+                          )
+                        : Text(
+                            TranslationKeys.chatLoadMore.tr,
+                            style: TextStyle(
+                              fontSize: 12.sp,
+                              color: Colors.grey,
+                            ),
+                          ),
+                  ),
+                );
+              }
+
+              final int dataIndex = messageCount - 1 - index;
+              final im.ContactsMessageData message = messages[dataIndex];
+              final previousIndex = dataIndex + 1;
+              final DateTime currentTime = _messageTime(message);
+              final DateTime? previousTime = previousIndex < messageCount
+                  ? _messageTime(messages[previousIndex])
+                  : null;
+              final bool showTime =
+                  previousTime == null ||
+                  currentTime.difference(previousTime).inMinutes.abs() >= 5;
+
+              return Column(
+                children: [
+                  if (showTime)
+                    Padding(
+                      padding: EdgeInsets.symmetric(vertical: 8.h),
+                      child: Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 8.w,
+                          vertical: 4.h,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(6.r),
+                        ),
+                        child: Text(
+                          _formatTime(currentTime),
+                          style: TextStyle(
+                            fontSize: 11.sp,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                  KeepAliveWrapper(
+                    child: ChatMessageBubble(
+                      message: message,
+                      isMine: message.senderUid == logic.selfUid,
+                      peerAvatar: logic.args.peerAvatar,
+                      selfAvatar: logic.selfAvatar.isNotEmpty
+                          ? logic.selfAvatar
+                          : UserService.to.userInfo?.portrait ?? '',
+                      playing:
+                          logic.state.playingMessageId.value == message.msgId,
+                      onPlayVoice: () => logic.playVoice(message),
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+          if (loading && messages.isNotEmpty)
+            Positioned(
+              top: 8.h,
+              left: 0,
+              right: 0,
+              child: Center(
+                child: Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 12.w,
+                    vertical: 6.h,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(12.r),
+                  ),
+                  child: Text(
+                    TranslationKeys.chatSyncing.tr,
+                    style: TextStyle(fontSize: 12.sp, color: Colors.white),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      );
+    });
+  }
+
+  DateTime _messageTime(im.ContactsMessageData message) {
+    final int? ms = message.createTimeMs;
+    if (ms != null && ms > 0) {
+      return DateTime.fromMillisecondsSinceEpoch(ms);
+    }
+    final int? ts = message.createTime;
+    if (ts != null && ts > 0) {
+      return DateTime.fromMillisecondsSinceEpoch(ts * 1000);
+    }
+    return DateTime.now();
+  }
+
+  String _formatTime(DateTime time) {
+    final now = DateTime.now();
+    final bool sameDay =
+        now.year == time.year && now.month == time.month && now.day == time.day;
+    if (sameDay) {
+      return '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
+    }
+    return '${time.month.toString().padLeft(2, '0')}-${time.day.toString().padLeft(2, '0')} '
+        '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
+  }
+}
+
+class _ChatInputBar extends StatelessWidget {
+  const _ChatInputBar({required this.logic});
+
+  final ChatLogic logic;
+
+  @override
+  Widget build(BuildContext context) {
+    return Obx(() {
+      final ChatState state = logic.state;
+      final bool voiceMode = state.voiceMode.value;
+      final bool recording = state.recording.value;
+      final bool canSend = state.composerText.value.trim().isNotEmpty;
+      final int recordingMs = state.recordingDurationMs.value;
+
+      return Container(
+        padding: EdgeInsets.fromLTRB(
+          12.w,
+          8.h,
+          12.w,
+          12.h + MediaQuery.of(context).padding.bottom / 2,
+        ),
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          border: Border(top: BorderSide(color: Color(0xFFE5E5E5), width: 0.5)),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          spacing: 8.w,
+          children: [
+            _ToolbarButton(
+              icon: voiceMode
+                  ? Icons.keyboard_alt_outlined
+                  : Icons.mic_none_outlined,
+              onTap: logic.toggleVoiceMode,
+            ),
+            Expanded(
+              child: voiceMode
+                  ? GestureDetector(
+                      onLongPressStart: (_) => logic.startRecording(),
+                      onLongPressEnd: (details) {
+                        final bool cancel =
+                            details.velocity.pixelsPerSecond.dy < -50;
+                        logic.stopRecording(discard: cancel);
+                        if (cancel) {
+                          SmartDialog.showToast(
+                            TranslationKeys.chatCancelRecording.tr,
+                          );
+                        }
+                      },
+                      onLongPressUp: () => logic.stopRecording(),
+                      child: _RecordButton(
+                        recording: recording,
+                        durationMs: recordingMs,
+                      ),
+                    )
+                  : ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minHeight: 44.h,
+                        maxHeight: 120.h,
+                      ),
+                      child: TextField(
+                        controller: logic.textController,
+                        focusNode: logic.textFocusNode,
+                        textInputAction: TextInputAction.send,
+                        onSubmitted: (_) => logic.sendTextMessage(),
+                        minLines: 1,
+                        maxLines: 5,
+                        decoration: InputDecoration(
+                          contentPadding: EdgeInsets.symmetric(
+                            horizontal: 12.w,
+                            vertical: 10.h,
+                          ),
+                          hintText: TranslationKeys.chatInputPlaceholder.tr,
+                          hintStyle: TextStyle(
+                            fontSize: 15.sp,
+                            color: Colors.grey,
+                          ),
+                          filled: true,
+                          fillColor: const Color(0xFFF5F5F5),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8.r),
+                            borderSide: BorderSide.none,
+                          ),
+                        ),
+                      ),
+                    ),
+            ),
+            if (!voiceMode) ...[
+              if (!canSend)
+                _ToolbarButton(
+                  icon: Icons.photo_outlined,
+                  onTap: logic.pickImageAndSend,
+                ),
+              if (canSend)
+                _SendButton(
+                  sending: state.sending.value,
+                  onTap: logic.sendTextMessage,
+                ),
+            ] else
+              _ToolbarButton(
+                icon: Icons.photo_outlined,
+                onTap: logic.pickImageAndSend,
+              ),
+          ],
+        ),
+      );
+    });
+  }
+}
+
+class _ToolbarButton extends StatelessWidget {
+  const _ToolbarButton({required this.icon, required this.onTap});
+
+  final IconData icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 36.w,
+        height: 36.w,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: const Color(0xFFF0F0F0),
+          borderRadius: BorderRadius.circular(18.w),
+        ),
+        child: Icon(icon, size: 20.w, color: Colors.black54),
+      ),
+    );
+  }
+}
+
+class _SendButton extends StatelessWidget {
+  const _SendButton({required this.sending, required this.onTap});
+
+  final bool sending;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: sending ? null : onTap,
+      child: Container(
+        width: 64.w,
+        height: 36.h,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: sending ? Colors.grey : const Color(0xFF07C160),
+          borderRadius: BorderRadius.circular(18.w),
+        ),
+        child: sending
+            ? SizedBox(
+                width: 16.w,
+                height: 16.w,
+                child: const CircularProgressIndicator(
+                  strokeWidth: 2,
+                  valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                ),
+              )
+            : Text(
+                TranslationKeys.chatSend.tr,
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 15.sp,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+      ),
+    );
+  }
+}
+
+class _RecordButton extends StatelessWidget {
+  const _RecordButton({required this.recording, required this.durationMs});
+
+  final bool recording;
+  final int durationMs;
+
+  @override
+  Widget build(BuildContext context) {
+    final double seconds = durationMs / 1000;
+    return Container(
+      height: 48.h,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: recording ? const Color(0xFFFAAD14) : const Color(0xFFF5F5F5),
+        borderRadius: BorderRadius.circular(8.r),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 2.h,
+        children: [
+          Text(
+            recording
+                ? TranslationKeys.chatReleaseToSend.tr
+                : TranslationKeys.chatHoldToTalk.tr,
+            style: TextStyle(
+              fontSize: 15.sp,
+              color: recording ? Colors.white : Colors.black87,
+            ),
+          ),
+          if (recording)
+            Text(
+              '${seconds.toStringAsFixed(1)}s',
+              style: TextStyle(fontSize: 11.sp, color: Colors.white70),
+            ),
+        ],
+      ),
+    );
+  }
+}

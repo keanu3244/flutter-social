@@ -19,7 +19,8 @@ const Map<String, String> en = {
   TranslationKeys.appName: 'Inke 1v1 Demo',
   TranslationKeys.loginWelcome: 'Welcome Back',
   TranslationKeys.loginButton: 'Login',
-  TranslationKeys.loginAgreement: 'By logging in, you agree to the User Agreement and Privacy Policy',
+  TranslationKeys.loginAgreement:
+      'By logging in, you agree to the User Agreement and Privacy Policy',
 
   // Login process prompts
   TranslationKeys.loginLoading: 'Logging in... ',
@@ -47,6 +48,24 @@ const Map<String, String> en = {
   TranslationKeys.msgTypeVideo: '[Video]',
   TranslationKeys.msgTypePrivateVideo: '[Private Video]',
   TranslationKeys.msgTypePrivateImage: '[Private Image]',
+
+  // Common
+  TranslationKeys.commonCancel: 'Cancel',
+  TranslationKeys.commonReport: 'Report',
+  TranslationKeys.commonBlock: 'Block',
+  TranslationKeys.commonClearChat: 'Clear chat history',
+
+  // Chat page
+  TranslationKeys.chatLoadMore: 'View earlier messages',
+  TranslationKeys.chatLoadingHistory: 'Loading history...',
+  TranslationKeys.chatSyncing: 'Syncing...',
+  TranslationKeys.chatHoldToTalk: 'Hold to talk',
+  TranslationKeys.chatReleaseToSend: 'Release to send',
+  TranslationKeys.chatCancelRecording: 'Recording cancelled',
+  TranslationKeys.chatRecordTooShort: 'Recording is too short',
+  TranslationKeys.chatAudioUnavailable: 'Audio unavailable',
+  TranslationKeys.chatInputPlaceholder: 'Message...',
+  TranslationKeys.chatSend: 'Send',
 
   // Me tab
   TranslationKeys.notLoggedIn: 'Not logged in',

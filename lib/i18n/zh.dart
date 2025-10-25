@@ -48,6 +48,24 @@ const Map<String, String> zh = {
   TranslationKeys.msgTypePrivateVideo: '[私密视频]',
   TranslationKeys.msgTypePrivateImage: '[私密图片]',
 
+  // 通用
+  TranslationKeys.commonCancel: '取消',
+  TranslationKeys.commonReport: '举报',
+  TranslationKeys.commonBlock: '拉黑',
+  TranslationKeys.commonClearChat: '清空聊天记录',
+
+  // 聊天页
+  TranslationKeys.chatLoadMore: '查看更多消息',
+  TranslationKeys.chatLoadingHistory: '加载历史记录...',
+  TranslationKeys.chatSyncing: '同步中...',
+  TranslationKeys.chatHoldToTalk: '按住 说话',
+  TranslationKeys.chatReleaseToSend: '松开 发送',
+  TranslationKeys.chatCancelRecording: '已取消',
+  TranslationKeys.chatRecordTooShort: '录音时间太短',
+  TranslationKeys.chatAudioUnavailable: '语音不可用',
+  TranslationKeys.chatInputPlaceholder: '发送消息...',
+  TranslationKeys.chatSend: '发送',
+
   // 个人页（我）
   TranslationKeys.notLoggedIn: '未登录',
   TranslationKeys.idLabel: 'ID: @uid',

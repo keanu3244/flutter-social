@@ -46,6 +46,24 @@ class TranslationKeys {
   static const String msgTypePrivateVideo = 'MSG_TYPE_PRIVATE_VIDEO';
   static const String msgTypePrivateImage = 'MSG_TYPE_PRIVATE_IMAGE';
 
+  // 通用
+  static const String commonCancel = 'COMMON_CANCEL';
+  static const String commonReport = 'COMMON_REPORT';
+  static const String commonBlock = 'COMMON_BLOCK';
+  static const String commonClearChat = 'COMMON_CLEAR_CHAT';
+
+  // 聊天页
+  static const String chatLoadMore = 'CHAT_LOAD_MORE';
+  static const String chatLoadingHistory = 'CHAT_LOADING_HISTORY';
+  static const String chatSyncing = 'CHAT_SYNCING';
+  static const String chatHoldToTalk = 'CHAT_HOLD_TO_TALK';
+  static const String chatReleaseToSend = 'CHAT_RELEASE_TO_SEND';
+  static const String chatCancelRecording = 'CHAT_CANCEL_RECORDING';
+  static const String chatRecordTooShort = 'CHAT_RECORD_TOO_SHORT';
+  static const String chatAudioUnavailable = 'CHAT_AUDIO_UNAVAILABLE';
+  static const String chatInputPlaceholder = 'CHAT_INPUT_PLACEHOLDER';
+  static const String chatSend = 'CHAT_SEND';
+
   // 个人页（我）
   static const String notLoggedIn = 'NOT_LOGGED_IN';
   static const String idLabel = 'ID_LABEL'; // 带占位：@uid

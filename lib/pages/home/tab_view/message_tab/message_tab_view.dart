@@ -4,12 +4,15 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:inke_1v1_demo/core/utils/date/date_time_extensions.dart';
+
 import '../../../../constants/app_colors.dart';
-import 'message_tab_logic.dart';
-import 'package:inke_1v1_demo/gen/assets.gen.dart';
-import '../../../../services/im_service.dart';
 import '../../../../data/models/im_models.dart' as im;
 import '../../../../i18n/index.dart';
+import '../../../../routes/app_routes.dart';
+import '../../../../services/im_service.dart';
+import '../../../chat/chat_arguments.dart';
+import 'package:inke_1v1_demo/gen/assets.gen.dart';
+import 'message_tab_logic.dart';
 
 class MessageTabView extends StatefulWidget {
   const MessageTabView({super.key});
@@ -154,8 +157,9 @@ class _MessageTabViewState extends State<MessageTabView> {
 
                 return GestureDetector(
                   onTap: () {
-                    // TODO: 跳转聊天页
-                    final _contactId = item.contactId;
+                    if ((item.contactId ?? 0) <= 0) return;
+                    final args = ChatArguments.fromConversation(item);
+                    AppRoute.chat.toNamed(arguments: args);
                   },
                   child: Container(
                     height: 80.w,
