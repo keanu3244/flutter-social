@@ -88,7 +88,7 @@ class _MessageTabViewState extends State<MessageTabView> {
             return ListView.builder(
               padding: EdgeInsets.zero,
               itemCount: list.length,
-              itemExtent: 80.h,
+              itemExtent: 80.w,
               itemBuilder: (context, index) {
                 final item = list[index];
                 final peer = item.peerUser;
@@ -113,10 +113,14 @@ class _MessageTabViewState extends State<MessageTabView> {
                       subtitle = TranslationKeys.msgTypeGift.tr;
                       break;
                     case im.ContactsMessageType.tips:
-                      subtitle = last.content?.tipsContent?.tips ?? TranslationKeys.msgTypeTips.tr;
+                      subtitle =
+                          last.content?.tipsContent?.tips ??
+                          TranslationKeys.msgTypeTips.tr;
                       break;
                     case im.ContactsMessageType.card:
-                      subtitle = last.content?.cardContent?.title ?? TranslationKeys.msgTypeCard.tr;
+                      subtitle =
+                          last.content?.cardContent?.title ??
+                          TranslationKeys.msgTypeCard.tr;
                       break;
                     case im.ContactsMessageType.shareRoom:
                       subtitle = TranslationKeys.msgTypeShareRoom.tr;
@@ -143,15 +147,18 @@ class _MessageTabViewState extends State<MessageTabView> {
                 final title = peer?.nick?.isNotEmpty == true
                     ? peer!.nick!
                     : (peer?.uid != null
-                        ? TranslationKeys.userWithId.trParams({'uid': '${peer!.uid}'})
-                        : TranslationKeys.conversation.tr);
+                          ? TranslationKeys.userWithId.trParams({
+                              'uid': '${peer!.uid}',
+                            })
+                          : TranslationKeys.conversation.tr);
 
                 return GestureDetector(
                   onTap: () {
                     // TODO: 跳转聊天页
+                    final _contactId = item.contactId;
                   },
                   child: Container(
-                    height: 80.h,
+                    height: 80.w,
                     // 显示背景图
                     decoration: BoxDecoration(
                       color: Colors.transparent,
@@ -233,7 +240,9 @@ class _MessageTabViewState extends State<MessageTabView> {
                                       ),
                                       decoration: BoxDecoration(
                                         color: Colors.redAccent,
-                                        borderRadius: BorderRadius.circular(10.r),
+                                        borderRadius: BorderRadius.circular(
+                                          10.r,
+                                        ),
                                       ),
                                       child: Text(
                                         unread > 99 ? '99+' : '$unread',
