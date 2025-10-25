@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 
 /// 路由的集中枚举定义，使用字符串值作为路径
-enum AppRoute {
+enum AppRoute<T> {
   splash('/splash'),
   login('/login'),
   home('/home'),
