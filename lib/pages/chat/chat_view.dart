@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
@@ -8,6 +6,7 @@ import 'package:get/get.dart';
 import '../../data/models/im_models.dart' as im;
 import '../../i18n/index.dart';
 import '../../services/user_service.dart';
+import '../../gen/assets.gen.dart';
 import '../../widgets/global_action_sheet.dart';
 import '../../widgets/keep_alive_wrapper.dart';
 import 'chat_arguments.dart';
@@ -241,11 +240,26 @@ class _ChatInputBar extends StatelessWidget {
 
       final List<_ChatActionData> actions = <_ChatActionData>[
         _ChatActionData(
-          icon: Icons.phone_in_talk_outlined,
+          iconWidget: Assets.images.chatFaceTimeIco.image(
+            width: 22.w,
+            height: 22.w,
+          ),
+          label: TranslationKeys.chatActionVideo.tr,
           onTap: logic.onTapCallAction,
         ),
         _ChatActionData(
-          icon: Icons.photo_outlined,
+          iconWidget: Assets.images.giftIco.image(width: 22.w, height: 22.w),
+          label: TranslationKeys.chatActionGift.tr,
+          onTap: () => SmartDialog.showToast(TranslationKeys.chatActionGift.tr),
+        ),
+        _ChatActionData(
+          iconWidget: Assets.images.cameraIco.image(width: 22.w, height: 22.w),
+          label: TranslationKeys.chatActionCamera.tr,
+          onTap: () => logic.takePhotoAndSend(),
+        ),
+        _ChatActionData(
+          iconWidget: Assets.images.photoIco.image(width: 22.w, height: 22.w),
+          label: TranslationKeys.chatActionPhoto.tr,
           onTap: () => logic.pickImageAndSend(),
         ),
       ];
@@ -268,9 +282,15 @@ class _ChatInputBar extends StatelessWidget {
                   spacing: 8.w,
                   children: [
                     _ToolbarButton(
-                      icon: voiceMode
-                          ? Icons.keyboard_alt_outlined
-                          : Icons.mic_none_outlined,
+                      iconWidget: voiceMode
+                          ? const Icon(
+                              Icons.keyboard_alt_outlined,
+                              color: Colors.black54,
+                            )
+                          : Assets.images.microphoneIco.image(
+                              width: 20.w,
+                              height: 20.w,
+                            ),
                       onTap: logic.toggleVoiceMode,
                     ),
                     Expanded(
@@ -347,9 +367,10 @@ class _ChatInputBar extends StatelessWidget {
 }
 
 class _ToolbarButton extends StatelessWidget {
-  const _ToolbarButton({required this.icon, required this.onTap});
+  const _ToolbarButton({this.icon, this.iconWidget, required this.onTap});
 
-  final IconData icon;
+  final IconData? icon;
+  final Widget? iconWidget;
   final VoidCallback onTap;
 
   @override
@@ -364,7 +385,7 @@ class _ToolbarButton extends StatelessWidget {
           color: const Color(0xFFF0F0F0),
           borderRadius: BorderRadius.circular(18.w),
         ),
-        child: Icon(icon, size: 20.w, color: Colors.black54),
+        child: iconWidget ?? Icon(icon, size: 20.w, color: Colors.black54),
       ),
     );
   }
@@ -386,7 +407,7 @@ class _SendButton extends StatelessWidget {
     return GestureDetector(
       onTap: !sending && enabled ? onTap : null,
       child: Container(
-        width: 64.w,
+        width: 48.w,
         height: 36.h,
         alignment: Alignment.center,
         decoration: BoxDecoration(
@@ -402,23 +423,23 @@ class _SendButton extends StatelessWidget {
                   valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                 ),
               )
-            : Text(
-                TranslationKeys.chatSend.tr,
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 15.sp,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
+            : Assets.images.sendIco.image(width: 20.w, height: 20.w),
       ),
     );
   }
 }
 
 class _ChatActionData {
-  const _ChatActionData({required this.icon, required this.onTap});
+  const _ChatActionData({
+    this.icon,
+    this.iconWidget,
+    required this.label,
+    required this.onTap,
+  });
 
-  final IconData icon;
+  final IconData? icon;
+  final Widget? iconWidget;
+  final String label;
   final VoidCallback onTap;
 }
 
@@ -430,30 +451,43 @@ class _ChatActionPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (actions.isEmpty) return const SizedBox.shrink();
-    return SizedBox(
-      height: 56.w,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.start,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: actions.map((action) {
-          return Padding(
-            padding: EdgeInsets.only(right: 12.w),
-            child: GestureDetector(
-              onTap: action.onTap,
-              child: Container(
-                width: 48.w,
-                height: 48.w,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF5F5F5),
-                  borderRadius: BorderRadius.circular(12.r),
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: actions.map((action) {
+        return Expanded(
+          child: GestureDetector(
+            onTap: action.onTap,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 48.w,
+                  height: 48.w,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF5F5F5),
+                    borderRadius: BorderRadius.circular(12.r),
+                  ),
+                  alignment: Alignment.center,
+                  child:
+                      action.iconWidget ??
+                      Icon(action.icon, size: 22.w, color: Colors.black87),
                 ),
-                alignment: Alignment.center,
-                child: Icon(action.icon, size: 22.w, color: Colors.black87),
-              ),
+                SizedBox(height: 6.h),
+                SizedBox(
+                  width: double.infinity,
+                  child: Text(
+                    action.label,
+                    style: TextStyle(fontSize: 12.sp, color: Colors.black54),
+                    textAlign: TextAlign.center,
+                    softWrap: true,
+                    maxLines: 2,
+                  ),
+                ),
+              ],
             ),
-          );
-        }).toList(),
-      ),
+          ),
+        );
+      }).toList(),
     );
   }
 }

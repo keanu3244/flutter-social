@@ -53,6 +53,10 @@ const Map<String, String> zh = {
   TranslationKeys.commonReport: '举报',
   TranslationKeys.commonBlock: '拉黑',
   TranslationKeys.commonClearChat: '清空聊天记录',
+  TranslationKeys.chatActionVideo: '视频',
+  TranslationKeys.chatActionGift: '礼物',
+  TranslationKeys.chatActionCamera: '相机',
+  TranslationKeys.chatActionPhoto: '相册',
 
   // 聊天页
   TranslationKeys.chatLoadMore: '查看更多消息',

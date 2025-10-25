@@ -59,6 +59,20 @@ class ChatLogic extends GetxController {
     SmartDialog.showToast(TranslationKeys.call.tr);
   }
 
+  Future<void> takePhotoAndSend() async {
+    try {
+      final XFile? file = await _imagePicker.pickImage(
+        source: ImageSource.camera,
+        imageQuality: 85,
+      );
+      if (file == null) return;
+      await sendImageMessage(file);
+    } catch (e, s) {
+      appLogger.e('拍照发送失败: $e', e, s);
+      SmartDialog.showToast(TranslationKeys.requestFailed.tr);
+    }
+  }
+
   void handleMenuAction(int index) {
     switch (index) {
       case 0:

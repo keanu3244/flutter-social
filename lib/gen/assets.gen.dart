@@ -24,11 +24,17 @@ class $AssetsImagesGen {
   /// File path: assets/images/call_ico.png
   AssetGenImage get callIco => const AssetGenImage('assets/images/call_ico.png');
 
+  /// File path: assets/images/camera_ico.png
+  AssetGenImage get cameraIco => const AssetGenImage('assets/images/camera_ico.png');
+
   /// File path: assets/images/chat_btn.png
   AssetGenImage get chatBtn => const AssetGenImage('assets/images/chat_btn.png');
 
   /// File path: assets/images/chat_btn2.png
   AssetGenImage get chatBtn2 => const AssetGenImage('assets/images/chat_btn2.png');
+
+  /// File path: assets/images/chat_face_time_ico.png
+  AssetGenImage get chatFaceTimeIco => const AssetGenImage('assets/images/chat_face_time_ico.png');
 
   /// File path: assets/images/coin_card_bg.png
   AssetGenImage get coinCardBg => const AssetGenImage('assets/images/coin_card_bg.png');
@@ -45,6 +51,9 @@ class $AssetsImagesGen {
   /// File path: assets/images/female_ico.png
   AssetGenImage get femaleIco => const AssetGenImage('assets/images/female_ico.png');
 
+  /// File path: assets/images/gift_ico.png
+  AssetGenImage get giftIco => const AssetGenImage('assets/images/gift_ico.png');
+
   /// File path: assets/images/head_bg.png
   AssetGenImage get headBg => const AssetGenImage('assets/images/head_bg.png');
 
@@ -57,11 +66,20 @@ class $AssetsImagesGen {
   /// File path: assets/images/male_ico.png
   AssetGenImage get maleIco => const AssetGenImage('assets/images/male_ico.png');
 
+  /// File path: assets/images/microphone_ico.png
+  AssetGenImage get microphoneIco => const AssetGenImage('assets/images/microphone_ico.png');
+
   /// File path: assets/images/more_ico.png
   AssetGenImage get moreIco => const AssetGenImage('assets/images/more_ico.png');
 
+  /// File path: assets/images/photo_ico.png
+  AssetGenImage get photoIco => const AssetGenImage('assets/images/photo_ico.png');
+
   /// File path: assets/images/right_arrow_ico.png
   AssetGenImage get rightArrowIco => const AssetGenImage('assets/images/right_arrow_ico.png');
+
+  /// File path: assets/images/send_ico.png
+  AssetGenImage get sendIco => const AssetGenImage('assets/images/send_ico.png');
 
   /// File path: assets/images/setting_ico.png
   AssetGenImage get settingIco => const AssetGenImage('assets/images/setting_ico.png');
@@ -84,25 +102,34 @@ class $AssetsImagesGen {
   /// File path: assets/images/tabbar_video_active.png
   AssetGenImage get tabbarVideoActive => const AssetGenImage('assets/images/tabbar_video_active.png');
 
+  /// File path: assets/images/volume_ico.png
+  AssetGenImage get volumeIco => const AssetGenImage('assets/images/volume_ico.png');
+
   /// List of all assets
   List<dynamic> get values => [
     aGitkeep,
     callBtnPng,
     callBtnSvga,
     callIco,
+    cameraIco,
     chatBtn,
     chatBtn2,
+    chatFaceTimeIco,
     coinCardBg,
     conversationListItemBg,
     copyIco,
     emptyIco,
     femaleIco,
+    giftIco,
     headBg,
     helpIco,
     leftArrowIco,
     maleIco,
+    microphoneIco,
     moreIco,
+    photoIco,
     rightArrowIco,
+    sendIco,
     settingIco,
     tabbarMe,
     tabbarMeActive,
@@ -110,6 +137,7 @@ class $AssetsImagesGen {
     tabbarMessageActive,
     tabbarVideo,
     tabbarVideoActive,
+    volumeIco,
   ];
 }
 

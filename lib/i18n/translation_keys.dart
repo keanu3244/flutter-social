@@ -51,6 +51,10 @@ class TranslationKeys {
   static const String commonReport = 'COMMON_REPORT';
   static const String commonBlock = 'COMMON_BLOCK';
   static const String commonClearChat = 'COMMON_CLEAR_CHAT';
+  static const String chatActionVideo = 'CHAT_ACTION_VIDEO';
+  static const String chatActionGift = 'CHAT_ACTION_GIFT';
+  static const String chatActionCamera = 'CHAT_ACTION_CAMERA';
+  static const String chatActionPhoto = 'CHAT_ACTION_PHOTO';
 
   // 聊天页
   static const String chatLoadMore = 'CHAT_LOAD_MORE';
