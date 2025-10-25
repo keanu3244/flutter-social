@@ -1,5 +1,6 @@
 import 'package:extended_image/extended_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
@@ -27,7 +28,7 @@ class UserProfileInfoSection extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         _ProfileInfo(userInfo: userInfo, status: status),
-        const SizedBox(height: 16),
+        SizedBox(height: 16.h),
         _Signature(description: userInfo.description),
       ],
     );
@@ -43,35 +44,35 @@ class _ProfileInfo extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 8,
+      spacing: 8.h,
       children: [
         Text.rich(
           TextSpan(
             children: [
               TextSpan(
                 text: userInfo.nick,
-                style: const TextStyle(
-                  fontSize: 20,
+                style: TextStyle(
+                  fontSize: 20.sp,
                   fontWeight: FontWeight.w600,
                   color: AppColors.textColorText10,
                 ),
               ),
-              const WidgetSpan(child: SizedBox(width: 5)),
+              WidgetSpan(child: SizedBox(width: 5.w)),
               WidgetSpan(
                 alignment: PlaceholderAlignment.middle,
                 child: IntrinsicWidth(
                   child: Container(
-                    height: 16,
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    height: 16.h,
+                    padding: EdgeInsets.symmetric(horizontal: 4.w),
                     decoration: BoxDecoration(
                       color: userInfo.gender == Gender.female
                           ? AppColors.secondaryColorSecondaryRed
                           : AppColors.v05BuleV05Bule6,
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(8.r),
                     ),
                     alignment: Alignment.center,
                     child: Row(
-                      spacing: 2,
+                      spacing: 2.w,
                       mainAxisSize: MainAxisSize.min,
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.center,
@@ -80,14 +81,14 @@ class _ProfileInfo extends StatelessWidget {
                           userInfo.gender == Gender.female
                               ? Assets.images.femaleIco.path
                               : Assets.images.maleIco.path,
-                          width: 12,
-                          height: 12,
+                          width: 12.w,
+                          height: 12.w,
                           fit: BoxFit.contain,
                         ),
                         Text(
                           userInfo.age.toString(),
-                          style: const TextStyle(
-                            fontSize: 12,
+                          style: TextStyle(
+                            fontSize: 12.sp,
                             color: AppColors.textColorText0,
                             height: 1,
                           ),
@@ -97,14 +98,14 @@ class _ProfileInfo extends StatelessWidget {
                   ),
                 ),
               ),
-              const WidgetSpan(child: SizedBox(width: 5)),
+              WidgetSpan(child: SizedBox(width: 5.w)),
               if (userInfo.countryFlag.isNotEmpty)
                 WidgetSpan(
                   alignment: PlaceholderAlignment.middle,
                   child: ExtendedImage.network(
                     userInfo.countryFlag,
-                    width: 16,
-                    height: 16,
+                    width: 16.w,
+                    height: 16.h,
                     fit: BoxFit.contain,
                     cache: true,
                   ),
@@ -113,58 +114,58 @@ class _ProfileInfo extends StatelessWidget {
           ),
         ),
         Row(
-          spacing: 8,
+          spacing: 8.w,
           children: [
             Container(
-              height: 18,
+              height: 18.h,
               decoration: BoxDecoration(
                 color: AppColors.fillColorFillGrey1,
-                borderRadius: BorderRadius.circular(9),
+                borderRadius: BorderRadius.circular(9.r),
               ),
               child: Row(
-                spacing: 3,
+                spacing: 3.w,
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Container(
-                    width: 18,
-                    height: 18,
+                    width: 18.w,
+                    height: 18.w,
                     decoration: BoxDecoration(
                       color: AppColors.primaryColorPrimaryLightDefault,
                       shape: BoxShape.circle,
                     ),
                     alignment: Alignment.center,
-                    child: const Text(
+                    child: Text(
                       'ID',
                       style: TextStyle(
-                        fontSize: 12,
+                        fontSize: 12.sp,
                         color: AppColors.primaryColorPrimary,
                       ),
                     ),
                   ),
                   Text(
                     userInfo.uid.toString(),
-                    style: const TextStyle(
-                      fontSize: 12,
+                    style: TextStyle(
+                      fontSize: 12.sp,
                       color: AppColors.textColorText8,
                       height: 1,
                     ),
                   ),
-                  const SizedBox(width: 6),
+                  SizedBox(width: 6.w),
                 ],
               ),
             ),
             GestureDetector(
               onTap: () => _copyUid(userInfo.uid),
               child: Assets.images.copyIco.image(
-                width: 16,
-                height: 16,
+                width: 16.w,
+                height: 16.w,
                 fit: BoxFit.contain,
                 matchTextDirection: true,
               ),
             ),
             Container(
-              width: 2,
-              height: 10,
+              width: 2.w,
+              height: 10.h,
               color: AppColors.fillColorFillGrey3,
             ),
             if (status != null) _StatusBadge(status: status!),
@@ -191,20 +192,20 @@ class _Signature extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 8,
+      spacing: 8.h,
       children: [
         Text(
           TranslationKeys.personalSignature.tr,
-          style: const TextStyle(
-            fontSize: 16,
+          style: TextStyle(
+            fontSize: 16.sp,
             fontWeight: FontWeight.w600,
             color: Color(0xFF222222),
           ),
         ),
         Text(
           description.isEmpty ? TranslationKeys.noData.tr : description,
-          style: const TextStyle(
-            fontSize: 14,
+          style: TextStyle(
+            fontSize: 14.sp,
             color: Color(0xFF666666),
             height: 1.4,
           ),
@@ -222,15 +223,15 @@ class _StatusBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 16,
-      padding: const EdgeInsets.symmetric(horizontal: 4),
+      height: 16.h,
+      padding: EdgeInsets.symmetric(horizontal: 4.w),
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: _backgroundColor,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(8.r),
       ),
       child: Row(
-        spacing: 3,
+        spacing: 3.w,
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -239,7 +240,7 @@ class _StatusBadge extends StatelessWidget {
           Text(
             _statusText,
             style: TextStyle(
-              fontSize: 12,
+              fontSize: 12.sp,
               color: _textColor,
               fontWeight: FontWeight.w600,
               height: 1,
@@ -284,8 +285,8 @@ class _StatusDot extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 6,
-      height: 6,
+      width: 6.w,
+      height: 6.w,
       decoration: BoxDecoration(
         color: _parseColor(colorHex),
         shape: BoxShape.circle,

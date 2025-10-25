@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:extended_image/extended_image.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -133,7 +134,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
     return AspectRatio(
       aspectRatio: 16 / 4,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(12.r),
         child: Stack(
           fit: StackFit.expand,
           children: [
@@ -199,7 +200,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
             Positioned(
               left: 0,
               right: 0,
-              bottom: 12,
+              bottom: 12.h,
               child: Center(
                 child: _DotsIndicator(
                   length: pageCount,
@@ -223,11 +224,11 @@ class _ImagePlaceholder extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       color: const Color(0xFFEFEFEF),
-      child: const Center(
+      child: Center(
         child: SizedBox(
-          width: 28,
-          height: 28,
-          child: CircularProgressIndicator(strokeWidth: 2),
+          width: 28.w,
+          height: 28.w,
+          child: CircularProgressIndicator(strokeWidth: 2.w),
         ),
       ),
     );
@@ -253,12 +254,12 @@ class _DotsIndicator extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       children: List.generate(length, (i) {
         final active = i == index;
-        const double dotHeight = 6;
-        final double width = active ? dotHeight * 2 : dotHeight;
-        final double radius = dotHeight / 2;
+        final double dotHeight = 6.h;
+        final double width = active ? 12.w : 6.w;
+        final double radius = 3.r;
         return AnimatedContainer(
           duration: const Duration(milliseconds: 200),
-          margin: const EdgeInsets.symmetric(horizontal: 3),
+          margin: EdgeInsets.symmetric(horizontal: 3.w),
           width: width,
           height: dotHeight,
           decoration: BoxDecoration(

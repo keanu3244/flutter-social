@@ -1,5 +1,6 @@
 import 'package:extended_image/extended_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../data/models/user_models.dart';
 import '../../../widgets/image_preview/fullscreen_image_gallery.dart';
@@ -80,7 +81,7 @@ class UserProfileHeader extends StatelessWidget {
                   Positioned(
                     left: 0,
                     right: 0,
-                    bottom: 30,
+                    bottom: 30.h,
                     child: AlbumThumbnailIndicator(
                       images: albumUrls,
                       currentIndex: currentIndex,

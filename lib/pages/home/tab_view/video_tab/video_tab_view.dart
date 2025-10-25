@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:extended_image/extended_image.dart';
 import 'package:easy_refresh/easy_refresh.dart';
@@ -75,9 +76,9 @@ class _VideoTabViewState extends State<VideoTabView> {
             centerTitle: false,
             title: Text(
               TranslationKeys.trending.tr,
-              style: const TextStyle(
-                color: Color(0xff333333),
-                fontSize: 20,
+              style: TextStyle(
+                color: const Color(0xff333333),
+                fontSize: 20.sp,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -102,7 +103,7 @@ class _VideoTabViewState extends State<VideoTabView> {
                     // 顶部 Header：轮播图（占位符），随列表一起滚动
                     SliverToBoxAdapter(
                       child: Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+                        padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 0),
                         child: BannerCarousel(
                           onInteractionStart: () => setState(() {
                             _disableRefreshAndLoad = true;
@@ -114,25 +115,24 @@ class _VideoTabViewState extends State<VideoTabView> {
                       ),
                     ),
                     if (items.isEmpty)
-                      SliverFillRemaining(
-                        hasScrollBody: false,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 48),
-                          child: const _EmptyPlaceholder(),
-                        ),
-                      )
+                    SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: Container(
+                        padding: EdgeInsets.symmetric(vertical: 48.h),
+                        child: const _EmptyPlaceholder(),
+                      ),
+                    )
                     else ...[
-                      const SliverToBoxAdapter(child: SizedBox(height: 12)),
+                      SliverToBoxAdapter(child: SizedBox(height: 12.h)),
                       SliverPadding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        padding: EdgeInsets.symmetric(horizontal: 16.w),
                         sliver: SliverGrid(
-                          gridDelegate:
-                              const SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: 2,
-                                crossAxisSpacing: 12,
-                                mainAxisSpacing: 12,
-                                childAspectRatio: 332 / 458,
-                              ),
+                          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 2,
+                            crossAxisSpacing: 12.w,
+                            mainAxisSpacing: 12.h,
+                            childAspectRatio: 332 / 458,
+                          ),
                           delegate: SliverChildBuilderDelegate(
                             // 使用 builder 懒加载子项
                             (context, index) => _AnchorCard(
@@ -149,7 +149,7 @@ class _VideoTabViewState extends State<VideoTabView> {
                           ),
                         ),
                       ),
-                      const SliverToBoxAdapter(child: SizedBox(height: 12)),
+                      SliverToBoxAdapter(child: SizedBox(height: 12.h)),
                     ],
                   ],
                 ),
@@ -257,7 +257,7 @@ class _AnchorCardState extends State<_AnchorCard> {
         );
       },
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(12.r),
         child: Stack(
           fit: StackFit.expand,
           children: [
@@ -284,22 +284,22 @@ class _AnchorCardState extends State<_AnchorCard> {
 
             // Top-left status chip
             Positioned(
-              top: 8,
-              left: 8,
+              top: 8.h,
+              left: 8.w,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
                 decoration: BoxDecoration(
                   color: AppColors.opacityColorBlack30,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(12.r),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
-                  spacing: 6,
+                  spacing: 6.w,
                   children: [
                     if (_isOnline || _isBusy || _isInCall)
                       Container(
-                        width: 8,
-                        height: 8,
+                        width: 8.w,
+                        height: 8.w,
                         decoration: BoxDecoration(
                           color: _statusColor,
                           shape: BoxShape.circle,
@@ -308,9 +308,9 @@ class _AnchorCardState extends State<_AnchorCard> {
                     if (_statusText != null)
                       Text(
                         _statusText!,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: Colors.white,
-                          fontSize: 12,
+                          fontSize: 12.sp,
                         ),
                       ),
                   ],
@@ -324,7 +324,7 @@ class _AnchorCardState extends State<_AnchorCard> {
               right: 0,
               bottom: 0,
               child: Container(
-                padding: const EdgeInsets.all(12),
+                padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
                 decoration: const BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.bottomCenter,
@@ -347,24 +347,24 @@ class _AnchorCardState extends State<_AnchorCard> {
                             item.nick,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: Colors.white,
-                              fontSize: 16,
+                              fontSize: 16.sp,
                               fontWeight: FontWeight.w500,
                             ),
                           ),
-                          const SizedBox(height: 6),
+                          SizedBox(height: 6.h),
                           Row(
-                            spacing: 6,
+                            spacing: 6.w,
                             children: [
                               // Country flag placeholder (as small square image if provided)
                               if (item.countryFlag.isNotEmpty)
                                 ClipRRect(
-                                  borderRadius: BorderRadius.circular(2),
+                                  borderRadius: BorderRadius.circular(2.r),
                                   child: ExtendedImage.network(
                                     item.countryFlag,
-                                    width: 16,
-                                    height: 16,
+                                    width: 16.w,
+                                    height: 16.w,
                                     fit: BoxFit.contain,
                                     cache: true,
                                     loadStateChanged: (state) {
@@ -381,9 +381,9 @@ class _AnchorCardState extends State<_AnchorCard> {
                                   item.countryName,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: Colors.white70,
-                                    fontSize: 12,
+                                    fontSize: 12.sp,
                                   ),
                                 ),
                               ),
@@ -392,7 +392,7 @@ class _AnchorCardState extends State<_AnchorCard> {
                         ],
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    SizedBox(width: 8.w),
                     // Placeholder for call/chat icon depending on status
                     _ActionButton(status: _status),
                   ],
@@ -425,13 +425,13 @@ class _ActionButton extends StatelessWidget {
         );
       },
       child: SizedBox(
-        width: 40,
-        height: 40,
+        width: 40.w,
+        height: 40.w,
         child: Center(
           child: showCall
               ? SizedBox(
-                  width: 40,
-                  height: 40,
+                  width: 40.w,
+                  height: 40.w,
                   // SVGA 不支持 matchTextDirection，这里用 RtlMirror 在 RTL 下自动镜像
                   child: RtlMirror(
                     child: SVGASimpleImage(
@@ -440,8 +440,8 @@ class _ActionButton extends StatelessWidget {
                   ),
                 )
               : Assets.images.chatBtn.image(
-                  width: 40,
-                  height: 40,
+                  width: 40.w,
+                  height: 40.w,
                   matchTextDirection: true,
                 ),
         ),
@@ -456,7 +456,9 @@ class _ImagePlaceholder extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       color: const Color(0xFFEFEFEF),
-      child: Center(child: Assets.images.emptyIco.image(width: 32, height: 32)),
+      child: Center(
+        child: Assets.images.emptyIco.image(width: 32.w, height: 32.w),
+      ),
     );
   }
 }
@@ -469,12 +471,12 @@ class _EmptyPlaceholder extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(
+          Icon(
             Icons.person_search_outlined,
-            size: 48,
+            size: 48.r,
             color: Colors.black26,
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: 8.h),
           Text(
             TranslationKeys.noData.tr,
             style: const TextStyle(color: Colors.black45),

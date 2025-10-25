@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../constants/app_colors.dart';
 import 'home_logic.dart';
@@ -30,12 +31,12 @@ class HomeView extends GetView<HomeLogic> {
         () => BottomNavigationBar(
           currentIndex: controller.selectedTabIndex.value,
           onTap: controller.onTabSelected,
-          unselectedLabelStyle: const TextStyle(
-            fontSize: 12,
+          unselectedLabelStyle: TextStyle(
+            fontSize: 12.sp,
             color: AppColors.textColorText6,
           ),
-          selectedLabelStyle: const TextStyle(
-            fontSize: 12,
+          selectedLabelStyle: TextStyle(
+            fontSize: 12.sp,
             color: AppColors.primaryColorPrimary,
           ),
           selectedItemColor: AppColors.primaryColorPrimary,
@@ -44,13 +45,13 @@ class HomeView extends GetView<HomeLogic> {
           items: <BottomNavigationBarItem>[
             BottomNavigationBarItem(
               icon: Assets.images.tabbarVideo.image(
-                width: 40,
-                height: 40,
+                width: 40.w,
+                height: 40.w,
                 matchTextDirection: true,
               ),
               activeIcon: Assets.images.tabbarVideoActive.image(
-                width: 40,
-                height: 40,
+                width: 40.w,
+                height: 40.w,
                 matchTextDirection: true,
               ),
               label: TranslationKeys.tabVideo.tr,
@@ -58,15 +59,15 @@ class HomeView extends GetView<HomeLogic> {
             BottomNavigationBarItem(
               icon: _MessageTabIcon(
                 icon: Assets.images.tabbarMessage.image(
-                  width: 40,
-                  height: 40,
+                  width: 40.w,
+                  height: 40.w,
                   matchTextDirection: true,
                 ),
               ),
               activeIcon: _MessageTabIcon(
                 icon: Assets.images.tabbarMessageActive.image(
-                  width: 40,
-                  height: 40,
+                  width: 40.w,
+                  height: 40.w,
                   matchTextDirection: true,
                 ),
               ),
@@ -74,13 +75,13 @@ class HomeView extends GetView<HomeLogic> {
             ),
             BottomNavigationBarItem(
               icon: Assets.images.tabbarMe.image(
-                width: 40,
-                height: 40,
+                width: 40.w,
+                height: 40.w,
                 matchTextDirection: true,
               ),
               activeIcon: Assets.images.tabbarMeActive.image(
-                width: 40,
-                height: 40,
+                width: 40.w,
+                height: 40.w,
                 matchTextDirection: true,
               ),
               label: TranslationKeys.tabMe.tr,
@@ -111,18 +112,18 @@ class _MessageTabIcon extends StatelessWidget {
               right: isRtl ? null : 0,
               top: 0,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
+                padding: EdgeInsets.symmetric(horizontal: 5.w, vertical: 1.h),
+                constraints: BoxConstraints(minWidth: 16.w, minHeight: 16.h),
                 decoration: BoxDecoration(
                   color: Colors.redAccent,
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(10.r),
                 ),
                 alignment: Alignment.center,
                 child: Text(
                   unread > 99 ? '99+' : '$unread',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: Colors.white,
-                    fontSize: 10,
+                    fontSize: 10.sp,
                     fontWeight: FontWeight.w600,
                   ),
                 ),

@@ -11,15 +11,15 @@ class AppTheme {
       useMaterial3: true,
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: Colors.white,
-        height: 46.w,
+        height: 46.h,
       ),
       appBarTheme: AppBarTheme(
         backgroundColor: Colors.white,
         foregroundColor: Colors.black,
         surfaceTintColor: Colors.white,
-        toolbarHeight: 46.w,
-        iconTheme: IconThemeData(size: 24),
-        actionsIconTheme: IconThemeData(size: 24),
+        toolbarHeight: 46.h,
+        iconTheme: IconThemeData(size: 24.r),
+        actionsIconTheme: IconThemeData(size: 24.r),
       ),
       scaffoldBackgroundColor: Colors.white,
       bottomNavigationBarTheme: BottomNavigationBarThemeData(

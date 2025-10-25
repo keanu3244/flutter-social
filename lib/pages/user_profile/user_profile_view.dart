@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 import '../../data/models/user_models.dart';
@@ -53,13 +54,13 @@ class _UserProfileViewState extends State<UserProfileView> {
               expandedHeight: topHeight,
               foregroundColor: Colors.white,
               systemOverlayStyle: SystemUiOverlayStyle.light,
-              iconTheme: const IconThemeData(color: Colors.white, size: 24),
+              iconTheme: IconThemeData(color: Colors.white, size: 24.r),
               actions: [
                 IconButton(
                   onPressed: () {},
                   icon: Assets.images.moreIco.image(
-                    width: 24,
-                    height: 24,
+                    width: 24.w,
+                    height: 24.w,
                     fit: BoxFit.contain,
                     matchTextDirection: true,
                   ),
@@ -75,16 +76,16 @@ class _UserProfileViewState extends State<UserProfileView> {
                 onPageChanged: _logic.updateCurrentAlbumIndex,
               ),
               bottom: PreferredSize(
-                preferredSize: const Size.fromHeight(140),
+                preferredSize: Size.fromHeight(140.h),
                 child: Column(
                   children: [
                     Container(
-                      height: 16,
-                      decoration: const BoxDecoration(
+                      height: 16.h,
+                      decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.only(
-                          topLeft: Radius.circular(16),
-                          topRight: Radius.circular(16),
+                          topLeft: Radius.circular(16.r),
+                          topRight: Radius.circular(16.r),
                         ),
                       ),
                     ),
@@ -94,9 +95,9 @@ class _UserProfileViewState extends State<UserProfileView> {
             ),
             SliverToBoxAdapter(
               child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 16,
+                padding: EdgeInsets.symmetric(
+                  horizontal: 16.w,
+                  vertical: 16.h,
                 ),
                 child: userInfo != null
                     ? UserProfileInfoSection(

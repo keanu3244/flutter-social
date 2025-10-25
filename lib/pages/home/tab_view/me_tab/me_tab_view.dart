@@ -1,6 +1,7 @@
 import 'package:extended_image/extended_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import '../../../../constants/app_colors.dart';
@@ -70,16 +71,16 @@ class _MeTabViewState extends State<MeTabView> {
           backgroundColor: Colors.transparent,
           body: ListView(
             padding: EdgeInsets.only(
-              top: MediaQuery.of(context).padding.top + 16,
+              top: MediaQuery.of(context).padding.top + 16.h,
             ),
             children: [
-              const SizedBox(height: 8),
+              SizedBox(height: 8.h),
               _UserHeaderCard(),
-              const SizedBox(height: 12),
+              SizedBox(height: 12.h),
               _WalletCard(),
-              const SizedBox(height: 12),
+              SizedBox(height: 12.h),
               _EntryList(),
-              const SizedBox(height: 24),
+              SizedBox(height: 24.h),
             ],
           ),
         ),
@@ -108,38 +109,38 @@ class _UserHeaderCard extends StatelessWidget {
       return GestureDetector(
         onTap: () => _goSelfCenter(),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16.0),
+          padding: EdgeInsets.symmetric(horizontal: 16.w),
           child: Container(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
-              spacing: 16,
+              spacing: 16.w,
               children: [
                 ExtendedImage.network(
                   portrait,
-                  width: 72,
-                  height: 72,
+                  width: 72.w,
+                  height: 72.w,
                   fit: BoxFit.cover,
                   cache: true,
-                  borderRadius: BorderRadius.circular(36),
-                  border: Border.all(color: Colors.white, width: 2),
+                  borderRadius: BorderRadius.circular(36.r),
+                  border: Border.all(color: Colors.white, width: 2.w),
                   shape: BoxShape.circle,
                 ),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: 4,
+                    spacing: 4.h,
                     children: [
                       Row(
                         mainAxisSize: MainAxisSize.min,
-                        spacing: 4,
+                        spacing: 4.w,
                         children: [
                           Flexible(
                             child: Text(
                               nick,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontSize: 16,
+                              style: TextStyle(
+                                fontSize: 16.sp,
                                 fontWeight: FontWeight.w600,
                                 color: AppColors.textColorText10,
                               ),
@@ -149,8 +150,8 @@ class _UserHeaderCard extends StatelessWidget {
                             isFemale
                                 ? Assets.images.femaleIco.path
                                 : Assets.images.maleIco.path,
-                            width: 18,
-                            height: 18,
+                            width: 18.w,
+                            height: 18.w,
                             fit: BoxFit.contain,
                             matchTextDirection: true,
                           ),
@@ -161,17 +162,17 @@ class _UserHeaderCard extends StatelessWidget {
                         children: [
                           Text(
                             TranslationKeys.idLabel.trParams({'uid': uid}),
-                            style: const TextStyle(
-                              fontSize: 12,
+                            style: TextStyle(
+                              fontSize: 12.sp,
                               color: AppColors.textColorText5,
                             ),
                           ),
-                          const SizedBox(width: 6),
+                          SizedBox(width: 6.w),
                           GestureDetector(
                             onTap: () => _copy(uid),
                             child: Assets.images.copyIco.image(
-                              width: 16,
-                              height: 16,
+                              width: 16.w,
+                              height: 16.w,
                               fit: BoxFit.contain,
                               matchTextDirection: true,
                             ),
@@ -183,8 +184,8 @@ class _UserHeaderCard extends StatelessWidget {
                 ),
                 // 使用 Image.asset 的 matchTextDirection 支持 RTL 自动镜像
                 Assets.images.rightArrowIco.image(
-                  width: 18,
-                  height: 18,
+                  width: 18.w,
+                  height: 18.w,
                   fit: BoxFit.contain,
                   matchTextDirection: true,
                 ),
@@ -223,28 +224,28 @@ class _WalletCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0),
+      padding: EdgeInsets.symmetric(horizontal: 16.w),
       child: Container(
         width: double.infinity,
-        height: 68,
+        height: 68.h,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(16.r),
           image: DecorationImage(
             image: Assets.images.coinCardBg.provider(),
             fit: BoxFit.contain,
             matchTextDirection: true,
           ),
         ),
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        padding: EdgeInsets.symmetric(horizontal: 16.w),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.center,
-          spacing: 5,
+          spacing: 5.h,
           children: [
             Text(
               '${TranslationKeys.wallet.tr}:',
               style: TextStyle(
-                fontSize: 12,
+                fontSize: 12.sp,
                 color: Color(0xFF8A6600),
                 fontWeight: FontWeight.w600,
               ),
@@ -252,8 +253,8 @@ class _WalletCard extends StatelessWidget {
             Obx(
               () => Text(
                 UserService.to.goldDisplay,
-                style: const TextStyle(
-                  fontSize: 16,
+                style: TextStyle(
+                  fontSize: 16.sp,
                   fontWeight: FontWeight.w600,
                   color: AppColors.textColorText9,
                 ),
@@ -275,11 +276,11 @@ class _EntryList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0),
+      padding: EdgeInsets.symmetric(horizontal: 16.w),
       child: Container(
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(16.r),
         ),
         child: Column(
           children: [
@@ -312,21 +313,21 @@ class _EntryList extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
+        padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 13.h),
         child: Row(
-          spacing: 8,
+          spacing: 8.w,
           children: [
-            Image.asset(iconPath, width: 24, height: 24, fit: BoxFit.contain),
+            Image.asset(iconPath, width: 24.w, height: 24.w, fit: BoxFit.contain),
             Expanded(
               child: Text(
                 title,
-                style: const TextStyle(fontSize: 14, color: Color(0xFF222222)),
+                style: TextStyle(fontSize: 14.sp, color: const Color(0xFF222222)),
               ),
             ),
             // 使用 Image.asset 的 matchTextDirection 支持 RTL 自动镜像
             Assets.images.rightArrowIco.image(
-              width: 18,
-              height: 18,
+              width: 18.w,
+              height: 18.w,
               fit: BoxFit.contain,
               color: AppColors.textColorText5,
               matchTextDirection: true,

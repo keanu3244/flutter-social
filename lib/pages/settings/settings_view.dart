@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../i18n/index.dart';
 import '../../routes/app_routes.dart';
@@ -15,7 +16,7 @@ class SettingsView extends GetView<SettingsLogic> {
       backgroundColor: Colors.white,
       body: ListView(
         children: [
-          const SizedBox(height: 8),
+          SizedBox(height: 8.h),
           ListTile(
             title: Text(TranslationKeys.language.tr),
             trailing: const Icon(Icons.chevron_right),
