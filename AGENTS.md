@@ -84,9 +84,13 @@
 - Tab 容器（以 Home 为例）：
   - 使用 `DefaultTabController` + `TabBarView(physics: NeverScrollableScrollPhysics())` 禁止左右滑动。
   - 通过底部 `BottomNavigationBar` 控制切换，调用 `DefaultTabController.of(context).animateTo(index)`。
-  - Tab 索引状态存放在所属页面的 GetX Logic 中（如 `HomeLogic.selectedTabIndex`）。
+- Tab 索引状态存放在所属页面的 GetX Logic 中（如 `HomeLogic.selectedTabIndex`）。
 
 说明：路由级页面维持既有三件套结构，放置于 `lib/pages/<feature>/`，并在 `routes/app_pages.dart` 中集中注册。
+
+## GetX 状态管理约定
+- 控制器中的响应式字段需按职责拆分为细粒度 `Rx`（例如 `Rxn<UserInfo>`、`RxList<UserAlbum>`、`Rx<ProfileLoadingStatus>` 等），避免大型聚合对象统一 `.obs`，以便未来扩展与局部刷新。
+- 仅当业务需要一致性快照时，才额外引入派生只读 view model，并保持其生成逻辑集中于控制器内部。
 
 ## 静态资源与映射（FlutterGen）
 - 目录与注册：统一存放于 `assets/`（图片默认放在 `assets/images/`）。已在 `pubspec.yaml` 的 `flutter.assets` 中注册：`- assets/`、`- assets/images/`。

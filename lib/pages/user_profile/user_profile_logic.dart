@@ -1,112 +1,105 @@
-import 'package:get/get.dart';
 import 'dart:async';
 
-import '../../core/logger/app_logger.dart';
-import '../../core/http/request/user.dart';
+import 'package:get/get.dart';
+
 import '../../core/http/request/album.dart';
-import '../../core/http/request/online_status.dart';
-import '../../constants/to_user_profile_from.dart';
-import '../../data/models/user_models.dart' as um;
+import '../../core/http/request/user.dart';
+import '../../core/logger/app_logger.dart';
 import '../../data/models/online_status_models.dart' as osm;
+import '../../data/models/user_models.dart' as um;
+import '../../services/online_status_repository.dart';
+import 'user_profile_route.dart';
+import 'user_profile_state.dart';
 
+/// 用户资料页控制器，负责拉取数据并维护细粒度状态。
 class UserProfileLogic extends GetxController {
-  final RxnInt uid = RxnInt();
-  final Rxn<ToUserProfileFrom> from = Rxn<ToUserProfileFrom>();
+  UserProfileLogic(this.args);
 
-  final RxBool loading = false.obs;
-  final Rxn<um.UserInfo> user = Rxn<um.UserInfo>();
-  final RxList<um.UserAlbum> albums = <um.UserAlbum>[].obs;
-  final RxBool albumLoading = false.obs;
-  final Rxn<osm.OnlineStatusData> onlineStatus = Rxn<osm.OnlineStatusData>();
+  final UserProfileArguments args;
 
-  Timer? _statusTimer;
+  /// 状态容器，外部通过 `state.xxx` 访问。
+  final UserProfileState state = UserProfileState();
+
+  final OnlineStatusRepository _onlineStatusRepository =
+      const OnlineStatusRepository();
+  StreamSubscription<osm.OnlineStatusData?>? _statusSubscription;
 
   @override
   void onInit() {
     super.onInit();
-    _parseArgs();
-    _fetch();
-    _fetchAlbum();
-    _startStatusTimer();
-    _refreshStatus();
+    _initStateFromArgs();
+    _fetchUserInfo();
+    _fetchAlbums();
+    _subscribeOnlineStatus();
   }
 
-  void _parseArgs() {
-    final args = Get.arguments;
-    if (args is Map) {
-      final argUid = args['uid'];
-      if (argUid is int)
-        uid.value = argUid;
-      else if (argUid is num)
-        uid.value = argUid.toInt();
-      final f = args['from'];
-      if (f is ToUserProfileFrom) {
-        from.value = f;
-      } else if (f is int) {
-        from.value = ToUserProfileFrom.fromJson(f);
-      }
-    }
+  UserProfileSnapshot get snapshot => state.snapshot();
+
+  void updateCurrentAlbumIndex(int index) {
+    if (index == state.currentAlbumIndex.value) return;
+    state.currentAlbumIndex.value = index;
   }
 
-  Future<void> _fetch() async {
-    final id = uid.value;
-    if (id == null) return;
-    if (loading.value) return;
-    loading.value = true;
+  void _initStateFromArgs() {
+    state.uid.value = args.uid;
+    state.from.value = args.from;
+  }
+
+  Future<void> _fetchUserInfo() async {
+    final int targetUid = state.uid.value ?? 0;
+    if (targetUid == 0) return;
+    if (state.userLoading.value == ProfileLoadingStatus.loading) return;
+
+    state.userLoading.value = ProfileLoadingStatus.loading;
     try {
-      final info = await UserRequest.getUserInfo(id);
-      user.value = info;
+      final um.UserInfo info = await UserRequest.getUserInfo(targetUid);
+      state.user.value = info;
+      state.userLoading.value = ProfileLoadingStatus.success;
     } catch (e, s) {
       appLogger.e('Load user info failed: $e', e, s);
-    } finally {
-      loading.value = false;
+      state.userLoading.value = ProfileLoadingStatus.failure;
     }
   }
 
-  Future<void> _fetchAlbum() async {
-    final id = uid.value;
-    if (id == null) return;
-    if (albumLoading.value) return;
-    albumLoading.value = true;
+  Future<void> _fetchAlbums() async {
+    final int targetUid = state.uid.value ?? 0;
+    if (targetUid == 0) return;
+    if (state.albumLoading.value == ProfileLoadingStatus.loading) return;
+
+    state.albumLoading.value = ProfileLoadingStatus.loading;
     try {
-      final res = await AlbumRequest.getAlbum(getUid: id);
-      albums.assignAll(res.albums);
+      final res = await AlbumRequest.getAlbum(getUid: targetUid);
+      state.albums.assignAll(res.albums);
+      state.albumLoading.value = ProfileLoadingStatus.success;
     } catch (e, s) {
       appLogger.e('Load user album failed: $e', e, s);
-    } finally {
-      albumLoading.value = false;
+      state.albumLoading.value = ProfileLoadingStatus.failure;
     }
   }
 
-  Future<void> _refreshStatus() async {
-    final id = uid.value;
-    if (id == null) return;
-    try {
-      final list = await OnlineStatusRequest.getStatus(uids: [id]);
-      if (list.isNotEmpty) {
-        // 取匹配 uid 的项（若后端未保证顺序）
-        final item = list.firstWhere(
-          (e) => e.uid == id,
-          orElse: () => list.first,
+  void _subscribeOnlineStatus() {
+    _statusSubscription?.cancel();
+    final int targetUid = state.uid.value ?? 0;
+    if (targetUid == 0) return;
+
+    state.statusLoading.value = ProfileLoadingStatus.loading;
+    _statusSubscription = _onlineStatusRepository
+        .watchSingle(targetUid)
+        .listen(
+          (osm.OnlineStatusData? data) {
+            state.onlineStatus.value = data;
+            state.statusLoading.value = ProfileLoadingStatus.success;
+          },
+          onError: (Object error, StackTrace stackTrace) {
+            appLogger.e('Load online status failed: $error', error, stackTrace);
+            state.statusLoading.value = ProfileLoadingStatus.failure;
+          },
         );
-        onlineStatus.value = item;
-      }
-    } catch (e, s) {
-      appLogger.e('Load online status failed: $e', e, s);
-    }
-  }
-
-  void _startStatusTimer() {
-    _statusTimer?.cancel();
-    _statusTimer = Timer.periodic(
-      const Duration(seconds: 30),
-      (_) => _refreshStatus(),
-    );
   }
 
   @override
   void onClose() {
-    _statusTimer?.cancel();
+    _statusSubscription?.cancel();
     super.onClose();
   }
 }
