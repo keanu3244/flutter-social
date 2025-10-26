@@ -69,6 +69,11 @@ class TranslationKeys {
   static const String chatInputPlaceholder = 'CHAT_INPUT_PLACEHOLDER';
   static const String chatSend = 'CHAT_SEND';
 
+  // 权限相关
+  static const String permissionDialogTitle = 'PERMISSION_DIALOG_TITLE';
+  static const String permissionDialogMessage = 'PERMISSION_DIALOG_MESSAGE';
+  static const String permissionDialogSettings = 'PERMISSION_DIALOG_SETTINGS';
+
   // 个人页（我）
   static const String notLoggedIn = 'NOT_LOGGED_IN';
   static const String idLabel = 'ID_LABEL'; // 带占位：@uid

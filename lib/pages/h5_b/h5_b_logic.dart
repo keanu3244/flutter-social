@@ -1,17 +1,20 @@
+import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:flutter_inappwebview/flutter_inappwebview.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:inke_1v1_demo/core/logger/app_logger.dart';
 import 'package:inke_1v1_demo/services/user_service.dart';
-import 'package:permission_handler/permission_handler.dart';
 
+import '../../core/permissions/permission_manager.dart';
 import '../../core/utils/device_info/device_info_utils.dart';
+import '../../i18n/index.dart';
 
 class H5BLogic extends GetxController {
   final RxBool isLoading = false.obs;
   final RxInt progress = 0.obs;
 
-  String get systemVersion => DeviceInfoUtils.allDeviceInfo?.iosInfo?.systemVersion ?? '';
+  String get systemVersion =>
+      DeviceInfoUtils.allDeviceInfo?.iosInfo?.systemVersion ?? '';
 
   String get uuid => DeviceInfoUtils.allDeviceInfo?.udid ?? '';
 
@@ -51,17 +54,16 @@ class H5BLogic extends GetxController {
 
   /// 请求必要权限
   Future<void> _requestPermissions() async {
-    try {
-      // 请求摄像头权限
-      await Permission.camera.request();
+    final bool granted = await PermissionManager.ensure(
+      permissions: [
+        Permission.camera,
+        Permission.microphone,
+        Permission.storage,
+      ],
+    );
 
-      // 请求麦克风权限
-      await Permission.microphone.request();
-
-      // 请求存储权限
-      await Permission.storage.request();
-    } catch (e) {
-      debugPrint('权限请求失败: $e');
+    if (!granted) {
+      appLogger.w('必要权限未完全授权');
     }
   }
 
@@ -72,27 +74,15 @@ class H5BLogic extends GetxController {
       handlerName: 'getPermission',
       callback: (data) async {
         appLogger.d('getPermission data: $data');
-        for (var item in data) {
-          if (item == 'camera') {
-            final result = await Permission.camera.request();
-            appLogger.d('camera result: $result');
-            if (result.isGranted) {
-              return 1;
-            } else {
-              return 0;
-            }
-          } else if (item == 'microphone') {
-            final result = await Permission.microphone.request();
-            appLogger.d('microphone result: $result');
-            if (result.isGranted) {
-              return 1;
-            } else {
-              return 0;
-            }
-          }
+        final List<Permission> permissions = _permissionsFromDynamicList(data);
+        if (permissions.isEmpty) {
+          return 1;
         }
-        // return data to the JavaScript side!
-        return 1;
+
+        final bool granted = await PermissionManager.ensure(
+          permissions: permissions,
+        );
+        return granted ? 1 : 0;
       },
     );
   }
@@ -123,5 +113,20 @@ class H5BLogic extends GetxController {
   void onClose() {
     webViewController?.dispose();
     super.onClose();
+  }
+
+  List<Permission> _permissionsFromDynamicList(dynamic data) {
+    if (data is! List) return const <Permission>[];
+    final Set<Permission> permissions = <Permission>{};
+    for (final dynamic item in data) {
+      if (item == 'camera') {
+        permissions.add(Permission.camera);
+      } else if (item == 'microphone') {
+        permissions.add(Permission.microphone);
+      } else if (item == 'storage') {
+        permissions.add(Permission.storage);
+      }
+    }
+    return permissions.toList(growable: false);
   }
 }

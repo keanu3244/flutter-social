@@ -255,7 +255,7 @@ class _ChatInputBar extends StatelessWidget {
             height: 22.w,
           ),
           label: TranslationKeys.chatActionVideo.tr,
-          onTap: logic.onTapCallAction,
+          onTap: () => logic.onTapCallAction(),
         ),
         _ChatActionData(
           iconWidget: Assets.images.giftIco.image(width: 22.w, height: 22.w),
@@ -303,7 +303,7 @@ class _ChatInputBar extends StatelessWidget {
                               width: 28.w,
                               height: 28.w,
                             ),
-                      onTap: logic.toggleVoiceMode,
+                      onTap: () => logic.toggleVoiceMode(),
                     ),
                     Expanded(
                       child: voiceMode

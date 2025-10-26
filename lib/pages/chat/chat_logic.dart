@@ -13,6 +13,7 @@ import 'package:just_audio/just_audio.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 
+import '../../core/permissions/permission_manager.dart';
 import '../../core/http/request/im.dart' as req;
 import '../../core/logger/app_logger.dart';
 import '../../data/models/im_models.dart' as im;
@@ -55,11 +56,19 @@ class ChatLogic extends GetxController {
     FocusManager.instance.primaryFocus?.unfocus();
   }
 
-  void onTapCallAction() {
+  Future<void> onTapCallAction() async {
+    final bool granted = await _ensurePermissions([
+      Permission.camera,
+      Permission.microphone,
+    ]);
+    if (!granted) return;
     SmartDialog.showToast(TranslationKeys.call.tr);
   }
 
   Future<void> takePhotoAndSend() async {
+    final bool granted = await _ensurePermissions([Permission.camera]);
+    if (!granted) return;
+
     try {
       final XFile? file = await _imagePicker.pickImage(
         source: ImageSource.camera,
@@ -192,6 +201,9 @@ class ChatLogic extends GetxController {
   }
 
   Future<void> pickImageAndSend() async {
+    final bool granted = await _ensurePermissions(_galleryPermissions());
+    if (!granted) return;
+
     try {
       final XFile? file = await _imagePicker.pickImage(
         source: ImageSource.gallery,
@@ -238,9 +250,8 @@ class ChatLogic extends GetxController {
     }
     if (!_recorderReady) return;
 
-    final PermissionStatus micStatus = await Permission.microphone.request();
-    if (!micStatus.isGranted) {
-      SmartDialog.showToast(TranslationKeys.requestFailed.tr);
+    final bool granted = await _ensurePermissions([Permission.microphone]);
+    if (!granted) {
       return;
     }
 
@@ -322,13 +333,17 @@ class ChatLogic extends GetxController {
     }
   }
 
-  void toggleVoiceMode() {
-    state.voiceMode.value = !state.voiceMode.value;
-    if (state.voiceMode.value) {
+  Future<void> toggleVoiceMode() async {
+    final bool toVoice = !state.voiceMode.value;
+    if (toVoice) {
+      final bool granted = await _ensurePermissions([Permission.microphone]);
+      if (!granted) return;
+      state.voiceMode.value = true;
       textFocusNode.unfocus();
-    } else {
-      textFocusNode.requestFocus();
+      return;
     }
+    state.voiceMode.value = false;
+    textFocusNode.requestFocus();
   }
 
   void playVoice(im.ContactsMessageData message) async {
@@ -613,6 +628,23 @@ class ChatLogic extends GetxController {
     if (position.pixels <= 40) {
       loadMore();
     }
+  }
+
+  Future<bool> _ensurePermissions(List<Permission> permissions) async {
+    final bool granted = await PermissionManager.ensure(
+      permissions: permissions,
+    );
+    if (!granted) {
+      SmartDialog.showToast(TranslationKeys.requestFailed.tr);
+    }
+    return granted;
+  }
+
+  List<Permission> _galleryPermissions() {
+    if (Platform.isIOS) {
+      return [Permission.photos];
+    }
+    return [Permission.storage];
   }
 }
 

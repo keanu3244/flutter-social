@@ -71,6 +71,11 @@ const Map<String, String> zh = {
   TranslationKeys.chatInputPlaceholder: '发送消息...',
   TranslationKeys.chatSend: '发送',
 
+  // 权限相关
+  TranslationKeys.permissionDialogTitle: '权限申请',
+  TranslationKeys.permissionDialogMessage: '部分权限被永久拒绝，请前往系统设置开启以继续使用相关功能。',
+  TranslationKeys.permissionDialogSettings: '前往设置',
+
   // 个人页（我）
   TranslationKeys.notLoggedIn: '未登录',
   TranslationKeys.idLabel: 'ID: @uid',

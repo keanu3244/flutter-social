@@ -72,6 +72,12 @@ const Map<String, String> en = {
   TranslationKeys.chatInputPlaceholder: 'Message...',
   TranslationKeys.chatSend: 'Send',
 
+  // Permissions
+  TranslationKeys.permissionDialogTitle: 'Permission Required',
+  TranslationKeys.permissionDialogMessage:
+      'Some permissions are permanently denied. Please enable them in system settings to continue.',
+  TranslationKeys.permissionDialogSettings: 'Open Settings',
+
   // Me tab
   TranslationKeys.notLoggedIn: 'Not logged in',
   TranslationKeys.idLabel: 'ID: @uid',

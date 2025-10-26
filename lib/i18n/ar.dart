@@ -72,6 +72,12 @@ const Map<String, String> ar = {
   TranslationKeys.chatInputPlaceholder: 'اكتب رسالة...',
   TranslationKeys.chatSend: 'إرسال',
 
+  // Permissions
+  TranslationKeys.permissionDialogTitle: 'طلب الإذن',
+  TranslationKeys.permissionDialogMessage:
+      'تم رفض بعض الأذونات نهائيًا. يرجى تمكينها من إعدادات النظام للمتابعة.',
+  TranslationKeys.permissionDialogSettings: 'فتح الإعدادات',
+
   // Me tab
   TranslationKeys.notLoggedIn: 'غير مسجل الدخول',
   TranslationKeys.idLabel: 'المعرف: @uid',
