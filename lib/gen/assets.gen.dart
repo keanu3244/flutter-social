@@ -39,6 +39,9 @@ class $AssetsImagesGen {
   /// File path: assets/images/coin_card_bg.png
   AssetGenImage get coinCardBg => const AssetGenImage('assets/images/coin_card_bg.png');
 
+  /// File path: assets/images/coins_ico.png
+  AssetGenImage get coinsIco => const AssetGenImage('assets/images/coins_ico.png');
+
   /// File path: assets/images/conversation_list_item_bg.png
   AssetGenImage get conversationListItemBg => const AssetGenImage('assets/images/conversation_list_item_bg.png');
 
@@ -119,6 +122,7 @@ class $AssetsImagesGen {
     chatBtn2,
     chatFaceTimeIco,
     coinCardBg,
+    coinsIco,
     conversationListItemBg,
     copyIco,
     emojiIco,

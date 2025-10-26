@@ -29,6 +29,7 @@ import 'chat_quick_action.dart';
 import 'chat_state.dart';
 import 'chat_voice_recorder_controller.dart';
 import 'widgets/chat_history_view.dart';
+import '../../widgets/gift_selection_sheet.dart';
 
 /// 聊天页面的核心业务控制器，负责消息收发、语音录制、快捷操作等。
 class ChatLogic extends GetxController implements ChatHistoryController {
@@ -163,7 +164,10 @@ class ChatLogic extends GetxController implements ChatHistoryController {
         titleKey: TranslationKeys.chatActionGift,
         iconBuilder: _assetIconBuilder(Assets.images.giftIco),
         onExecute: () async {
-          feedback.showToast(TranslationKeys.chatActionGift.tr);
+          final BuildContext? context = Get.context;
+          if (context != null) {
+            await GiftSelectionSheet.show(context);
+          }
         },
         concurrencyKey: 'gift',
       ),

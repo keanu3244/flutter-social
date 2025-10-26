@@ -71,6 +71,10 @@ const Map<String, String> zh = {
   TranslationKeys.chatInputPlaceholder: '发送消息...',
   TranslationKeys.chatSend: '发送',
   TranslationKeys.chatEmojiComingSoon: '表情面板即将上线',
+  TranslationKeys.giftTabPopular: '热门',
+  TranslationKeys.giftTabLuxury: '豪华',
+  TranslationKeys.giftTabFun: '趣味',
+  TranslationKeys.giftSendButton: '送出礼物',
 
   // 权限相关
   TranslationKeys.permissionDialogTitle: '权限申请',
