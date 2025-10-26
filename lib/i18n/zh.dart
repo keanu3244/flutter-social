@@ -70,6 +70,7 @@ const Map<String, String> zh = {
   TranslationKeys.chatAudioUnavailable: '语音不可用',
   TranslationKeys.chatInputPlaceholder: '发送消息...',
   TranslationKeys.chatSend: '发送',
+  TranslationKeys.chatEmojiComingSoon: '表情面板即将上线',
 
   // 权限相关
   TranslationKeys.permissionDialogTitle: '权限申请',

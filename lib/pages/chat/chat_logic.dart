@@ -3,9 +3,8 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:audio_session/audio_session.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_sound/flutter_sound.dart' hide PlayerState;
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
@@ -16,40 +15,51 @@ import '../../core/http/request/im.dart' as req;
 import '../../core/logger/app_logger.dart';
 import '../../core/permissions/permission_manager.dart';
 import '../../data/models/im_models.dart' as im;
+import '../../gen/assets.gen.dart';
 import '../../i18n/index.dart';
 import '../../routes/app_routes.dart';
 import '../../services/im_service.dart';
 import '../../services/user_service.dart';
 import '../user_profile/user_profile_route.dart';
 import 'chat_arguments.dart';
+import 'chat_feedback_service.dart';
+import 'chat_image_registry.dart';
+import 'chat_participant.dart';
+import 'chat_quick_action.dart';
 import 'chat_state.dart';
+import 'chat_voice_recorder_controller.dart';
+import 'widgets/chat_history_view.dart';
 
-enum ChatQuickAction { videoCall, gift, camera, photo }
-
-class ChatLogic extends GetxController {
-  ChatLogic(this.args);
+/// 聊天页面的核心业务控制器，负责消息收发、语音录制、快捷操作等。
+class ChatLogic extends GetxController implements ChatHistoryController {
+  ChatLogic(this.args, {ChatFeedbackService? feedbackService})
+    : feedback = feedbackService ?? const SmartDialogFeedbackService(),
+      _voiceRecorder = VoiceRecorderController(FlutterSoundRecorder()),
+      _imageRegistry = ChatImageRegistry(contactId: args.contactId);
 
   final ChatArguments args;
+  @override
   final ChatState state = ChatState();
+  final ChatFeedbackService feedback;
 
   final TextEditingController textController = TextEditingController();
   final FocusNode textFocusNode = FocusNode();
+  @override
   final ScrollController scrollController = ScrollController();
 
   final ImagePicker _imagePicker = ImagePicker();
-  final FlutterSoundRecorder _recorder = FlutterSoundRecorder();
   final AudioPlayer _audioPlayer = AudioPlayer();
+  final VoiceRecorderController _voiceRecorder;
+  final ChatImageRegistry _imageRegistry;
 
   final ImService _imService = ImService.to;
   final UserService _userService = UserService.to;
 
-  bool _recorderReady = false;
-  Timer? _recordTimer;
-  DateTime? _recordStartAt;
-  String? _recordFilePath;
   int _localSequence = -1;
   bool _initialFetched = false;
   int? _oldestMsgId;
+  late final List<ChatQuickAction> quickActions = _buildQuickActions();
+  final Set<String> _runningActions = <String>{};
 
   int? get selfUid => _userService.uid;
   String get selfAvatar => _userService.userInfo?.portrait ?? '';
@@ -57,11 +67,15 @@ class ChatLogic extends GetxController {
       ? selfAvatar
       : _userService.userInfo?.portrait ?? '';
 
+  /// 关闭键盘并释放焦点，供页面和列表点击空白时调用。
+  @override
   void dismissKeyboard() {
     textFocusNode.unfocus();
     FocusManager.instance.primaryFocus?.unfocus();
   }
 
+  /// 打开对端用户个人页，需保证 peerUid 有效。
+  @override
   void openPeerProfile() {
     if (args.peerUid <= 0) return;
     AppRoute.userProfile.toNamed(
@@ -69,41 +83,129 @@ class ChatLogic extends GetxController {
     );
   }
 
-  List<ChatQuickAction> get quickActions => const <ChatQuickAction>[
-    ChatQuickAction.videoCall,
-    ChatQuickAction.gift,
-    ChatQuickAction.camera,
-    ChatQuickAction.photo,
-  ];
+  /// 构造本地用户的参与者信息，用于 UI 展示。
+  @override
+  ChatParticipant get selfParticipant => ChatParticipant(
+    uid: selfUid ?? 0,
+    displayName: _userService.userInfo?.nick ?? '',
+    avatarUrl: effectiveSelfAvatar,
+    isSelf: true,
+  );
 
-  Future<void> handleQuickAction(ChatQuickAction action) {
-    switch (action) {
-      case ChatQuickAction.videoCall:
-        return onTapCallAction();
-      case ChatQuickAction.gift:
-        SmartDialog.showToast(TranslationKeys.chatActionGift.tr);
-        return Future.value();
-      case ChatQuickAction.camera:
-        return takePhotoAndSend();
-      case ChatQuickAction.photo:
-        return pickImageAndSend();
+  /// 构造聊天对端的参与者信息。
+  @override
+  ChatParticipant get peerParticipant => ChatParticipant(
+    uid: args.peerUid,
+    displayName: args.peerName,
+    avatarUrl: args.peerAvatar,
+  );
+
+  /// 图片消息注册表，提供给历史视图使用。
+  @override
+  ChatImageRegistry get imageRegistry => _imageRegistry;
+
+  /// 统一处理快捷操作的权限校验、并发控制与错误反馈。
+  Future<void> executeQuickAction(ChatQuickAction action) async {
+    if (action.isEnabled != null && !action.isEnabled!()) {
+      final String? hintKey = action.disabledHintKey;
+      if (hintKey != null) {
+        feedback.showToast(hintKey.tr);
+      }
+      return;
+    }
+    final String? key = action.concurrencyKey;
+    if (key != null && _runningActions.contains(key)) {
+      return;
+    }
+    if (key != null) {
+      _runningActions.add(key);
+    }
+    try {
+      if (action.permissionUsages.isNotEmpty) {
+        final bool granted = await _ensureUsages(action.permissionUsages);
+        if (!granted) return;
+      }
+      await action.onExecute();
+    } catch (e, s) {
+      appLogger.e('快捷操作失败: $e', e, s);
+      feedback.showToast(TranslationKeys.requestFailed.tr);
+      if (action.retryOnError) {
+        try {
+          await action.onExecute();
+        } catch (err, stack) {
+          appLogger.e('快捷操作重试失败: $err', err, stack);
+          feedback.showToast(TranslationKeys.requestFailed.tr);
+        }
+      }
+    } finally {
+      if (key != null) {
+        _runningActions.remove(key);
+      }
     }
   }
 
-  Future<void> onTapCallAction() async {
-    final bool granted = await _ensureUsages(const <PermissionUsage>[
-      PermissionUsage.camera,
-      PermissionUsage.microphone,
-    ]);
-    if (!granted) return;
-    SmartDialog.showToast(TranslationKeys.call.tr);
+  /// 初始化输入栏的快捷操作配置。
+  List<ChatQuickAction> _buildQuickActions() {
+    return <ChatQuickAction>[
+      ChatQuickAction(
+        type: ChatQuickActionType.videoCall,
+        titleKey: TranslationKeys.chatActionVideo,
+        iconBuilder: _assetIconBuilder(Assets.images.chatFaceTimeIco),
+        permissionUsages: const <PermissionUsage>[
+          PermissionUsage.camera,
+          PermissionUsage.microphone,
+        ],
+        concurrencyKey: 'video-call',
+        onExecute: _onTapCallAction,
+      ),
+      ChatQuickAction(
+        type: ChatQuickActionType.gift,
+        titleKey: TranslationKeys.chatActionGift,
+        iconBuilder: _assetIconBuilder(Assets.images.giftIco),
+        onExecute: () async {
+          feedback.showToast(TranslationKeys.chatActionGift.tr);
+        },
+        concurrencyKey: 'gift',
+      ),
+      ChatQuickAction(
+        type: ChatQuickActionType.camera,
+        titleKey: TranslationKeys.chatActionCamera,
+        iconBuilder: _assetIconBuilder(Assets.images.cameraIco),
+        permissionUsages: const <PermissionUsage>[PermissionUsage.camera],
+        concurrencyKey: 'camera',
+        onExecute: () => takePhotoAndSend(requirePermission: false),
+      ),
+      ChatQuickAction(
+        type: ChatQuickActionType.photo,
+        titleKey: TranslationKeys.chatActionPhoto,
+        iconBuilder: _assetIconBuilder(Assets.images.photoIco),
+        permissionUsages: const <PermissionUsage>[PermissionUsage.mediaLibrary],
+        concurrencyKey: 'photo',
+        onExecute: () => pickImageAndSend(requirePermission: false),
+      ),
+    ];
   }
 
-  Future<void> takePhotoAndSend() async {
-    final bool granted = await _ensureUsages(const <PermissionUsage>[
-      PermissionUsage.camera,
-    ]);
-    if (!granted) return;
+  ChatQuickActionIconBuilder _assetIconBuilder(AssetGenImage image) {
+    return (BuildContext context, bool enabled) => image.image(
+      width: 22.w,
+      height: 22.w,
+      color: enabled ? null : const Color(0xFFB3B3B3),
+    );
+  }
+
+  Future<void> _onTapCallAction() async {
+    feedback.showToast(TranslationKeys.call.tr);
+  }
+
+  /// 调用系统相机拍照并发送图片消息。
+  Future<void> takePhotoAndSend({bool requirePermission = true}) async {
+    if (requirePermission) {
+      final bool granted = await _ensureUsages(const <PermissionUsage>[
+        PermissionUsage.camera,
+      ]);
+      if (!granted) return;
+    }
 
     try {
       final XFile? file = await _imagePicker.pickImage(
@@ -114,17 +216,17 @@ class ChatLogic extends GetxController {
       await sendImageMessage(file);
     } catch (e, s) {
       appLogger.e('拍照发送失败: $e', e, s);
-      SmartDialog.showToast(TranslationKeys.requestFailed.tr);
+      feedback.showToast(TranslationKeys.requestFailed.tr);
     }
   }
 
   void handleMenuAction(int index) {
     switch (index) {
       case 0:
-        SmartDialog.showToast(TranslationKeys.commonReport.tr);
+        feedback.showToast(TranslationKeys.commonReport.tr);
         break;
       case 1:
-        SmartDialog.showToast(TranslationKeys.commonBlock.tr);
+        feedback.showToast(TranslationKeys.commonBlock.tr);
         break;
       case 2:
         unawaited(_clearConversationMessages());
@@ -138,8 +240,6 @@ class ChatLogic extends GetxController {
   void onInit() {
     super.onInit();
     textController.addListener(_handleComposerChanged);
-    scrollController.addListener(_onScroll);
-    _initRecorder();
     _listenAudioPlayer();
     fetchInitialMessages();
   }
@@ -155,15 +255,13 @@ class ChatLogic extends GetxController {
     textController.removeListener(_handleComposerChanged);
     textController.dispose();
     textFocusNode.dispose();
-    scrollController.removeListener(_onScroll);
     scrollController.dispose();
-    _recordTimer?.cancel();
-    _recordTimer = null;
-    _stopRecorder(force: true);
+    unawaited(_voiceRecorder.dispose());
     _audioPlayer.dispose();
     super.onClose();
   }
 
+  /// 首次进入页面时拉取最近消息，自动跳转到底部。
   Future<void> fetchInitialMessages() async {
     if (_initialFetched) return;
     _initialFetched = true;
@@ -186,7 +284,7 @@ class ChatLogic extends GetxController {
           : null;
     } catch (e, s) {
       appLogger.e('加载聊天记录失败: $e', e, s);
-      SmartDialog.showToast(TranslationKeys.requestFailed.tr);
+      feedback.showToast(TranslationKeys.requestFailed.tr);
       state.hasMore.value = false;
     } finally {
       state.initialLoading.value = false;
@@ -196,6 +294,8 @@ class ChatLogic extends GetxController {
     }
   }
 
+  @override
+  /// 拉取更早的历史消息，追加到队列前部。
   Future<void> loadMore() async {
     if (!state.hasMore.value || state.loadingMore.value) return;
     final int? msgId = _oldestMsgId;
@@ -219,12 +319,13 @@ class ChatLogic extends GetxController {
           : msgId;
     } catch (e, s) {
       appLogger.e('加载更多聊天记录失败: $e', e, s);
-      SmartDialog.showToast(TranslationKeys.requestFailed.tr);
+      feedback.showToast(TranslationKeys.requestFailed.tr);
     } finally {
       state.loadingMore.value = false;
     }
   }
 
+  /// 发送文本消息，清空输入框并处理本地回显。
   Future<void> sendTextMessage() async {
     final String text = textController.text.trim();
     if (text.isEmpty) return;
@@ -236,11 +337,14 @@ class ChatLogic extends GetxController {
     await _sendMessage(type: im.ContactsMessageType.text, content: payload);
   }
 
-  Future<void> pickImageAndSend() async {
-    final bool granted = await _ensureUsages(const <PermissionUsage>[
-      PermissionUsage.mediaLibrary,
-    ]);
-    if (!granted) return;
+  /// 从相册选择图片并发送。
+  Future<void> pickImageAndSend({bool requirePermission = true}) async {
+    if (requirePermission) {
+      final bool granted = await _ensureUsages(const <PermissionUsage>[
+        PermissionUsage.mediaLibrary,
+      ]);
+      if (!granted) return;
+    }
 
     try {
       final XFile? file = await _imagePicker.pickImage(
@@ -251,10 +355,11 @@ class ChatLogic extends GetxController {
       await sendImageMessage(file);
     } catch (e, s) {
       appLogger.e('选择图片失败: $e', e, s);
-      SmartDialog.showToast(TranslationKeys.requestFailed.tr);
+      feedback.showToast(TranslationKeys.requestFailed.tr);
     }
   }
 
+  /// 解析图片尺寸后，封装为消息体并触发发送。
   Future<void> sendImageMessage(XFile file) async {
     try {
       final Uint8List bytes = await file.readAsBytes();
@@ -278,99 +383,106 @@ class ChatLogic extends GetxController {
       );
     } catch (e, s) {
       appLogger.e('发送图片失败: $e', e, s);
-      SmartDialog.showToast(TranslationKeys.requestFailed.tr);
+      feedback.showToast(TranslationKeys.requestFailed.tr);
     }
   }
 
+  /// 启动语音录制，并通过回调刷新 UI 状态。
   Future<void> startRecording() async {
-    if (!_recorderReady) {
-      await _initRecorder();
-    }
-    if (!_recorderReady) return;
-
     final bool granted = await _ensureUsages(const <PermissionUsage>[
       PermissionUsage.microphone,
     ]);
     if (!granted) return;
+
+    final bool ready = await _voiceRecorder.ensureReady();
+    if (!ready) {
+      feedback.showToast(TranslationKeys.requestFailed.tr);
+      return;
+    }
 
     try {
       final Directory dir = await getTemporaryDirectory();
       final String fileName =
           'chat_${args.contactId}_${DateTime.now().millisecondsSinceEpoch}.aac';
       final String path = '${dir.path}${Platform.pathSeparator}$fileName';
-      await _recorder.startRecorder(codec: Codec.aacADTS, toFile: path);
-      _recordFilePath = path;
-      _recordStartAt = DateTime.now();
-      state.recordingDurationMs.value = 0;
-      state.recording.value = true;
-      _recordTimer?.cancel();
-      _recordTimer = Timer.periodic(const Duration(milliseconds: 200), (_) {
-        final started = _recordStartAt;
-        if (started != null) {
-          state.recordingDurationMs.value = DateTime.now()
-              .difference(started)
-              .inMilliseconds;
-        }
-      });
+      await _voiceRecorder.start(
+        filePath: path,
+        callbacks: VoiceRecorderCallbacks(
+          onStart: () {
+            state.recording.value = true;
+            state.recordingDurationMs.value = 0;
+          },
+          onProgress: (Duration elapsed) {
+            state.recordingDurationMs.value = elapsed.inMilliseconds;
+          },
+          onCancel: () {
+            state.recording.value = false;
+            state.recordingDurationMs.value = 0;
+          },
+          onComplete: (_) {
+            state.recording.value = false;
+          },
+          onError: (_) {
+            state.recording.value = false;
+            state.recordingDurationMs.value = 0;
+          },
+        ),
+      );
     } catch (e, s) {
       appLogger.e('开始录音失败: $e', e, s);
-      SmartDialog.showToast(TranslationKeys.requestFailed.tr);
+      feedback.showToast(TranslationKeys.requestFailed.tr);
+      state.recording.value = false;
     }
   }
 
+  /// 停止录制，依据时长决定是否发送或提示过短。
   Future<void> stopRecording({bool discard = false}) async {
-    if (!state.recording.value && !_recorder.isRecording) {
+    if (!state.recording.value && !discard) {
       return;
     }
-    await _stopRecorder(force: discard);
-    if (discard) {
-      _recordFilePath = null;
-      _recordStartAt = null;
-      return;
-    }
+    final VoiceRecordingResult? result = await _voiceRecorder.stop(
+      discard: discard,
+    );
 
-    final String? path = _recordFilePath;
-    final DateTime? startAt = _recordStartAt;
-    _recordFilePath = null;
-    _recordStartAt = null;
-
-    if (path == null || startAt == null) {
+    if (result == null) {
       return;
     }
 
-    final Duration duration = DateTime.now().difference(startAt);
-    if (duration.inMilliseconds < 600) {
+    state.recordingDurationMs.value = 0;
+
+    if (result.duration.inMilliseconds < 600) {
       try {
-        File(path).deleteSync();
+        File(result.path).deleteSync();
       } catch (e) {
         appLogger.w('删除短录音失败: $e');
       }
-      SmartDialog.showToast(TranslationKeys.chatRecordTooShort.tr);
+      feedback.showToast(TranslationKeys.chatRecordTooShort.tr);
       return;
     }
 
     try {
-      final String url = await _prepareAudioUrl(path);
+      final String url = await _prepareAudioUrl(result.path);
       final Map<String, dynamic> payload = <String, dynamic>{
         'audio_content': <String, dynamic>{
           'url': url,
-          'duration': duration.inMilliseconds,
+          'duration': result.duration.inMilliseconds,
         },
       };
       await _sendMessage(
         type: im.ContactsMessageType.audio,
         content: payload,
         localAttachment: _ChatLocalAttachment(
-          localPath: path,
-          duration: duration,
+          localPath: result.path,
+          duration: result.duration,
         ),
       );
     } catch (e, s) {
       appLogger.e('发送语音失败: $e', e, s);
-      SmartDialog.showToast(TranslationKeys.requestFailed.tr);
+      feedback.showToast(TranslationKeys.requestFailed.tr);
     }
   }
 
+  /// 切换语音/文本模式，自动申请麦克风权限。
   Future<void> toggleVoiceMode() async {
     final bool toVoice = !state.voiceMode.value;
     if (toVoice) {
@@ -386,6 +498,8 @@ class ChatLogic extends GetxController {
     textFocusNode.requestFocus();
   }
 
+  /// 控制语音消息播放，支持点击同一条时暂停。
+  @override
   void playVoice(im.ContactsMessageData message) async {
     final int? current = state.playingMessageId.value;
     if (current != null && current == message.msgId) {
@@ -396,7 +510,7 @@ class ChatLogic extends GetxController {
 
     final String? url = message.content?.audioContent?.url;
     if (url == null || url.isEmpty) {
-      SmartDialog.showToast(TranslationKeys.chatAudioUnavailable.tr);
+      feedback.showToast(TranslationKeys.chatAudioUnavailable.tr);
       return;
     }
 
@@ -410,15 +524,17 @@ class ChatLogic extends GetxController {
       await _audioPlayer.play();
     } catch (e, s) {
       appLogger.e('播放语音失败: $e', e, s);
-      SmartDialog.showToast(TranslationKeys.requestFailed.tr);
+      feedback.showToast(TranslationKeys.requestFailed.tr);
       state.playingMessageId.value = null;
     }
   }
 
+  /// 同步输入框文本到状态层，驱动发送按钮状态。
   void _handleComposerChanged() {
     state.composerText.value = textController.text;
   }
 
+  /// 发送消息的通用管道，负责本地回显、失败回滚。
   Future<void> _sendMessage({
     required im.ContactsMessageType type,
     required Map<String, dynamic> content,
@@ -448,13 +564,14 @@ class ChatLogic extends GetxController {
       _updateConversation(remote);
     } catch (e, s) {
       appLogger.e('发送消息失败: $e', e, s);
-      SmartDialog.showToast(TranslationKeys.requestFailed.tr);
+      feedback.showToast(TranslationKeys.requestFailed.tr);
       _removeLocalMessage(local);
     } finally {
       state.sending.value = false;
     }
   }
 
+  /// 构建本地临时消息，用于发送前回显与撤回。
   im.ContactsMessageData _buildLocalMessage(
     im.ContactsMessageType type,
     Map<String, dynamic> content,
@@ -501,6 +618,7 @@ class ChatLogic extends GetxController {
     );
   }
 
+  /// 服务端返回成功后，用真实消息替换本地占位。
   void _replaceLocalMessage(
     im.ContactsMessageData local,
     im.ContactsMessageData remote,
@@ -514,12 +632,14 @@ class ChatLogic extends GetxController {
     _applyMessages(candidates);
   }
 
+  /// 发送失败时移除本地占位，并回滚会话列表。
   void _removeLocalMessage(im.ContactsMessageData local) {
     final String localKey = _messageKey(local);
     state.messages.removeWhere((m) => _messageKey(m) == localKey);
     _syncConversationFromMessages();
   }
 
+  /// 合并新消息列表，支持重置、前插等模式。
   void _mergeMessages(
     List<im.ContactsMessageData> list, {
     bool prepend = false,
@@ -536,10 +656,14 @@ class ChatLogic extends GetxController {
     _applyMessages(candidates);
   }
 
+  /// 排序去重后更新状态，并同步图片索引。
   void _applyMessages(List<im.ContactsMessageData> candidates) {
-    state.messages.assignAll(_sortAndDeduplicate(candidates));
+    final List<im.ContactsMessageData> sorted = _sortAndDeduplicate(candidates);
+    state.messages.assignAll(sorted);
+    _imageRegistry.syncMessages(sorted);
   }
 
+  /// 依据时间戳对消息排序并去重，兼容本地负 msgId。
   List<im.ContactsMessageData> _sortAndDeduplicate(
     List<im.ContactsMessageData> messages,
   ) {
@@ -553,75 +677,31 @@ class ChatLogic extends GetxController {
     return sorted;
   }
 
+  /// 消息时间比较函数，缺省时视为 0。
   int _messageComparator(im.ContactsMessageData a, im.ContactsMessageData b) {
     final int aTime = a.createTimeMs ?? a.createTime ?? 0;
     final int bTime = b.createTimeMs ?? b.createTime ?? 0;
     return aTime.compareTo(bTime);
   }
 
+  /// 生成消息唯一键，用于去重比较。
   String _messageKey(im.ContactsMessageData data) {
-    return '${data.msgId ?? ''}_${data.createTimeMs ?? data.createTime ?? ''}';
+    return ChatImageRegistry.buildMessageKey(data);
   }
 
-  Future<void> _initRecorder() async {
-    if (_recorderReady) return;
-    try {
-      final AudioSession session = await AudioSession.instance;
-      await session.configure(
-        AudioSessionConfiguration(
-          avAudioSessionCategory: AVAudioSessionCategory.playAndRecord,
-          avAudioSessionCategoryOptions:
-              AVAudioSessionCategoryOptions.allowBluetooth |
-              AVAudioSessionCategoryOptions.defaultToSpeaker,
-          avAudioSessionMode: AVAudioSessionMode.spokenAudio,
-          androidAudioAttributes: const AndroidAudioAttributes(
-            contentType: AndroidAudioContentType.speech,
-            usage: AndroidAudioUsage.voiceCommunication,
-          ),
-          androidAudioFocusGainType: AndroidAudioFocusGainType.gain,
-        ),
-      );
-      await _recorder.openRecorder();
-      _recorderReady = true;
-    } catch (e, s) {
-      appLogger.e('初始化录音失败: $e', e, s);
-      _recorderReady = false;
-    }
-  }
-
-  Future<void> _stopRecorder({bool force = false}) async {
-    if (!_recorderReady) return;
-    try {
-      if (_recorder.isStopped) return;
-      await _recorder.stopRecorder();
-      _recordTimer?.cancel();
-      _recordTimer = null;
-    } catch (e, s) {
-      appLogger.e('结束录音失败: $e', e, s);
-    } finally {
-      if (force) {
-        final String? path = _recordFilePath;
-        if (path != null) {
-          try {
-            File(path).deleteSync();
-          } catch (_) {}
-        }
-      }
-      state.recording.value = false;
-      state.recordingDurationMs.value = 0;
-    }
-  }
-
+  /// 图片上传占位方法，后续接入上传服务可统一修改。
   Future<String> _prepareImageUrl(XFile file) async {
     // TODO: 接入实际上传服务，这里暂返回本地路径以便 Demo 展示。
     return file.path;
   }
 
+  /// 语音上传占位方法，返回本地路径用于 Demo 展示。
   Future<String> _prepareAudioUrl(String path) async {
     // TODO: 接入实际上传服务，这里暂返回本地路径以便 Demo 展示。
     return path;
   }
 
+  /// 页面展示后清零会话未读数，不阻塞主流程。
   Future<void> _clearConversationUnread() async {
     if (args.contactId <= 0) return;
     try {
@@ -631,6 +711,7 @@ class ChatLogic extends GetxController {
     }
   }
 
+  /// 更新会话列表（例如消息摘要、未读数），保持与聊天页同步。
   void _updateConversation(im.ContactsMessageData message) {
     _imService.upsertConversationWithMessage(
       contactId: args.contactId,
@@ -641,11 +722,13 @@ class ChatLogic extends GetxController {
     );
   }
 
+  /// 用最新一条消息刷新会话列表，通常在删除或替换后调用。
   void _syncConversationFromMessages() {
     if (state.messages.isEmpty) return;
     _updateConversation(state.messages.last);
   }
 
+  /// 带动画滚动到列表底部，适配 keyboard 动画。
   void _scrollToBottom() {
     if (!scrollController.hasClients) return;
     Future<void>.delayed(const Duration(milliseconds: 100), () {
@@ -660,6 +743,7 @@ class ChatLogic extends GetxController {
     });
   }
 
+  /// 监听音频播放器状态，播放结束后复位 UI。
   void _listenAudioPlayer() {
     _audioPlayer.playerStateStream.listen((PlayerState state) {
       if (state.processingState == ProcessingState.completed ||
@@ -669,21 +753,7 @@ class ChatLogic extends GetxController {
     });
   }
 
-  void _onScroll() {
-    if (!scrollController.hasClients) return;
-    final ScrollPosition position = scrollController.position;
-    if (!position.hasPixels || !position.hasContentDimensions) return;
-
-    final double maxExtent = position.maxScrollExtent;
-    if (maxExtent <= 0) return;
-
-    // reverse:true 时，越接近顶部 offset 越接近 maxScrollExtent。
-    const double threshold = 80;
-    if (position.pixels >= maxExtent - threshold) {
-      loadMore();
-    }
-  }
-
+  /// 检查并申请所需权限，失败时统一弹 Toast。
   Future<bool> _ensureUsages(
     List<PermissionUsage> usages, {
     String? failureMessage,
@@ -691,12 +761,13 @@ class ChatLogic extends GetxController {
     final bool granted = await PermissionManager.ensureUsages(usages: usages);
     if (granted) return true;
 
-    SmartDialog.showToast(
+    feedback.showToast(
       failureMessage ?? TranslationKeys.permissionDialogMessage.tr,
     );
     return false;
   }
 
+  /// 调用接口清空当前会话消息，并同步本地会话列表。
   Future<void> _clearConversationMessages() async {
     if (args.contactId <= 0) return;
     try {
@@ -727,10 +798,11 @@ class ChatLogic extends GetxController {
         );
       }
 
-      SmartDialog.showToast(TranslationKeys.commonClearChat.tr);
+      _imageRegistry.syncMessages(state.messages);
+      feedback.showToast(TranslationKeys.commonClearChat.tr);
     } catch (e, s) {
       appLogger.e('清空聊天记录失败: $e', e, s);
-      SmartDialog.showToast(TranslationKeys.requestFailed.tr);
+      feedback.showToast(TranslationKeys.requestFailed.tr);
     }
   }
 }

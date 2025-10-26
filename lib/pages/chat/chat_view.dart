@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 
 import '../../i18n/index.dart';
@@ -9,8 +8,10 @@ import '../../widgets/global_action_sheet.dart';
 import 'chat_arguments.dart';
 import 'chat_logic.dart';
 import 'chat_state.dart';
-import 'widgets/chat_message_list.dart';
+import 'chat_quick_action.dart';
+import 'widgets/chat_history_view.dart';
 
+/// Chat 页面主体，拼装 AppBar、历史列表与输入工具栏。
 class ChatView extends StatelessWidget {
   const ChatView({super.key, required this.args});
 
@@ -57,7 +58,7 @@ class ChatView extends StatelessWidget {
       ),
       body: Column(
         children: [
-          Expanded(child: ChatMessageList(logic: logic)),
+          Expanded(child: ChatHistoryView(controller: logic)),
           _ChatInputBar(logic: logic),
         ],
       ),
@@ -65,6 +66,7 @@ class ChatView extends StatelessWidget {
   }
 }
 
+/// 输入栏组件，负责文本/语音模式切换以及快捷操作面板。
 class _ChatInputBar extends StatelessWidget {
   const _ChatInputBar({required this.logic});
 
@@ -78,16 +80,8 @@ class _ChatInputBar extends StatelessWidget {
       final bool recording = state.recording.value;
       final bool canSend = state.composerText.value.trim().isNotEmpty;
       final int recordingMs = state.recordingDurationMs.value;
-
-      final List<_ChatActionConfig> actions = logic.quickActions
-          .map(
-            (ChatQuickAction action) => _ChatActionConfig(
-              icon: _actionIcon(action),
-              label: _actionLabel(action),
-              onTap: () => logic.handleQuickAction(action),
-            ),
-          )
-          .toList(growable: false);
+      // 快捷操作列表由逻辑层动态给出，便于后续增删
+      final List<ChatQuickAction> actions = logic.quickActions;
 
       return Container(
         decoration: const BoxDecoration(
@@ -122,6 +116,7 @@ class _ChatInputBar extends StatelessWidget {
                     ),
                     Expanded(
                       child: voiceMode
+                          // 语音模式：长按开始录音，松开放手发送或取消
                           ? GestureDetector(
                               onLongPressStart: (_) => logic.startRecording(),
                               onLongPressEnd: (details) {
@@ -129,7 +124,7 @@ class _ChatInputBar extends StatelessWidget {
                                     details.velocity.pixelsPerSecond.dy < -50;
                                 logic.stopRecording(discard: cancel);
                                 if (cancel) {
-                                  SmartDialog.showToast(
+                                  logic.feedback.showToast(
                                     TranslationKeys.chatCancelRecording.tr,
                                   );
                                 }
@@ -140,6 +135,7 @@ class _ChatInputBar extends StatelessWidget {
                                 durationMs: recordingMs,
                               ),
                             )
+                          // 文本模式：普通输入框 + 表情占位按钮
                           : ConstrainedBox(
                               constraints: BoxConstraints(
                                 minHeight: 40.w,
@@ -169,10 +165,12 @@ class _ChatInputBar extends StatelessWidget {
                                     borderSide: BorderSide.none,
                                   ),
                                   suffixIcon: Padding(
-                                    padding: EdgeInsets.only(right: 4.w),
+                                    padding: EdgeInsetsDirectional.only(
+                                      end: 4.w,
+                                    ),
                                     child: GestureDetector(
-                                      onTap: () => SmartDialog.showToast(
-                                        'Emoji panel TBD',
+                                      onTap: () => logic.feedback.showToast(
+                                        TranslationKeys.chatEmojiComingSoon.tr,
                                       ),
                                       child: SizedBox(
                                         width: 40.w,
@@ -200,7 +198,8 @@ class _ChatInputBar extends StatelessWidget {
                   ],
                 ),
                 if (actions.isNotEmpty) SizedBox(height: 12.h),
-                if (actions.isNotEmpty) _ChatActionPanel(actions: actions),
+                if (actions.isNotEmpty)
+                  _ChatActionPanel(logic: logic, actions: actions),
               ],
             ),
           ),
@@ -208,46 +207,9 @@ class _ChatInputBar extends StatelessWidget {
       );
     });
   }
-
-  Widget _actionIcon(ChatQuickAction action) {
-    switch (action) {
-      case ChatQuickAction.videoCall:
-        return Assets.images.chatFaceTimeIco.image(width: 22.w, height: 22.w);
-      case ChatQuickAction.gift:
-        return Assets.images.giftIco.image(width: 22.w, height: 22.w);
-      case ChatQuickAction.camera:
-        return Assets.images.cameraIco.image(width: 22.w, height: 22.w);
-      case ChatQuickAction.photo:
-        return Assets.images.photoIco.image(width: 22.w, height: 22.w);
-    }
-  }
-
-  String _actionLabel(ChatQuickAction action) {
-    switch (action) {
-      case ChatQuickAction.videoCall:
-        return TranslationKeys.chatActionVideo.tr;
-      case ChatQuickAction.gift:
-        return TranslationKeys.chatActionGift.tr;
-      case ChatQuickAction.camera:
-        return TranslationKeys.chatActionCamera.tr;
-      case ChatQuickAction.photo:
-        return TranslationKeys.chatActionPhoto.tr;
-    }
-  }
 }
 
-class _ChatActionConfig {
-  const _ChatActionConfig({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-  });
-
-  final Widget icon;
-  final String label;
-  final VoidCallback onTap;
-}
-
+/// 输入栏左侧小圆形按钮的通用封装。
 class _ToolbarButton extends StatelessWidget {
   const _ToolbarButton({
     this.icon,
@@ -289,6 +251,7 @@ class _ToolbarButton extends StatelessWidget {
   }
 }
 
+/// 发送按钮，根据输入状态灰显/启用。
 class _SendButton extends StatelessWidget {
   const _SendButton({
     required this.sending,
@@ -319,20 +282,32 @@ class _SendButton extends StatelessWidget {
   }
 }
 
+/// 输入栏下方的快捷操作面板，支持动态禁用与提示。
 class _ChatActionPanel extends StatelessWidget {
-  const _ChatActionPanel({required this.actions});
+  const _ChatActionPanel({required this.logic, required this.actions});
 
-  final List<_ChatActionConfig> actions;
+  final ChatLogic logic;
+  final List<ChatQuickAction> actions;
 
   @override
   Widget build(BuildContext context) {
     if (actions.isEmpty) return const SizedBox.shrink();
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: actions.map((config) {
-        return Expanded(
-          child: GestureDetector(
-            onTap: config.onTap,
+    return Wrap(
+      spacing: 16.w,
+      runSpacing: 12.h,
+      alignment: WrapAlignment.start,
+      children: actions.map((ChatQuickAction action) {
+        final bool enabled = action.isEnabled?.call() ?? true;
+        return GestureDetector(
+          onTap: () {
+            if (enabled) {
+              logic.executeQuickAction(action);
+            } else if (action.disabledHintKey != null) {
+              logic.feedback.showToast(action.disabledHintKey!.tr);
+            }
+          },
+          child: SizedBox(
+            width: 72.w,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -344,18 +319,18 @@ class _ChatActionPanel extends StatelessWidget {
                     borderRadius: BorderRadius.circular(12.r),
                   ),
                   alignment: Alignment.center,
-                  child: config.icon,
+                  child: action.buildIcon(context, enabled: enabled),
                 ),
                 SizedBox(height: 6.h),
-                SizedBox(
-                  width: double.infinity,
-                  child: Text(
-                    config.label,
-                    style: TextStyle(fontSize: 12.sp, color: Colors.black54),
-                    textAlign: TextAlign.center,
-                    softWrap: true,
-                    maxLines: 2,
+                Text(
+                  action.titleKey.tr,
+                  style: TextStyle(
+                    fontSize: 12.sp,
+                    color: enabled ? Colors.black54 : Colors.black26,
                   ),
+                  textAlign: TextAlign.center,
+                  softWrap: true,
+                  maxLines: 2,
                 ),
               ],
             ),
@@ -366,6 +341,7 @@ class _ChatActionPanel extends StatelessWidget {
   }
 }
 
+/// 语音录制按钮，负责展示录制提示与时长。
 class _RecordButton extends StatelessWidget {
   const _RecordButton({required this.recording, required this.durationMs});
 

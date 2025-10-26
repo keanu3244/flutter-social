@@ -71,6 +71,7 @@ const Map<String, String> en = {
   TranslationKeys.chatAudioUnavailable: 'Audio unavailable',
   TranslationKeys.chatInputPlaceholder: 'Message...',
   TranslationKeys.chatSend: 'Send',
+  TranslationKeys.chatEmojiComingSoon: 'Emoji panel coming soon',
 
   // Permissions
   TranslationKeys.permissionDialogTitle: 'Permission Required',

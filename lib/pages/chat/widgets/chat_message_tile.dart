@@ -1,0 +1,118 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+
+import '../../../data/models/im_models.dart' as im;
+import '../chat_layout_config.dart';
+import '../chat_participant.dart';
+import 'chat_avatar.dart';
+import 'chat_bubble_factory.dart';
+import 'chat_message_bubble.dart';
+
+/// 单条聊天消息的展示组件，负责拼装头像、气泡与时间标签。
+class ChatMessageTile extends StatelessWidget {
+  const ChatMessageTile({
+    super.key,
+    required this.message,
+    required this.self,
+    required this.peer,
+    required this.showTime,
+    required this.timeLabel,
+    required this.playing,
+    required this.onPlayVoice,
+    this.onPreviewImage,
+    this.heroTag,
+    this.onPeerAvatarTap,
+    this.layoutConfig = const ChatLayoutConfig(),
+  });
+
+  final im.ContactsMessageData message;
+  final ChatParticipant self;
+  final ChatParticipant peer;
+  final bool showTime;
+  final String timeLabel;
+  final bool playing;
+  final VoidCallback onPlayVoice;
+  final VoidCallback? onPreviewImage;
+  final Object? heroTag;
+  final VoidCallback? onPeerAvatarTap;
+  final ChatLayoutConfig layoutConfig;
+
+  /// 当前消息是否由本地用户发送。
+  bool get isMine => message.senderUid == self.uid;
+
+  @override
+  Widget build(BuildContext context) {
+    final ChatParticipant owner = isMine ? self : peer;
+    final Widget avatar = ChatAvatar(url: owner.avatarUrl, size: 36.w);
+    final TextDirection direction = Directionality.of(context);
+    final bool tailOnRight = direction == TextDirection.ltr ? isMine : !isMine;
+    final Widget bubble = ChatMessageBubble(
+      isMine: isMine,
+      layoutConfig: layoutConfig,
+      child: ChatBubbleFactory(
+        onPlayVoice: onPlayVoice,
+        onPreviewImage: onPreviewImage,
+        heroTag: heroTag,
+        playing: playing,
+      ).build(message, isMine),
+    );
+
+    return Column(
+      children: [
+        if (showTime)
+          // 仅在需要时展示的时间提示气泡
+          Padding(
+            padding: EdgeInsets.symmetric(vertical: 8.h),
+            child: Container(
+              padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+              decoration: BoxDecoration(
+                color: Colors.black.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(6.r),
+              ),
+              child: Text(
+                timeLabel,
+                style: TextStyle(fontSize: 11.sp, color: Colors.white),
+              ),
+            ),
+          ),
+        Padding(
+          padding: EdgeInsets.symmetric(vertical: 4.h),
+          child: Row(
+            mainAxisAlignment: tailOnRight
+                ? MainAxisAlignment.end
+                : MainAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 8.w,
+            children: [
+              if (!tailOnRight)
+                (isMine
+                    ? avatar
+                    : GestureDetector(
+                        onTap: onPeerAvatarTap,
+                        behavior: HitTestBehavior.opaque,
+                        child: avatar,
+                      )),
+              // 气泡主体使用 Flexible 占据剩余宽度，适配文本/图片长短
+              Flexible(
+                child: Align(
+                  alignment: tailOnRight
+                      ? Alignment.centerRight
+                      : Alignment.centerLeft,
+                  child: bubble,
+                ),
+              ),
+              if (tailOnRight)
+                (isMine
+                    ? avatar
+                    : GestureDetector(
+                        onTap: onPeerAvatarTap,
+                        behavior: HitTestBehavior.opaque,
+                        child: avatar,
+                      )),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}

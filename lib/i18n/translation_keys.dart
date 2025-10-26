@@ -68,6 +68,7 @@ class TranslationKeys {
   static const String chatAudioUnavailable = 'CHAT_AUDIO_UNAVAILABLE';
   static const String chatInputPlaceholder = 'CHAT_INPUT_PLACEHOLDER';
   static const String chatSend = 'CHAT_SEND';
+  static const String chatEmojiComingSoon = 'CHAT_EMOJI_COMING_SOON';
 
   // 权限相关
   static const String permissionDialogTitle = 'PERMISSION_DIALOG_TITLE';

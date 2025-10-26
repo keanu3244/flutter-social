@@ -71,6 +71,7 @@ const Map<String, String> ar = {
   TranslationKeys.chatAudioUnavailable: 'الصوت غير متاح',
   TranslationKeys.chatInputPlaceholder: 'اكتب رسالة...',
   TranslationKeys.chatSend: 'إرسال',
+  TranslationKeys.chatEmojiComingSoon: 'لوحة الرموز التعبيرية قريبًا',
 
   // Permissions
   TranslationKeys.permissionDialogTitle: 'طلب الإذن',
