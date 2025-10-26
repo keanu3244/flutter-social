@@ -11,8 +11,6 @@ import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:permission_handler/permission_handler.dart';
-
 import '../../core/permissions/permission_manager.dart';
 import '../../core/http/request/im.dart' as req;
 import '../../core/logger/app_logger.dart';
@@ -22,6 +20,8 @@ import '../../services/im_service.dart';
 import '../../services/user_service.dart';
 import 'chat_arguments.dart';
 import 'chat_state.dart';
+
+enum ChatQuickAction { videoCall, gift, camera, photo }
 
 class ChatLogic extends GetxController {
   ChatLogic(this.args);
@@ -50,23 +50,49 @@ class ChatLogic extends GetxController {
 
   int? get selfUid => _userService.uid;
   String get selfAvatar => _userService.userInfo?.portrait ?? '';
+  String get effectiveSelfAvatar => selfAvatar.isNotEmpty
+      ? selfAvatar
+      : _userService.userInfo?.portrait ?? '';
 
   void dismissKeyboard() {
     textFocusNode.unfocus();
     FocusManager.instance.primaryFocus?.unfocus();
   }
 
+  List<ChatQuickAction> get quickActions => const <ChatQuickAction>[
+    ChatQuickAction.videoCall,
+    ChatQuickAction.gift,
+    ChatQuickAction.camera,
+    ChatQuickAction.photo,
+  ];
+
+  Future<void> handleQuickAction(ChatQuickAction action) {
+    switch (action) {
+      case ChatQuickAction.videoCall:
+        return onTapCallAction();
+      case ChatQuickAction.gift:
+        SmartDialog.showToast(TranslationKeys.chatActionGift.tr);
+        return Future.value();
+      case ChatQuickAction.camera:
+        return takePhotoAndSend();
+      case ChatQuickAction.photo:
+        return pickImageAndSend();
+    }
+  }
+
   Future<void> onTapCallAction() async {
-    final bool granted = await _ensurePermissions([
-      Permission.camera,
-      Permission.microphone,
+    final bool granted = await _ensureUsages(const <PermissionUsage>[
+      PermissionUsage.camera,
+      PermissionUsage.microphone,
     ]);
     if (!granted) return;
     SmartDialog.showToast(TranslationKeys.call.tr);
   }
 
   Future<void> takePhotoAndSend() async {
-    final bool granted = await _ensurePermissions([Permission.camera]);
+    final bool granted = await _ensureUsages(const <PermissionUsage>[
+      PermissionUsage.camera,
+    ]);
     if (!granted) return;
 
     try {
@@ -201,7 +227,9 @@ class ChatLogic extends GetxController {
   }
 
   Future<void> pickImageAndSend() async {
-    final bool granted = await _ensurePermissions(_galleryPermissions());
+    final bool granted = await _ensureUsages(const <PermissionUsage>[
+      PermissionUsage.mediaLibrary,
+    ]);
     if (!granted) return;
 
     try {
@@ -250,10 +278,10 @@ class ChatLogic extends GetxController {
     }
     if (!_recorderReady) return;
 
-    final bool granted = await _ensurePermissions([Permission.microphone]);
-    if (!granted) {
-      return;
-    }
+    final bool granted = await _ensureUsages(const <PermissionUsage>[
+      PermissionUsage.microphone,
+    ]);
+    if (!granted) return;
 
     try {
       final Directory dir = await getTemporaryDirectory();
@@ -336,7 +364,9 @@ class ChatLogic extends GetxController {
   Future<void> toggleVoiceMode() async {
     final bool toVoice = !state.voiceMode.value;
     if (toVoice) {
-      final bool granted = await _ensurePermissions([Permission.microphone]);
+      final bool granted = await _ensureUsages(const <PermissionUsage>[
+        PermissionUsage.microphone,
+      ]);
       if (!granted) return;
       state.voiceMode.value = true;
       textFocusNode.unfocus();
@@ -466,15 +496,12 @@ class ChatLogic extends GetxController {
     im.ContactsMessageData remote,
   ) {
     final String localKey = _messageKey(local);
-    final Map<String, im.ContactsMessageData> map =
-        <String, im.ContactsMessageData>{
-          for (final m in state.messages) _messageKey(m): m,
-        };
-    map.remove(localKey);
-    map[_messageKey(remote)] = remote;
-    final List<im.ContactsMessageData> merged = map.values.toList()
-      ..sort(_messageComparator);
-    state.messages.assignAll(merged);
+    final List<im.ContactsMessageData> candidates = <im.ContactsMessageData>[
+      for (final message in state.messages)
+        if (_messageKey(message) != localKey) message,
+      remote,
+    ];
+    _applyMessages(candidates);
   }
 
   void _removeLocalMessage(im.ContactsMessageData local) {
@@ -489,20 +516,31 @@ class ChatLogic extends GetxController {
     bool reset = false,
   }) {
     if (reset) {
-      state.messages.assignAll(list..sort(_messageComparator));
+      _applyMessages(list);
       return;
     }
     if (list.isEmpty) return;
+    final List<im.ContactsMessageData> candidates = prepend
+        ? <im.ContactsMessageData>[...list, ...state.messages]
+        : <im.ContactsMessageData>[...state.messages, ...list];
+    _applyMessages(candidates);
+  }
+
+  void _applyMessages(List<im.ContactsMessageData> candidates) {
+    state.messages.assignAll(_sortAndDeduplicate(candidates));
+  }
+
+  List<im.ContactsMessageData> _sortAndDeduplicate(
+    List<im.ContactsMessageData> messages,
+  ) {
     final Map<String, im.ContactsMessageData> map =
-        <String, im.ContactsMessageData>{
-          for (final m in state.messages) _messageKey(m): m,
-        };
-    for (final im.ContactsMessageData item in list) {
-      map[_messageKey(item)] = item;
+        <String, im.ContactsMessageData>{};
+    for (final im.ContactsMessageData message in messages) {
+      map[_messageKey(message)] = message;
     }
-    final List<im.ContactsMessageData> merged = map.values.toList()
+    final List<im.ContactsMessageData> sorted = map.values.toList()
       ..sort(_messageComparator);
-    state.messages.assignAll(merged);
+    return sorted;
   }
 
   int _messageComparator(im.ContactsMessageData a, im.ContactsMessageData b) {
@@ -630,21 +668,17 @@ class ChatLogic extends GetxController {
     }
   }
 
-  Future<bool> _ensurePermissions(List<Permission> permissions) async {
-    final bool granted = await PermissionManager.ensure(
-      permissions: permissions,
-    );
-    if (!granted) {
-      SmartDialog.showToast(TranslationKeys.requestFailed.tr);
-    }
-    return granted;
-  }
+  Future<bool> _ensureUsages(
+    List<PermissionUsage> usages, {
+    String? failureMessage,
+  }) async {
+    final bool granted = await PermissionManager.ensureUsages(usages: usages);
+    if (granted) return true;
 
-  List<Permission> _galleryPermissions() {
-    if (Platform.isIOS) {
-      return [Permission.photos];
-    }
-    return [Permission.storage];
+    SmartDialog.showToast(
+      failureMessage ?? TranslationKeys.permissionDialogMessage.tr,
+    );
+    return false;
   }
 }
 

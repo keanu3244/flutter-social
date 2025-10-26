@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:zego_express_engine/zego_express_engine.dart';
-import 'package:permission_handler/permission_handler.dart';
-
 import '../../core/permissions/permission_manager.dart';
 import '../../i18n/index.dart';
 import '../../services/user_service.dart';
@@ -176,8 +174,8 @@ class VideoCallLogic extends GetxController {
   }
 
   Future<void> _requestPermissions() async {
-    final bool granted = await PermissionManager.ensure(
-      permissions: [Permission.camera, Permission.microphone],
+    final bool granted = await PermissionManager.ensureUsages(
+      usages: [PermissionUsage.camera, PermissionUsage.microphone],
     );
 
     if (!granted) {

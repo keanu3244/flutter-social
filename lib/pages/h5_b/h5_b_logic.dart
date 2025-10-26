@@ -1,13 +1,11 @@
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:permission_handler/permission_handler.dart';
 import 'package:inke_1v1_demo/core/logger/app_logger.dart';
 import 'package:inke_1v1_demo/services/user_service.dart';
 
 import '../../core/permissions/permission_manager.dart';
 import '../../core/utils/device_info/device_info_utils.dart';
-import '../../i18n/index.dart';
 
 class H5BLogic extends GetxController {
   final RxBool isLoading = false.obs;
@@ -54,11 +52,11 @@ class H5BLogic extends GetxController {
 
   /// 请求必要权限
   Future<void> _requestPermissions() async {
-    final bool granted = await PermissionManager.ensure(
-      permissions: [
-        Permission.camera,
-        Permission.microphone,
-        Permission.storage,
+    final bool granted = await PermissionManager.ensureUsages(
+      usages: [
+        PermissionUsage.camera,
+        PermissionUsage.microphone,
+        PermissionUsage.mediaLibrary,
       ],
     );
 
@@ -74,13 +72,13 @@ class H5BLogic extends GetxController {
       handlerName: 'getPermission',
       callback: (data) async {
         appLogger.d('getPermission data: $data');
-        final List<Permission> permissions = _permissionsFromDynamicList(data);
-        if (permissions.isEmpty) {
+        final List<PermissionUsage> usages = _usagesFromDynamicList(data);
+        if (usages.isEmpty) {
           return 1;
         }
 
-        final bool granted = await PermissionManager.ensure(
-          permissions: permissions,
+        final bool granted = await PermissionManager.ensureUsages(
+          usages: usages,
         );
         return granted ? 1 : 0;
       },
@@ -115,18 +113,18 @@ class H5BLogic extends GetxController {
     super.onClose();
   }
 
-  List<Permission> _permissionsFromDynamicList(dynamic data) {
-    if (data is! List) return const <Permission>[];
-    final Set<Permission> permissions = <Permission>{};
+  List<PermissionUsage> _usagesFromDynamicList(dynamic data) {
+    if (data is! List) return const <PermissionUsage>[];
+    final Set<PermissionUsage> usages = <PermissionUsage>{};
     for (final dynamic item in data) {
       if (item == 'camera') {
-        permissions.add(Permission.camera);
+        usages.add(PermissionUsage.camera);
       } else if (item == 'microphone') {
-        permissions.add(Permission.microphone);
-      } else if (item == 'storage') {
-        permissions.add(Permission.storage);
+        usages.add(PermissionUsage.microphone);
+      } else if (item == 'storage' || item == 'photos') {
+        usages.add(PermissionUsage.mediaLibrary);
       }
     }
-    return permissions.toList(growable: false);
+    return usages.toList(growable: false);
   }
 }
