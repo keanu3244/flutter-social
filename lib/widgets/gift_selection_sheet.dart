@@ -157,6 +157,13 @@ class _GiftSheetContentState extends State<_GiftSheetContent>
   final Rxn<GiftItem> _selectedGift = Rxn<GiftItem>();
   final RxInt _selectedQuantity = 1.obs;
   bool _closedNotified = false;
+  final LayerLink _quantityLayerLink = LayerLink();
+  final GlobalKey _quantityAnchorKey = GlobalKey();
+  OverlayEntry? _quantityOverlayEntry;
+  FixedExtentScrollController? _quantityScrollController;
+  static const int _maxQuantity = 99;
+  static final List<int> _quantityOptions =
+      List<int>.generate(_maxQuantity, (int index) => index + 1);
 
   @override
   void initState() {
@@ -179,7 +186,7 @@ class _GiftSheetContentState extends State<_GiftSheetContent>
           _notifyClosed();
           return;
         }
-        if (!(route?.isCurrent ?? true) && route != null) {
+        if (!route.isCurrent) {
           navigator.removeRoute(route);
           _notifyClosed();
           return;
@@ -193,6 +200,7 @@ class _GiftSheetContentState extends State<_GiftSheetContent>
   @override
   void dispose() {
     _notifyClosed();
+    _hideQuantityPicker();
     _controller.dispose();
     super.dispose();
   }
@@ -298,68 +306,91 @@ class _GiftSheetContentState extends State<_GiftSheetContent>
                     ],
                   ),
                   Spacer(),
-                  GestureDetector(
-                    onTap: _handleSend,
-                    child: Container(
-                      height: 32.w,
-                      constraints: BoxConstraints(
-                        minWidth: 120.w,
-                        maxWidth: 200.w,
-                      ),
-                      padding: EdgeInsets.all(2.w),
-                      decoration: BoxDecoration(
-                        color: AppColor.primaryColorPrimary.color,
-                        borderRadius: BorderRadius.circular(16.w),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            padding: EdgeInsets.symmetric(horizontal: 16.w),
-                            height: double.infinity,
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.only(
-                                topLeft: Radius.circular(14.r),
-                                bottomLeft: Radius.circular(14.r),
-                              ),
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Container(
-                                  constraints: BoxConstraints(minWidth: 32.w),
-                                  child: Obx(
-                                    () => Text(
-                                      '${_selectedQuantity.value}',
-                                      style: TextStyle(
-                                        fontSize: 12.sp,
-                                        color: AppColor.textColorText9.color,
+                  Material(
+                    color: AppColor.primaryColorPrimary.color,
+                    borderRadius: BorderRadius.circular(16.w),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(16.w),
+                      onTap: _handleSend,
+                      child: Container(
+                        height: 32.w,
+                        constraints: BoxConstraints(
+                          minWidth: 120.w,
+                          maxWidth: 200.w,
+                        ),
+                        padding: EdgeInsets.all(2.w),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            CompositedTransformTarget(
+                              link: _quantityLayerLink,
+                              child: Material(
+                                key: _quantityAnchorKey,
+                                color: Colors.white,
+                                borderRadius: BorderRadius.only(
+                                  topLeft: Radius.circular(14.r),
+                                  bottomLeft: Radius.circular(14.r),
+                                ),
+                                clipBehavior: Clip.antiAlias,
+                                child: InkWell(
+                                  borderRadius: BorderRadius.only(
+                                    topLeft: Radius.circular(14.r),
+                                    bottomLeft: Radius.circular(14.r),
+                                  ),
+                                  onTap: _toggleQuantityPicker,
+                                  child: SizedBox(
+                                    height: double.infinity,
+                                    child: Padding(
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: 16.w,
                                       ),
-                                      textAlign: TextAlign.center,
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          ConstrainedBox(
+                                            constraints: BoxConstraints(
+                                              minWidth: 32.w,
+                                            ),
+                                            child: Obx(
+                                              () => Text(
+                                                '${_selectedQuantity.value}',
+                                                style: TextStyle(
+                                                  fontSize: 12.sp,
+                                                  color: AppColor
+                                                      .textColorText9.color,
+                                                ),
+                                                textAlign: TextAlign.center,
+                                              ),
+                                            ),
+                                          ),
+                                          Icon(
+                                            Icons.expand_more,
+                                            size: 16.sp,
+                                            color:
+                                                AppColor.textColorText9.color,
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ),
                                 ),
-                                Icon(
-                                  Icons.chevron_right,
-                                  size: 16.sp,
-                                  color: AppColor.textColorText9.color,
-                                ),
-                              ],
-                            ),
-                          ),
-                          Container(
-                            constraints: BoxConstraints(minWidth: 60.w),
-                            child: Text(
-                              TranslationKeys.giftSendButton.tr,
-                              style: TextStyle(
-                                fontSize: 12.sp,
-                                color: Colors.white,
                               ),
-                              textAlign: TextAlign.center,
-                            ).paddingSymmetric(horizontal: 8.w),
-                          ),
-                        ],
+                            ),
+                            Container(
+                              constraints: BoxConstraints(minWidth: 60.w),
+                              child: Text(
+                                TranslationKeys.giftSendButton.tr,
+                                style: TextStyle(
+                                  fontSize: 12.sp,
+                                  color: Colors.white,
+                                ),
+                                textAlign: TextAlign.center,
+                              ).paddingSymmetric(horizontal: 8.w),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -377,15 +408,157 @@ class _GiftSheetContentState extends State<_GiftSheetContent>
     if (gift == null) {
       return;
     }
+    _hideQuantityPicker();
     widget.onSend(gift, _selectedQuantity.value);
   }
 
   void _notifyClosed() {
     if (_closedNotified) {
+      _hideQuantityPicker();
       return;
     }
     _closedNotified = true;
+    _hideQuantityPicker();
     widget.onClosed();
+  }
+
+  void _toggleQuantityPicker() {
+    if (_quantityOverlayEntry != null) {
+      _hideQuantityPicker();
+    } else {
+      _showQuantityPicker();
+    }
+  }
+
+  void _showQuantityPicker() {
+    final overlayState = Overlay.maybeOf(context);
+    if (overlayState == null) {
+      return;
+    }
+    final int currentQuantity = _selectedQuantity.value;
+    final int initialIndex = currentQuantity.clamp(1, _maxQuantity) - 1;
+    _quantityScrollController?.dispose();
+    _quantityScrollController =
+        FixedExtentScrollController(initialItem: initialIndex);
+    final RenderBox? anchorRenderBox = _quantityAnchorKey.currentContext
+        ?.findRenderObject() as RenderBox?;
+    final double pickerWidth = anchorRenderBox?.size.width ?? 120.w;
+    final double pickerHeight = 160.h;
+    _quantityOverlayEntry = OverlayEntry(
+      builder: (BuildContext context) {
+        return Obx(
+          () => _QuantityPickerOverlay(
+            layerLink: _quantityLayerLink,
+            width: pickerWidth,
+            height: pickerHeight,
+            options: _quantityOptions,
+            selectedQuantity: _selectedQuantity.value,
+            scrollController: _quantityScrollController!,
+            onSelected: (int value) {
+              _selectedQuantity.value = value;
+            },
+            onOutsideTap: _hideQuantityPicker,
+          ),
+        );
+      },
+    );
+    overlayState.insert(_quantityOverlayEntry!);
+  }
+
+  void _hideQuantityPicker() {
+    _quantityOverlayEntry?.remove();
+    _quantityOverlayEntry = null;
+    _quantityScrollController?.dispose();
+    _quantityScrollController = null;
+  }
+}
+
+class _QuantityPickerOverlay extends StatelessWidget {
+  const _QuantityPickerOverlay({
+    required this.layerLink,
+    required this.width,
+    required this.height,
+    required this.options,
+    required this.selectedQuantity,
+    required this.scrollController,
+    required this.onSelected,
+    required this.onOutsideTap,
+  });
+
+  final LayerLink layerLink;
+  final double width;
+  final double height;
+  final List<int> options;
+  final int selectedQuantity;
+  final FixedExtentScrollController scrollController;
+  final ValueChanged<int> onSelected;
+  final VoidCallback onOutsideTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onTap: onOutsideTap,
+      child: Stack(
+        children: [
+          CompositedTransformFollower(
+            link: layerLink,
+            showWhenUnlinked: false,
+            targetAnchor: Alignment.topCenter,
+            followerAnchor: Alignment.bottomCenter,
+            offset: Offset(0, -8.h),
+            child: Material(
+              color: Colors.transparent,
+              child: Container(
+                width: width,
+                height: height,
+                padding: EdgeInsets.symmetric(vertical: 12.h),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12.w),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.08),
+                      blurRadius: 12.w,
+                      offset: Offset(0, 4.w),
+                    ),
+                  ],
+                ),
+                child: ListWheelScrollView.useDelegate(
+                  controller: scrollController,
+                  itemExtent: 32.h,
+                  physics: const FixedExtentScrollPhysics(),
+                  onSelectedItemChanged: (int index) {
+                    onSelected(options[index]);
+                  },
+                  perspective: 0.003,
+                  overAndUnderCenterOpacity: 0.4,
+                  childDelegate: ListWheelChildBuilderDelegate(
+                    childCount: options.length,
+                    builder: (BuildContext context, int index) {
+                      final bool isActive =
+                          selectedQuantity == options[index];
+                      return Center(
+                        child: Text(
+                          '${options[index]}',
+                          style: TextStyle(
+                            fontSize: isActive ? 18.sp : 14.sp,
+                            fontWeight: isActive ? FontWeight.w600 : null,
+                            color: isActive
+                                ? AppColor.textColorText9.color
+                                : AppColor.textColorText5.color,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 
