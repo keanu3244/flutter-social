@@ -19,6 +19,7 @@ class ChatMessageBubble extends StatelessWidget {
     required this.onPlayVoice,
     this.onPreviewImage,
     this.heroTag,
+    this.onPeerAvatarTap,
   });
 
   final im.ContactsMessageData message;
@@ -29,11 +30,15 @@ class ChatMessageBubble extends StatelessWidget {
   final VoidCallback onPlayVoice;
   final VoidCallback? onPreviewImage;
   final Object? heroTag;
+  final VoidCallback? onPeerAvatarTap;
 
   @override
   Widget build(BuildContext context) {
     final String avatarUrl = isMine ? selfAvatar : peerAvatar;
     final Widget avatar = ChatAvatar(url: avatarUrl, size: 36.w);
+    final Widget tappableAvatar = onPeerAvatarTap != null
+        ? GestureDetector(onTap: onPeerAvatarTap, child: avatar)
+        : avatar;
     final BorderRadius radius = BorderRadius.only(
       topLeft: Radius.circular(16.r),
       topRight: Radius.circular(16.r),
@@ -50,7 +55,7 @@ class ChatMessageBubble extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 8.w,
         children: [
-          if (!isMine) avatar,
+          if (!isMine) tappableAvatar,
           Flexible(
             child: Align(
               alignment: isMine ? Alignment.centerRight : Alignment.centerLeft,

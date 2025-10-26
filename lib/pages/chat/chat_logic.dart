@@ -17,8 +17,10 @@ import '../../core/logger/app_logger.dart';
 import '../../core/permissions/permission_manager.dart';
 import '../../data/models/im_models.dart' as im;
 import '../../i18n/index.dart';
+import '../../routes/app_routes.dart';
 import '../../services/im_service.dart';
 import '../../services/user_service.dart';
+import '../user_profile/user_profile_route.dart';
 import 'chat_arguments.dart';
 import 'chat_state.dart';
 
@@ -58,6 +60,13 @@ class ChatLogic extends GetxController {
   void dismissKeyboard() {
     textFocusNode.unfocus();
     FocusManager.instance.primaryFocus?.unfocus();
+  }
+
+  void openPeerProfile() {
+    if (args.peerUid <= 0) return;
+    AppRoute.userProfile.toNamed(
+      arguments: UserProfileArguments(uid: args.peerUid),
+    );
   }
 
   List<ChatQuickAction> get quickActions => const <ChatQuickAction>[

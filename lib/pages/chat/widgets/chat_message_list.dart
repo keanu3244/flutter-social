@@ -86,12 +86,14 @@ class ChatMessageList extends StatelessWidget {
 
               final int? imageIndex = imageIndexMap[messageIndex];
 
+              final bool isMine = message.senderUid == logic.selfUid;
+
               return KeepAliveWrapper(
                 child: _ChatMessageListItem(
                   message: message,
                   showTime: showTime,
                   timeLabel: _formatTime(currentTime),
-                  isMine: message.senderUid == logic.selfUid,
+                  isMine: isMine,
                   peerAvatar: logic.args.peerAvatar,
                   selfAvatar: logic.effectiveSelfAvatar,
                   playing: logic.state.playingMessageId.value == message.msgId,
@@ -112,6 +114,9 @@ class ChatMessageList extends StatelessWidget {
                   heroTag: imageIndex != null
                       ? _heroTag(logic.args.contactId, messageIndex)
                       : null,
+                  onPeerAvatarTap: isMine
+                      ? null
+                      : () => logic.openPeerProfile(),
                 ),
               );
             },
@@ -160,6 +165,7 @@ class _ChatMessageListItem extends StatelessWidget {
     required this.onPlayVoice,
     this.onPreviewImage,
     this.heroTag,
+    this.onPeerAvatarTap,
   });
 
   final im.ContactsMessageData message;
@@ -172,6 +178,7 @@ class _ChatMessageListItem extends StatelessWidget {
   final VoidCallback onPlayVoice;
   final VoidCallback? onPreviewImage;
   final Object? heroTag;
+  final VoidCallback? onPeerAvatarTap;
 
   @override
   Widget build(BuildContext context) {
@@ -201,6 +208,7 @@ class _ChatMessageListItem extends StatelessWidget {
           onPlayVoice: onPlayVoice,
           onPreviewImage: onPreviewImage,
           heroTag: heroTag,
+          onPeerAvatarTap: onPeerAvatarTap,
         ),
       ],
     );
