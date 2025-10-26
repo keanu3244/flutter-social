@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 
 import '../../../data/models/im_models.dart' as im;
 import '../../../i18n/index.dart';
+import '../../../widgets/image_preview/fullscreen_image_gallery.dart';
 import '../../../widgets/keep_alive_wrapper.dart';
 import '../chat_logic.dart';
 import '../chat_state.dart';
@@ -38,6 +39,21 @@ class ChatMessageList extends StatelessWidget {
 
       final int totalCount = messages.length + (showLoadMore ? 1 : 0);
 
+      final List<_ImageEntry> imageEntries = <_ImageEntry>[];
+      for (int index = 0; index < messages.length; index++) {
+        final String? url = messages[index].content?.imageContent?.url;
+        if (url != null && url.isNotEmpty) {
+          imageEntries.add(_ImageEntry(index: index, url: url));
+        }
+      }
+
+      final List<String> imageUrls = imageEntries
+          .map((entry) => entry.url)
+          .toList(growable: false);
+      final Map<int, int> imageIndexMap = <int, int>{
+        for (int i = 0; i < imageEntries.length; i++) imageEntries[i].index: i,
+      };
+
       return GestureDetector(
         behavior: HitTestBehavior.translucent,
         onTap: logic.dismissKeyboard,
@@ -68,6 +84,8 @@ class ChatMessageList extends StatelessWidget {
                   previousTime == null ||
                   currentTime.difference(previousTime).inMinutes.abs() >= 5;
 
+              final int? imageIndex = imageIndexMap[messageIndex];
+
               return KeepAliveWrapper(
                 child: _ChatMessageListItem(
                   message: message,
@@ -78,6 +96,22 @@ class ChatMessageList extends StatelessWidget {
                   selfAvatar: logic.effectiveSelfAvatar,
                   playing: logic.state.playingMessageId.value == message.msgId,
                   onPlayVoice: () => logic.playVoice(message),
+                  onPreviewImage: imageIndex != null
+                      ? () => showFullscreenImageGallery(
+                          context: context,
+                          config: ImagePreviewConfig(
+                            urls: imageUrls,
+                            initialIndex: imageIndex,
+                            heroTagBuilder: (idx) => _heroTag(
+                              logic.args.contactId,
+                              imageEntries[idx].index,
+                            ),
+                          ),
+                        )
+                      : null,
+                  heroTag: imageIndex != null
+                      ? _heroTag(logic.args.contactId, messageIndex)
+                      : null,
                 ),
               );
             },
@@ -124,6 +158,8 @@ class _ChatMessageListItem extends StatelessWidget {
     required this.selfAvatar,
     required this.playing,
     required this.onPlayVoice,
+    this.onPreviewImage,
+    this.heroTag,
   });
 
   final im.ContactsMessageData message;
@@ -134,6 +170,8 @@ class _ChatMessageListItem extends StatelessWidget {
   final String selfAvatar;
   final bool playing;
   final VoidCallback onPlayVoice;
+  final VoidCallback? onPreviewImage;
+  final Object? heroTag;
 
   @override
   Widget build(BuildContext context) {
@@ -161,6 +199,8 @@ class _ChatMessageListItem extends StatelessWidget {
           selfAvatar: selfAvatar,
           playing: playing,
           onPlayVoice: onPlayVoice,
+          onPreviewImage: onPreviewImage,
+          heroTag: heroTag,
         ),
       ],
     );
@@ -201,3 +241,13 @@ class _ChatLoadMoreIndicator extends StatelessWidget {
     );
   }
 }
+
+class _ImageEntry {
+  const _ImageEntry({required this.index, required this.url});
+
+  final int index;
+  final String url;
+}
+
+String _heroTag(int contactId, int messageIndex) =>
+    'chat-image-$contactId-$messageIndex';

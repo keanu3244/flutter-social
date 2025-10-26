@@ -17,6 +17,8 @@ class ChatMessageBubble extends StatelessWidget {
     required this.selfAvatar,
     required this.playing,
     required this.onPlayVoice,
+    this.onPreviewImage,
+    this.heroTag,
   });
 
   final im.ContactsMessageData message;
@@ -25,6 +27,8 @@ class ChatMessageBubble extends StatelessWidget {
   final String selfAvatar;
   final bool playing;
   final VoidCallback onPlayVoice;
+  final VoidCallback? onPreviewImage;
+  final Object? heroTag;
 
   @override
   Widget build(BuildContext context) {
@@ -71,6 +75,8 @@ class ChatMessageBubble extends StatelessWidget {
                     isMine: isMine,
                     playing: playing,
                     onPlayVoice: onPlayVoice,
+                    onPreviewImage: onPreviewImage,
+                    heroTag: heroTag,
                   ),
                 ),
               ),
@@ -89,12 +95,16 @@ class _MessageContent extends StatelessWidget {
     required this.isMine,
     required this.playing,
     required this.onPlayVoice,
+    this.onPreviewImage,
+    this.heroTag,
   });
 
   final im.ContactsMessageData message;
   final bool isMine;
   final bool playing;
   final VoidCallback onPlayVoice;
+  final VoidCallback? onPreviewImage;
+  final Object? heroTag;
 
   @override
   Widget build(BuildContext context) {
@@ -110,6 +120,8 @@ class _MessageContent extends StatelessWidget {
           width: message.content?.imageContent?.width,
           height: message.content?.imageContent?.height,
           isMine: isMine,
+          heroTag: heroTag,
+          onPreview: onPreviewImage,
         );
       case im.ContactsMessageType.audio:
         return _AudioContent(
@@ -171,12 +183,16 @@ class _ImageContent extends StatelessWidget {
     required this.width,
     required this.height,
     required this.isMine,
+    this.onPreview,
+    this.heroTag,
   });
 
   final String? url;
   final int? width;
   final int? height;
   final bool isMine;
+  final VoidCallback? onPreview;
+  final Object? heroTag;
 
   @override
   Widget build(BuildContext context) {
@@ -223,7 +239,15 @@ class _ImageContent extends StatelessWidget {
       child = _imagePlaceholder(displayWidth, displayHeight);
     }
 
-    return ClipRRect(borderRadius: BorderRadius.circular(12.r), child: child);
+    final Widget content = ClipRRect(
+      borderRadius: BorderRadius.circular(12.r),
+      child: child,
+    );
+
+    return GestureDetector(
+      onTap: onPreview,
+      child: heroTag != null ? Hero(tag: heroTag!, child: content) : content,
+    );
   }
 
   Widget _imagePlaceholder(double width, double height) {
