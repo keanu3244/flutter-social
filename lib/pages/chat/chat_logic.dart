@@ -166,7 +166,12 @@ class ChatLogic extends GetxController implements ChatHistoryController {
         onExecute: () async {
           final BuildContext? context = Get.context;
           if (context != null) {
-            await GiftSelectionSheet.show(context);
+            await GiftSelectionSheet.show(
+              context,
+              onSend: (GiftItem gift, int quantity) {
+                unawaited(_sendGift(gift, quantity));
+              },
+            );
           }
         },
         concurrencyKey: 'gift',
@@ -188,6 +193,10 @@ class ChatLogic extends GetxController implements ChatHistoryController {
         onExecute: () => pickImageAndSend(requirePermission: false),
       ),
     ];
+  }
+
+  Future<void> _sendGift(GiftItem gift, int quantity) async {
+    appLogger.i('发送礼物: ${gift.name} x$quantity');
   }
 
   ChatQuickActionIconBuilder _assetIconBuilder(AssetGenImage image) {
@@ -262,6 +271,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     scrollController.dispose();
     unawaited(_voiceRecorder.dispose());
     _audioPlayer.dispose();
+    GiftSelectionSheet.close();
     super.onClose();
   }
 

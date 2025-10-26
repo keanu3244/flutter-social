@@ -27,16 +27,74 @@ class GiftItem {
 
 /// 通用礼物弹窗，从底部弹出，支持 Tab 切换与左右滑动。
 class GiftSelectionSheet {
-  const GiftSelectionSheet._();
+  GiftSelectionSheet._();
 
-  static Future<void> show(BuildContext context) {
+  static Future<void> show(
+    BuildContext context, {
+    required void Function(GiftItem gift, int quantity) onSend,
+  }) {
+    return _instance._show(context, onSend: onSend);
+  }
+
+  static void close() => _instance._close();
+
+  static final GiftSelectionSheet _instance = GiftSelectionSheet._();
+
+  Future<void>? _currentFuture;
+  VoidCallback? _closeAction;
+  bool _pendingClose = false;
+
+  Future<void> _show(
+    BuildContext context, {
+    required void Function(GiftItem gift, int quantity) onSend,
+  }) {
+    _close();
     final List<GiftCategory> categories = _mockCategories();
-    return showModalBottomSheet<void>(
+    final Future<void> future = showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => _GiftSheetContent(categories: categories),
+      builder: (_) => _GiftSheetContent(
+        categories: categories,
+        onSend: onSend,
+        registerClose: _registerClose,
+        onClosed: _handleClosed,
+      ),
     );
+    _currentFuture = future;
+    future.whenComplete(() {
+      if (_currentFuture == future) {
+        _handleClosed();
+      }
+    });
+    return future;
+  }
+
+  void _close() {
+    if (_closeAction != null) {
+      _closeAction!.call();
+      _pendingClose = false;
+    } else if (_currentFuture != null) {
+      _pendingClose = true;
+    }
+  }
+
+  void _registerClose(VoidCallback close) {
+    _closeAction = () {
+      if (_pendingClose) {
+        _pendingClose = false;
+      }
+      close();
+    };
+    if (_pendingClose) {
+      _closeAction?.call();
+    }
+  }
+
+  void _handleClosed() {
+    _closeAction = null;
+    _currentFuture = null;
+    _pendingClose = false;
   }
 
   static List<GiftCategory> _mockCategories() {
@@ -76,9 +134,17 @@ class GiftSelectionSheet {
 }
 
 class _GiftSheetContent extends StatefulWidget {
-  const _GiftSheetContent({required this.categories});
+  const _GiftSheetContent({
+    required this.categories,
+    required this.onSend,
+    required this.registerClose,
+    required this.onClosed,
+  });
 
   final List<GiftCategory> categories;
+  final void Function(GiftItem gift, int quantity) onSend;
+  final void Function(VoidCallback closeAction) registerClose;
+  final VoidCallback onClosed;
 
   @override
   State<_GiftSheetContent> createState() => _GiftSheetContentState();
@@ -88,6 +154,8 @@ class _GiftSheetContentState extends State<_GiftSheetContent>
     with SingleTickerProviderStateMixin {
   late final TabController _controller;
   final Rxn<GiftItem> _selectedGift = Rxn<GiftItem>();
+  final RxInt _selectedQuantity = 1.obs;
+  bool _closedNotified = false;
 
   @override
   void initState() {
@@ -101,10 +169,29 @@ class _GiftSheetContentState extends State<_GiftSheetContent>
         widget.categories.first.gifts.isNotEmpty) {
       _selectedGift.value = widget.categories.first.gifts.first;
     }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final NavigatorState navigator = Navigator.of(context);
+      final ModalRoute<dynamic>? route = ModalRoute.of(context);
+      widget.registerClose(() {
+        if (route == null || !route.isActive) {
+          _notifyClosed();
+          return;
+        }
+        if (!(route?.isCurrent ?? true) && route != null) {
+          navigator.removeRoute(route);
+          _notifyClosed();
+          return;
+        }
+        navigator.pop();
+        _notifyClosed();
+      });
+    });
   }
 
   @override
   void dispose() {
+    _notifyClosed();
     _controller.dispose();
     super.dispose();
   }
@@ -210,64 +297,69 @@ class _GiftSheetContentState extends State<_GiftSheetContent>
                     ],
                   ),
                   Spacer(),
-                  Container(
-                    height: 32.w,
-                    constraints: BoxConstraints(
-                      minWidth: 120.w,
-                      maxWidth: 200.w,
-                    ),
-                    padding: EdgeInsets.all(2.w),
-                    decoration: BoxDecoration(
-                      color: AppColor.primaryColorPrimary.color,
-                      borderRadius: BorderRadius.circular(16.w),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          padding: EdgeInsets.symmetric(horizontal: 16.w),
-                          height: double.infinity,
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.only(
-                              topLeft: Radius.circular(14.r),
-                              bottomLeft: Radius.circular(14.r),
-                            ),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Container(
-                                constraints: BoxConstraints(minWidth: 32.w),
-                                child: Text(
-                                  "1",
-                                  style: TextStyle(
-                                    fontSize: 12.sp,
-                                    color: AppColor.textColorText9.color,
-                                  ),
-                                  textAlign: TextAlign.center,
-                                ),
-                              ),
-                              Icon(
-                                Icons.chevron_right,
-                                size: 16.sp,
-                                color: AppColor.textColorText9.color,
-                              ),
-                            ],
-                          ),
-                        ),
-                        Container(
-                          constraints: BoxConstraints(minWidth: 60.w),
-                          child: Text(
-                            TranslationKeys.giftSendButton.tr,
-                            style: TextStyle(
-                              fontSize: 12.sp,
+                  GestureDetector(
+                    onTap: _handleSend,
+                    child: Container(
+                      height: 32.w,
+                      constraints: BoxConstraints(
+                        minWidth: 120.w,
+                        maxWidth: 200.w,
+                      ),
+                      padding: EdgeInsets.all(2.w),
+                      decoration: BoxDecoration(
+                        color: AppColor.primaryColorPrimary.color,
+                        borderRadius: BorderRadius.circular(16.w),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            padding: EdgeInsets.symmetric(horizontal: 16.w),
+                            height: double.infinity,
+                            decoration: BoxDecoration(
                               color: Colors.white,
+                              borderRadius: BorderRadius.only(
+                                topLeft: Radius.circular(14.r),
+                                bottomLeft: Radius.circular(14.r),
+                              ),
                             ),
-                            textAlign: TextAlign.center,
-                          ).paddingSymmetric(horizontal: 8.w),
-                        ),
-                      ],
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Container(
+                                  constraints: BoxConstraints(minWidth: 32.w),
+                                  child: Obx(
+                                    () => Text(
+                                      '${_selectedQuantity.value}',
+                                      style: TextStyle(
+                                        fontSize: 12.sp,
+                                        color: AppColor.textColorText9.color,
+                                      ),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                  ),
+                                ),
+                                Icon(
+                                  Icons.chevron_right,
+                                  size: 16.sp,
+                                  color: AppColor.textColorText9.color,
+                                ),
+                              ],
+                            ),
+                          ),
+                          Container(
+                            constraints: BoxConstraints(minWidth: 60.w),
+                            child: Text(
+                              TranslationKeys.giftSendButton.tr,
+                              style: TextStyle(
+                                fontSize: 12.sp,
+                                color: Colors.white,
+                              ),
+                              textAlign: TextAlign.center,
+                            ).paddingSymmetric(horizontal: 8.w),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ],
@@ -277,6 +369,22 @@ class _GiftSheetContentState extends State<_GiftSheetContent>
         ),
       ),
     );
+  }
+
+  void _handleSend() {
+    final GiftItem? gift = _selectedGift.value;
+    if (gift == null) {
+      return;
+    }
+    widget.onSend(gift, _selectedQuantity.value);
+  }
+
+  void _notifyClosed() {
+    if (_closedNotified) {
+      return;
+    }
+    _closedNotified = true;
+    widget.onClosed();
   }
 }
 
