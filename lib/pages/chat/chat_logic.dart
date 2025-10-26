@@ -664,7 +664,13 @@ class ChatLogic extends GetxController {
     if (!scrollController.hasClients) return;
     final ScrollPosition position = scrollController.position;
     if (!position.hasPixels || !position.hasContentDimensions) return;
-    if (position.pixels <= 40) {
+
+    final double maxExtent = position.maxScrollExtent;
+    if (maxExtent <= 0) return;
+
+    // reverse:true 时，越接近顶部 offset 越接近 maxScrollExtent。
+    const double threshold = 80;
+    if (position.pixels >= maxExtent - threshold) {
       loadMore();
     }
   }
