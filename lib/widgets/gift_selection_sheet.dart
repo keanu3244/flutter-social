@@ -53,6 +53,7 @@ class GiftSelectionSheet {
     final Future<void> future = showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
+      barrierColor: Colors.transparent,
       backgroundColor: Colors.transparent,
       builder: (_) => _GiftSheetContent(
         categories: categories,
