@@ -278,7 +278,7 @@ class _AudioContent extends StatelessWidget {
               ),
             Expanded(
               child: Container(
-                height: 4.h,
+                height: 4.w,
                 decoration: BoxDecoration(
                   color: isMine
                       ? Colors.white
