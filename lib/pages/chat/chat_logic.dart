@@ -11,6 +11,7 @@ import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:path_provider/path_provider.dart';
+
 import '../../core/permissions/permission_manager.dart';
 import '../../core/http/request/im.dart' as req;
 import '../../core/logger/app_logger.dart';
@@ -117,7 +118,7 @@ class ChatLogic extends GetxController {
         SmartDialog.showToast(TranslationKeys.commonBlock.tr);
         break;
       case 2:
-        SmartDialog.showToast(TranslationKeys.commonClearChat.tr);
+        unawaited(_clearConversationMessages());
         break;
       default:
         break;
@@ -679,6 +680,43 @@ class ChatLogic extends GetxController {
       failureMessage ?? TranslationKeys.permissionDialogMessage.tr,
     );
     return false;
+  }
+
+  Future<void> _clearConversationMessages() async {
+    if (args.contactId <= 0) return;
+    try {
+      await req.ImRequest.clearConversationMessage(contactId: args.contactId);
+      state.messages.clear();
+      state.hasMore.value = false;
+      state.loadingMore.value = false;
+      _oldestMsgId = null;
+
+      final int index = _imService.conversations.indexWhere(
+        (e) => e.contactId == args.contactId,
+      );
+      if (index >= 0) {
+        final im.ContactsData existing = _imService.conversations[index];
+        _imService.conversations[index] = im.ContactsData(
+          contactId: existing.contactId,
+          contactType: existing.contactType,
+          contactBusType: existing.contactBusType,
+          peerUser: existing.peerUser,
+          versionId: existing.versionId,
+          updateTime: existing.updateTime,
+          updateTimeMs: existing.updateTimeMs,
+          lastMsg: null,
+          unreadGiftCount: existing.unreadGiftCount,
+          unreadCount: 0,
+          unreadContent: existing.unreadContent,
+          isOfficial: existing.isOfficial,
+        );
+      }
+
+      SmartDialog.showToast(TranslationKeys.commonClearChat.tr);
+    } catch (e, s) {
+      appLogger.e('清空聊天记录失败: $e', e, s);
+      SmartDialog.showToast(TranslationKeys.requestFailed.tr);
+    }
   }
 }
 
