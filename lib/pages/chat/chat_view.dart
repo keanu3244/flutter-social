@@ -9,6 +9,7 @@ import 'chat_arguments.dart';
 import 'chat_logic.dart';
 import 'chat_state.dart';
 import 'chat_quick_action.dart';
+import 'widgets/chat_emoji_panel.dart';
 import 'widgets/chat_history_view.dart';
 
 /// Chat 页面主体，拼装 AppBar、历史列表与输入工具栏。
@@ -77,6 +78,8 @@ class _ChatInputBar extends StatelessWidget {
     return Obx(() {
       final ChatState state = logic.state;
       final bool voiceMode = state.voiceMode.value;
+      final bool emojiVisible = state.emojiPanelVisible.value;
+      final bool keyboardVisible = state.keyboardVisible.value;
       final bool recording = state.recording.value;
       final bool canSend = state.composerText.value.trim().isNotEmpty;
       final int recordingMs = state.recordingDurationMs.value;
@@ -169,17 +172,21 @@ class _ChatInputBar extends StatelessWidget {
                                       end: 4.w,
                                     ),
                                     child: GestureDetector(
-                                      onTap: () => logic.feedback.showToast(
-                                        TranslationKeys.chatEmojiComingSoon.tr,
-                                      ),
+                                      onTap: logic.toggleEmojiPanel,
                                       child: SizedBox(
                                         width: 40.w,
                                         height: 40.w,
                                         child: Center(
-                                          child: Assets.images.emojiIco.image(
-                                            width: 28.w,
-                                            height: 28.w,
-                                          ),
+                                          child: emojiVisible
+                                              ? Icon(
+                                                  Icons.keyboard_alt_outlined,
+                                                  size: 24.w,
+                                                  color: Colors.black54,
+                                                )
+                                              : Assets.images.emojiIco.image(
+                                                  width: 28.w,
+                                                  height: 28.w,
+                                                ),
                                         ),
                                       ),
                                     ),
@@ -197,9 +204,19 @@ class _ChatInputBar extends StatelessWidget {
                     ),
                   ],
                 ),
-                if (actions.isNotEmpty) SizedBox(height: 12.h),
-                if (actions.isNotEmpty)
-                  _ChatActionPanel(logic: logic, actions: actions),
+                if (emojiVisible)
+                  Padding(
+                    padding: EdgeInsets.only(top: 12.h),
+                    child: ChatEmojiPanel(
+                      onEmojiSelected: logic.appendEmoji,
+                      onBackspace: logic.removeEmoji,
+                    ),
+                  ),
+                if (!emojiVisible && !keyboardVisible && actions.isNotEmpty)
+                  Padding(
+                    padding: EdgeInsets.only(top: 12.h),
+                    child: _ChatActionPanel(logic: logic, actions: actions),
+                  ),
               ],
             ),
           ),

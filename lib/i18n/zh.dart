@@ -71,6 +71,8 @@ const Map<String, String> zh = {
   TranslationKeys.chatInputPlaceholder: '发送消息...',
   TranslationKeys.chatSend: '发送',
   TranslationKeys.chatEmojiComingSoon: '表情面板即将上线',
+  TranslationKeys.chatEmojiRecentsEmpty: '暂无常用表情',
+  TranslationKeys.chatEmojiSearchHint: '搜索表情',
   TranslationKeys.giftTabPopular: '热门',
   TranslationKeys.giftTabLuxury: '豪华',
   TranslationKeys.giftTabFun: '趣味',

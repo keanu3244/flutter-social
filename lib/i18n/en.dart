@@ -72,6 +72,8 @@ const Map<String, String> en = {
   TranslationKeys.chatInputPlaceholder: 'Message...',
   TranslationKeys.chatSend: 'Send',
   TranslationKeys.chatEmojiComingSoon: 'Emoji panel coming soon',
+  TranslationKeys.chatEmojiRecentsEmpty: 'No recent emojis yet',
+  TranslationKeys.chatEmojiSearchHint: 'Search emoji',
   TranslationKeys.giftTabPopular: 'Popular',
   TranslationKeys.giftTabLuxury: 'Luxury',
   TranslationKeys.giftTabFun: 'Fun',

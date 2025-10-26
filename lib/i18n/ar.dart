@@ -72,6 +72,8 @@ const Map<String, String> ar = {
   TranslationKeys.chatInputPlaceholder: 'اكتب رسالة...',
   TranslationKeys.chatSend: 'إرسال',
   TranslationKeys.chatEmojiComingSoon: 'لوحة الرموز التعبيرية قريبًا',
+  TranslationKeys.chatEmojiRecentsEmpty: 'لا توجد رموز حديثة بعد',
+  TranslationKeys.chatEmojiSearchHint: 'ابحث عن رمز تعبيري',
   TranslationKeys.giftTabPopular: 'شائع',
   TranslationKeys.giftTabLuxury: 'فاخر',
   TranslationKeys.giftTabFun: 'مرح',

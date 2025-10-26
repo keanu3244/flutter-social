@@ -32,8 +32,16 @@ class VoiceRecorderCallbacks {
   final ValueChanged<Object>? onError;
 }
 
+/// 语音录制控制的最小接口，便于注入测试实现。
+abstract class ChatVoiceRecorder {
+  Future<bool> ensureReady();
+  Future<void> start({required String filePath, VoiceRecorderCallbacks? callbacks});
+  Future<VoiceRecordingResult?> stop({bool discard = false});
+  Future<void> dispose();
+}
+
 /// 对 `FlutterSoundRecorder` 进行二次封装，提供易于测试的控制器。
-class VoiceRecorderController {
+class VoiceRecorderController implements ChatVoiceRecorder {
   VoiceRecorderController(this._recorder);
 
   final FlutterSoundRecorder _recorder;

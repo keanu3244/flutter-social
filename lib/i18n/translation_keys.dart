@@ -69,6 +69,8 @@ class TranslationKeys {
   static const String chatInputPlaceholder = 'CHAT_INPUT_PLACEHOLDER';
   static const String chatSend = 'CHAT_SEND';
   static const String chatEmojiComingSoon = 'CHAT_EMOJI_COMING_SOON';
+  static const String chatEmojiRecentsEmpty = 'CHAT_EMOJI_RECENTS_EMPTY';
+  static const String chatEmojiSearchHint = 'CHAT_EMOJI_SEARCH_HINT';
   static const String giftTabPopular = 'GIFT_TAB_POPULAR';
   static const String giftTabLuxury = 'GIFT_TAB_LUXURY';
   static const String giftTabFun = 'GIFT_TAB_FUN';

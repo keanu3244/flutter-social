@@ -3,10 +3,12 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:characters/characters.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_sound/flutter_sound.dart' hide PlayerState;
 import 'package:get/get.dart';
+import 'package:flutter_keyboard_visibility/flutter_keyboard_visibility.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:path_provider/path_provider.dart';
@@ -31,12 +33,47 @@ import 'chat_voice_recorder_controller.dart';
 import 'widgets/chat_history_view.dart';
 import '../../widgets/gift_selection_sheet.dart';
 
+/// 对当前用户信息的最小依赖抽象，便于测试与解耦。
+abstract class ChatUserProvider {
+  int? get uid;
+  String? get nick;
+  String? get portrait;
+}
+
+class _UserServiceAdapter implements ChatUserProvider {
+  _UserServiceAdapter(this._service);
+
+  final UserService _service;
+
+  @override
+  int? get uid => _service.uid;
+
+  @override
+  String? get nick => _service.userInfo?.nick;
+
+  @override
+  String? get portrait => _service.userInfo?.portrait;
+}
+
 /// 聊天页面的核心业务控制器，负责消息收发、语音录制、快捷操作等。
 class ChatLogic extends GetxController implements ChatHistoryController {
-  ChatLogic(this.args, {ChatFeedbackService? feedbackService})
-    : feedback = feedbackService ?? const SmartDialogFeedbackService(),
-      _voiceRecorder = VoiceRecorderController(FlutterSoundRecorder()),
-      _imageRegistry = ChatImageRegistry(contactId: args.contactId);
+  ChatLogic(
+    this.args, {
+    ChatFeedbackService? feedbackService,
+    ImService? imService,
+    UserService? userService,
+    ChatUserProvider? userProvider,
+    ChatVoiceRecorder? voiceRecorder,
+  }) : feedback = feedbackService ?? const SmartDialogFeedbackService(),
+       _voiceRecorder =
+           voiceRecorder ?? VoiceRecorderController(FlutterSoundRecorder()),
+       _imageRegistry = ChatImageRegistry(contactId: args.contactId),
+       _imService = imService ?? ImService.to,
+       _userProvider =
+           userProvider ??
+           (userService != null
+               ? _UserServiceAdapter(userService)
+               : _UserServiceAdapter(UserService.to));
 
   final ChatArguments args;
   @override
@@ -50,11 +87,13 @@ class ChatLogic extends GetxController implements ChatHistoryController {
 
   final ImagePicker _imagePicker = ImagePicker();
   final AudioPlayer _audioPlayer = AudioPlayer();
-  final VoiceRecorderController _voiceRecorder;
+  final ChatVoiceRecorder _voiceRecorder;
   final ChatImageRegistry _imageRegistry;
-
-  final ImService _imService = ImService.to;
-  final UserService _userService = UserService.to;
+  final ImService _imService;
+  final ChatUserProvider _userProvider;
+  final KeyboardVisibilityController _keyboardVisibilityController =
+      KeyboardVisibilityController();
+  StreamSubscription<bool>? _keyboardSubscription;
 
   int _localSequence = -1;
   bool _initialFetched = false;
@@ -62,15 +101,16 @@ class ChatLogic extends GetxController implements ChatHistoryController {
   late final List<ChatQuickAction> quickActions = _buildQuickActions();
   final Set<String> _runningActions = <String>{};
 
-  int? get selfUid => _userService.uid;
-  String get selfAvatar => _userService.userInfo?.portrait ?? '';
-  String get effectiveSelfAvatar => selfAvatar.isNotEmpty
-      ? selfAvatar
-      : _userService.userInfo?.portrait ?? '';
+  int? get selfUid => _userProvider.uid;
+  String get selfAvatar => _userProvider.portrait ?? '';
+  String get selfDisplayName => _userProvider.nick ?? '';
+  String get effectiveSelfAvatar =>
+      selfAvatar.isNotEmpty ? selfAvatar : _userProvider.portrait ?? '';
 
   /// 关闭键盘并释放焦点，供页面和列表点击空白时调用。
   @override
   void dismissKeyboard() {
+    state.emojiPanelVisible.value = false;
     textFocusNode.unfocus();
     FocusManager.instance.primaryFocus?.unfocus();
   }
@@ -88,7 +128,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
   @override
   ChatParticipant get selfParticipant => ChatParticipant(
     uid: selfUid ?? 0,
-    displayName: _userService.userInfo?.nick ?? '',
+    displayName: selfDisplayName,
     avatarUrl: effectiveSelfAvatar,
     isSelf: true,
   );
@@ -253,7 +293,17 @@ class ChatLogic extends GetxController implements ChatHistoryController {
   void onInit() {
     super.onInit();
     textController.addListener(_handleComposerChanged);
+    textFocusNode.addListener(_handleTextFocusChange);
     _listenAudioPlayer();
+    state.keyboardVisible.value = _keyboardVisibilityController.isVisible;
+    _keyboardSubscription = _keyboardVisibilityController.onChange.listen((
+      bool visible,
+    ) {
+      state.keyboardVisible.value = visible;
+      if (visible) {
+        state.emojiPanelVisible.value = false;
+      }
+    });
     fetchInitialMessages();
   }
 
@@ -266,6 +316,8 @@ class ChatLogic extends GetxController implements ChatHistoryController {
   @override
   void onClose() {
     textController.removeListener(_handleComposerChanged);
+    textFocusNode.removeListener(_handleTextFocusChange);
+    _keyboardSubscription?.cancel();
     textController.dispose();
     textFocusNode.dispose();
     scrollController.dispose();
@@ -496,9 +548,119 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     }
   }
 
+  /// 切换表情面板显隐，并与键盘状态互斥。
+  void toggleEmojiPanel() {
+    final bool willShow = !state.emojiPanelVisible.value;
+    state.emojiPanelVisible.value = willShow;
+    if (willShow) {
+      state.voiceMode.value = false;
+      textFocusNode.unfocus();
+      FocusManager.instance.primaryFocus?.unfocus();
+      _scrollToBottom();
+    } else {
+      textFocusNode.requestFocus();
+    }
+  }
+
+  /// 将选中的表情插入输入框。
+  void appendEmoji(String emoji) {
+    final TextEditingValue value = textController.value;
+    final TextSelection selection = value.selection;
+
+    final bool hasSelection = selection.isValid;
+    final int start = hasSelection
+        ? selection.start.clamp(0, value.text.length)
+        : value.text.length;
+    final int end = hasSelection
+        ? selection.end.clamp(0, value.text.length)
+        : value.text.length;
+    final String newText = value.text.replaceRange(start, end, emoji);
+
+    textController.value = TextEditingValue(
+      text: newText,
+      selection: TextSelection.collapsed(offset: start + emoji.length),
+    );
+  }
+
+  /// 删除输入框中的最后一个字符（支持表情）。
+  void removeEmoji() {
+    final TextEditingValue value = textController.value;
+    final TextSelection selection = value.selection;
+
+    if (!selection.isValid) {
+      textController.selection = TextSelection.collapsed(
+        offset: value.text.length,
+      );
+      removeEmoji();
+      return;
+    }
+
+    if (value.text.isEmpty) {
+      return;
+    }
+
+    final List<String> clusters = value.text.characters.toList();
+    if (clusters.isEmpty) return;
+
+    if (!selection.isCollapsed) {
+      final int start = selection.start;
+      final int end = selection.end;
+      int offset = 0;
+      int collapsedOffset = 0;
+      final List<String> retained = <String>[];
+
+      for (final String cluster in clusters) {
+        final int nextOffset = offset + cluster.length;
+        final bool overlaps = nextOffset > start && offset < end;
+        if (!overlaps) {
+          retained.add(cluster);
+          if (nextOffset <= start) {
+            collapsedOffset += cluster.length;
+          }
+        }
+        offset = nextOffset;
+      }
+
+      final String newText = retained.join();
+      textController.value = TextEditingValue(
+        text: newText,
+        selection: TextSelection.collapsed(
+          offset: collapsedOffset.clamp(0, newText.length),
+        ),
+      );
+      return;
+    }
+
+    final int caret = selection.start;
+    if (caret <= 0) {
+      return;
+    }
+
+    int offset = 0;
+    int removeIndex = -1;
+    for (int i = 0; i < clusters.length; i++) {
+      final int nextOffset = offset + clusters[i].length;
+      if (nextOffset >= caret) {
+        removeIndex = i;
+        break;
+      }
+      offset = nextOffset;
+    }
+    if (removeIndex < 0) return;
+
+    clusters.removeAt(removeIndex);
+    final String newText = clusters.join();
+    textController.value = TextEditingValue(
+      text: newText,
+      selection: TextSelection.collapsed(offset: offset),
+    );
+    return;
+  }
+
   /// 切换语音/文本模式，自动申请麦克风权限。
   Future<void> toggleVoiceMode() async {
     final bool toVoice = !state.voiceMode.value;
+    state.emojiPanelVisible.value = false;
     if (toVoice) {
       final bool granted = await _ensureUsages(const <PermissionUsage>[
         PermissionUsage.microphone,
@@ -540,6 +702,13 @@ class ChatLogic extends GetxController implements ChatHistoryController {
       appLogger.e('播放语音失败: $e', e, s);
       feedback.showToast(TranslationKeys.requestFailed.tr);
       state.playingMessageId.value = null;
+    }
+  }
+
+  /// 文本框获得焦点时自动收起表情面板。
+  void _handleTextFocusChange() {
+    if (textFocusNode.hasFocus && state.emojiPanelVisible.value) {
+      state.emojiPanelVisible.value = false;
     }
   }
 
@@ -617,7 +786,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
 
     return im.ContactsMessageData(
       contactId: args.contactId,
-      senderUid: _userService.uid,
+      senderUid: selfUid,
       receiverUid: args.peerUid,
       msgId: _localSequence--,
       msgType: type,
@@ -625,9 +794,9 @@ class ChatLogic extends GetxController implements ChatHistoryController {
       updateTimeMs: nowMs,
       content: contentData,
       sendUser: im.ContactsSendUserData(
-        uid: _userService.uid,
-        nick: _userService.userInfo?.nick,
-        portrait: _userService.userInfo?.portrait,
+        uid: selfUid,
+        nick: selfDisplayName,
+        portrait: selfAvatar,
       ),
     );
   }

@@ -22,6 +22,12 @@ class ChatState {
   /// 当前输入模式：true 为语音，false 为文本。
   final RxBool voiceMode = false.obs;
 
+  /// 表情面板是否展示。
+  final RxBool emojiPanelVisible = false.obs;
+
+  /// 当前键盘是否展示。
+  final RxBool keyboardVisible = false.obs;
+
   /// 正在录音。
   final RxBool recording = false.obs;
 
