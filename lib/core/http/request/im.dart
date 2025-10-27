@@ -25,8 +25,15 @@ class ImRequest {
   }) async {
     return _httpClient.postDataOrThrow<im.GetConversationListResponseData>(
       ImEndpoints.contactFetch,
-      data: {'size': size, 'version_id': versionId, 'direction': direction.index, 'last_bus_type': lastBusType},
-      fromJson: (d) => im.GetConversationListResponseData.fromJson(d as Map<String, dynamic>),
+      data: {
+        'size': size,
+        'version_id': versionId,
+        'direction': direction.index,
+        'last_bus_type': lastBusType,
+      },
+      fromJson: (d) => im.GetConversationListResponseData.fromJson(
+        d as Map<String, dynamic>,
+      ),
     );
   }
 
@@ -34,12 +41,16 @@ class ImRequest {
   static Future<im.GetUnreadCountResponseData> getUnreadTotal() async {
     return _httpClient.postDataOrThrow<im.GetUnreadCountResponseData>(
       ImEndpoints.unreadTotal,
-      fromJson: (d) => im.GetUnreadCountResponseData.fromJson(d as Map<String, dynamic>),
+      fromJson: (d) =>
+          im.GetUnreadCountResponseData.fromJson(d as Map<String, dynamic>),
     );
   }
 
   /// 删除会话
-  static Future<dynamic> deleteConversation({required int contactId, int? peerId}) async {
+  static Future<dynamic> deleteConversation({
+    required num contactId,
+    int? peerId,
+  }) async {
     return _httpClient.postDataOrThrow<dynamic>(
       ImEndpoints.contactDelete,
       data: {'contact_id': contactId, if (peerId != null) 'peer_id': peerId},
@@ -56,7 +67,10 @@ class ImRequest {
   }
 
   /// 置顶/取消置顶会话 type: 1-置顶 2-取消置顶
-  static Future<dynamic> topConversation({required int contactId, required int type}) async {
+  static Future<dynamic> topConversation({
+    required int contactId,
+    required int type,
+  }) async {
     return _httpClient.postDataOrThrow<dynamic>(
       ImEndpoints.contactTop,
       data: {'contact_id': contactId, 'type': type},
@@ -65,7 +79,7 @@ class ImRequest {
   }
 
   /// 清空会话未读数
-  static Future<dynamic> clearUnreadCount({required int contactId}) async {
+  static Future<dynamic> clearUnreadCount({required num contactId}) async {
     return _httpClient.postDataOrThrow<dynamic>(
       ImEndpoints.unreadClear,
       data: {'contact_id': contactId},
@@ -82,7 +96,9 @@ class ImRequest {
   }
 
   /// 清空会话消息
-  static Future<dynamic> clearConversationMessage({required int contactId}) async {
+  static Future<dynamic> clearConversationMessage({
+    required num contactId,
+  }) async {
     return _httpClient.postDataOrThrow<dynamic>(
       ImEndpoints.contactClearMessage,
       data: {'contact_id': contactId},
@@ -94,7 +110,7 @@ class ImRequest {
   /// direction: 0-更老, 1-更新
   static Future<im.GetMessageListResponseData> getMessageList({
     required int direction,
-    int? contactId,
+    num? contactId,
     required int msgId,
     required int size,
     required int peerId,
@@ -102,14 +118,22 @@ class ImRequest {
   }) async {
     return _httpClient.postDataOrThrow<im.GetMessageListResponseData>(
       ImEndpoints.messageFetch,
-      data: {'direction': direction, 'contact_id': contactId, 'msg_id': msgId, 'size': size, 'peer_id': peerId, if (from != null) 'from': from},
-      fromJson: (d) => im.GetMessageListResponseData.fromJson(d as Map<String, dynamic>),
+      data: {
+        'direction': direction,
+        'contact_id': contactId,
+        'msg_id': msgId,
+        'size': size,
+        'peer_id': peerId,
+        if (from != null) 'from': from,
+      },
+      fromJson: (d) =>
+          im.GetMessageListResponseData.fromJson(d as Map<String, dynamic>),
     );
   }
 
   /// 发送单聊消息
   static Future<im.ContactsMessageData> sendPeerMessage({
-    required int? contactId,
+    required num? contactId,
     required Map<String, dynamic> content,
     required int msgType,
     required int receiverUid,
@@ -118,23 +142,34 @@ class ImRequest {
   }) async {
     return _httpClient.postDataOrThrow<im.ContactsMessageData>(
       ImEndpoints.peerMessageSend,
-      data: {'contact_id': contactId, 'content': content, 'msg_type': msgType, 'receiver_uid': receiverUid, 'from': from, if (roomId != null) 'room_id': roomId},
-      fromJson: (d) => im.ContactsMessageData.fromJson(d as Map<String, dynamic>),
+      data: {
+        'contact_id': contactId,
+        'content': content,
+        'msg_type': msgType,
+        'receiver_uid': receiverUid,
+        'from': from,
+        if (roomId != null) 'room_id': roomId,
+      },
+      fromJson: (d) =>
+          im.ContactsMessageData.fromJson(d as Map<String, dynamic>),
     );
   }
 
-  /// 查询关系对会话信息
-  static Future<ContactPeerQueryResponse> contactPeerQuery({required int uid, required int peerId}) async {
-    return _httpClient.postDataOrThrow<ContactPeerQueryResponse>(
+  /// 获取与指定用户的会话信息
+  static Future<PeerConversationInfo> fetchPeerConversationInfo({
+    required int uid,
+    required int peerId,
+  }) async {
+    return _httpClient.postDataOrThrow<PeerConversationInfo>(
       ImEndpoints.contactPeerQuery,
       data: {'uid': uid, 'peer_id': peerId},
-      fromJson: (d) => ContactPeerQueryResponse.fromJson(d as Map<String, dynamic>),
+      fromJson: (d) => PeerConversationInfo.fromJson(d as Map<String, dynamic>),
     );
   }
 
   /// 1v1 发送单聊消息
   static Future<im.ContactsMessageData> send1v1PeerMessage({
-    int? contactId,
+    num? contactId,
     required Map<String, dynamic> content,
     required int msgType,
     required int receiverUid,
@@ -149,13 +184,14 @@ class ImRequest {
         'receiver_uid': receiverUid,
         if (from != null) 'from': from,
       },
-      fromJson: (d) => im.ContactsMessageData.fromJson(d as Map<String, dynamic>),
+      fromJson: (d) =>
+          im.ContactsMessageData.fromJson(d as Map<String, dynamic>),
     );
   }
 
   /// 单聊消息已读回执
   static Future<dynamic> peerReadReceipt({
-    required int contactId,
+    required num contactId,
     required int peerId,
     required int msgId,
   }) async {
@@ -194,32 +230,35 @@ class ImRequest {
   }) async {
     return _httpClient.postDataOrThrow<im.GetQuickMessageResponseData>(
       ImEndpoints.quickMessageQuery,
-      data: {
-        'peer_uid': peerUid,
-        'page_type': pageType,
-      },
-      fromJson: (d) => im.GetQuickMessageResponseData.fromJson(d as Map<String, dynamic>),
+      data: {'peer_uid': peerUid, 'page_type': pageType},
+      fromJson: (d) =>
+          im.GetQuickMessageResponseData.fromJson(d as Map<String, dynamic>),
     );
   }
 }
 
 /// 查询关系对会话信息响应
-class ContactPeerQueryResponse {
+class PeerConversationInfo {
   final int? contactId;
   final int? lastReadMsgId;
   final bool? isOfficial;
 
-  const ContactPeerQueryResponse({this.contactId, this.lastReadMsgId, this.isOfficial});
+  const PeerConversationInfo({
+    this.contactId,
+    this.lastReadMsgId,
+    this.isOfficial,
+  });
 
-  factory ContactPeerQueryResponse.fromJson(Map<String, dynamic> json) => ContactPeerQueryResponse(
+  factory PeerConversationInfo.fromJson(Map<String, dynamic> json) =>
+      PeerConversationInfo(
         contactId: json['contact_id'] as int?,
         lastReadMsgId: json['last_read_msg_id'] as int?,
         isOfficial: json['is_official'] as bool?,
       );
 
   Map<String, dynamic> toJson() => {
-        'contact_id': contactId,
-        'last_read_msg_id': lastReadMsgId,
-        'is_official': isOfficial,
-      };
+    'contact_id': contactId,
+    'last_read_msg_id': lastReadMsgId,
+    'is_official': isOfficial,
+  };
 }

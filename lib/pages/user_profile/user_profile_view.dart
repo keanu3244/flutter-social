@@ -23,6 +23,10 @@ class _UserProfileViewState extends State<UserProfileView> {
   late final UserProfileLogic _logic;
   final PageController _pageController = PageController();
 
+  void _handleChatPressed() {
+    _logic.openChat();
+  }
+
   @override
   void initState() {
     super.initState();
@@ -41,7 +45,7 @@ class _UserProfileViewState extends State<UserProfileView> {
         final List<UserAlbum> displayAlbums = _logic.state.albums
             .where((album) => album.pic.isNotEmpty)
             .toList();
-        final int resolvedUid = _logic.args.uid;
+        final int resolvedUid = _logic.args.uid.toInt();
         final Object portraitHeroTag = HeroTagFactory.portrait(resolvedUid);
         final Size screen = MediaQuery.of(context).size;
         final double topHeight = screen.width * 4 / 3;
@@ -95,10 +99,7 @@ class _UserProfileViewState extends State<UserProfileView> {
             ),
             SliverToBoxAdapter(
               child: Container(
-                padding: EdgeInsets.symmetric(
-                  horizontal: 16.w,
-                  vertical: 16.h,
-                ),
+                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
                 child: userInfo != null
                     ? UserProfileInfoSection(
                         userInfo: userInfo,
@@ -110,7 +111,9 @@ class _UserProfileViewState extends State<UserProfileView> {
           ],
         );
       }),
-      bottomNavigationBar: const UserProfileActionsBar(),
+      bottomNavigationBar: UserProfileActionsBar(
+        onChatPressed: _handleChatPressed,
+      ),
     );
   }
 

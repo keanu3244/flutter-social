@@ -84,16 +84,18 @@ class ImService extends GetxService {
   }
 
   /// 将某个会话未读数清零（服务端 + 本地状态）
-  Future<void> clearConversationUnread(int contactId) async {
+  Future<void> clearConversationUnread(num contactId) async {
     try {
       await req.ImRequest.clearUnreadCount(contactId: contactId);
-      // 本地同步
-      final idx = conversations.indexWhere((e) => e.contactId == contactId);
+      final int normalizedId = contactId.toInt();
+      final idx = conversations.indexWhere(
+        (e) => (e.contactId ?? 0).toInt() == normalizedId,
+      );
       if (idx >= 0) {
         final item = conversations[idx];
         final old = item.unreadCount ?? 0;
         conversations[idx] = im.ContactsData(
-          contactId: item.contactId,
+          contactId: normalizedId,
           contactType: item.contactType,
           contactBusType: item.contactBusType,
           peerUser: item.peerUser,
@@ -149,13 +151,15 @@ class ImService extends GetxService {
 
   /// 发送消息或收到新消息时，本地刷新会话列表的最后一条信息。
   void upsertConversationWithMessage({
-    required int contactId,
+    required num contactId,
     required int peerUid,
     required String peerName,
     required String peerAvatar,
     required im.ContactsMessageData message,
   }) {
-    final int index = conversations.indexWhere((e) => e.contactId == contactId);
+    final int index = conversations.indexWhere(
+      (e) => (e.contactId ?? 0).toInt() == contactId.toInt(),
+    );
     final im.ContactsData? existing = index >= 0 ? conversations[index] : null;
 
     final int timestampMs =

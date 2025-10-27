@@ -145,7 +145,7 @@ enum ContactType {
 }
 
 class ContactsData {
-  final int? contactId;
+  final num? contactId;
   final ContactType? contactType;
   final int? contactBusType;
   final ContactsPeerUserData? peerUser;
@@ -174,7 +174,7 @@ class ContactsData {
   });
 
   factory ContactsData.fromJson(Map<String, dynamic> json) => ContactsData(
-    contactId: json['contact_id'] as int?,
+    contactId: json['contact_id'] as num?,
     contactType: ContactType.fromJson(json['contact_type']),
     contactBusType: json['contact_bus_type'] as int?,
     peerUser: json['peer_user'] == null
@@ -240,7 +240,7 @@ enum ContactsMessageType {
 }
 
 class ContactsMessageData {
-  final int? contactId;
+  final num? contactId;
   final ContactsSendUserData? sendUser;
   final int? senderUid;
   final ContactsMessageContentData? content;
@@ -278,7 +278,7 @@ class ContactsMessageData {
 
   factory ContactsMessageData.fromJson(Map<String, dynamic> json) =>
       ContactsMessageData(
-        contactId: json['contact_id'] as int?,
+        contactId: json['contact_id'] as num?,
         sendUser: json['send_user'] == null
             ? null
             : ContactsSendUserData.fromJson(

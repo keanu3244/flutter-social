@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 
+import '../../core/http/request/im.dart';
 import '../../data/models/im_models.dart' as im;
 
 /// 聊天状态容器，隔离可观察字段，便于 GetX 精准更新。
@@ -42,4 +43,7 @@ class ChatState {
 
   /// 正在播放语音的消息 ID。
   final RxnInt playingMessageId = RxnInt();
+
+  final Rx<PeerConversationInfo?> peerConversationInfo =
+      Rx<PeerConversationInfo?>(null);
 }

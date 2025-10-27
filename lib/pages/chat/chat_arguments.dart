@@ -3,17 +3,17 @@ import '../../data/models/im_models.dart' as im;
 /// 聊天页面导航参数，确保入参结构明确可控。
 class ChatArguments {
   const ChatArguments({
-    required this.contactId,
+    this.contactId,
     required this.peerUid,
     required this.peerName,
     required this.peerAvatar,
   });
 
-  /// 会话 ID，作为 Logic tag 与服务端请求的核心参数。
-  final int contactId;
+  /// 会话 ID，可能为空（新会话）。
+  final num? contactId;
 
   /// 聊天对端的用户 ID。
-  final int peerUid;
+  final num peerUid;
 
   /// 聊天对端展示昵称。
   final String peerName;
@@ -27,7 +27,7 @@ class ChatArguments {
     final String rawNick = peer?.nick?.toString() ?? '';
     final String displayNick = rawNick.trim();
     return ChatArguments(
-      contactId: data.contactId ?? 0,
+      contactId: data.contactId,
       peerUid: peer?.uid ?? 0,
       peerName: displayNick.isNotEmpty ? displayNick : '${peer?.uid ?? ''}',
       peerAvatar: peer?.portrait ?? '',

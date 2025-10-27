@@ -8,7 +8,7 @@ class UserProfileArguments {
   });
 
   /// 目标用户 ID。
-  final int uid;
+  final num uid;
 
   /// 路由来源，可影响页面展示或埋点。
   final ToUserProfileFrom from;

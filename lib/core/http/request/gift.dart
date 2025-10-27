@@ -27,7 +27,7 @@ class GiftRequest {
     required List<int> receiverUids,
     required int fromType,
     int? messageId,
-    int? contactId,
+    num? contactId,
     String? liveId,
     int? businessType,
   }) async {

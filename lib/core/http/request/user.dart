@@ -20,7 +20,9 @@ class UserRequest {
     return _httpClient.getDataOrThrow<um.UserInfo>(
       UserEndpoints.getUserInfo,
       queryParameters: {"get_uid": getUid},
-      fromJson: (d) => um.UserInfo.fromJson(d as Map<String, dynamic>),
+      fromJson: (d) {
+        return um.UserInfo.fromJson(d as Map<String, dynamic>);
+      },
     );
   }
 
@@ -33,11 +35,9 @@ class UserRequest {
   }) async {
     return _httpClient.getDataOrThrow<um.GetUserInfoSearchResponseData>(
       UserEndpoints.userInfoSearch,
-      queryParameters: {
-        'uid': uid,
-        if (cv != null) 'cv': cv,
-      },
-      fromJson: (d) => um.GetUserInfoSearchResponseData.fromJson(d as Map<String, dynamic>),
+      queryParameters: {'uid': uid, if (cv != null) 'cv': cv},
+      fromJson: (d) =>
+          um.GetUserInfoSearchResponseData.fromJson(d as Map<String, dynamic>),
     );
   }
 }

@@ -52,14 +52,9 @@ class ChatHistoryView extends StatelessWidget {
         return const Center(child: CircularProgressIndicator());
       }
 
-      // 空列表：呈现空态文案
+      // 空列表：直接返回空容器
       if (messages.isEmpty) {
-        return Center(
-          child: Text(
-            TranslationKeys.noConversations.tr,
-            style: TextStyle(fontSize: 16.sp, color: Colors.grey),
-          ),
-        );
+        return const SizedBox.shrink();
       }
 
       final List<String> imageUrls = registry.urls;

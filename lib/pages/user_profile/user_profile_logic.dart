@@ -7,7 +7,11 @@ import '../../core/http/request/user.dart';
 import '../../core/logger/app_logger.dart';
 import '../../data/models/online_status_models.dart' as osm;
 import '../../data/models/user_models.dart' as um;
+import '../../i18n/index.dart';
+import '../../routes/app_routes.dart';
 import '../../services/online_status_repository.dart';
+import '../../services/user_service.dart';
+import '../chat/chat_arguments.dart';
 import 'user_profile_route.dart';
 import 'user_profile_state.dart';
 
@@ -27,7 +31,7 @@ class UserProfileLogic extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    state.uid.value = args.uid;
+    state.uid.value = args.uid.toInt();
     state.from.value = args.from;
     _fetchUserInfo();
     _fetchAlbums();
@@ -42,7 +46,7 @@ class UserProfileLogic extends GetxController {
   }
 
   Future<void> _fetchUserInfo() async {
-    final int targetUid = args.uid;
+    final int targetUid = args.uid.toInt();
     if (state.userLoading.value == ProfileLoadingStatus.loading) return;
 
     state.userLoading.value = ProfileLoadingStatus.loading;
@@ -57,7 +61,7 @@ class UserProfileLogic extends GetxController {
   }
 
   Future<void> _fetchAlbums() async {
-    final int targetUid = args.uid;
+    final int targetUid = args.uid.toInt();
     if (state.albumLoading.value == ProfileLoadingStatus.loading) return;
 
     state.albumLoading.value = ProfileLoadingStatus.loading;
@@ -73,7 +77,7 @@ class UserProfileLogic extends GetxController {
 
   void _subscribeOnlineStatus() {
     _statusSubscription?.cancel();
-    final int targetUid = args.uid;
+    final int targetUid = args.uid.toInt();
 
     state.statusLoading.value = ProfileLoadingStatus.loading;
     _statusSubscription = _onlineStatusRepository
@@ -88,6 +92,39 @@ class UserProfileLogic extends GetxController {
             state.statusLoading.value = ProfileLoadingStatus.failure;
           },
         );
+  }
+
+  /// 进入聊天页面，chat 页初始化时再拉取会话信息。
+  Future<void> openChat() async {
+    final um.UserInfo? userInfo = state.user.value;
+    final int peerUid = userInfo?.uid.toInt() ?? args.uid.toInt();
+    if (peerUid <= 0) {
+      appLogger.w('无法进入聊天：无效的目标 uid=$peerUid');
+      Get.rawSnackbar(message: TranslationKeys.requestFailed.tr);
+      return;
+    }
+
+    if (UserService.to.uid == null) {
+      Get.rawSnackbar(message: TranslationKeys.notLoggedIn.tr);
+      return;
+    }
+
+    final String peerName = (() {
+      final String? raw = userInfo?.nick;
+      if (raw != null && raw.trim().isNotEmpty) {
+        return raw.trim();
+      }
+      return peerUid.toString();
+    })();
+
+    final ChatArguments navArgs = ChatArguments(
+      contactId: null,
+      peerUid: peerUid,
+      peerName: peerName,
+      peerAvatar: userInfo?.portrait ?? '',
+    );
+
+    await AppRoute.chat.toNamed(arguments: navArgs);
   }
 
   @override

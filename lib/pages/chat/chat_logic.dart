@@ -57,6 +57,9 @@ class _UserServiceAdapter implements ChatUserProvider {
 
 /// 聊天页面的核心业务控制器，负责消息收发、语音录制、快捷操作等。
 class ChatLogic extends GetxController implements ChatHistoryController {
+  static String buildTag(ChatArguments arguments) =>
+      'peer_${arguments.peerUid}';
+
   ChatLogic(
     this.args, {
     ChatFeedbackService? feedbackService,
@@ -64,10 +67,13 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     UserService? userService,
     ChatUserProvider? userProvider,
     ChatVoiceRecorder? voiceRecorder,
-  }) : feedback = feedbackService ?? const SmartDialogFeedbackService(),
+  }) : _contactId = args.contactId,
+       feedback = feedbackService ?? const SmartDialogFeedbackService(),
        _voiceRecorder =
            voiceRecorder ?? VoiceRecorderController(FlutterSoundRecorder()),
-       _imageRegistry = ChatImageRegistry(contactId: args.contactId),
+       _imageRegistry = ChatImageRegistry(
+         contactId: (args.contactId ?? -args.peerUid.toInt()).toInt(),
+       ),
        _imService = imService ?? ImService.to,
        _userProvider =
            userProvider ??
@@ -79,6 +85,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
   @override
   final ChatState state = ChatState();
   final ChatFeedbackService feedback;
+  num? _contactId;
 
   final TextEditingController textController = TextEditingController();
   final FocusNode textFocusNode = FocusNode();
@@ -106,6 +113,8 @@ class ChatLogic extends GetxController implements ChatHistoryController {
   String get selfDisplayName => _userProvider.nick ?? '';
   String get effectiveSelfAvatar =>
       selfAvatar.isNotEmpty ? selfAvatar : _userProvider.portrait ?? '';
+  num? get contactId => _contactId;
+  int get _peerUid => args.peerUid.toInt();
 
   /// 关闭键盘并释放焦点，供页面和列表点击空白时调用。
   @override
@@ -118,9 +127,9 @@ class ChatLogic extends GetxController implements ChatHistoryController {
   /// 打开对端用户个人页，需保证 peerUid 有效。
   @override
   void openPeerProfile() {
-    if (args.peerUid <= 0) return;
+    if (_peerUid <= 0) return;
     AppRoute.userProfile.toNamed(
-      arguments: UserProfileArguments(uid: args.peerUid),
+      arguments: UserProfileArguments(uid: _peerUid),
     );
   }
 
@@ -136,7 +145,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
   /// 构造聊天对端的参与者信息。
   @override
   ChatParticipant get peerParticipant => ChatParticipant(
-    uid: args.peerUid,
+    uid: _peerUid,
     displayName: args.peerName,
     avatarUrl: args.peerAvatar,
   );
@@ -304,13 +313,14 @@ class ChatLogic extends GetxController implements ChatHistoryController {
         state.emojiPanelVisible.value = false;
       }
     });
-    fetchInitialMessages();
+    loadInitialMessages();
   }
 
   @override
   void onReady() {
     super.onReady();
     _clearConversationUnread();
+    _loadConversationInfoIfNeeded();
   }
 
   @override
@@ -328,17 +338,20 @@ class ChatLogic extends GetxController implements ChatHistoryController {
   }
 
   /// 首次进入页面时拉取最近消息，自动跳转到底部。
-  Future<void> fetchInitialMessages() async {
+  Future<void> loadInitialMessages() async {
     if (_initialFetched) return;
     _initialFetched = true;
     state.initialLoading.value = true;
     try {
+      if (_contactId == null) {
+        await _loadConversationInfoIfNeeded();
+      }
       final res = await req.ImRequest.getMessageList(
         direction: 1,
-        contactId: args.contactId,
+        contactId: _contactId,
         msgId: 0,
         size: 30,
-        peerId: args.peerUid,
+        peerId: _peerUid,
         from: im.IMFrom.imChatList.value,
       );
 
@@ -371,10 +384,10 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     try {
       final res = await req.ImRequest.getMessageList(
         direction: 0,
-        contactId: args.contactId,
+        contactId: _contactId,
         msgId: msgId,
         size: 20,
-        peerId: args.peerUid,
+        peerId: _peerUid,
         from: im.IMFrom.imChatList.value,
       );
       final list = res.list ?? <im.ContactsMessageData>[];
@@ -469,7 +482,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     try {
       final Directory dir = await getTemporaryDirectory();
       final String fileName =
-          'chat_${args.contactId}_${DateTime.now().millisecondsSinceEpoch}.aac';
+          'chat_${_contactId ?? _peerUid}_${DateTime.now().millisecondsSinceEpoch}.aac';
       final String path = '${dir.path}${Platform.pathSeparator}$fileName';
       await _voiceRecorder.start(
         filePath: path,
@@ -737,10 +750,10 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     try {
       final im.ContactsMessageData remote =
           await req.ImRequest.send1v1PeerMessage(
-            contactId: args.contactId,
+            contactId: _contactId,
             content: content,
             msgType: type.value,
-            receiverUid: args.peerUid,
+            receiverUid: _peerUid,
             from: im.IMFrom.imChatList.value,
           );
       _replaceLocalMessage(local, remote);
@@ -785,9 +798,9 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     final int nowMs = DateTime.now().millisecondsSinceEpoch;
 
     return im.ContactsMessageData(
-      contactId: args.contactId,
+      contactId: _contactId,
       senderUid: selfUid,
-      receiverUid: args.peerUid,
+      receiverUid: _peerUid,
       msgId: _localSequence--,
       msgType: type,
       createTimeMs: nowMs,
@@ -886,19 +899,47 @@ class ChatLogic extends GetxController implements ChatHistoryController {
 
   /// 页面展示后清零会话未读数，不阻塞主流程。
   Future<void> _clearConversationUnread() async {
-    if (args.contactId <= 0) return;
+    if ((_contactId ?? 0) <= 0) return;
     try {
-      await _imService.clearConversationUnread(args.contactId);
+      await _imService.clearConversationUnread(_contactId!);
     } catch (e, s) {
       appLogger.w('清空未读失败: $e', e, s);
     }
   }
 
+  /// 查询关系对话信息
+  Future<void> _loadConversationInfoIfNeeded() async {
+    try {
+      final req.PeerConversationInfo response = await req
+          .ImRequest.fetchPeerConversationInfo(uid: selfUid!, peerId: _peerUid);
+      state.peerConversationInfo.value = response;
+      _updateContactId(response.contactId);
+    } catch (e, s) {
+      appLogger.w('查询会话信息失败: $e', e, s);
+    }
+  }
+
+  /// 缓存服务器返回的会话 ID。
+  bool _updateContactId(num? value) {
+    if (value == null || value <= 0) {
+      return false;
+    }
+    if (_contactId == value) {
+      return false;
+    }
+    _contactId = value;
+    return true;
+  }
+
   /// 更新会话列表（例如消息摘要、未读数），保持与聊天页同步。
   void _updateConversation(im.ContactsMessageData message) {
+    final int? resolved = (_contactId ?? message.contactId)?.toInt();
+    if (resolved == null || resolved <= 0) {
+      return;
+    }
     _imService.upsertConversationWithMessage(
-      contactId: args.contactId,
-      peerUid: args.peerUid,
+      contactId: resolved,
+      peerUid: _peerUid,
       peerName: args.peerName,
       peerAvatar: args.peerAvatar,
       message: message,
@@ -952,16 +993,16 @@ class ChatLogic extends GetxController implements ChatHistoryController {
 
   /// 调用接口清空当前会话消息，并同步本地会话列表。
   Future<void> _clearConversationMessages() async {
-    if (args.contactId <= 0) return;
+    if ((_contactId ?? 0) <= 0) return;
     try {
-      await req.ImRequest.clearConversationMessage(contactId: args.contactId);
+      await req.ImRequest.clearConversationMessage(contactId: _contactId!);
       state.messages.clear();
       state.hasMore.value = false;
       state.loadingMore.value = false;
       _oldestMsgId = null;
 
       final int index = _imService.conversations.indexWhere(
-        (e) => e.contactId == args.contactId,
+        (e) => e.contactId == _contactId,
       );
       if (index >= 0) {
         final im.ContactsData existing = _imService.conversations[index];
