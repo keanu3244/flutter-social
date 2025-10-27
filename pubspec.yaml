@@ -38,6 +38,7 @@ dependencies:
   flutter_screenutil: ^5.8.4 # 尺寸适配
   dio: 5.0.1 # 网络请求
   get: 4.6.6 # 提供状态管理、路由管理、依赖管理，提供如国际化、主题等等更多实用工具
+  event_bus: ^2.0.0 # 全局事件总线
   get_storage: 2.1.1 # 本地存储
   package_info_plus: 8.0.0 # 版本信息
   permission_handler: ^10.2.0 # 权限
