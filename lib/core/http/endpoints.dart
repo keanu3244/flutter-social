@@ -25,7 +25,17 @@ class ImEndpoints {
 }
 
 class AppEndpoints {
+  static const String translate = '/api/v1/app/translate/get';
+  static const String heartbeat = '/api/daily/keepalive';
+  static const String appConfig = '/api/app/config';
+  static const String userBehaviorReport =
+      '/api/recommend/video_speed_pair/upload_action';
   static const String activityConfig = '/api/app/active/activity_conf/get';
+  static const String coreBusinessPoint = '/api/v1/client/log';
+  static const String joyToken = '/api/v1/joy/get_token';
+  static const String signInInfo = '/api/signin/v1/info';
+  static const String signInNotify = '/api/signin/v1/notify';
+  static const String signInComplete = '/api/signin/v1/complete';
   static const String wsNodes = '/api/ws-nodes';
 }
 
@@ -39,6 +49,7 @@ class AnchorEndpoints {
   static const String greetList = '/api/accompany_reply/list';
   static const String blockUser = '/api/relation/v1/user_set_black';
   static const String checkBlock = '/api/relation/v1/check_black_target';
+  static const String freeAnchorList = '/api/v1/free_video/anchor';
 }
 
 class FinanceEndpoints {
@@ -47,8 +58,50 @@ class FinanceEndpoints {
   static const String swapBalance = '/api/v1/finance/swap/balance';
 }
 
+class GiftEndpoints {
+  static const String listGiftWall = '/api/gift/v1/list-gift-wall';
+  static const String payGiftOrder = '/api/order/v1/pay-gift-order';
+  static const String listGiftResource = '/api/gift/v1/list-gift-resource';
+}
+
+class LinkEndpoints {
+  static const String call = '/api/luvcall/v1/link/call';
+  static const String cancelCall = '/api/luvcall/v1/link/cancel';
+  static const String answer = '/api/luvcall/v1/link/answer';
+  static const String hangup = '/api/luvcall/v1/link/hang-up';
+  static const String zegoToken = '/api/link/v1/zego-token';
+  static const String heartbeat = '/api/link/v1/heartbeat';
+  static const String peerVideo = '/api/link/v1/peer-video';
+  static const String fixVideo = '/api/link/v1/fix_video';
+  static const String callSession = '/api/link/v1/call-session';
+  static const String callRecord = '/api/link/v1/index/call_record';
+}
+
+class IntimateEndpoints {
+  static const String list = '/api/v1/intimate/list';
+}
+
+class RecommendEndpoints {
+  static const String indexTag = '/api/v1/recommend/index/tag';
+}
+
+class PayEndpoints {
+  static const String mannerList = '/api/finance/pay/manner_list';
+  static const String products = '/api/finance/pay/products';
+  static const String createOrder = '/api/finance/pay/create';
+  static const String orderStatus = '/api/finance/pay/order_status';
+  static const String globalFirstProducts =
+      '/api/finance/pay/global_first/products';
+}
+
 /// 在线状态相关接口
 class OnlineStatusEndpoints {
   /// 获取在线状态
   static const String refresh = '/api/v1/online_status/refresh';
+}
+
+class SelfCenterEndpoints {
+  static const String addAlbum = '/api/album/add';
+  static const String deleteAlbum = '/api/album/del';
+  static const String updateUserInfo = '/api/user/info/update';
 }

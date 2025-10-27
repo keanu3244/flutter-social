@@ -129,17 +129,20 @@ class ActivityEntranceData {
     required this.type,
   });
 
-  factory ActivityEntranceData.fromJson(Map<String, dynamic> json) => ActivityEntranceData(
-    id: json['id'] as num? ?? 0,
-    entranceName: (json['entrance_name'] ?? '') as String,
-    entrancePic: (json['entrance_pic'] ?? '') as String,
-    jmpType: ActivityJumpType.fromCode((json['jmp_type'] as num? ?? 1).toInt()),
-    jmpUrl: (json['jmp_url'] ?? '') as String,
-    priority: json['priority'] as num? ?? 0,
-    startTime: json['start_time'] as num? ?? 0,
-    endTime: json['end_time'] as num? ?? 0,
-    type: json['type'] as num? ?? 0,
-  );
+  factory ActivityEntranceData.fromJson(Map<String, dynamic> json) =>
+      ActivityEntranceData(
+        id: json['id'] as num? ?? 0,
+        entranceName: (json['entrance_name'] ?? '') as String,
+        entrancePic: (json['entrance_pic'] ?? '') as String,
+        jmpType: ActivityJumpType.fromCode(
+          (json['jmp_type'] as num? ?? 1).toInt(),
+        ),
+        jmpUrl: (json['jmp_url'] ?? '') as String,
+        priority: json['priority'] as num? ?? 0,
+        startTime: json['start_time'] as num? ?? 0,
+        endTime: json['end_time'] as num? ?? 0,
+        type: json['type'] as num? ?? 0,
+      );
 
   Map<String, dynamic> toJson() => {
     'id': id,
@@ -166,7 +169,9 @@ class GetActivityConfigResponseData {
     return GetActivityConfigResponseData(list: items);
   }
 
-  Map<String, dynamic> toJson() => {'list': list.map((e) => e.toJson()).toList()};
+  Map<String, dynamic> toJson() => {
+    'list': list.map((e) => e.toJson()).toList(),
+  };
 }
 
 // Greet list models
@@ -182,7 +187,9 @@ class GetGreetListResponseData {
     return GetGreetListResponseData(replies: list);
   }
 
-  Map<String, dynamic> toJson() => {'replies': replies.map((e) => e.toJson()).toList()};
+  Map<String, dynamic> toJson() => {
+    'replies': replies.map((e) => e.toJson()).toList(),
+  };
 }
 
 class Reply {
@@ -241,6 +248,52 @@ class CheckBlockResponse {
   Map<String, dynamic> toJson() => {'is_black': isBlack};
 }
 
+/// 免费视频主播信息
+class FreeVideoAnchor {
+  /// 是否可免费
+  final bool free;
+
+  /// 是否为机器人账号
+  final bool robot;
+
+  const FreeVideoAnchor({required this.free, required this.robot});
+
+  factory FreeVideoAnchor.fromJson(Map<String, dynamic> json) =>
+      FreeVideoAnchor(
+        free: (json['free'] ?? false) as bool,
+        robot: (json['robot'] ?? false) as bool,
+      );
+
+  Map<String, dynamic> toJson() => {'free': free, 'robot': robot};
+}
+
+/// 获取免费视频主播列表返回数据
+class GetFreeAnchorListResponseData {
+  /// key 为主播 uid，value 为主播免费状态
+  final Map<String, FreeVideoAnchor> freeVideoAnchorMap;
+
+  const GetFreeAnchorListResponseData({required this.freeVideoAnchorMap});
+
+  factory GetFreeAnchorListResponseData.fromJson(Map<String, dynamic> json) {
+    final map = <String, FreeVideoAnchor>{};
+    final raw = json['free_video_anchor_map'];
+    if (raw is Map<String, dynamic>) {
+      raw.forEach((key, value) {
+        if (value is Map<String, dynamic>) {
+          map[key] = FreeVideoAnchor.fromJson(value);
+        }
+      });
+    }
+    return GetFreeAnchorListResponseData(freeVideoAnchorMap: map);
+  }
+
+  Map<String, dynamic> toJson() => {
+    'free_video_anchor_map': freeVideoAnchorMap.map(
+      (key, value) => MapEntry(key, value.toJson()),
+    ),
+  };
+}
+
 // Recommend list models
 class GetRecommendListResponseData {
   final List<AnchorItem> list;
@@ -254,7 +307,9 @@ class GetRecommendListResponseData {
     return GetRecommendListResponseData(list: items);
   }
 
-  Map<String, dynamic> toJson() => {'list': list.map((e) => e.toJson()).toList()};
+  Map<String, dynamic> toJson() => {
+    'list': list.map((e) => e.toJson()).toList(),
+  };
 }
 
 class AnchorItem {
@@ -322,10 +377,14 @@ class AnchorItem {
     age: json['age'] as num? ?? 0,
     backgroundWall: json['background_wall'] == null
         ? null
-        : BackgroundWall.fromJson(json['background_wall'] as Map<String, dynamic>),
+        : BackgroundWall.fromJson(
+            json['background_wall'] as Map<String, dynamic>,
+          ),
     birth: (json['birth'] ?? '') as String,
     call: json['call'] as bool?,
-    charmLevel: json['charm_level'] == null ? null : CharmLevel.fromJson(json['charm_level'] as Map<String, dynamic>),
+    charmLevel: json['charm_level'] == null
+        ? null
+        : CharmLevel.fromJson(json['charm_level'] as Map<String, dynamic>),
     countryCode: (json['country_code'] ?? '') as String,
     countryFlag: (json['country_flag'] ?? '') as String,
     countryName: (json['country_name'] ?? '') as String,
@@ -333,7 +392,9 @@ class AnchorItem {
     description: (json['description'] ?? '') as String,
     gender: json['gender'] as num? ?? 0,
     goodId: json['good_id'] as num? ?? 0,
-    headFrame: json['head_frame'] == null ? null : HeadFrame.fromJson(json['head_frame'] as Map<String, dynamic>),
+    headFrame: json['head_frame'] == null
+        ? null
+        : HeadFrame.fromJson(json['head_frame'] as Map<String, dynamic>),
     isOfficial: (json['is_official'] ?? false) as bool,
     isSendGreet: (json['is_send_greet'] ?? false) as bool,
     isSocialAnchor: (json['is_social_anchor'] ?? false) as bool,
@@ -341,8 +402,12 @@ class AnchorItem {
     nick: (json['nick'] ?? '') as String,
     onlineTs: json['online_ts'] as num? ?? 0,
     portrait: (json['portrait'] ?? '') as String,
-    roomCard: json['room_card'] == null ? null : RoomCard.fromJson(json['room_card'] as Map<String, dynamic>),
-    roomFrame: json['room_frame'] == null ? null : RoomFrame.fromJson(json['room_frame'] as Map<String, dynamic>),
+    roomCard: json['room_card'] == null
+        ? null
+        : RoomCard.fromJson(json['room_card'] as Map<String, dynamic>),
+    roomFrame: json['room_frame'] == null
+        ? null
+        : RoomFrame.fromJson(json['room_frame'] as Map<String, dynamic>),
     soundPattern: json['sound_pattern'] == null
         ? null
         : SoundPattern.fromJson(json['sound_pattern'] as Map<String, dynamic>),
@@ -350,13 +415,17 @@ class AnchorItem {
         .map((e) => TitlePlaque.fromJson(e as Map<String, dynamic>))
         .toList(),
     uid: json['uid'] as num? ?? 0,
-    vehicle: json['vehicle'] == null ? null : Vehicle.fromJson(json['vehicle'] as Map<String, dynamic>),
+    vehicle: json['vehicle'] == null
+        ? null
+        : Vehicle.fromJson(json['vehicle'] as Map<String, dynamic>),
     wealthLevel: json['wealth_level'] == null
         ? null
         : WealthLevel.fromJson(json['wealth_level'] as Map<String, dynamic>),
     clientShow: json['client_show'] == null
         ? null
-        : StatusClientShow.fromJson(json['client_show'] as Map<String, dynamic>),
+        : StatusClientShow.fromJson(
+            json['client_show'] as Map<String, dynamic>,
+          ),
   );
 
   Map<String, dynamic> toJson() => {
@@ -420,10 +489,16 @@ class BackgroundWall {
     previewUrl: (json['preview_url'] ?? '') as String,
     resExtObj: json['res_ext_obj'] == null
         ? null
-        : BackgroundWallResextObj.fromJson(json['res_ext_obj'] as Map<String, dynamic>),
+        : BackgroundWallResextObj.fromJson(
+            json['res_ext_obj'] as Map<String, dynamic>,
+          ),
     resId: json['res_id'] as num? ?? 0,
     resImgType: json['res_img_type'] as num? ?? 0,
-    resName: json['res_name'] == null ? null : BackgroundWallResName.fromJson(json['res_name'] as Map<String, dynamic>),
+    resName: json['res_name'] == null
+        ? null
+        : BackgroundWallResName.fromJson(
+            json['res_name'] as Map<String, dynamic>,
+          ),
     url: (json['url'] ?? '') as String,
   );
 
@@ -450,11 +525,15 @@ class BackgroundWallResextObj {
     required this.floatingScreenNickColor,
   });
 
-  factory BackgroundWallResextObj.fromJson(Map<String, dynamic> json) => BackgroundWallResextObj(
-    floatingScreenBottomPic: (json['floating_screen_bottom_pic'] ?? '') as String,
-    floatingScreenBottomPicPath: (json['floating_screen_bottom_pic_path'] ?? '') as String,
-    floatingScreenNickColor: (json['floating_screen_nick_color'] ?? '') as String,
-  );
+  factory BackgroundWallResextObj.fromJson(Map<String, dynamic> json) =>
+      BackgroundWallResextObj(
+        floatingScreenBottomPic:
+            (json['floating_screen_bottom_pic'] ?? '') as String,
+        floatingScreenBottomPicPath:
+            (json['floating_screen_bottom_pic_path'] ?? '') as String,
+        floatingScreenNickColor:
+            (json['floating_screen_nick_color'] ?? '') as String,
+      );
 
   Map<String, dynamic> toJson() => {
     'floating_screen_bottom_pic': floatingScreenBottomPic,
@@ -470,11 +549,12 @@ class BackgroundWallResName {
 
   BackgroundWallResName({required this.ar, required this.en, required this.zh});
 
-  factory BackgroundWallResName.fromJson(Map<String, dynamic> json) => BackgroundWallResName(
-    ar: (json['ar'] ?? '') as String,
-    en: (json['en'] ?? '') as String,
-    zh: (json['zh'] ?? '') as String,
-  );
+  factory BackgroundWallResName.fromJson(Map<String, dynamic> json) =>
+      BackgroundWallResName(
+        ar: (json['ar'] ?? '') as String,
+        en: (json['en'] ?? '') as String,
+        zh: (json['zh'] ?? '') as String,
+      );
 
   Map<String, dynamic> toJson() => {'ar': ar, 'en': en, 'zh': zh};
 }
@@ -554,10 +634,14 @@ class HeadFrame {
     previewUrl: (json['preview_url'] ?? '') as String,
     resExtObj: json['res_ext_obj'] == null
         ? null
-        : HeadFrameResextObj.fromJson(json['res_ext_obj'] as Map<String, dynamic>),
+        : HeadFrameResextObj.fromJson(
+            json['res_ext_obj'] as Map<String, dynamic>,
+          ),
     resId: json['res_id'] as num? ?? 0,
     resImgType: json['res_img_type'] as num? ?? 0,
-    resName: json['res_name'] == null ? null : PurpleResName.fromJson(json['res_name'] as Map<String, dynamic>),
+    resName: json['res_name'] == null
+        ? null
+        : PurpleResName.fromJson(json['res_name'] as Map<String, dynamic>),
     url: (json['url'] ?? '') as String,
   );
 
@@ -584,11 +668,15 @@ class HeadFrameResextObj {
     required this.floatingScreenNickColor,
   });
 
-  factory HeadFrameResextObj.fromJson(Map<String, dynamic> json) => HeadFrameResextObj(
-    floatingScreenBottomPic: (json['floating_screen_bottom_pic'] ?? '') as String,
-    floatingScreenBottomPicPath: (json['floating_screen_bottom_pic_path'] ?? '') as String,
-    floatingScreenNickColor: (json['floating_screen_nick_color'] ?? '') as String,
-  );
+  factory HeadFrameResextObj.fromJson(Map<String, dynamic> json) =>
+      HeadFrameResextObj(
+        floatingScreenBottomPic:
+            (json['floating_screen_bottom_pic'] ?? '') as String,
+        floatingScreenBottomPicPath:
+            (json['floating_screen_bottom_pic_path'] ?? '') as String,
+        floatingScreenNickColor:
+            (json['floating_screen_nick_color'] ?? '') as String,
+      );
 
   Map<String, dynamic> toJson() => {
     'floating_screen_bottom_pic': floatingScreenBottomPic,
@@ -640,10 +728,14 @@ class RoomCard {
     previewUrl: (json['preview_url'] ?? '') as String,
     resExtObj: json['res_ext_obj'] == null
         ? null
-        : RoomCardResextObj.fromJson(json['res_ext_obj'] as Map<String, dynamic>),
+        : RoomCardResextObj.fromJson(
+            json['res_ext_obj'] as Map<String, dynamic>,
+          ),
     resId: json['res_id'] as num? ?? 0,
     resImgType: json['res_img_type'] as num? ?? 0,
-    resName: json['res_name'] == null ? null : FluffyResName.fromJson(json['res_name'] as Map<String, dynamic>),
+    resName: json['res_name'] == null
+        ? null
+        : FluffyResName.fromJson(json['res_name'] as Map<String, dynamic>),
     url: (json['url'] ?? '') as String,
   );
 
@@ -670,11 +762,15 @@ class RoomCardResextObj {
     required this.floatingScreenNickColor,
   });
 
-  factory RoomCardResextObj.fromJson(Map<String, dynamic> json) => RoomCardResextObj(
-    floatingScreenBottomPic: (json['floating_screen_bottom_pic'] ?? '') as String,
-    floatingScreenBottomPicPath: (json['floating_screen_bottom_pic_path'] ?? '') as String,
-    floatingScreenNickColor: (json['floating_screen_nick_color'] ?? '') as String,
-  );
+  factory RoomCardResextObj.fromJson(Map<String, dynamic> json) =>
+      RoomCardResextObj(
+        floatingScreenBottomPic:
+            (json['floating_screen_bottom_pic'] ?? '') as String,
+        floatingScreenBottomPicPath:
+            (json['floating_screen_bottom_pic_path'] ?? '') as String,
+        floatingScreenNickColor:
+            (json['floating_screen_nick_color'] ?? '') as String,
+      );
 
   Map<String, dynamic> toJson() => {
     'floating_screen_bottom_pic': floatingScreenBottomPic,
@@ -726,10 +822,14 @@ class RoomFrame {
     previewUrl: (json['preview_url'] ?? '') as String,
     resExtObj: json['res_ext_obj'] == null
         ? null
-        : RoomFrameResextObj.fromJson(json['res_ext_obj'] as Map<String, dynamic>),
+        : RoomFrameResextObj.fromJson(
+            json['res_ext_obj'] as Map<String, dynamic>,
+          ),
     resId: json['res_id'] as num? ?? 0,
     resImgType: json['res_img_type'] as num? ?? 0,
-    resName: json['res_name'] == null ? null : RoomFrameResName.fromJson(json['res_name'] as Map<String, dynamic>),
+    resName: json['res_name'] == null
+        ? null
+        : RoomFrameResName.fromJson(json['res_name'] as Map<String, dynamic>),
     url: (json['url'] ?? '') as String,
   );
 
@@ -756,11 +856,15 @@ class RoomFrameResextObj {
     required this.floatingScreenNickColor,
   });
 
-  factory RoomFrameResextObj.fromJson(Map<String, dynamic> json) => RoomFrameResextObj(
-    floatingScreenBottomPic: (json['floating_screen_bottom_pic'] ?? '') as String,
-    floatingScreenBottomPicPath: (json['floating_screen_bottom_pic_path'] ?? '') as String,
-    floatingScreenNickColor: (json['floating_screen_nick_color'] ?? '') as String,
-  );
+  factory RoomFrameResextObj.fromJson(Map<String, dynamic> json) =>
+      RoomFrameResextObj(
+        floatingScreenBottomPic:
+            (json['floating_screen_bottom_pic'] ?? '') as String,
+        floatingScreenBottomPicPath:
+            (json['floating_screen_bottom_pic_path'] ?? '') as String,
+        floatingScreenNickColor:
+            (json['floating_screen_nick_color'] ?? '') as String,
+      );
 
   Map<String, dynamic> toJson() => {
     'floating_screen_bottom_pic': floatingScreenBottomPic,
@@ -776,11 +880,12 @@ class RoomFrameResName {
 
   RoomFrameResName({required this.ar, required this.en, required this.zh});
 
-  factory RoomFrameResName.fromJson(Map<String, dynamic> json) => RoomFrameResName(
-    ar: (json['ar'] ?? '') as String,
-    en: (json['en'] ?? '') as String,
-    zh: (json['zh'] ?? '') as String,
-  );
+  factory RoomFrameResName.fromJson(Map<String, dynamic> json) =>
+      RoomFrameResName(
+        ar: (json['ar'] ?? '') as String,
+        en: (json['en'] ?? '') as String,
+        zh: (json['zh'] ?? '') as String,
+      );
 
   Map<String, dynamic> toJson() => {'ar': ar, 'en': en, 'zh': zh};
 }
@@ -812,10 +917,14 @@ class SoundPattern {
     previewUrl: (json['preview_url'] ?? '') as String,
     resExtObj: json['res_ext_obj'] == null
         ? null
-        : SoundPatternResextObj.fromJson(json['res_ext_obj'] as Map<String, dynamic>),
+        : SoundPatternResextObj.fromJson(
+            json['res_ext_obj'] as Map<String, dynamic>,
+          ),
     resId: json['res_id'] as num? ?? 0,
     resImgType: json['res_img_type'] as num? ?? 0,
-    resName: json['res_name'] == null ? null : TentacledResName.fromJson(json['res_name'] as Map<String, dynamic>),
+    resName: json['res_name'] == null
+        ? null
+        : TentacledResName.fromJson(json['res_name'] as Map<String, dynamic>),
     url: (json['url'] ?? '') as String,
   );
 
@@ -842,11 +951,15 @@ class SoundPatternResextObj {
     required this.floatingScreenNickColor,
   });
 
-  factory SoundPatternResextObj.fromJson(Map<String, dynamic> json) => SoundPatternResextObj(
-    floatingScreenBottomPic: (json['floating_screen_bottom_pic'] ?? '') as String,
-    floatingScreenBottomPicPath: (json['floating_screen_bottom_pic_path'] ?? '') as String,
-    floatingScreenNickColor: (json['floating_screen_nick_color'] ?? '') as String,
-  );
+  factory SoundPatternResextObj.fromJson(Map<String, dynamic> json) =>
+      SoundPatternResextObj(
+        floatingScreenBottomPic:
+            (json['floating_screen_bottom_pic'] ?? '') as String,
+        floatingScreenBottomPicPath:
+            (json['floating_screen_bottom_pic_path'] ?? '') as String,
+        floatingScreenNickColor:
+            (json['floating_screen_nick_color'] ?? '') as String,
+      );
 
   Map<String, dynamic> toJson() => {
     'floating_screen_bottom_pic': floatingScreenBottomPic,
@@ -862,11 +975,12 @@ class TentacledResName {
 
   TentacledResName({required this.ar, required this.en, required this.zh});
 
-  factory TentacledResName.fromJson(Map<String, dynamic> json) => TentacledResName(
-    ar: (json['ar'] ?? '') as String,
-    en: (json['en'] ?? '') as String,
-    zh: (json['zh'] ?? '') as String,
-  );
+  factory TentacledResName.fromJson(Map<String, dynamic> json) =>
+      TentacledResName(
+        ar: (json['ar'] ?? '') as String,
+        en: (json['en'] ?? '') as String,
+        zh: (json['zh'] ?? '') as String,
+      );
 
   Map<String, dynamic> toJson() => {'ar': ar, 'en': en, 'zh': zh};
 }
@@ -903,10 +1017,14 @@ class TitlePlaque {
     previewUrl: (json['preview_url'] ?? '') as String,
     resExtObj: json['res_ext_obj'] == null
         ? null
-        : TitlePlaqueResextObj.fromJson(json['res_ext_obj'] as Map<String, dynamic>),
+        : TitlePlaqueResextObj.fromJson(
+            json['res_ext_obj'] as Map<String, dynamic>,
+          ),
     resId: json['res_id'] as num? ?? 0,
     resImgType: json['res_img_type'] as num? ?? 0,
-    resName: json['res_name'] == null ? null : TitlePlaqueResName.fromJson(json['res_name'] as Map<String, dynamic>),
+    resName: json['res_name'] == null
+        ? null
+        : TitlePlaqueResName.fromJson(json['res_name'] as Map<String, dynamic>),
     url: (json['url'] ?? '') as String,
     width: json['width'] as num? ?? 0,
   );
@@ -936,11 +1054,15 @@ class TitlePlaqueResextObj {
     required this.floatingScreenNickColor,
   });
 
-  factory TitlePlaqueResextObj.fromJson(Map<String, dynamic> json) => TitlePlaqueResextObj(
-    floatingScreenBottomPic: (json['floating_screen_bottom_pic'] ?? '') as String,
-    floatingScreenBottomPicPath: (json['floating_screen_bottom_pic_path'] ?? '') as String,
-    floatingScreenNickColor: (json['floating_screen_nick_color'] ?? '') as String,
-  );
+  factory TitlePlaqueResextObj.fromJson(Map<String, dynamic> json) =>
+      TitlePlaqueResextObj(
+        floatingScreenBottomPic:
+            (json['floating_screen_bottom_pic'] ?? '') as String,
+        floatingScreenBottomPicPath:
+            (json['floating_screen_bottom_pic_path'] ?? '') as String,
+        floatingScreenNickColor:
+            (json['floating_screen_nick_color'] ?? '') as String,
+      );
 
   Map<String, dynamic> toJson() => {
     'floating_screen_bottom_pic': floatingScreenBottomPic,
@@ -955,16 +1077,27 @@ class TitlePlaqueResName {
   final String zh;
   final String zhTw;
 
-  TitlePlaqueResName({required this.ar, required this.en, required this.zh, required this.zhTw});
+  TitlePlaqueResName({
+    required this.ar,
+    required this.en,
+    required this.zh,
+    required this.zhTw,
+  });
 
-  factory TitlePlaqueResName.fromJson(Map<String, dynamic> json) => TitlePlaqueResName(
-    ar: (json['ar'] ?? '') as String,
-    en: (json['en'] ?? '') as String,
-    zh: (json['zh'] ?? '') as String,
-    zhTw: (json['zh_tw'] ?? '') as String,
-  );
+  factory TitlePlaqueResName.fromJson(Map<String, dynamic> json) =>
+      TitlePlaqueResName(
+        ar: (json['ar'] ?? '') as String,
+        en: (json['en'] ?? '') as String,
+        zh: (json['zh'] ?? '') as String,
+        zhTw: (json['zh_tw'] ?? '') as String,
+      );
 
-  Map<String, dynamic> toJson() => {'ar': ar, 'en': en, 'zh': zh, 'zh_tw': zhTw};
+  Map<String, dynamic> toJson() => {
+    'ar': ar,
+    'en': en,
+    'zh': zh,
+    'zh_tw': zhTw,
+  };
 }
 
 class Vehicle {
@@ -994,10 +1127,14 @@ class Vehicle {
     previewUrl: (json['preview_url'] ?? '') as String,
     resExtObj: json['res_ext_obj'] == null
         ? null
-        : VehicleResextObj.fromJson(json['res_ext_obj'] as Map<String, dynamic>),
+        : VehicleResextObj.fromJson(
+            json['res_ext_obj'] as Map<String, dynamic>,
+          ),
     resId: json['res_id'] as num? ?? 0,
     resImgType: json['res_img_type'] as num? ?? 0,
-    resName: json['res_name'] == null ? null : StickyResName.fromJson(json['res_name'] as Map<String, dynamic>),
+    resName: json['res_name'] == null
+        ? null
+        : StickyResName.fromJson(json['res_name'] as Map<String, dynamic>),
     url: (json['url'] ?? '') as String,
   );
 
@@ -1024,11 +1161,15 @@ class VehicleResextObj {
     required this.floatingScreenNickColor,
   });
 
-  factory VehicleResextObj.fromJson(Map<String, dynamic> json) => VehicleResextObj(
-    floatingScreenBottomPic: (json['floating_screen_bottom_pic'] ?? '') as String,
-    floatingScreenBottomPicPath: (json['floating_screen_bottom_pic_path'] ?? '') as String,
-    floatingScreenNickColor: (json['floating_screen_nick_color'] ?? '') as String,
-  );
+  factory VehicleResextObj.fromJson(Map<String, dynamic> json) =>
+      VehicleResextObj(
+        floatingScreenBottomPic:
+            (json['floating_screen_bottom_pic'] ?? '') as String,
+        floatingScreenBottomPicPath:
+            (json['floating_screen_bottom_pic_path'] ?? '') as String,
+        floatingScreenNickColor:
+            (json['floating_screen_nick_color'] ?? '') as String,
+      );
 
   Map<String, dynamic> toJson() => {
     'floating_screen_bottom_pic': floatingScreenBottomPic,
