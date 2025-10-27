@@ -75,6 +75,7 @@ class TranslationKeys {
   static const String giftTabLuxury = 'GIFT_TAB_LUXURY';
   static const String giftTabFun = 'GIFT_TAB_FUN';
   static const String giftSendButton = 'GIFT_SEND_BUTTON';
+  static const String giftLoadRetry = 'GIFT_LOAD_RETRY';
 
   // 权限相关
   static const String permissionDialogTitle = 'PERMISSION_DIALOG_TITLE';

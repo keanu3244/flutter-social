@@ -1,29 +1,21 @@
 import 'dart:math' as math;
 
 import 'package:extended_tabs/extended_tabs.dart';
+import 'package:extended_image/extended_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 import '../constants/app_colors.dart';
+import '../core/error/app_exceptions.dart';
+import '../core/http/request/gift.dart';
+import '../core/logger/app_logger.dart';
+import '../data/models/gift_models.dart';
+import '../data/models/user_models.dart';
 import '../gen/assets.gen.dart';
 import '../i18n/index.dart';
 import '../services/user_service.dart';
-
-/// 模拟礼物类别与礼物列表数据结构。
-class GiftCategory {
-  const GiftCategory({required this.titleKey, required this.gifts});
-
-  final String titleKey;
-  final List<GiftItem> gifts;
-}
-
-class GiftItem {
-  const GiftItem({required this.name, required this.price});
-
-  final String name;
-  final String price;
-}
+import 'keep_alive_wrapper.dart';
 
 /// 通用礼物弹窗，从底部弹出，支持 Tab 切换与左右滑动。
 class GiftSelectionSheet {
@@ -31,7 +23,7 @@ class GiftSelectionSheet {
 
   static Future<void> show(
     BuildContext context, {
-    required void Function(GiftItem gift, int quantity) onSend,
+    required void Function(GiftWallItem gift, int quantity) onSend,
   }) {
     return _instance._show(context, onSend: onSend);
   }
@@ -46,17 +38,16 @@ class GiftSelectionSheet {
 
   Future<void> _show(
     BuildContext context, {
-    required void Function(GiftItem gift, int quantity) onSend,
+    required void Function(GiftWallItem gift, int quantity) onSend,
   }) {
     _close();
-    final List<GiftCategory> categories = _mockCategories();
     final Future<void> future = showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       barrierColor: Colors.transparent,
       backgroundColor: Colors.transparent,
       builder: (_) => _GiftSheetContent(
-        categories: categories,
+        loadTabs: _fetchGiftTabs,
         onSend: onSend,
         registerClose: _registerClose,
         onClosed: _handleClosed,
@@ -98,52 +89,107 @@ class GiftSelectionSheet {
     _pendingClose = false;
   }
 
-  static List<GiftCategory> _mockCategories() {
-    return <GiftCategory>[
-      GiftCategory(
-        titleKey: TranslationKeys.giftTabPopular,
-        gifts: List<GiftItem>.generate(
-          12,
-          (int index) => GiftItem(
-            name: 'Hot #${index + 1}',
-            price: '${(index + 1) * 5} coins',
-          ),
-        ),
-      ),
-      GiftCategory(
-        titleKey: TranslationKeys.giftTabLuxury,
-        gifts: List<GiftItem>.generate(
-          8,
-          (int index) => GiftItem(
-            name: 'Luxury #${index + 1}',
-            price: '${(index + 1) * 20} coins',
-          ),
-        ),
-      ),
-      GiftCategory(
-        titleKey: TranslationKeys.giftTabFun,
-        gifts: List<GiftItem>.generate(
-          10,
-          (int index) => GiftItem(
-            name: 'Fun #${index + 1}',
-            price: '${(index + 1) * 8} coins',
-          ),
-        ),
-      ),
-    ];
+  static const int _defaultGiftFromType = 1;
+
+  Future<List<GiftWallTabItem>> _fetchGiftTabs() async {
+    final ListGiftWallResponseData response = await GiftRequest.listGiftWall(
+      fromType: _defaultGiftFromType,
+    );
+    return response.tabList
+        .map(_sanitizeTab)
+        .whereType<GiftWallTabItem>()
+        .toList(growable: false);
+  }
+
+  GiftWallTabItem? _sanitizeTab(GiftWallTabItem tab) {
+    final List<GiftWallItem> validGifts = tab.gifts
+        .where(_isGiftValid)
+        .toList(growable: false);
+    if (validGifts.isEmpty) {
+      return null;
+    }
+    return GiftWallTabItem(
+      tabName: tab.tabName,
+      tabType: tab.tabType,
+      gifts: validGifts,
+    );
+  }
+
+  bool _isGiftValid(GiftWallItem gift) => gift.giftId != null;
+
+  static String _displayGiftName(GiftWallItem gift) {
+    final String resolvedName = _resolveGiftName(gift.giftNameI18n).trim();
+    if (resolvedName.isNotEmpty) {
+      return resolvedName;
+    }
+    final int? id = gift.giftId;
+    if (id != null) {
+      return id.toString();
+    }
+    return TranslationKeys.noData.tr;
+  }
+
+  static String _displayGiftPrice(GiftWallItem gift) =>
+      _formatPrice(gift.price);
+
+  static String _resolveGiftName(AppI18n? i18n) {
+    if (i18n == null) {
+      return '';
+    }
+    final String language = TranslationService.currentLanguage;
+    switch (language) {
+      case 'zh':
+        if (i18n.zh.isNotEmpty) return i18n.zh;
+        if (i18n.zhTw.isNotEmpty) return i18n.zhTw;
+        break;
+      case 'ar':
+        if (i18n.ar.isNotEmpty) return i18n.ar;
+        break;
+      case 'en':
+      default:
+        if (i18n.en.isNotEmpty) return i18n.en;
+        break;
+    }
+    if (i18n.en.isNotEmpty) return i18n.en;
+    if (i18n.zh.isNotEmpty) return i18n.zh;
+    if (i18n.zhTw.isNotEmpty) return i18n.zhTw;
+    if (i18n.ar.isNotEmpty) return i18n.ar;
+    return '';
+  }
+
+  static String? _resolveGiftImageUrl(GiftWallItem gift) {
+    final String? main = gift.resUrl?.trim();
+    if (main != null && main.isNotEmpty) {
+      return main;
+    }
+    final String? icon = gift.iconUrl?.trim();
+    if (icon != null && icon.isNotEmpty) {
+      return icon;
+    }
+    return null;
+  }
+
+  static String _formatPrice(num? price) {
+    if (price == null) {
+      return '0';
+    }
+    if (price is int || price == price.roundToDouble()) {
+      return price.toInt().toString();
+    }
+    return price.toStringAsFixed(2);
   }
 }
 
 class _GiftSheetContent extends StatefulWidget {
   const _GiftSheetContent({
-    required this.categories,
+    required this.loadTabs,
     required this.onSend,
     required this.registerClose,
     required this.onClosed,
   });
 
-  final List<GiftCategory> categories;
-  final void Function(GiftItem gift, int quantity) onSend;
+  final Future<List<GiftWallTabItem>> Function() loadTabs;
+  final void Function(GiftWallItem gift, int quantity) onSend;
   final void Function(VoidCallback closeAction) registerClose;
   final VoidCallback onClosed;
 
@@ -153,30 +199,27 @@ class _GiftSheetContent extends StatefulWidget {
 
 class _GiftSheetContentState extends State<_GiftSheetContent>
     with SingleTickerProviderStateMixin {
-  late final TabController _controller;
-  final Rxn<GiftItem> _selectedGift = Rxn<GiftItem>();
+  TabController? _controller;
+  final Rxn<GiftWallItem> _selectedGift = Rxn<GiftWallItem>();
   final RxInt _selectedQuantity = 1.obs;
   bool _closedNotified = false;
+  bool _loading = true;
+  String? _errorMessage;
+  List<GiftWallTabItem> _tabs = const <GiftWallTabItem>[];
   final LayerLink _quantityLayerLink = LayerLink();
   final GlobalKey _quantityAnchorKey = GlobalKey();
   OverlayEntry? _quantityOverlayEntry;
   FixedExtentScrollController? _quantityScrollController;
   static const int _maxQuantity = 99;
-  static final List<int> _quantityOptions =
-      List<int>.generate(_maxQuantity, (int index) => index + 1);
+  static final List<int> _quantityOptions = List<int>.generate(
+    _maxQuantity,
+    (int index) => index + 1,
+  );
 
   @override
   void initState() {
     super.initState();
-    _controller = TabController(
-      initialIndex: 0,
-      length: widget.categories.length,
-      vsync: this,
-    );
-    if (widget.categories.isNotEmpty &&
-        widget.categories.first.gifts.isNotEmpty) {
-      _selectedGift.value = widget.categories.first.gifts.first;
-    }
+    _loadTabs();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final NavigatorState navigator = Navigator.of(context);
@@ -201,8 +244,57 @@ class _GiftSheetContentState extends State<_GiftSheetContent>
   void dispose() {
     _notifyClosed();
     _hideQuantityPicker();
-    _controller.dispose();
+    _controller?.dispose();
     super.dispose();
+  }
+
+  Future<void> _loadTabs() async {
+    _hideQuantityPicker();
+    if (mounted) {
+      setState(() {
+        _loading = true;
+        _errorMessage = null;
+      });
+    }
+    try {
+      final List<GiftWallTabItem> tabs = await widget.loadTabs();
+      if (!mounted) return;
+      _applyTabs(tabs);
+    } catch (error, stack) {
+      final AppException appError = ExceptionHandler.handleError(error);
+      appLogger.e('加载礼物列表失败: $error', error, stack);
+      if (!mounted) return;
+      final TabController? oldController = _controller;
+      _controller = null;
+      oldController?.dispose();
+      _selectedGift.value = null;
+      _selectedQuantity.value = 1;
+      setState(() {
+        _tabs = const <GiftWallTabItem>[];
+        _loading = false;
+        _errorMessage = appError.message;
+      });
+    }
+  }
+
+  void _applyTabs(List<GiftWallTabItem> tabs) {
+    final TabController? oldController = _controller;
+    final TabController? newController = tabs.isNotEmpty
+        ? TabController(initialIndex: 0, length: tabs.length, vsync: this)
+        : null;
+    _controller = newController;
+    oldController?.dispose();
+    if (tabs.isNotEmpty && tabs.first.gifts.isNotEmpty) {
+      _selectedGift.value = tabs.first.gifts.first;
+    } else {
+      _selectedGift.value = null;
+    }
+    _selectedQuantity.value = 1;
+    setState(() {
+      _tabs = tabs;
+      _loading = false;
+      _errorMessage = null;
+    });
   }
 
   @override
@@ -225,176 +317,118 @@ class _GiftSheetContentState extends State<_GiftSheetContent>
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Theme(
-              data: Theme.of(
-                context,
-              ).copyWith(dividerColor: Colors.transparent),
-              child: ExtendedTabBar(
-                controller: _controller,
-                indicatorWeight: 2,
-                dividerColor: Colors.transparent,
-                indicatorColor: Colors.transparent,
-                splashFactory: NoSplash.splashFactory,
-                isScrollable: true,
-                indicatorPadding: EdgeInsets.zero,
-                labelPadding: EdgeInsets.symmetric(horizontal: 12.w),
-                labelStyle: TextStyle(
-                  fontSize: 16.sp,
-                  fontWeight: FontWeight.w600,
-                  color: AppColor.textColorText9.color,
+            _buildTabBar(),
+            Expanded(child: _buildBody()),
+            _buildFooter(context),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTabBar() {
+    final TabController? controller = _controller;
+    if (controller == null || _tabs.isEmpty) {
+      return SizedBox(height: 40.w);
+    }
+    return Theme(
+      data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+      child: ExtendedTabBar(
+        controller: controller,
+        indicatorWeight: 2,
+        dividerColor: Colors.transparent,
+        indicatorColor: Colors.transparent,
+        splashFactory: NoSplash.splashFactory,
+        isScrollable: true,
+        indicatorPadding: EdgeInsets.zero,
+        labelPadding: EdgeInsets.symmetric(horizontal: 12.w),
+        labelStyle: TextStyle(
+          fontSize: 16.sp,
+          fontWeight: FontWeight.w600,
+          color: AppColor.textColorText9.color,
+        ),
+        unselectedLabelStyle: TextStyle(
+          fontSize: 14.sp,
+          color: AppColor.textColorText5.color,
+        ),
+        tabs: _tabs
+            .map((GiftWallTabItem tab) {
+              final String title = tab.tabName.trim().isEmpty
+                  ? TranslationKeys.noData.tr
+                  : tab.tabName.trim();
+              return Tab(text: title, height: 40.w);
+            })
+            .toList(growable: false),
+      ),
+    );
+  }
+
+  Widget _buildBody() {
+    if (_loading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (_errorMessage != null) {
+      return _buildErrorBody();
+    }
+    final TabController? controller = _controller;
+    if (controller == null || _tabs.isEmpty) {
+      return Center(
+        child: Text(
+          TranslationKeys.noData.tr,
+          style: TextStyle(
+            fontSize: 14.sp,
+            color: AppColor.textColorText5.color,
+          ),
+        ),
+      );
+    }
+    return Obx(
+      () => ExtendedTabBarView(
+        controller: controller,
+        physics: const BouncingScrollPhysics(),
+        link: true,
+        children: _tabs
+            .map(
+              (GiftWallTabItem tab) => KeepAliveWrapper(
+                child: _GiftGrid(
+                  tab: tab,
+                  selected: _selectedGift.value,
+                  onSelect: (GiftWallItem gift) {
+                    _selectedGift.value = gift;
+                  },
                 ),
-                unselectedLabelStyle: TextStyle(
-                  fontSize: 14.sp,
-                  color: AppColor.textColorText5.color,
-                ),
-                tabs: widget.categories
-                    .map(
-                      (GiftCategory category) =>
-                          Tab(text: category.titleKey.tr, height: 40.w),
-                    )
-                    .toList(growable: false),
               ),
+            )
+            .toList(growable: false),
+      ),
+    );
+  }
+
+  Widget _buildErrorBody() {
+    return Center(
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 24.w),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 12.h,
+          children: [
+            Text(
+              _errorMessage ?? TranslationKeys.requestFailed.tr,
+              style: TextStyle(
+                fontSize: 14.sp,
+                color: AppColor.textColorText5.color,
+              ),
+              textAlign: TextAlign.center,
             ),
-            Expanded(
-              child: Obx(
-                () => ExtendedTabBarView(
-                  controller: _controller,
-                  physics: const BouncingScrollPhysics(),
-                  link: true,
-                  children: widget.categories
-                      .map(
-                        (GiftCategory category) => _GiftGrid(
-                          category: category,
-                          selected: _selectedGift.value,
-                          onSelect: (GiftItem gift) {
-                            _selectedGift.value = gift;
-                          },
-                        ),
-                      )
-                      .toList(growable: false),
-                ),
+            SizedBox(height: 4.h),
+            TextButton(
+              onPressed: _loadTabs,
+              style: TextButton.styleFrom(
+                foregroundColor: AppColor.primaryColorPrimary.color,
               ),
-            ),
-            Padding(
-              padding: EdgeInsets.fromLTRB(
-                16.w,
-                12.h,
-                16.w,
-                16.h + MediaQuery.of(context).padding.bottom,
-              ),
-              child: Row(
-                children: [
-                  Row(
-                    spacing: 4.w,
-                    children: [
-                      Assets.images.coinsIco.image(width: 16.w, height: 16.w),
-                      Obx(
-                        () => Text(
-                          UserService.to.goldDisplay,
-                          style: TextStyle(
-                            fontSize: 16.sp,
-                            color: AppColor.textColorText9.color,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                      Icon(
-                        Icons.chevron_right,
-                        size: 24.sp,
-                        color: AppColor.textColorText9.color,
-                      ),
-                    ],
-                  ),
-                  Spacer(),
-                  Material(
-                    color: AppColor.primaryColorPrimary.color,
-                    borderRadius: BorderRadius.circular(16.w),
-                    clipBehavior: Clip.antiAlias,
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(16.w),
-                      onTap: _handleSend,
-                      child: Container(
-                        height: 32.w,
-                        constraints: BoxConstraints(
-                          minWidth: 120.w,
-                          maxWidth: 200.w,
-                        ),
-                        padding: EdgeInsets.all(2.w),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            CompositedTransformTarget(
-                              link: _quantityLayerLink,
-                              child: Material(
-                                key: _quantityAnchorKey,
-                                color: Colors.white,
-                                borderRadius: BorderRadius.only(
-                                  topLeft: Radius.circular(14.r),
-                                  bottomLeft: Radius.circular(14.r),
-                                ),
-                                clipBehavior: Clip.antiAlias,
-                                child: InkWell(
-                                  borderRadius: BorderRadius.only(
-                                    topLeft: Radius.circular(14.r),
-                                    bottomLeft: Radius.circular(14.r),
-                                  ),
-                                  onTap: _toggleQuantityPicker,
-                                  child: SizedBox(
-                                    height: double.infinity,
-                                    child: Padding(
-                                      padding: EdgeInsets.symmetric(
-                                        horizontal: 16.w,
-                                      ),
-                                      child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: [
-                                          ConstrainedBox(
-                                            constraints: BoxConstraints(
-                                              minWidth: 32.w,
-                                            ),
-                                            child: Obx(
-                                              () => Text(
-                                                '${_selectedQuantity.value}',
-                                                style: TextStyle(
-                                                  fontSize: 12.sp,
-                                                  color: AppColor
-                                                      .textColorText9.color,
-                                                ),
-                                                textAlign: TextAlign.center,
-                                              ),
-                                            ),
-                                          ),
-                                          Icon(
-                                            Icons.expand_more,
-                                            size: 16.sp,
-                                            color:
-                                                AppColor.textColorText9.color,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                            Container(
-                              constraints: BoxConstraints(minWidth: 60.w),
-                              child: Text(
-                                TranslationKeys.giftSendButton.tr,
-                                style: TextStyle(
-                                  fontSize: 12.sp,
-                                  color: Colors.white,
-                                ),
-                                textAlign: TextAlign.center,
-                              ).paddingSymmetric(horizontal: 8.w),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+              child: Text(
+                TranslationKeys.giftLoadRetry.tr,
+                style: TextStyle(fontSize: 14.sp),
               ),
             ),
           ],
@@ -403,8 +437,131 @@ class _GiftSheetContentState extends State<_GiftSheetContent>
     );
   }
 
+  Widget _buildFooter(BuildContext context) {
+    final double bottomPadding = MediaQuery.of(context).padding.bottom;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 16.h + bottomPadding),
+      child: Row(
+        children: [
+          Row(
+            spacing: 4.w,
+            children: [
+              Assets.images.coinsIco.image(width: 16.w, height: 16.w),
+              Obx(
+                () => Text(
+                  UserService.to.goldDisplay,
+                  style: TextStyle(
+                    fontSize: 16.sp,
+                    color: AppColor.textColorText9.color,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              Icon(
+                Icons.chevron_right,
+                size: 24.sp,
+                color: AppColor.textColorText9.color,
+              ),
+            ],
+          ),
+          Spacer(),
+          Obx(() {
+            final bool canSend =
+                !_loading &&
+                _errorMessage == null &&
+                _tabs.isNotEmpty &&
+                _selectedGift.value != null;
+            final int quantity = _selectedQuantity.value;
+            final Color baseColor = AppColor.primaryColorPrimary.color;
+            return Material(
+              color: canSend ? baseColor : baseColor.withValues(alpha: 0.4),
+              borderRadius: BorderRadius.circular(16.w),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(16.w),
+                onTap: canSend ? _handleSend : null,
+                child: Container(
+                  height: 32.w,
+                  constraints: BoxConstraints(minWidth: 120.w, maxWidth: 200.w),
+                  padding: EdgeInsets.all(2.w),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      CompositedTransformTarget(
+                        link: _quantityLayerLink,
+                        child: Material(
+                          key: _quantityAnchorKey,
+                          color: Colors.white,
+                          borderRadius: BorderRadius.only(
+                            topLeft: Radius.circular(14.r),
+                            bottomLeft: Radius.circular(14.r),
+                          ),
+                          clipBehavior: Clip.antiAlias,
+                          child: InkWell(
+                            borderRadius: BorderRadius.only(
+                              topLeft: Radius.circular(14.r),
+                              bottomLeft: Radius.circular(14.r),
+                            ),
+                            onTap: canSend ? _toggleQuantityPicker : null,
+                            child: SizedBox(
+                              height: double.infinity,
+                              child: Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 16.w),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    ConstrainedBox(
+                                      constraints: BoxConstraints(
+                                        minWidth: 32.w,
+                                      ),
+                                      child: Text(
+                                        '$quantity',
+                                        style: TextStyle(
+                                          fontSize: 12.sp,
+                                          color: AppColor.textColorText9.color,
+                                        ),
+                                        textAlign: TextAlign.center,
+                                      ),
+                                    ),
+                                    Icon(
+                                      Icons.expand_more,
+                                      size: 16.sp,
+                                      color: AppColor.textColorText9.color,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      Container(
+                        constraints: BoxConstraints(minWidth: 60.w),
+                        child: Text(
+                          TranslationKeys.giftSendButton.tr,
+                          style: TextStyle(
+                            fontSize: 12.sp,
+                            color: Colors.white,
+                          ),
+                          textAlign: TextAlign.center,
+                        ).paddingSymmetric(horizontal: 8.w),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          }),
+        ],
+      ),
+    );
+  }
+
   void _handleSend() {
-    final GiftItem? gift = _selectedGift.value;
+    if (_loading || _errorMessage != null) {
+      return;
+    }
+    final GiftWallItem? gift = _selectedGift.value;
     if (gift == null) {
       return;
     }
@@ -438,10 +595,11 @@ class _GiftSheetContentState extends State<_GiftSheetContent>
     final int currentQuantity = _selectedQuantity.value;
     final int initialIndex = currentQuantity.clamp(1, _maxQuantity) - 1;
     _quantityScrollController?.dispose();
-    _quantityScrollController =
-        FixedExtentScrollController(initialItem: initialIndex);
-    final RenderBox? anchorRenderBox = _quantityAnchorKey.currentContext
-        ?.findRenderObject() as RenderBox?;
+    _quantityScrollController = FixedExtentScrollController(
+      initialItem: initialIndex,
+    );
+    final RenderBox? anchorRenderBox =
+        _quantityAnchorKey.currentContext?.findRenderObject() as RenderBox?;
     final double pickerWidth = anchorRenderBox?.size.width ?? 120.w;
     final double pickerHeight = 160.h;
     _quantityOverlayEntry = OverlayEntry(
@@ -536,8 +694,7 @@ class _QuantityPickerOverlay extends StatelessWidget {
                   childDelegate: ListWheelChildBuilderDelegate(
                     childCount: options.length,
                     builder: (BuildContext context, int index) {
-                      final bool isActive =
-                          selectedQuantity == options[index];
+                      final bool isActive = selectedQuantity == options[index];
                       return Center(
                         child: Text(
                           '${options[index]}',
@@ -564,21 +721,21 @@ class _QuantityPickerOverlay extends StatelessWidget {
 
 class _GiftGrid extends StatelessWidget {
   const _GiftGrid({
-    required this.category,
+    required this.tab,
     required this.selected,
     required this.onSelect,
   });
 
   static const int _itemsPerPage = 8; // 2 行 * 4 列
 
-  final GiftCategory category;
-  final GiftItem? selected;
-  final ValueChanged<GiftItem> onSelect;
+  final GiftWallTabItem tab;
+  final GiftWallItem? selected;
+  final ValueChanged<GiftWallItem> onSelect;
 
   @override
   Widget build(BuildContext context) {
     final int pageCount =
-        (category.gifts.length + _itemsPerPage - 1) ~/ _itemsPerPage;
+        (tab.gifts.length + _itemsPerPage - 1) ~/ _itemsPerPage;
     if (pageCount == 0) {
       return const SizedBox.shrink();
     }
@@ -598,31 +755,33 @@ class _GiftGrid extends StatelessWidget {
                     final int start = pageIndex * _itemsPerPage;
                     final int end = math.min(
                       start + _itemsPerPage,
-                      category.gifts.length,
+                      tab.gifts.length,
                     );
-                    final List<GiftItem> pageGifts = category.gifts.sublist(
+                    final List<GiftWallItem> pageGifts = tab.gifts.sublist(
                       start,
                       end,
                     );
-                    return GridView.builder(
-                      padding: EdgeInsets.only(bottom: 12.w),
-                      physics: const NeverScrollableScrollPhysics(),
-                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 4,
-                        mainAxisSpacing: 0,
-                        crossAxisSpacing: 0,
-                        childAspectRatio: .66,
+                    return KeepAliveWrapper(
+                      child: GridView.builder(
+                        padding: EdgeInsets.only(bottom: 12.w),
+                        physics: const NeverScrollableScrollPhysics(),
+                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 4,
+                          mainAxisSpacing: 0,
+                          crossAxisSpacing: 0,
+                          childAspectRatio: .66,
+                        ),
+                        itemCount: pageGifts.length,
+                        itemBuilder: (BuildContext context, int index) {
+                          final GiftWallItem gift = pageGifts[index];
+                          final bool isSelected = gift == selected;
+                          return _GiftTile(
+                            gift: gift,
+                            selected: isSelected,
+                            onTap: () => onSelect(gift),
+                          );
+                        },
                       ),
-                      itemCount: pageGifts.length,
-                      itemBuilder: (BuildContext context, int index) {
-                        final GiftItem gift = pageGifts[index];
-                        final bool isSelected = gift == selected;
-                        return _GiftTile(
-                          gift: gift,
-                          selected: isSelected,
-                          onTap: () => onSelect(gift),
-                        );
-                      },
                     );
                   }),
                 ),
@@ -666,12 +825,15 @@ class _GiftTile extends StatelessWidget {
     required this.onTap,
   });
 
-  final GiftItem gift;
+  final GiftWallItem gift;
   final bool selected;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    final String displayName = GiftSelectionSheet._displayGiftName(gift);
+    final String priceText = GiftSelectionSheet._displayGiftPrice(gift);
+    final String? imageUrl = GiftSelectionSheet._resolveGiftImageUrl(gift);
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -689,21 +851,38 @@ class _GiftTile extends StatelessWidget {
           spacing: 4.w,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Container(
-              width: 60.w,
-              height: 60.w,
-              decoration: BoxDecoration(
-                color: Colors.grey.withValues(alpha: 0.2),
-                borderRadius: BorderRadius.circular(30.w),
-              ),
-              child: Icon(
-                Icons.card_giftcard,
-                size: 32.w,
-                color: Colors.grey.shade500,
-              ),
+            SizedBox(
+              width: 64.w,
+              height: 64.w,
+              child: imageUrl != null && imageUrl.isNotEmpty
+                  ? ExtendedImage.network(
+                      imageUrl,
+                      fit: BoxFit.contain,
+                      cache: true,
+                      enableLoadState: true,
+                      loadStateChanged: (ExtendedImageState state) {
+                        switch (state.extendedImageLoadState) {
+                          case LoadState.loading:
+                            return const Center(
+                              child: SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              ),
+                            );
+                          case LoadState.completed:
+                            return state.completedWidget;
+                          case LoadState.failed:
+                            return _buildPlaceholderIcon();
+                        }
+                      },
+                    )
+                  : _buildPlaceholderIcon(),
             ),
             Text(
-              gift.name,
+              displayName,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
@@ -726,15 +905,14 @@ class _GiftTile extends StatelessWidget {
                     child: SizedBox(width: 2.w),
                   ),
                   TextSpan(
-                    text: gift.price,
+                    text: priceText,
                     style: TextStyle(
                       fontSize: 12.sp,
                       color: AppColor.textColorText5.color,
                     ),
                   ),
                 ],
-              ), // Placeholder for price with icon
-              // 上下居中对齐
+              ),
               textAlign: TextAlign.center,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -746,6 +924,12 @@ class _GiftTile extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildPlaceholderIcon() {
+    return Center(
+      child: Icon(Icons.card_giftcard, size: 32.w, color: Colors.grey.shade500),
     );
   }
 }

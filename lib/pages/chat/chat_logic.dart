@@ -17,6 +17,7 @@ import '../../core/http/request/im.dart' as req;
 import '../../core/logger/app_logger.dart';
 import '../../core/permissions/permission_manager.dart';
 import '../../data/models/im_models.dart' as im;
+import '../../data/models/gift_models.dart';
 import '../../gen/assets.gen.dart';
 import '../../i18n/index.dart';
 import '../../routes/app_routes.dart';
@@ -217,7 +218,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
           if (context != null) {
             await GiftSelectionSheet.show(
               context,
-              onSend: (GiftItem gift, int quantity) {
+              onSend: (GiftWallItem gift, int quantity) {
                 unawaited(_sendGift(gift, quantity));
               },
             );
@@ -244,8 +245,24 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     ];
   }
 
-  Future<void> _sendGift(GiftItem gift, int quantity) async {
-    appLogger.i('发送礼物: ${gift.name} x$quantity');
+  Future<void> _sendGift(GiftWallItem gift, int quantity) async {
+    final nameI18n = gift.giftNameI18n;
+    String giftName = gift.giftId?.toString() ?? '';
+    if (nameI18n != null) {
+      if (nameI18n.zh.isNotEmpty) {
+        giftName = nameI18n.zh;
+      } else if (nameI18n.en.isNotEmpty) {
+        giftName = nameI18n.en;
+      } else if (nameI18n.zhTw.isNotEmpty) {
+        giftName = nameI18n.zhTw;
+      } else if (nameI18n.ar.isNotEmpty) {
+        giftName = nameI18n.ar;
+      }
+    }
+    if (giftName.isEmpty) {
+      giftName = '${gift.giftId ?? ''}';
+    }
+    appLogger.i('发送礼物: $giftName x$quantity');
   }
 
   ChatQuickActionIconBuilder _assetIconBuilder(AssetGenImage image) {
