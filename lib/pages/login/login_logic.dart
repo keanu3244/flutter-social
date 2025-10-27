@@ -51,7 +51,7 @@ class LoginLogic extends GetxController {
         }
 
         // 跳转到首页
-        Get.offAllNamed(AppRoutes.home);
+        AppRoute.home.offAllNamed();
       }
     } catch (e) {
       appLogger.e('登录失败: $e');

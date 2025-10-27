@@ -19,7 +19,8 @@ const Map<String, String> ar = {
   TranslationKeys.appName: 'إنكي 1v1 عرض',
   TranslationKeys.loginWelcome: 'مرحبًا بعودتك',
   TranslationKeys.loginButton: 'تسجيل الدخول',
-  TranslationKeys.loginAgreement: 'بتسجيل الدخول فإنك توافق على اتفاقية المستخدم وسياسة الخصوصية',
+  TranslationKeys.loginAgreement:
+      'بتسجيل الدخول فإنك توافق على اتفاقية المستخدم وسياسة الخصوصية',
 
   // Login process prompts
   TranslationKeys.loginLoading: 'جاري تسجيل الدخول...',
@@ -47,6 +48,42 @@ const Map<String, String> ar = {
   TranslationKeys.msgTypeVideo: '[فيديو]',
   TranslationKeys.msgTypePrivateVideo: '[فيديو خاص]',
   TranslationKeys.msgTypePrivateImage: '[صورة خاصة]',
+
+  // عام
+  TranslationKeys.commonCancel: 'إلغاء',
+  TranslationKeys.commonReport: 'إبلاغ',
+  TranslationKeys.commonBlock: 'حظر',
+  TranslationKeys.commonClearChat: 'مسح سجل الدردشة',
+  TranslationKeys.chatActionVideo: 'فيديو',
+  TranslationKeys.chatActionGift: 'هدية',
+  TranslationKeys.chatActionCamera: 'كاميرا',
+  TranslationKeys.chatActionPhoto: 'صور',
+  TranslationKeys.chatHintSayHello: 'قل مرحبًا…',
+
+  // صفحة الدردشة
+  TranslationKeys.chatLoadMore: 'عرض رسائل أقدم',
+  TranslationKeys.chatLoadingHistory: 'جارٍ تحميل السجل...',
+  TranslationKeys.chatSyncing: 'جارٍ المزامنة...',
+  TranslationKeys.chatHoldToTalk: 'اضغط مع الاستمرار للتحدث',
+  TranslationKeys.chatReleaseToSend: 'حرر للإرسال',
+  TranslationKeys.chatCancelRecording: 'تم إلغاء التسجيل',
+  TranslationKeys.chatRecordTooShort: 'التسجيل قصير جدًا',
+  TranslationKeys.chatAudioUnavailable: 'الصوت غير متاح',
+  TranslationKeys.chatInputPlaceholder: 'اكتب رسالة...',
+  TranslationKeys.chatSend: 'إرسال',
+  TranslationKeys.chatEmojiComingSoon: 'لوحة الرموز التعبيرية قريبًا',
+  TranslationKeys.chatEmojiRecentsEmpty: 'لا توجد رموز حديثة بعد',
+  TranslationKeys.chatEmojiSearchHint: 'ابحث عن رمز تعبيري',
+  TranslationKeys.giftTabPopular: 'شائع',
+  TranslationKeys.giftTabLuxury: 'فاخر',
+  TranslationKeys.giftTabFun: 'مرح',
+  TranslationKeys.giftSendButton: 'إرسال هدية',
+
+  // Permissions
+  TranslationKeys.permissionDialogTitle: 'طلب الإذن',
+  TranslationKeys.permissionDialogMessage:
+      'تم رفض بعض الأذونات نهائيًا. يرجى تمكينها من إعدادات النظام للمتابعة.',
+  TranslationKeys.permissionDialogSettings: 'فتح الإعدادات',
 
   // Me tab
   TranslationKeys.notLoggedIn: 'غير مسجل الدخول',

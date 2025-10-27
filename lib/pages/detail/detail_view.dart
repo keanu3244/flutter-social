@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -21,7 +20,9 @@ class DetailView extends GetView<DetailLogic> {
       body: Center(
         child: Obx(
           () => Text(
-            TranslationKeys.detailArgs.trParams({'args': controller.args.value.toString()}),
+            TranslationKeys.detailArgs.trParams({
+              'args': controller.args.value.toString(),
+            }),
           ),
         ),
       ),

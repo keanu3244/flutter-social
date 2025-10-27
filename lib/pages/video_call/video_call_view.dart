@@ -89,7 +89,7 @@ class VideoCallView extends GetView<VideoCallLogic> {
               height: 160.h,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(8.r),
-                border: Border.all(color: Colors.white, width: 2),
+                border: Border.all(color: Colors.white, width: 2.w),
               ),
               child: ClipRRect(borderRadius: BorderRadius.circular(6.r), child: _buildLocalVideoView()),
             ),
@@ -207,7 +207,13 @@ class VideoCallView extends GetView<VideoCallLogic> {
               backgroundColor ??
               (isEnabled ? Colors.white.withValues(alpha: 0.9) : Colors.white.withValues(alpha: 0.3)),
           borderRadius: BorderRadius.circular(28.r),
-          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.3), blurRadius: 8, offset: const Offset(0, 2))],
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.3),
+              blurRadius: 8.r,
+              offset: Offset(0, 2.h),
+            ),
+          ],
         ),
         child: Icon(
           icon,

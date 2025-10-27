@@ -4,7 +4,7 @@ import '../../error/app_exceptions.dart';
 
 class ErrorInterceptor extends Interceptor {
   @override
-  void onError(DioError err, ErrorInterceptorHandler handler) {
+  void onError(DioException err, ErrorInterceptorHandler handler) {
     final exception = ExceptionHandler.handleError(err);
 
     // 根据错误类型决定是否显示toast

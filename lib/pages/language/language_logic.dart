@@ -1,9 +1,7 @@
 import 'package:get/get.dart';
-import 'package:flutter/material.dart';
+
 import '../../core/storage/storage_service.dart';
 import '../../constants/storage_keys.dart';
-import 'package:get/get_rx/get_rx.dart';
-import 'package:get/get_state_manager/src/simple/get_controllers.dart';
 import '../../i18n/translation_service.dart';
 
 /// 语言页逻辑
@@ -16,7 +14,7 @@ class LanguageLogic extends GetxController {
   void onInit() {
     super.onInit();
     // 优先读取持久化语言；否则使用当前语言；默认 en
-    final saved = _storage.read<String>(StorageKeys.languageCode);
+    final saved = _storage.read<String>(StorageKey.languageCode);
     if (saved != null && saved.isNotEmpty) {
       selected.value = saved;
     } else {
@@ -28,6 +26,6 @@ class LanguageLogic extends GetxController {
   void choose(String code) {
     selected.value = code;
     TranslationService.changeLocale(code);
-    _storage.write(StorageKeys.languageCode, code);
+    _storage.write(StorageKey.languageCode, code);
   }
 }

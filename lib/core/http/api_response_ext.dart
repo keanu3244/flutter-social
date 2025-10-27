@@ -46,7 +46,7 @@ void _handleTokenExpired() {
       UserService.to.clearAuth();
     }
     // 跳转到登录页，替换路由栈
-    Get.offAllNamed(AppRoutes.login);
+    AppRoute.login.offAllNamed();
   } finally {
     // 放到下一帧再允许二次触发，避免短时间内重复
     Future.microtask(() => _isHandlingTokenExpired = false);

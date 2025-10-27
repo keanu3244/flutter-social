@@ -48,6 +48,41 @@ const Map<String, String> zh = {
   TranslationKeys.msgTypePrivateVideo: '[私密视频]',
   TranslationKeys.msgTypePrivateImage: '[私密图片]',
 
+  // 通用
+  TranslationKeys.commonCancel: '取消',
+  TranslationKeys.commonReport: '举报',
+  TranslationKeys.commonBlock: '拉黑',
+  TranslationKeys.commonClearChat: '清空聊天记录',
+  TranslationKeys.chatActionVideo: '视频',
+  TranslationKeys.chatActionGift: '礼物',
+  TranslationKeys.chatActionCamera: '相机',
+  TranslationKeys.chatActionPhoto: '相册',
+  TranslationKeys.chatHintSayHello: '打个招呼…',
+
+  // 聊天页
+  TranslationKeys.chatLoadMore: '查看更多消息',
+  TranslationKeys.chatLoadingHistory: '加载历史记录...',
+  TranslationKeys.chatSyncing: '同步中...',
+  TranslationKeys.chatHoldToTalk: '按住 说话',
+  TranslationKeys.chatReleaseToSend: '松开 发送',
+  TranslationKeys.chatCancelRecording: '已取消',
+  TranslationKeys.chatRecordTooShort: '录音时间太短',
+  TranslationKeys.chatAudioUnavailable: '语音不可用',
+  TranslationKeys.chatInputPlaceholder: '发送消息...',
+  TranslationKeys.chatSend: '发送',
+  TranslationKeys.chatEmojiComingSoon: '表情面板即将上线',
+  TranslationKeys.chatEmojiRecentsEmpty: '暂无常用表情',
+  TranslationKeys.chatEmojiSearchHint: '搜索表情',
+  TranslationKeys.giftTabPopular: '热门',
+  TranslationKeys.giftTabLuxury: '豪华',
+  TranslationKeys.giftTabFun: '趣味',
+  TranslationKeys.giftSendButton: '送出礼物',
+
+  // 权限相关
+  TranslationKeys.permissionDialogTitle: '权限申请',
+  TranslationKeys.permissionDialogMessage: '部分权限被永久拒绝，请前往系统设置开启以继续使用相关功能。',
+  TranslationKeys.permissionDialogSettings: '前往设置',
+
   // 个人页（我）
   TranslationKeys.notLoggedIn: '未登录',
   TranslationKeys.idLabel: 'ID: @uid',

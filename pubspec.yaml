@@ -33,42 +33,42 @@ dependencies:
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
-  cupertino_icons: ^1.0.8
-  zego_express_engine: ^3.21.0
-  flutter_screenutil: ^5.8.4 # 尺寸适配
-  dio: 5.0.1 # 网络请求
-  get: 4.6.6 # 提供状态管理、路由管理、依赖管理，提供如国际化、主题等等更多实用工具
-  event_bus: ^2.0.0 # 全局事件总线
+  cupertino_icons: 1.0.8
+  zego_express_engine: 3.22.1
+  flutter_screenutil: 5.9.3 # 尺寸适配
+  dio: 5.9.0 # 网络请求
+  get: 4.7.2 # 提供状态管理、路由管理、依赖管理，提供如国际化、主题等等更多实用工具
   get_storage: 2.1.1 # 本地存储
-  package_info_plus: 8.0.0 # 版本信息
-  permission_handler: ^10.2.0 # 权限
-  device_info_plus: 10.1.0 # 设备信息
-  path_provider: 2.1.2 # 获取文件路径
-  logger: 1.4.0 # 打印日志
-  image_picker: 0.8.7+5 # 打开手机相册和拍照
-  extended_image: ^9.0.0 # 图片扩展库（升级以适配新 Flutter/Dart）
-  easy_refresh: ^3.4.0 # 下拉刷新/上拉加载（替换局部页面实现）
-  url_launcher: ^6.2.5
-  flutter_udid: 2.0.1 # 获取设备udid
-  flutter_smart_dialog: 4.9.5+1 # 弹窗
-  extended_tabs: 4.1.0 # tab扩展
-  flutter_sound: 9.2.13 # 录音
-  audio_session: 0.1.14 # 录音
-  just_audio: 0.9.37 # 音频播放器
-  in_app_purchase: 3.0.8 #应用内购买
-  keyboard_height_plugin: 0.0.5 # 键盘高度
-  flutter_keyboard_visibility: 5.2.0 #监听键盘弹起
-  wakelock_plus: 1.2.5 # 屏幕常亮
-  video_player: 2.6.1 # 视频播放
+  package_info_plus: 9.0.0 # 版本信息
+  permission_handler: 12.0.1 # 权限
+  device_info_plus: 12.2.0 # 设备信息
+  path_provider: 2.1.5 # 获取文件路径
+  logger: 2.6.2 # 打印日志
+  image_picker: 1.2.0 # 打开手机相册和拍照
+  extended_image: 10.0.1 # 图片扩展库（升级以适配新 Flutter/Dart）
+  easy_refresh: 3.4.0 # 下拉刷新/上拉加载（替换局部页面实现）
+  url_launcher: 6.3.2
+  flutter_udid: 4.0.0 # 获取设备udid
+  flutter_smart_dialog: 4.9.8+9 # 弹窗
+  extended_tabs: 5.0.0 # tab扩展
+  flutter_sound: 9.28.0 # 录音
+  audio_session: 0.2.2 # 录音
+  just_audio: 0.10.5 # 音频播放器
+  in_app_purchase: 3.2.3 #应用内购买
+  keyboard_height_plugin: 0.1.5 # 键盘高度
+  flutter_keyboard_visibility: 6.0.0 #监听键盘弹起
+  wakelock_plus: 1.4.0 # 屏幕常亮
+  video_player: 2.10.0 # 视频播放
   svgaplayer_flutter_rhr: 2.2.1 #  svg动画
   encrypt: 5.0.3 # 加密
-  flutter_native_timezone_updated_gradle: 2.0.3 # 时区
-  flutter_inappwebview: ^6.0.0
+  emoji_picker_flutter: 4.3.0 # 表情面板
+  flutter_inappwebview: 6.1.5
   flutter_localizations:
     sdk: flutter
-  pointycastle: ^3.9.1
-  basic_utils: ^5.7.0
-  connectivity_plus: ^6.0.3
+  pointycastle: 3.9.1
+  basic_utils: 5.7.0
+  connectivity_plus: 7.0.0
+  event_bus: ^2.0.0 # 全局事件总线
 
 dev_dependencies:
   flutter_test:
@@ -79,10 +79,10 @@ dev_dependencies:
   # activated in the `analysis_options.yaml` file located at the root of your
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
-  flutter_lints: ^5.0.0
+  flutter_lints: 6.0.0
   # 代码生成
-  build_runner: ^2.4.11
-  flutter_gen_runner: ^5.7.0
+  build_runner: 2.5.4
+  flutter_gen_runner: 5.10.0
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

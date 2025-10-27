@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 import '../../i18n/index.dart';
@@ -18,16 +19,15 @@ class LanguageView extends GetView<LanguageLogic> {
     return Scaffold(
       appBar: AppBar(title: Text(TranslationKeys.languageTitle.tr)),
       backgroundColor: Colors.white,
-      body: Obx(
-        () {
-          // 直接在 Obx 中读取一次响应式，确保监听建立
-          final selectedCode = controller.selected.value;
-          return ListView.separated(
-            itemCount: options.length,
-            separatorBuilder: (_, __) => const Divider(height: 1),
-            itemBuilder: (context, index) {
-              final code = options[index]['code']!;
-              final label = options[index]['label']!;
+      body: Obx(() {
+        // 直接在 Obx 中读取一次响应式，确保监听建立
+        final selectedCode = controller.selected.value;
+        return ListView.separated(
+          itemCount: options.length,
+          separatorBuilder: (context, _) => Divider(height: 1.h),
+          itemBuilder: (context, index) {
+            final code = options[index]['code']!;
+            final label = options[index]['label']!;
             final selected = selectedCode == code;
             return ListTile(
               title: Text(label),
@@ -43,9 +43,8 @@ class LanguageView extends GetView<LanguageLogic> {
               },
             );
           },
-          );
-        },
-      ),
+        );
+      }),
     );
   }
 }

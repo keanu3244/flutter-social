@@ -9,7 +9,9 @@ import '../data/models/im_models.dart' as im;
 ///   1) 一次性拉取并缓存全部会话列表
 ///   2) 维护全局总未读数（服务器返回 + 本地更新）
 class ImService extends GetxService {
-  static ImService get to => Get.isRegistered<ImService>() ? Get.find() : Get.put(ImService(), permanent: true);
+  static ImService get to => Get.isRegistered<ImService>()
+      ? Get.find()
+      : Get.put(ImService(), permanent: true);
 
   /// 会话列表（全量缓存）
   final RxList<im.ContactsData> conversations = <im.ContactsData>[].obs;
@@ -121,20 +123,22 @@ class ImService extends GetxService {
       totalUnread.value = 0;
       if (conversations.isNotEmpty) {
         conversations.assignAll(
-          conversations.map((e) => im.ContactsData(
-                contactId: e.contactId,
-                contactType: e.contactType,
-                contactBusType: e.contactBusType,
-                peerUser: e.peerUser,
-                versionId: e.versionId,
-                updateTime: e.updateTime,
-                updateTimeMs: e.updateTimeMs,
-                lastMsg: e.lastMsg,
-                unreadGiftCount: e.unreadGiftCount,
-                unreadCount: 0,
-                unreadContent: e.unreadContent,
-                isOfficial: e.isOfficial,
-              )),
+          conversations.map(
+            (e) => im.ContactsData(
+              contactId: e.contactId,
+              contactType: e.contactType,
+              contactBusType: e.contactBusType,
+              peerUser: e.peerUser,
+              versionId: e.versionId,
+              updateTime: e.updateTime,
+              updateTimeMs: e.updateTimeMs,
+              lastMsg: e.lastMsg,
+              unreadGiftCount: e.unreadGiftCount,
+              unreadCount: 0,
+              unreadContent: e.unreadContent,
+              isOfficial: e.isOfficial,
+            ),
+          ),
         );
       }
     } catch (e, s) {
@@ -143,9 +147,52 @@ class ImService extends GetxService {
     }
   }
 
+  /// 发送消息或收到新消息时，本地刷新会话列表的最后一条信息。
+  void upsertConversationWithMessage({
+    required int contactId,
+    required int peerUid,
+    required String peerName,
+    required String peerAvatar,
+    required im.ContactsMessageData message,
+  }) {
+    final int index = conversations.indexWhere((e) => e.contactId == contactId);
+    final im.ContactsData? existing = index >= 0 ? conversations[index] : null;
+
+    final int timestampMs =
+        message.updateTimeMs ??
+        message.createTimeMs ??
+        DateTime.now().millisecondsSinceEpoch;
+
+    final im.ContactsData updated = im.ContactsData(
+      contactId: contactId,
+      contactType: existing?.contactType ?? im.ContactType.single,
+      contactBusType: existing?.contactBusType,
+      peerUser: im.ContactsPeerUserData(
+        uid: peerUid,
+        nick: peerName,
+        portrait: peerAvatar,
+        headframe: existing?.peerUser?.headframe,
+      ),
+      versionId: existing?.versionId,
+      updateTime: timestampMs ~/ 1000,
+      updateTimeMs: timestampMs,
+      lastMsg: message,
+      unreadGiftCount: existing?.unreadGiftCount,
+      unreadCount: 0,
+      unreadContent: existing?.unreadContent,
+      isOfficial: existing?.isOfficial,
+    );
+
+    if (existing != null) {
+      conversations.removeAt(index);
+      conversations.insert(0, updated);
+    } else {
+      conversations.insert(0, updated);
+    }
+  }
+
   Future<void> init() async {
     await refreshConversations();
     await refreshTotalUnread();
   }
 }
-

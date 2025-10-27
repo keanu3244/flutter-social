@@ -19,7 +19,8 @@ const Map<String, String> en = {
   TranslationKeys.appName: 'Inke 1v1 Demo',
   TranslationKeys.loginWelcome: 'Welcome Back',
   TranslationKeys.loginButton: 'Login',
-  TranslationKeys.loginAgreement: 'By logging in, you agree to the User Agreement and Privacy Policy',
+  TranslationKeys.loginAgreement:
+      'By logging in, you agree to the User Agreement and Privacy Policy',
 
   // Login process prompts
   TranslationKeys.loginLoading: 'Logging in... ',
@@ -47,6 +48,42 @@ const Map<String, String> en = {
   TranslationKeys.msgTypeVideo: '[Video]',
   TranslationKeys.msgTypePrivateVideo: '[Private Video]',
   TranslationKeys.msgTypePrivateImage: '[Private Image]',
+
+  // Common
+  TranslationKeys.commonCancel: 'Cancel',
+  TranslationKeys.commonReport: 'Report',
+  TranslationKeys.commonBlock: 'Block',
+  TranslationKeys.commonClearChat: 'Clear chat history',
+  TranslationKeys.chatActionVideo: 'Video',
+  TranslationKeys.chatActionGift: 'Gift',
+  TranslationKeys.chatActionCamera: 'Camera',
+  TranslationKeys.chatActionPhoto: 'Photo',
+  TranslationKeys.chatHintSayHello: 'Say hello…',
+
+  // Chat page
+  TranslationKeys.chatLoadMore: 'View earlier messages',
+  TranslationKeys.chatLoadingHistory: 'Loading history...',
+  TranslationKeys.chatSyncing: 'Syncing...',
+  TranslationKeys.chatHoldToTalk: 'Hold to talk',
+  TranslationKeys.chatReleaseToSend: 'Release to send',
+  TranslationKeys.chatCancelRecording: 'Recording cancelled',
+  TranslationKeys.chatRecordTooShort: 'Recording is too short',
+  TranslationKeys.chatAudioUnavailable: 'Audio unavailable',
+  TranslationKeys.chatInputPlaceholder: 'Message...',
+  TranslationKeys.chatSend: 'Send',
+  TranslationKeys.chatEmojiComingSoon: 'Emoji panel coming soon',
+  TranslationKeys.chatEmojiRecentsEmpty: 'No recent emojis yet',
+  TranslationKeys.chatEmojiSearchHint: 'Search emoji',
+  TranslationKeys.giftTabPopular: 'Popular',
+  TranslationKeys.giftTabLuxury: 'Luxury',
+  TranslationKeys.giftTabFun: 'Fun',
+  TranslationKeys.giftSendButton: 'Send Gift',
+
+  // Permissions
+  TranslationKeys.permissionDialogTitle: 'Permission Required',
+  TranslationKeys.permissionDialogMessage:
+      'Some permissions are permanently denied. Please enable them in system settings to continue.',
+  TranslationKeys.permissionDialogSettings: 'Open Settings',
 
   // Me tab
   TranslationKeys.notLoggedIn: 'Not logged in',

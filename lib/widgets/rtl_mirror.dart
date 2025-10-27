@@ -5,7 +5,12 @@ import 'package:flutter/material.dart';
 /// 用途：当内层控件（如第三方动画/图片组件）本身不支持 `matchTextDirection`
 /// 时，可用本组件在阿拉伯语等 RTL 语言下自动进行水平翻转。
 class RtlMirror extends StatelessWidget {
-  const RtlMirror({super.key, required this.child, this.enabled = true, this.alignment = Alignment.center});
+  const RtlMirror({
+    super.key,
+    required this.child,
+    this.enabled = true,
+    this.alignment = Alignment.center,
+  });
 
   /// 需要被镜像的子组件
   final Widget child;
@@ -24,9 +29,8 @@ class RtlMirror extends StatelessWidget {
     // 水平翻转（镜像），点击区域也将随之变换（保持交互一致）
     return Transform(
       alignment: alignment,
-      transform: Matrix4.identity()..scale(-1.0, 1.0, 1.0),
+      transform: Matrix4.diagonal3Values(-1.0, 1.0, 1.0),
       child: child,
     );
   }
 }
-

@@ -13,7 +13,7 @@ class RetryInterceptor extends Interceptor {
   });
 
   @override
-  void onError(DioError err, ErrorInterceptorHandler handler) async {
+  void onError(DioException err, ErrorInterceptorHandler handler) async {
     if (_shouldRetry(err) && err.requestOptions.extra['retryCount'] == null) {
       err.requestOptions.extra['retryCount'] = 0;
     }
@@ -42,11 +42,12 @@ class RetryInterceptor extends Interceptor {
     super.onError(err, handler);
   }
 
-  bool _shouldRetry(DioError err) {
-    return err.type == DioErrorType.connectionTimeout ||
-        err.type == DioErrorType.receiveTimeout ||
-        err.type == DioErrorType.sendTimeout ||
-        err.type == DioErrorType.unknown ||
+  bool _shouldRetry(DioException err) {
+    return err.type == DioExceptionType.connectionTimeout ||
+        err.type == DioExceptionType.receiveTimeout ||
+        err.type == DioExceptionType.sendTimeout ||
+        err.type == DioExceptionType.badCertificate ||
+        err.type == DioExceptionType.unknown ||
         (err.response?.statusCode != null &&
             (err.response!.statusCode! >= 500 ||
                 err.response!.statusCode == 408 ||

@@ -1,0 +1,164 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:permission_handler/permission_handler.dart';
+
+import '../../i18n/index.dart';
+
+/// 权限使用场景，统一抽象常见的权限组合。
+enum PermissionUsage { camera, microphone, mediaLibrary }
+
+/// 全局权限请求工具，统一处理多权限申请与永久拒绝后的指引。
+class PermissionManager {
+  const PermissionManager._();
+
+  /// 申请指定使用场景的权限。
+  static Future<bool> ensureUsage(
+    PermissionUsage usage, {
+    BuildContext? context,
+    bool showSettingsDialog = true,
+  }) {
+    return ensureUsages(
+      usages: <PermissionUsage>[usage],
+      context: context,
+      showSettingsDialog: showSettingsDialog,
+    );
+  }
+
+  /// 申请多个使用场景的权限集合。
+  static Future<bool> ensureUsages({
+    required List<PermissionUsage> usages,
+    BuildContext? context,
+    bool showSettingsDialog = true,
+  }) {
+    final List<Permission> permissions = _mergePermissions(usages);
+    return ensure(
+      permissions: permissions,
+      context: context,
+      showSettingsDialog: showSettingsDialog,
+    );
+  }
+
+  /// 申请指定权限；全部授予返回 true，否则返回 false。
+  ///
+  /// [permissions] 允许传入多个权限；若全部已授权则直接返回 true。
+  /// [context] 可选，用于展示永久拒绝弹窗；若为空将尝试使用 `Get.context` 或 `Get.overlayContext`。
+  /// [showSettingsDialog] 控制永久拒绝时是否弹出引导弹窗。
+  static Future<bool> ensure({
+    required List<Permission> permissions,
+    BuildContext? context,
+    bool showSettingsDialog = true,
+  }) async {
+    if (permissions.isEmpty) return true;
+
+    final Map<Permission, PermissionStatus> initialStatuses =
+        <Permission, PermissionStatus>{};
+    final List<Permission> needRequest = <Permission>[];
+
+    for (final Permission permission in permissions) {
+      final PermissionStatus status = await permission.status;
+      initialStatuses[permission] = status;
+      if (!status.isGranted) {
+        needRequest.add(permission);
+      }
+    }
+
+    if (needRequest.isEmpty) {
+      return true;
+    }
+
+    final Map<Permission, PermissionStatus> requestResult = await needRequest
+        .request();
+
+    bool allGranted = true;
+    bool hasPermanentlyDenied = false;
+    for (final Permission permission in permissions) {
+      final PermissionStatus? current =
+          requestResult[permission] ?? initialStatuses[permission];
+      if (current == null || !current.isGranted) {
+        allGranted = false;
+      }
+      if (current != null && current.isPermanentlyDenied) {
+        hasPermanentlyDenied = true;
+      }
+    }
+
+    if (allGranted) {
+      return true;
+    }
+
+    if (hasPermanentlyDenied && showSettingsDialog) {
+      final BuildContext? dialogContext = _resolveContext(context);
+      if (dialogContext != null) {
+        await _showSettingsDialog(dialogContext);
+      }
+    }
+
+    return false;
+  }
+
+  static List<Permission> _mergePermissions(List<PermissionUsage> usages) {
+    final Set<Permission> permissions = <Permission>{};
+    for (final PermissionUsage usage in usages) {
+      permissions.addAll(_permissionsForUsage(usage));
+    }
+    return permissions.toList(growable: false);
+  }
+
+  static List<Permission> _permissionsForUsage(PermissionUsage usage) {
+    switch (usage) {
+      case PermissionUsage.camera:
+        return const <Permission>[Permission.camera];
+      case PermissionUsage.microphone:
+        return const <Permission>[Permission.microphone];
+      case PermissionUsage.mediaLibrary:
+        if (Platform.isIOS) {
+          return const <Permission>[Permission.photos];
+        }
+        if (Platform.isAndroid) {
+          return const <Permission>[Permission.storage];
+        }
+        return const <Permission>[Permission.storage];
+    }
+  }
+
+  static BuildContext? _resolveContext(BuildContext? context) {
+    if (context != null && context.mounted) return context;
+    final BuildContext? overlayContext = Get.overlayContext;
+    if (overlayContext != null && overlayContext.mounted) {
+      return overlayContext;
+    }
+    final BuildContext? currentContext = Get.context;
+    if (currentContext != null && currentContext.mounted) {
+      return currentContext;
+    }
+    return null;
+  }
+
+  static Future<void> _showSettingsDialog(BuildContext context) async {
+    final bool? openSettings = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return AlertDialog(
+          title: Text(TranslationKeys.permissionDialogTitle.tr),
+          content: Text(TranslationKeys.permissionDialogMessage.tr),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(TranslationKeys.commonCancel.tr),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text(TranslationKeys.permissionDialogSettings.tr),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (openSettings == true) {
+      await openAppSettings();
+    }
+  }
+}

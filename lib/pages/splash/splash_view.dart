@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../core/logger/app_logger.dart';
 import '../../routes/app_routes.dart';
 import '../../services/user_service.dart';
 import '../../services/im_service.dart';
-import '../../i18n/index.dart';
 
 class SplashView extends StatefulWidget {
   const SplashView({super.key});
@@ -39,15 +37,15 @@ class _SplashViewState extends State<SplashView> {
           appLogger.w('IM 初始化失败，继续进入首页: $e');
         }
         // 跳转到首页
-        Get.offAllNamed(AppRoutes.home);
+        AppRoute.home.offAllNamed();
       } else {
         // 未登录，跳转到登录页
-        Get.offAllNamed(AppRoutes.login);
+        AppRoute.login.offAllNamed();
       }
     } catch (e) {
       appLogger.e('启动页检查登录状态失败: $e');
       // 如果检查失败，默认跳转到登录页
-      Get.offAllNamed(AppRoutes.login);
+      AppRoute.login.offAllNamed();
     }
   }
 

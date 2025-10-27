@@ -4,7 +4,7 @@ import '../constants/storage_keys.dart';
 import '../core/storage/storage_service.dart';
 import '../core/logger/app_logger.dart';
 import '../core/http/request/user.dart' as req;
-import '../core/http/request/finance.dart' as financeReq;
+import '../core/http/request/finance.dart' as finance_request;
 import '../data/models/user_models.dart' as um;
 
 class UserService extends GetxService {
@@ -15,7 +15,8 @@ class UserService extends GetxService {
   final RxnInt _uid = RxnInt();
   final RxnString _session = RxnString();
   final Rxn<um.UserInfo> _userInfo = Rxn<um.UserInfo>();
-  final Rxn<um.GetUserWalletInfoResponseData> _walletInfo = Rxn<um.GetUserWalletInfoResponseData>();
+  final Rxn<um.GetUserWalletInfoResponseData> _walletInfo =
+      Rxn<um.GetUserWalletInfoResponseData>();
 
   int? get uid => _uid.value;
   String? get session => _session.value;
@@ -29,8 +30,8 @@ class UserService extends GetxService {
 
   @override
   void onInit() {
-    final storedUid = _storage.read<int>(StorageKeys.userUid);
-    final storedSession = _storage.read<String>(StorageKeys.authSession);
+    final storedUid = _storage.read<int>(StorageKey.userUid);
+    final storedSession = _storage.read<String>(StorageKey.authSession);
     if (storedUid != null) {
       _uid.value = storedUid;
     }
@@ -43,16 +44,16 @@ class UserService extends GetxService {
   Future<void> setAuth({required int uid, required String session}) async {
     _uid.value = uid;
     _session.value = session;
-    await _storage.write(StorageKeys.userUid, uid);
-    await _storage.write(StorageKeys.authSession, session);
+    await _storage.write(StorageKey.userUid, uid);
+    await _storage.write(StorageKey.authSession, session);
   }
 
   Future<void> clearAuth() async {
     _uid.value = null;
     _session.value = null;
     _userInfo.value = null;
-    await _storage.remove(StorageKeys.userUid);
-    await _storage.remove(StorageKeys.authSession);
+    await _storage.remove(StorageKey.userUid);
+    await _storage.remove(StorageKey.authSession);
   }
 
   /// 刷新并缓存当前用户信息
@@ -73,7 +74,7 @@ class UserService extends GetxService {
   Future<void> refreshWalletInfo() async {
     if (!isLoggedIn) return;
     try {
-      final data = await financeReq.FinanceRequest.getSwapBalance();
+      final data = await finance_request.FinanceRequest.getSwapBalance();
       _walletInfo.value = data;
       appLogger.d('钱包信息已更新: uid=${data.uid} gold=${data.coinMap?.gold ?? 0}');
     } catch (e, s) {

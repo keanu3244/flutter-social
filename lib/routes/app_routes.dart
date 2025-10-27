@@ -1,13 +1,102 @@
-class AppRoutes {
-  AppRoutes._();
+import 'package:flutter/widgets.dart';
+import 'package:get/get.dart';
 
-  static const String splash = '/splash';
-  static const String login = '/login';
-  static const String home = '/home';
-  static const String detail = '/detail';
-  static const String userProfile = '/user_profile';
-  static const String videoCall = '/video_call';
-  static const String h5B = '/h5_b';
-  static const String settings = '/settings';
-  static const String language = '/language';
+/// 路由的集中枚举定义，使用字符串值作为路径
+enum AppRoute<T> {
+  splash('/splash'),
+  login('/login'),
+  home('/home'),
+  detail('/detail'),
+  chat('/chat'),
+  userProfile('/user_profile'),
+  videoCall('/video_call'),
+  h5B('/h5_b'),
+  settings('/settings'),
+  language('/language');
+
+  const AppRoute(this.path);
+
+  /// 对应的 GetX 路径字符串
+  final String path;
+
+  /// 附带查询参数生成完整路径
+  String withParameters(Map<String, String> parameters) {
+    if (parameters.isEmpty) return path;
+    return Uri(path: path, queryParameters: parameters).toString();
+  }
+}
+
+extension AppRouteNavigation on AppRoute {
+  Future<T?>? toNamed<T>({
+    dynamic arguments,
+    int? id,
+    bool preventDuplicates = true,
+    Map<String, String>? parameters,
+  }) {
+    return Get.toNamed<T>(
+      path,
+      arguments: arguments,
+      id: id,
+      preventDuplicates: preventDuplicates,
+      parameters: parameters,
+    );
+  }
+
+  Future<T?>? offNamed<T>({
+    dynamic arguments,
+    int? id,
+    bool preventDuplicates = true,
+    Map<String, String>? parameters,
+  }) {
+    return Get.offNamed<T>(
+      path,
+      arguments: arguments,
+      id: id,
+      preventDuplicates: preventDuplicates,
+      parameters: parameters,
+    );
+  }
+
+  Future<T?>? offAllNamed<T>({
+    dynamic arguments,
+    int? id,
+    Map<String, String>? parameters,
+  }) {
+    return Get.offAllNamed<T>(
+      path,
+      arguments: arguments,
+      id: id,
+      parameters: parameters,
+    );
+  }
+
+  Future<T?>? offAndToNamed<T>({
+    dynamic arguments,
+    int? id,
+    dynamic result,
+    Map<String, String>? parameters,
+  }) {
+    return Get.offAndToNamed<T>(
+      path,
+      arguments: arguments,
+      id: id,
+      result: result,
+      parameters: parameters,
+    );
+  }
+
+  Future<T?>? offNamedUntil<T>(
+    RoutePredicate predicate, {
+    int? id,
+    dynamic arguments,
+    Map<String, String>? parameters,
+  }) {
+    return Get.offNamedUntil<T>(
+      path,
+      predicate,
+      id: id,
+      arguments: arguments,
+      parameters: parameters,
+    );
+  }
 }

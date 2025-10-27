@@ -1,14 +1,18 @@
 import 'package:extended_image/extended_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:inke_1v1_demo/core/utils/date/date_time_extensions.dart';
+
 import '../../../../constants/app_colors.dart';
-import 'message_tab_logic.dart';
-import 'package:inke_1v1_demo/gen/assets.gen.dart';
-import '../../../../services/im_service.dart';
 import '../../../../data/models/im_models.dart' as im;
 import '../../../../i18n/index.dart';
+import '../../../../routes/app_routes.dart';
+import '../../../../services/im_service.dart';
+import '../../../chat/chat_arguments.dart';
+import 'package:inke_1v1_demo/gen/assets.gen.dart';
+import 'message_tab_logic.dart';
 
 class MessageTabView extends StatefulWidget {
   const MessageTabView({super.key});
@@ -78,7 +82,7 @@ class _MessageTabViewState extends State<MessageTabView> {
               return ListView(
                 padding: EdgeInsets.zero,
                 children: [
-                  const SizedBox(height: 24),
+                  SizedBox(height: 24.h),
                   Center(child: Text(TranslationKeys.noConversations.tr)),
                 ],
               );
@@ -87,7 +91,7 @@ class _MessageTabViewState extends State<MessageTabView> {
             return ListView.builder(
               padding: EdgeInsets.zero,
               itemCount: list.length,
-              itemExtent: 80,
+              itemExtent: 80.w,
               itemBuilder: (context, index) {
                 final item = list[index];
                 final peer = item.peerUser;
@@ -112,10 +116,14 @@ class _MessageTabViewState extends State<MessageTabView> {
                       subtitle = TranslationKeys.msgTypeGift.tr;
                       break;
                     case im.ContactsMessageType.tips:
-                      subtitle = last.content?.tipsContent?.tips ?? TranslationKeys.msgTypeTips.tr;
+                      subtitle =
+                          last.content?.tipsContent?.tips ??
+                          TranslationKeys.msgTypeTips.tr;
                       break;
                     case im.ContactsMessageType.card:
-                      subtitle = last.content?.cardContent?.title ?? TranslationKeys.msgTypeCard.tr;
+                      subtitle =
+                          last.content?.cardContent?.title ??
+                          TranslationKeys.msgTypeCard.tr;
                       break;
                     case im.ContactsMessageType.shareRoom:
                       subtitle = TranslationKeys.msgTypeShareRoom.tr;
@@ -142,15 +150,19 @@ class _MessageTabViewState extends State<MessageTabView> {
                 final title = peer?.nick?.isNotEmpty == true
                     ? peer!.nick!
                     : (peer?.uid != null
-                        ? TranslationKeys.userWithId.trParams({'uid': '${peer!.uid}'})
-                        : TranslationKeys.conversation.tr);
+                          ? TranslationKeys.userWithId.trParams({
+                              'uid': '${peer!.uid}',
+                            })
+                          : TranslationKeys.conversation.tr);
 
                 return GestureDetector(
                   onTap: () {
-                    // TODO: 跳转聊天页
+                    if ((item.contactId ?? 0) <= 0) return;
+                    final args = ChatArguments.fromConversation(item);
+                    AppRoute.chat.toNamed(arguments: args);
                   },
                   child: Container(
-                    height: 80,
+                    height: 80.w,
                     // 显示背景图
                     decoration: BoxDecoration(
                       color: Colors.transparent,
@@ -163,19 +175,19 @@ class _MessageTabViewState extends State<MessageTabView> {
                           : null,
                     ),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      padding: EdgeInsets.symmetric(horizontal: 16.w),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.center,
-                        spacing: 12,
+                        spacing: 12.w,
                         children: [
                           // 头像
                           ExtendedImage.network(
                             avatar.toString(),
-                            width: 58,
-                            height: 58,
+                            width: 58.w,
+                            height: 58.w,
                             fit: BoxFit.cover,
                             cache: true,
-                            borderRadius: BorderRadius.circular(20),
+                            borderRadius: BorderRadius.circular(20.r),
                             shape: BoxShape.circle,
                           ),
                           // 标题 + 副标题
@@ -183,25 +195,25 @@ class _MessageTabViewState extends State<MessageTabView> {
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               crossAxisAlignment: CrossAxisAlignment.start,
-                              spacing: 8,
+                              spacing: 8.h,
                               children: [
                                 Text(
                                   title,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontSize: 16,
+                                  style: TextStyle(
+                                    fontSize: 16.sp,
                                     fontWeight: FontWeight.w600,
-                                    color: AppColors.textColorText9,
+                                    color: AppColor.textColorText9.color,
                                   ),
                                 ),
                                 Text(
                                   subtitle,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                    color: AppColors.textColorText7,
+                                  style: TextStyle(
+                                    fontSize: 14.sp,
+                                    color: AppColor.textColorText7.color,
                                   ),
                                 ),
                               ],
@@ -211,34 +223,36 @@ class _MessageTabViewState extends State<MessageTabView> {
                           Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             crossAxisAlignment: CrossAxisAlignment.end,
-                            spacing: 10,
+                            spacing: 10.h,
                             children: [
                               Text(
                                 item.updateTimeMs!.toSmartDateString(),
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  color: AppColors.textColorText5,
+                                style: TextStyle(
+                                  fontSize: 12.sp,
+                                  color: AppColor.textColorText5.color,
                                 ),
                               ),
                               unread > 0
                                   ? Container(
-                                      constraints: const BoxConstraints(
-                                        minWidth: 20,
-                                        minHeight: 20,
+                                      constraints: BoxConstraints(
+                                        minWidth: 20.w,
+                                        minHeight: 20.h,
                                       ),
                                       alignment: Alignment.center,
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 6,
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: 6.w,
                                       ),
                                       decoration: BoxDecoration(
                                         color: Colors.redAccent,
-                                        borderRadius: BorderRadius.circular(10),
+                                        borderRadius: BorderRadius.circular(
+                                          10.r,
+                                        ),
                                       ),
                                       child: Text(
                                         unread > 99 ? '99+' : '$unread',
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           color: Colors.white,
-                                          fontSize: 12,
+                                          fontSize: 12.sp,
                                           fontWeight: FontWeight.w600,
                                         ),
                                       ),

@@ -46,6 +46,41 @@ class TranslationKeys {
   static const String msgTypePrivateVideo = 'MSG_TYPE_PRIVATE_VIDEO';
   static const String msgTypePrivateImage = 'MSG_TYPE_PRIVATE_IMAGE';
 
+  // 通用
+  static const String commonCancel = 'COMMON_CANCEL';
+  static const String commonReport = 'COMMON_REPORT';
+  static const String commonBlock = 'COMMON_BLOCK';
+  static const String commonClearChat = 'COMMON_CLEAR_CHAT';
+  static const String chatActionVideo = 'CHAT_ACTION_VIDEO';
+  static const String chatActionGift = 'CHAT_ACTION_GIFT';
+  static const String chatActionCamera = 'CHAT_ACTION_CAMERA';
+  static const String chatActionPhoto = 'CHAT_ACTION_PHOTO';
+  static const String chatHintSayHello = 'CHAT_HINT_SAY_HELLO';
+
+  // 聊天页
+  static const String chatLoadMore = 'CHAT_LOAD_MORE';
+  static const String chatLoadingHistory = 'CHAT_LOADING_HISTORY';
+  static const String chatSyncing = 'CHAT_SYNCING';
+  static const String chatHoldToTalk = 'CHAT_HOLD_TO_TALK';
+  static const String chatReleaseToSend = 'CHAT_RELEASE_TO_SEND';
+  static const String chatCancelRecording = 'CHAT_CANCEL_RECORDING';
+  static const String chatRecordTooShort = 'CHAT_RECORD_TOO_SHORT';
+  static const String chatAudioUnavailable = 'CHAT_AUDIO_UNAVAILABLE';
+  static const String chatInputPlaceholder = 'CHAT_INPUT_PLACEHOLDER';
+  static const String chatSend = 'CHAT_SEND';
+  static const String chatEmojiComingSoon = 'CHAT_EMOJI_COMING_SOON';
+  static const String chatEmojiRecentsEmpty = 'CHAT_EMOJI_RECENTS_EMPTY';
+  static const String chatEmojiSearchHint = 'CHAT_EMOJI_SEARCH_HINT';
+  static const String giftTabPopular = 'GIFT_TAB_POPULAR';
+  static const String giftTabLuxury = 'GIFT_TAB_LUXURY';
+  static const String giftTabFun = 'GIFT_TAB_FUN';
+  static const String giftSendButton = 'GIFT_SEND_BUTTON';
+
+  // 权限相关
+  static const String permissionDialogTitle = 'PERMISSION_DIALOG_TITLE';
+  static const String permissionDialogMessage = 'PERMISSION_DIALOG_MESSAGE';
+  static const String permissionDialogSettings = 'PERMISSION_DIALOG_SETTINGS';
+
   // 个人页（我）
   static const String notLoggedIn = 'NOT_LOGGED_IN';
   static const String idLabel = 'ID_LABEL'; // 带占位：@uid

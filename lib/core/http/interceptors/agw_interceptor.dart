@@ -33,15 +33,15 @@ class AgwInterceptor extends Interceptor {
 
       final transformed = _cipher.wrapRequest(options);
       super.onRequest(transformed, handler);
-    } on DioError catch (error) {
+    } on DioException catch (error) {
       handler.reject(error);
     } catch (error, stackTrace) {
       handler.reject(
-        DioError(
+        DioException(
           requestOptions: options,
           error: error,
           stackTrace: stackTrace,
-          type: DioErrorType.unknown,
+          type: DioExceptionType.unknown,
         ),
       );
     }
@@ -53,16 +53,16 @@ class AgwInterceptor extends Interceptor {
       final decoded = _cipher.unwrapResponse(response);
       response.data = decoded;
       super.onResponse(response, handler);
-    } on DioError catch (error) {
+    } on DioException catch (error) {
       handler.reject(error);
     } catch (error, stackTrace) {
       handler.reject(
-        DioError(
+        DioException(
           requestOptions: response.requestOptions,
           response: response,
           error: error,
           stackTrace: stackTrace,
-          type: DioErrorType.badResponse,
+          type: DioExceptionType.badResponse,
         ),
       );
     }

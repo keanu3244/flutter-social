@@ -4,6 +4,10 @@
 
 list(APPEND FLUTTER_PLUGIN_LIST
   connectivity_plus
+  emoji_picker_flutter
+  file_selector_windows
+  flutter_inappwebview_windows
+  flutter_udid
   permission_handler_windows
   url_launcher_windows
   zego_express_engine

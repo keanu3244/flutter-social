@@ -46,12 +46,12 @@ class MySocketListener extends SocketListener {
   }
 
   void onImPeer(List<SocketImPeerMessageData> data) {
-    appLogger.logger.i('收到即时消息: ${data}');
+    appLogger.logger.i('收到即时消息: $data');
     // 在这里处理即时消息逻辑
   }
 
   void onMedia(List<SocketMediaMessageData> data) {
-    appLogger.logger.i('收到多媒体消息: ${data}');
+    appLogger.logger.i('收到多媒体消息: $data');
     // 在这里处理多媒体消息逻辑
   }
 }
@@ -94,7 +94,7 @@ class LongLinkService extends GetxService {
   }
 
   /// 退出socket
-  logout() async {
+  Future<void> logout() async {
     await _service.stop(
       completion: (code, message, _) {
         appLogger.logger.d('连接已停止: code=$code message=${message ?? ''}');

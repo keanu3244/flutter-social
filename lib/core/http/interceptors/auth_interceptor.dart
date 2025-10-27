@@ -5,6 +5,7 @@ import '../../../constants/storage_keys.dart';
 import '../../storage/storage_service.dart';
 import '../../utils/device_info/index.dart';
 import '../../../services/user_service.dart';
+import '../../../routes/app_routes.dart';
 
 class AuthInterceptor extends Interceptor {
   final StorageService _storage = StorageService();
@@ -34,7 +35,7 @@ class AuthInterceptor extends Interceptor {
   }
 
   @override
-  void onError(DioError err, ErrorInterceptorHandler handler) {
+  void onError(DioException err, ErrorInterceptorHandler handler) {
     if (err.response?.statusCode == 401) {
       _handleUnauthorized();
     }
@@ -45,9 +46,9 @@ class AuthInterceptor extends Interceptor {
     if (Get.isRegistered<UserService>()) {
       Get.find<UserService>().clearAuth();
     } else {
-      _storage.remove(StorageKeys.authSession);
+      _storage.remove(StorageKey.authSession);
     }
 
-    Get.offAllNamed('/login');
+    AppRoute.login.offAllNamed();
   }
 }

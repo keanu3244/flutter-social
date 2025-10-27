@@ -2,6 +2,9 @@ import 'package:get/get.dart';
 
 import '../pages/detail/detail_binding.dart';
 import '../pages/detail/detail_view.dart';
+import '../pages/chat/chat_arguments.dart';
+import '../pages/chat/chat_binding.dart';
+import '../pages/chat/chat_view.dart';
 import '../pages/user_profile/user_profile_binding.dart';
 import '../pages/user_profile/user_profile_view.dart';
 import '../pages/home/home_binding.dart';
@@ -24,54 +27,68 @@ class AppPages {
 
   static final List<GetPage<dynamic>> pages = <GetPage<dynamic>>[
     GetPage(
-      name: AppRoutes.splash,
+      name: AppRoute.splash.path,
       page: () => const SplashView(),
       transition: Transition.cupertino,
     ),
     GetPage(
-      name: AppRoutes.login,
+      name: AppRoute.chat.path,
+      page: () {
+        final dynamic raw = Get.arguments;
+        if (raw is! ChatArguments) {
+          throw ArgumentError(
+            'Chat route requires ChatArguments. Received: ${raw.runtimeType}',
+          );
+        }
+        return ChatView(args: raw);
+      },
+      binding: ChatBinding(),
+      transition: Transition.cupertino,
+    ),
+    GetPage(
+      name: AppRoute.login.path,
       page: () => const LoginView(),
       binding: LoginBinding(),
       transition: Transition.noTransition,
     ),
     GetPage(
-      name: AppRoutes.home,
+      name: AppRoute.home.path,
       page: () => const HomeView(),
       binding: HomeBinding(),
       transition: Transition.cupertino,
     ),
     GetPage(
-      name: AppRoutes.detail,
+      name: AppRoute.detail.path,
       page: () => const DetailView(),
       binding: DetailBinding(),
       transition: Transition.cupertino,
     ),
     GetPage(
-      name: AppRoutes.userProfile,
+      name: AppRoute.userProfile.path,
       page: () => const UserProfileView(),
       binding: UserProfileBinding(),
       transition: Transition.cupertino,
     ),
     GetPage(
-      name: AppRoutes.videoCall,
+      name: AppRoute.videoCall.path,
       page: () => const VideoCallView(),
       binding: VideoCallBinding(),
       transition: Transition.cupertino,
     ),
     GetPage(
-      name: AppRoutes.h5B,
+      name: AppRoute.h5B.path,
       page: () => const H5BView(),
       binding: H5BBinding(),
       transition: Transition.cupertino,
     ),
     GetPage(
-      name: AppRoutes.settings,
+      name: AppRoute.settings.path,
       page: () => const SettingsView(),
       binding: SettingsBinding(),
       transition: Transition.cupertino,
     ),
     GetPage(
-      name: AppRoutes.language,
+      name: AppRoute.language.path,
       page: () => const LanguageView(),
       binding: LanguageBinding(),
       transition: Transition.cupertino,

@@ -23,25 +23,25 @@ void main() async {
   await GetStorage.init();
   // EasyRefresh 全局 Header/Footer 文案（使用项目 i18n）
   EasyRefresh.defaultHeaderBuilder = () => ClassicHeader(
-        dragText: TranslationKeys.erHeaderDrag.tr,
-        armedText: TranslationKeys.erHeaderArmed.tr,
-        readyText: TranslationKeys.erHeaderReady.tr,
-        processingText: TranslationKeys.erHeaderProcessing.tr,
-        processedText: TranslationKeys.erHeaderProcessed.tr,
-        failedText: TranslationKeys.erHeaderFailed.tr,
-        noMoreText: TranslationKeys.erHeaderNoMore.tr,
-        messageText: TranslationKeys.erHeaderMessage.tr,
-      );
+    dragText: TranslationKeys.erHeaderDrag.tr,
+    armedText: TranslationKeys.erHeaderArmed.tr,
+    readyText: TranslationKeys.erHeaderReady.tr,
+    processingText: TranslationKeys.erHeaderProcessing.tr,
+    processedText: TranslationKeys.erHeaderProcessed.tr,
+    failedText: TranslationKeys.erHeaderFailed.tr,
+    noMoreText: TranslationKeys.erHeaderNoMore.tr,
+    messageText: TranslationKeys.erHeaderMessage.tr,
+  );
   EasyRefresh.defaultFooterBuilder = () => ClassicFooter(
-        dragText: TranslationKeys.erFooterDrag.tr,
-        armedText: TranslationKeys.erFooterArmed.tr,
-        readyText: TranslationKeys.erFooterReady.tr,
-        processingText: TranslationKeys.erFooterProcessing.tr,
-        processedText: TranslationKeys.erFooterProcessed.tr,
-        failedText: TranslationKeys.erFooterFailed.tr,
-        noMoreText: TranslationKeys.erFooterNoMore.tr,
-        messageText: TranslationKeys.erFooterMessage.tr,
-      );
+    dragText: TranslationKeys.erFooterDrag.tr,
+    armedText: TranslationKeys.erFooterArmed.tr,
+    readyText: TranslationKeys.erFooterReady.tr,
+    processingText: TranslationKeys.erFooterProcessing.tr,
+    processedText: TranslationKeys.erFooterProcessed.tr,
+    failedText: TranslationKeys.erFooterFailed.tr,
+    noMoreText: TranslationKeys.erFooterNoMore.tr,
+    messageText: TranslationKeys.erFooterMessage.tr,
+  );
   runApp(const MyApp());
 }
 
@@ -50,13 +50,14 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final savedLang = StorageService().read<String>(StorageKeys.languageCode);
-    final Locale? initLocale =
-        (savedLang != null && savedLang.isNotEmpty) ? Locale(savedLang) : Get.deviceLocale;
+    final savedLang = StorageService().read<String>(StorageKey.languageCode);
+    final Locale? initLocale = (savedLang != null && savedLang.isNotEmpty)
+        ? Locale(savedLang)
+        : Get.deviceLocale;
     return ScreenUtilInit(
       designSize: const Size(375, 812),
       minTextAdapt: true,
-      builder: (_, __) => GetMaterialApp(
+      builder: (context, child) => GetMaterialApp(
         title: TranslationKeys.appName.tr,
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light(),
@@ -65,7 +66,7 @@ class MyApp extends StatelessWidget {
         // 使用语言码作为 Key，回退语言改为不含国家码
         fallbackLocale: const Locale('en'),
         initialBinding: InitialBinding(),
-        initialRoute: AppRoutes.splash,
+        initialRoute: AppRoute.splash.path,
         getPages: AppPages.pages,
         builder: FlutterSmartDialog.init(),
         navigatorObservers: [FlutterSmartDialog.observer],
@@ -76,11 +77,7 @@ class MyApp extends StatelessWidget {
           GlobalMaterialLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
         ],
-        supportedLocales: const [
-          Locale('en'),
-          Locale('zh'),
-          Locale('ar'),
-        ],
+        supportedLocales: const [Locale('en'), Locale('zh'), Locale('ar')],
       ),
     );
   }
