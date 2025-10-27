@@ -5,7 +5,8 @@ import 'app_info_utils.dart';
 import 'device_info_model.dart';
 
 class DeviceInfoUtils {
-  static final device_info.DeviceInfoPlugin _deviceInfo = device_info.DeviceInfoPlugin();
+  static final device_info.DeviceInfoPlugin _deviceInfo =
+      device_info.DeviceInfoPlugin();
 
   /// 所有设备信息
   static DeviceInfo? allDeviceInfo;
@@ -13,6 +14,23 @@ class DeviceInfoUtils {
   static Future<void> init() async {
     await AppInfoUtils.init();
     allDeviceInfo = await getAllDeviceInfo();
+  }
+
+  /// 获取 systemVersion
+  static String? get systemVersion {
+    if (allDeviceInfo == null) return null;
+    if (allDeviceInfo!.platform == 'iOS') {
+      return allDeviceInfo!.iosInfo?.systemVersion;
+    } else if (allDeviceInfo!.platform == 'Android') {
+      return allDeviceInfo!.androidInfo?.systemVersion;
+    }
+    return null;
+  }
+
+  /// 获取平台信息（全小写）
+  static String? get platformLowerCase {
+    if (allDeviceInfo == null) return null;
+    return allDeviceInfo!.platform.toLowerCase();
   }
 
   static Future<DeviceInfo> getAllDeviceInfo() async {
@@ -43,7 +61,12 @@ class DeviceInfoUtils {
           timestamp: DateTime.now(),
         );
       } else {
-        return DeviceInfo(platform: Platform.operatingSystem, udid: udid, appInfo: appInfo, timestamp: DateTime.now());
+        return DeviceInfo(
+          platform: Platform.operatingSystem,
+          udid: udid,
+          appInfo: appInfo,
+          timestamp: DateTime.now(),
+        );
       }
     } catch (e) {
       rethrow;
@@ -90,7 +113,9 @@ class DeviceInfoUtils {
     }
   }
 
-  static AndroidDeviceInfo _buildAndroidInfo(device_info.AndroidDeviceInfo android) {
+  static AndroidDeviceInfo _buildAndroidInfo(
+    device_info.AndroidDeviceInfo android,
+  ) {
     return AndroidDeviceInfo(
       brand: android.brand,
       device: android.device,

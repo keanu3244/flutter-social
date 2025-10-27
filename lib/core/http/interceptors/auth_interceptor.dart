@@ -26,7 +26,7 @@ class AuthInterceptor extends Interceptor {
     options.queryParameters['dev_name'] =
         DeviceInfoUtils.allDeviceInfo?.deviceModel;
     options.queryParameters['osversion'] =
-        'ios_${DeviceInfoUtils.allDeviceInfo?.iosInfo?.systemVersion}';
+        '${DeviceInfoUtils.platformLowerCase}_${DeviceInfoUtils.systemVersion}';
     options.queryParameters['uuid'] = DeviceInfoUtils.allDeviceInfo?.udid;
     options.queryParameters['ik_appid'] = AppConstants.ikAppId;
     options.queryParameters['cc'] = AppConstants.cc;
