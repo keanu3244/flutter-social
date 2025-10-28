@@ -6,6 +6,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:flutter_sound/flutter_sound.dart' hide PlayerState;
 import 'package:get/get.dart';
 import 'package:flutter_keyboard_visibility/flutter_keyboard_visibility.dart';
@@ -18,6 +19,7 @@ import '../../core/http/request/im.dart' as req;
 import '../../core/http/request/album.dart' as album_req;
 import '../../core/http/request/gift.dart' as gift_req;
 import '../../core/http/request/user.dart' as user_req;
+import '../../core/http/request/upload.dart' as upload_req;
 import '../../core/logger/app_logger.dart';
 import '../../core/permissions/permission_manager.dart';
 import '../../data/models/gift_models.dart';
@@ -147,9 +149,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
   void openSelfProfile() {
     final int? uid = selfUid;
     if (uid == null || uid <= 0) return;
-    AppRoute.userProfile.toNamed(
-      arguments: UserProfileArguments(uid: uid),
-    );
+    AppRoute.userProfile.toNamed(arguments: UserProfileArguments(uid: uid));
   }
 
   /// 构造本地用户的参与者信息，用于 UI 展示。
@@ -509,9 +509,11 @@ class ChatLogic extends GetxController implements ChatHistoryController {
   /// 解析图片尺寸后，封装为消息体并触发发送。
   Future<void> sendImageMessage(XFile file) async {
     try {
+      SmartDialog.showLoading();
       final Uint8List bytes = await file.readAsBytes();
       final ui.Image decoded = await decodeImageFromList(bytes);
-      final String url = await _prepareImageUrl(file);
+      final String url = await _prepareImageUrl(file, fileBytes: bytes);
+      SmartDialog.dismiss();
       final Map<String, dynamic> payload = <String, dynamic>{
         'image_content': <String, dynamic>{
           'url': url,
@@ -985,9 +987,22 @@ class ChatLogic extends GetxController implements ChatHistoryController {
   }
 
   /// 图片上传占位方法，后续接入上传服务可统一修改。
-  Future<String> _prepareImageUrl(XFile file) async {
-    // TODO: 接入实际上传服务，这里暂返回本地路径以便 Demo 展示。
-    return file.path;
+  Future<String> _prepareImageUrl(XFile file, {Uint8List? fileBytes}) async {
+    final Uint8List bytes = fileBytes ?? await file.readAsBytes();
+    final String fileName = (file.name.isNotEmpty)
+        ? file.name
+        : file.path.split(RegExp(r'[\\/]')).last;
+    final response = await upload_req.UploadRequest.uploadImage(
+      bytes: bytes,
+      fileName: fileName,
+    );
+    final String? url = response?.url?.trim().isNotEmpty == true
+        ? response?.url
+        : response?.watermarkUrl;
+    if (url == null || url.isEmpty) {
+      throw ServerException(message: TranslationKeys.requestFailed.tr);
+    }
+    return url;
   }
 
   /// 语音上传占位方法，返回本地路径用于 Demo 展示。

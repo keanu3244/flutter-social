@@ -10,3 +10,4 @@ export 'link.dart';
 export 'pay.dart';
 export 'recommend.dart';
 export 'self_center.dart';
+export 'upload.dart';

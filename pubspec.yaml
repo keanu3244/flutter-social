@@ -43,6 +43,7 @@ dependencies:
   permission_handler: 12.0.1 # 权限
   device_info_plus: 12.2.0 # 设备信息
   path_provider: 2.1.5 # 获取文件路径
+  path: 1.9.1 # 路径处理
   logger: 2.6.2 # 打印日志
   image_picker: 1.2.0 # 打开手机相册和拍照
   extended_image: 10.0.1 # 图片扩展库（升级以适配新 Flutter/Dart）
@@ -69,6 +70,8 @@ dependencies:
   basic_utils: 5.7.0
   connectivity_plus: 7.0.0
   event_bus: ^2.0.0 # 全局事件总线
+  mime: 2.0.0 # 文件类型识别
+  http_parser: 4.1.2 # HTTP 媒体类型解析
 
 dev_dependencies:
   flutter_test:
