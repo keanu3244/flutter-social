@@ -391,9 +391,20 @@ class _GiftSheetContentState extends State<_GiftSheetContent>
     }
     final bool canSend = sendAction != null;
     final Color baseColor = AppColor.primaryColorPrimary.color;
+    final bool isRtl = Directionality.of(context) == TextDirection.rtl;
+    final BorderRadius quantityRadius = isRtl
+        ? BorderRadius.only(
+            topRight: Radius.circular(14.r),
+            bottomRight: Radius.circular(14.r),
+          )
+        : BorderRadius.only(
+            topLeft: Radius.circular(14.r),
+            bottomLeft: Radius.circular(14.r),
+          );
     return Padding(
       padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 16.h + bottomPadding),
       child: Row(
+        textDirection: isRtl ? TextDirection.rtl : TextDirection.ltr,
         children: [
           Row(
             spacing: 4.w,
@@ -436,16 +447,10 @@ class _GiftSheetContentState extends State<_GiftSheetContent>
                       child: Material(
                         key: _quantityAnchorKey,
                         color: Colors.white,
-                        borderRadius: BorderRadius.only(
-                          topLeft: Radius.circular(14.r),
-                          bottomLeft: Radius.circular(14.r),
-                        ),
+                        borderRadius: quantityRadius,
                         clipBehavior: Clip.antiAlias,
                         child: InkWell(
-                          borderRadius: BorderRadius.only(
-                            topLeft: Radius.circular(14.r),
-                            bottomLeft: Radius.circular(14.r),
-                          ),
+                          borderRadius: quantityRadius,
                           onTap: canSend ? _toggleQuantityPicker : null,
                           child: SizedBox(
                             height: double.infinity,
