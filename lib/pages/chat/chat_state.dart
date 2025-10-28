@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 
 import '../../core/http/request/im.dart';
 import '../../data/models/im_models.dart' as im;
+import '../../data/models/user_models.dart' as um;
 
 /// 聊天状态容器，隔离可观察字段，便于 GetX 精准更新。
 class ChatState {
@@ -46,4 +47,22 @@ class ChatState {
 
   final Rx<PeerConversationInfo?> peerConversationInfo =
       Rx<PeerConversationInfo?>(null);
+
+  /// 对端用户资料
+  final Rxn<um.UserInfo> peerUser = Rxn<um.UserInfo>();
+
+  /// 对端用户相册（审核通过）
+  final RxList<um.UserAlbum> peerAlbums = <um.UserAlbum>[].obs;
+
+  /// 是否正在加载用户资料
+  final RxBool peerInfoLoading = false.obs;
+
+  /// 是否正在加载相册
+  final RxBool albumLoading = false.obs;
+
+  /// 快捷语集合
+  final RxList<String> quickMessages = <String>[].obs;
+
+  /// 快捷语加载标记
+  final RxBool quickMessagesLoading = false.obs;
 }

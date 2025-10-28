@@ -1,7 +1,12 @@
+import 'dart:math' as math;
+
+import 'package:extended_image/extended_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
+import '../../constants/app_colors.dart';
+import '../../data/models/user_models.dart' as um;
 import '../../features/gift_wall/gift_wall_coordinator.dart';
 import '../../i18n/index.dart';
 import '../../gen/assets.gen.dart';
@@ -75,9 +80,305 @@ class _ChatViewState extends State<ChatView> {
       ),
       body: Column(
         children: [
-          Expanded(child: ChatHistoryView(controller: logic)),
+          _ChatProfileHeader(logic: logic),
+          Expanded(
+            child: Obx(() {
+              final bool emojiVisible = logic.state.emojiPanelVisible.value;
+              final bool isOfficial =
+                  logic.state.peerConversationInfo.value?.isOfficial ?? false;
+              final List<String> quickMessages = logic.state.quickMessages
+                  .toList(growable: false);
+              final bool quickLoading = logic.state.quickMessagesLoading.value;
+              final bool showQuickBar =
+                  !emojiVisible &&
+                  !isOfficial &&
+                  (quickLoading || quickMessages.isNotEmpty);
+              final double quickBarHeight = showQuickBar
+                  ? (44.h + 18.h) // bar height + vertical padding
+                  : 0;
+              return Stack(
+                children: [
+                  Padding(
+                    padding: EdgeInsets.only(bottom: quickBarHeight),
+                    child: ChatHistoryView(controller: logic),
+                  ),
+                  if (showQuickBar)
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      child: _QuickMessageBar(
+                        messages: quickMessages,
+                        loading: quickLoading,
+                        isRtl: Directionality.of(context) == TextDirection.rtl,
+                        onTap: logic.onQuickMessageTap,
+                      ),
+                    ),
+                ],
+              );
+            }),
+          ),
           _ChatInputBar(logic: logic),
         ],
+      ),
+    );
+  }
+}
+
+class _ChatProfileHeader extends StatelessWidget {
+  const _ChatProfileHeader({required this.logic});
+
+  final ChatLogic logic;
+
+  @override
+  Widget build(BuildContext context) {
+    return Obx(() {
+      final bool loading = logic.state.peerInfoLoading.value;
+      final um.UserInfo? peer = logic.state.peerUser.value;
+      final List<um.UserAlbum> albums = logic.state.peerAlbums;
+      if (peer == null) {
+        return loading ? SizedBox(height: 12.h) : const SizedBox.shrink();
+      }
+      final bool isRtl = Directionality.of(context) == TextDirection.rtl;
+      final Color tagColor = peer.gender == um.Gender.male
+          ? const Color(0xFF4CA6FF)
+          : const Color(0xFFFF7DB8);
+      final IconData genderIcon = peer.gender == um.Gender.male
+          ? Icons.male
+          : Icons.female;
+
+      return Padding(
+        padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 8.h),
+        child: Material(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16.w),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: logic.openPeerProfile,
+            child: Padding(
+              padding: EdgeInsets.all(16.w),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(28.w),
+                        child: peer.portrait.isNotEmpty
+                            ? ExtendedImage.network(
+                                peer.portrait,
+                                width: 56.w,
+                                height: 56.w,
+                                fit: BoxFit.cover,
+                              )
+                            : Container(
+                                width: 56.w,
+                                height: 56.w,
+                                color: const Color(0xFFE5E5E5),
+                                alignment: Alignment.center,
+                                child: Icon(
+                                  Icons.person,
+                                  size: 32.w,
+                                  color: Colors.white,
+                                ),
+                              ),
+                      ),
+                      SizedBox(width: 12.w),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              peer.nick,
+                              style: TextStyle(
+                                fontSize: 18.sp,
+                                fontWeight: FontWeight.w600,
+                                color: const Color(0xFF1A1A1A),
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            Wrap(
+                              spacing: 8.w,
+                              runSpacing: 4.h,
+                              children: [
+                                if (peer.age > 0)
+                                  Container(
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: 8.w,
+                                      vertical: 4.h,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: tagColor.withValues(alpha: 0.12),
+                                      borderRadius: BorderRadius.circular(12.w),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          genderIcon,
+                                          size: 12.w,
+                                          color: tagColor,
+                                        ),
+                                        SizedBox(width: 4.w),
+                                        Text(
+                                          '${peer.age.toInt()}',
+                                          style: TextStyle(
+                                            fontSize: 12.sp,
+                                            color: tagColor,
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                if (peer.countryFlag.isNotEmpty)
+                                  ClipRRect(
+                                    borderRadius: BorderRadius.circular(4.w),
+                                    child: ExtendedImage.network(
+                                      peer.countryFlag,
+                                      width: 20.w,
+                                      height: 14.w,
+                                      fit: BoxFit.cover,
+                                    ),
+                                  ),
+                                if (peer.countryName.isNotEmpty)
+                                  Text(
+                                    peer.countryName,
+                                    style: TextStyle(
+                                      fontSize: 12.sp,
+                                      color: const Color(0xFF666666),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                      Transform(
+                        alignment: Alignment.center,
+                        transform: Matrix4.identity()
+                          ..rotateY(isRtl ? math.pi : 0),
+                        child: const Icon(
+                          Icons.chevron_right,
+                          color: Color(0xFFB3B3B3),
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (albums.isNotEmpty)
+                    SizedBox(
+                      height: 64.w,
+                      child: ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        reverse: isRtl,
+                        itemCount: albums.length,
+                        separatorBuilder: (BuildContext context, int _) =>
+                            SizedBox(width: 8.w),
+                        itemBuilder: (BuildContext context, int index) {
+                          final um.UserAlbum album = albums[index];
+                          return ClipRRect(
+                            borderRadius: BorderRadius.circular(12.w),
+                            child: ExtendedImage.network(
+                              album.pic,
+                              width: 64.w,
+                              height: 64.w,
+                              fit: BoxFit.cover,
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    });
+  }
+}
+
+class _QuickMessageBar extends StatelessWidget {
+  const _QuickMessageBar({
+    required this.messages,
+    required this.loading,
+    required this.isRtl,
+    required this.onTap,
+  });
+
+  final List<String> messages;
+  final bool loading;
+  final bool isRtl;
+  final ValueChanged<String> onTap;
+
+  static final double _barHeight = 22.w;
+
+  @override
+  Widget build(BuildContext context) {
+    if (loading && messages.isEmpty) {
+      return Padding(
+        padding: EdgeInsets.only(bottom: 12.h),
+        child: SizedBox(
+          height: 32.h,
+          child: Center(
+            child: SizedBox(
+              width: 18.w,
+              height: 18.w,
+              child: const CircularProgressIndicator(strokeWidth: 2),
+            ),
+          ),
+        ),
+      );
+    }
+
+    if (messages.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    return SizedBox(
+      height: _barHeight,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        reverse: isRtl,
+        itemCount: messages.length,
+        padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 8.w),
+        separatorBuilder: (BuildContext context, int _) =>
+            SizedBox(width: 10.w),
+        itemBuilder: (BuildContext context, int index) {
+          final String text = messages[index];
+          return _QuickMessageChip(text: text, onTap: () => onTap(text));
+        },
+      ),
+    );
+  }
+}
+
+class _QuickMessageChip extends StatelessWidget {
+  const _QuickMessageChip({required this.text, required this.onTap});
+
+  final String text;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColor.bgColorBg5.color,
+      borderRadius: BorderRadius.circular(8.w),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(8.w),
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.w),
+          child: Text(
+            text,
+            style: TextStyle(
+              fontSize: 14.sp,
+              color: AppColor.textColorText7.color,
+            ),
+          ),
+        ),
       ),
     );
   }

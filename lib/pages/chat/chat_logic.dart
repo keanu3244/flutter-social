@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:collection';
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -13,10 +14,14 @@ import 'package:just_audio/just_audio.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../core/http/request/im.dart' as req;
+import '../../core/http/request/album.dart' as album_req;
+import '../../core/http/request/gift.dart' as gift_req;
+import '../../core/http/request/user.dart' as user_req;
 import '../../core/logger/app_logger.dart';
 import '../../core/permissions/permission_manager.dart';
-import '../../data/models/im_models.dart' as im;
 import '../../data/models/gift_models.dart';
+import '../../data/models/im_models.dart' as im;
+import '../../data/models/user_models.dart' as um;
 import '../../features/gift_wall/gift_wall_controller.dart';
 import '../../gen/assets.gen.dart';
 import '../../i18n/index.dart';
@@ -106,6 +111,9 @@ class ChatLogic extends GetxController implements ChatHistoryController {
   int _localSequence = -1;
   bool _initialFetched = false;
   int? _oldestMsgId;
+  bool _quickMessagesRequested = false;
+  bool _peerProfileRequested = false;
+  bool _peerAlbumRequested = false;
   late final List<ChatQuickAction> quickActions = _buildQuickActions();
   final Set<String> _runningActions = <String>{};
 
@@ -250,12 +258,32 @@ class ChatLogic extends GetxController implements ChatHistoryController {
   }
 
   Future<void> _sendGift(GiftWallItem gift, int quantity) async {
-    final String tag = ChatLogic.buildTag(args);
-    final GiftWallController giftController = Get.find<GiftWallController>(
-      tag: tag,
-    );
-    final giftName = giftController.displayGiftName(gift);
-    appLogger.i('发送礼物: $giftName x$quantity');
+    final int? giftId = gift.giftId;
+    if (giftId == null) {
+      feedback.showToast(TranslationKeys.requestFailed.tr);
+      return;
+    }
+    feedback.showLoading();
+    try {
+      await gift_req.GiftRequest.payGiftOrder(
+        giftId: giftId,
+        num: quantity,
+        receiverUids: <int>[_peerUid],
+        fromType: GiftFromType.im,
+        contactId: _contactId,
+      );
+      feedback.dismissLoading();
+      GiftSelectionSheet.close();
+      await UserService.to.refreshWalletInfo();
+      feedback.showToast(TranslationKeys.giftSendButton.tr);
+      if (_contactId == null) {
+        unawaited(_loadConversationInfoIfNeeded());
+      }
+    } catch (error, stack) {
+      feedback.dismissLoading();
+      appLogger.e('发送礼物失败: $error', error, stack);
+      feedback.showToast(TranslationKeys.requestFailed.tr);
+    }
   }
 
   ChatQuickActionIconBuilder _assetIconBuilder(AssetGenImage image) {
@@ -323,6 +351,8 @@ class ChatLogic extends GetxController implements ChatHistoryController {
         state.emojiPanelVisible.value = false;
       }
     });
+    unawaited(_loadPeerProfile());
+    unawaited(_loadPeerAlbums());
     loadInitialMessages();
   }
 
@@ -424,6 +454,23 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     };
     textController.clear();
     await _sendMessage(type: im.ContactsMessageType.text, content: payload);
+  }
+
+  /// 一键发送快捷语，直接走文本发送流程。
+  Future<void> sendQuickMessage(String text) async {
+    final String value = text.trim();
+    if (value.isEmpty) return;
+    final Map<String, dynamic> payload = <String, dynamic>{
+      'text_content': <String, dynamic>{'content': value},
+    };
+    await _sendMessage(type: im.ContactsMessageType.text, content: payload);
+  }
+
+  void onQuickMessageTap(String text) {
+    if (state.sending.value) return;
+    state.emojiPanelVisible.value = false;
+    textFocusNode.unfocus();
+    unawaited(sendQuickMessage(text));
   }
 
   /// 从相册选择图片并发送。
@@ -924,8 +971,106 @@ class ChatLogic extends GetxController implements ChatHistoryController {
           .ImRequest.fetchPeerConversationInfo(uid: selfUid!, peerId: _peerUid);
       state.peerConversationInfo.value = response;
       _updateContactId(response.contactId);
+      _maybeLoadQuickMessages();
     } catch (e, s) {
       appLogger.w('查询会话信息失败: $e', e, s);
+    }
+  }
+
+  void _maybeLoadQuickMessages() {
+    final info = state.peerConversationInfo.value;
+    if (info?.isOfficial == true) {
+      state.quickMessages.clear();
+      return;
+    }
+    if (_quickMessagesRequested) return;
+    _quickMessagesRequested = true;
+    unawaited(_loadQuickMessages());
+  }
+
+  Future<void> _loadQuickMessages() async {
+    if (state.quickMessages.isNotEmpty) return;
+    state.quickMessagesLoading.value = true;
+    try {
+      final im.GetQuickMessageResponseData response =
+          await req.ImRequest.getQuickMessage(peerUid: _peerUid, pageType: 1);
+      final List<String> messages = _resolveQuickMessages(response);
+      state.quickMessages.assignAll(messages);
+    } catch (e, s) {
+      appLogger.w('加载快捷语失败: $e', e, s);
+    } finally {
+      state.quickMessagesLoading.value = false;
+    }
+  }
+
+  List<String> _resolveQuickMessages(im.GetQuickMessageResponseData data) {
+    final LinkedHashSet<String> result = LinkedHashSet<String>();
+    void addAll(List<String>? source) {
+      if (source == null) return;
+      for (final String item in source) {
+        final String trimmed = item.trim();
+        if (trimmed.isNotEmpty) {
+          result.add(trimmed);
+        }
+      }
+    }
+
+    final String lang = TranslationService.currentLanguage;
+    switch (lang) {
+      case 'ar':
+        addAll(data.arText);
+        break;
+      case 'hi':
+        addAll(data.hiText);
+        break;
+      case 'en':
+        addAll(data.enText);
+        break;
+      default:
+        addAll(data.enText);
+        break;
+    }
+
+    if (result.isEmpty) {
+      for (final List<String> values in data.entries.values) {
+        addAll(values);
+      }
+    }
+
+    return result.toList(growable: false);
+  }
+
+  Future<void> _loadPeerProfile() async {
+    if (_peerProfileRequested) return;
+    if (_peerUid <= 0) return;
+    _peerProfileRequested = true;
+    state.peerInfoLoading.value = true;
+    try {
+      final um.UserInfo info = await user_req.UserRequest.getUserInfo(_peerUid);
+      state.peerUser.value = info;
+    } catch (e, s) {
+      appLogger.w('加载聊天对象资料失败: $e', e, s);
+    } finally {
+      state.peerInfoLoading.value = false;
+    }
+  }
+
+  Future<void> _loadPeerAlbums() async {
+    if (_peerAlbumRequested) return;
+    if (_peerUid <= 0) return;
+    _peerAlbumRequested = true;
+    state.albumLoading.value = true;
+    try {
+      final um.GetAlbumListResponseData response =
+          await album_req.AlbumRequest.getAlbum(getUid: _peerUid);
+      final List<um.UserAlbum> approved = response.albums
+          .where((um.UserAlbum album) => album.state == 1)
+          .toList();
+      state.peerAlbums.assignAll(approved.take(6));
+    } catch (e, s) {
+      appLogger.w('加载相册失败: $e', e, s);
+    } finally {
+      state.albumLoading.value = false;
     }
   }
 

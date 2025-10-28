@@ -9,11 +9,15 @@ import 'package:flutter/material.dart';
 enum AppColor {
   // 基础 / 品牌色
   primaryColorPrimary(Color(0xFFFF811C)), // ----primary-color-primary
-  primaryColorPrimaryLightDefault(Color(0xFFFFF2E8)), // ----primary-color-primary-light-default
+  primaryColorPrimaryLightDefault(
+    Color(0xFFFFF2E8),
+  ), // ----primary-color-primary-light-default
   primaryColorPrimaryDark(Color(0xFFCC6716)), // ----primary-color-primary-dark
   themeColorSecondary(Color(0xFFFF4D79)), // ----theme-color-secondary
   themeColorOnPrimary(Color(0xFFFFFFFF)), // ----theme_color_on_primary
-  buttonColorPrimaryBtnDefault(Color(0xFFFF811C)), // ----button-color-primary-btn-default
+  buttonColorPrimaryBtnDefault(
+    Color(0xFFFF811C),
+  ), // ----button-color-primary-btn-default
 
   // 文本色
   textColorPrimary(Color(0xFF1A1A1A)), // ----text_color_primary
@@ -37,33 +41,66 @@ enum AppColor {
   bgColorBg1(Color(0xFFF2F2F2)), // ----bg-Color-bg-1
   bgColorBg2(Color(0xFFFFE6D2)), // ----bg-color-bg-2
   bgColorBg3(Color(0xFFF9F9F9)), // ----bg-Color-bg-3
+  bgColorBg5(Color(0xFFFFFFFF)), // ----bg-Color-bg-5
   borderColorBorder1(Color(0xFFF2F2F2)), // ----border-color-border-1
 
   // 成功 / 危险 / 状态
   successColorSuccess(Color(0xFF01DF85)), // ----success-color-success
-  successColorSuccessLightDefault(Color(0xFFE5FCF3)), // ----success-color-success-light-default
+  successColorSuccessLightDefault(
+    Color(0xFFE5FCF3),
+  ), // ----success-color-success-light-default
   dangerColorDanger(Color(0xFFFF2F61)), // ----danger-color-danger
-  dangerColorDangerDisabled(Color(0xFFFFEAEF)), // ----danger-color-danger-disabled
+  dangerColorDangerDisabled(
+    Color(0xFFFFEAEF),
+  ), // ----danger-color-danger-disabled
   colorStateDanger(Color(0xFFFF5555)), // ----color_state_danger (#f55)
 
   // 次级 / 主题扩展
-  secondaryColorSecondaryGreen(Color(0xFF01DF85)), // ----secondary-color-secondary-green
-  secondaryColorSecondaryYellow(Color(0xFFFADC59)), // ----secondary-color-secondary_yellow
-  secondaryColorSecondaryBule(Color(0xFF5ECCFF)), // ----secondary-color-secondary-bule
-  secondaryColorSecondaryRed(Color(0xFFFF5981)), // ----secondary-Color-secondary-red
-  secondaryColorSecondaryPink(Color(0xFFF293F8)), // ----secondary-color-secondary-pink
+  secondaryColorSecondaryGreen(
+    Color(0xFF01DF85),
+  ), // ----secondary-color-secondary-green
+  secondaryColorSecondaryYellow(
+    Color(0xFFFADC59),
+  ), // ----secondary-color-secondary_yellow
+  secondaryColorSecondaryBule(
+    Color(0xFF5ECCFF),
+  ), // ----secondary-color-secondary-bule
+  secondaryColorSecondaryRed(
+    Color(0xFFFF5981),
+  ), // ----secondary-Color-secondary-red
+  secondaryColorSecondaryPink(
+    Color(0xFFF293F8),
+  ), // ----secondary-color-secondary-pink
   v05BuleV05Bule6(Color(0xFF00B9F3)), // ----secondary-color-secondary-blue
 
   // 透明 / 不透明度（黑/白）
-  opacityColorBlack30(Color(0x4D000000)), // ----opacity-color-black-30 rgba(0,0,0,0.3)
-  opacityColorBlack10(Color(0x1A000000)), // ----opacity-color-black-10 rgba(0,0,0,0.1)
-  opacityColorBlack50(Color(0x80000000)), // ----opacity-color-black-50 rgba(0,0,0,0.5)
-  opacityColorBlack0(Color(0x00000000)), // ----opacity-color-black-0 rgba(0,0,0,0)
-  opacityColorWhite80(Color(0x80FFFFFF)), // ----opacity-color-white-80 #ffffff80
-  opacityColorWhite70(Color(0x70FFFFFF)), // ----opacity-color-white-70 #ffffff70
-  opacityColorWhite50(Color(0x80FFFFFF)), // ----opacity-color-white-50 rgba(255,255,255,0.5)
-  opacityColorWhite30(Color(0x4DFFFFFF)), // ----opacity-color-white-30 rgba(255,255,255,0.30)
-  opacityColorWhite0(Color(0x00FFFFFF)), // ----opacity-color-white-0 rgba(255,255,255,0.00)
+  opacityColorBlack30(
+    Color(0x4D000000),
+  ), // ----opacity-color-black-30 rgba(0,0,0,0.3)
+  opacityColorBlack10(
+    Color(0x1A000000),
+  ), // ----opacity-color-black-10 rgba(0,0,0,0.1)
+  opacityColorBlack50(
+    Color(0x80000000),
+  ), // ----opacity-color-black-50 rgba(0,0,0,0.5)
+  opacityColorBlack0(
+    Color(0x00000000),
+  ), // ----opacity-color-black-0 rgba(0,0,0,0)
+  opacityColorWhite80(
+    Color(0x80FFFFFF),
+  ), // ----opacity-color-white-80 #ffffff80
+  opacityColorWhite70(
+    Color(0x70FFFFFF),
+  ), // ----opacity-color-white-70 #ffffff70
+  opacityColorWhite50(
+    Color(0x80FFFFFF),
+  ), // ----opacity-color-white-50 rgba(255,255,255,0.5)
+  opacityColorWhite30(
+    Color(0x4DFFFFFF),
+  ), // ----opacity-color-white-30 rgba(255,255,255,0.30)
+  opacityColorWhite0(
+    Color(0x00FFFFFF),
+  ), // ----opacity-color-white-0 rgba(255,255,255,0.00)
 
   // 其他常用色
   colorBrandWrite100(Color(0xFFFFFFFF)), // ----color-brand-write-100 (#fff)
