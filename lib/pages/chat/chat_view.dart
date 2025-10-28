@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
-import '../../controller/gift_controller.dart';
+import '../../features/gift_wall/gift_wall_coordinator.dart';
 import '../../i18n/index.dart';
 import '../../gen/assets.gen.dart';
 import '../../widgets/global_action_sheet.dart';
@@ -26,8 +26,9 @@ class ChatView extends StatefulWidget {
 class _ChatViewState extends State<ChatView> {
   @override
   void dispose() {
-    Get.delete<ChatLogic>(tag: ChatLogic.buildTag(widget.args));
-    Get.delete<GiftController>(tag: ChatLogic.buildTag(widget.args));
+    final String tag = ChatLogic.buildTag(widget.args);
+    Get.delete<ChatLogic>(tag: tag);
+    GiftWallCoordinator.dispose(tag);
     super.dispose();
   }
 
@@ -121,7 +122,7 @@ class _ChatInputBar extends StatelessWidget {
                     _ToolbarButton(
                       size: 28.w,
                       backgroundColor: Colors.transparent,
-                      iconWidget: voiceMode
+                      icon: voiceMode
                           ? const Icon(
                               Icons.keyboard_alt_outlined,
                               color: Colors.black54,
@@ -244,15 +245,13 @@ class _ChatInputBar extends StatelessWidget {
 /// 输入栏左侧小圆形按钮的通用封装。
 class _ToolbarButton extends StatelessWidget {
   const _ToolbarButton({
-    this.icon,
-    this.iconWidget,
+    required this.icon,
     this.size,
     this.backgroundColor = const Color(0xFFF0F0F0),
     required this.onTap,
   });
 
-  final IconData? icon;
-  final Widget? iconWidget;
+  final Widget icon;
   final double? size;
   final Color backgroundColor;
   final VoidCallback onTap;
@@ -274,9 +273,7 @@ class _ToolbarButton extends StatelessWidget {
         child: SizedBox(
           width: visualSize,
           height: visualSize,
-          child: Center(
-            child: iconWidget ?? Icon(icon, size: 20.w, color: Colors.black54),
-          ),
+          child: Center(child: icon),
         ),
       ),
     );

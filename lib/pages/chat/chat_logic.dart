@@ -3,7 +3,6 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:characters/characters.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_sound/flutter_sound.dart' hide PlayerState;
@@ -18,7 +17,7 @@ import '../../core/logger/app_logger.dart';
 import '../../core/permissions/permission_manager.dart';
 import '../../data/models/im_models.dart' as im;
 import '../../data/models/gift_models.dart';
-import '../../controller/gift_controller.dart';
+import '../../features/gift_wall/gift_wall_controller.dart';
 import '../../gen/assets.gen.dart';
 import '../../i18n/index.dart';
 import '../../routes/app_routes.dart';
@@ -218,9 +217,8 @@ class ChatLogic extends GetxController implements ChatHistoryController {
           final BuildContext? context = Get.context;
           if (context != null) {
             final String tag = ChatLogic.buildTag(args);
-            final GiftController giftController = Get.find<GiftController>(
-              tag: tag,
-            );
+            final GiftWallController giftController =
+                Get.find<GiftWallController>(tag: tag);
             await GiftSelectionSheet.show(
               context,
               controller: giftController,
@@ -253,7 +251,9 @@ class ChatLogic extends GetxController implements ChatHistoryController {
 
   Future<void> _sendGift(GiftWallItem gift, int quantity) async {
     final String tag = ChatLogic.buildTag(args);
-    final giftController = Get.find<GiftController>(tag: tag);
+    final GiftWallController giftController = Get.find<GiftWallController>(
+      tag: tag,
+    );
     final giftName = giftController.displayGiftName(gift);
     appLogger.i('发送礼物: $giftName x$quantity');
   }
