@@ -1,3 +1,4 @@
+import '../../../data/models/im_models.dart';
 import '../http_client.dart';
 import '../endpoints.dart';
 import '../../../data/models/im_models.dart' as im;
@@ -114,7 +115,7 @@ class ImRequest {
     required int msgId,
     required int size,
     required int peerId,
-    int? from,
+    IMSendMessageFrom? from,
   }) async {
     return _httpClient.postDataOrThrow<im.GetMessageListResponseData>(
       ImEndpoints.messageFetch,
@@ -124,7 +125,7 @@ class ImRequest {
         'msg_id': msgId,
         'size': size,
         'peer_id': peerId,
-        if (from != null) 'from': from,
+        if (from != null) 'from': from.value,
       },
       fromJson: (d) =>
           im.GetMessageListResponseData.fromJson(d as Map<String, dynamic>),
@@ -135,9 +136,9 @@ class ImRequest {
   static Future<im.ContactsMessageData> sendPeerMessage({
     required num? contactId,
     required Map<String, dynamic> content,
-    required int msgType,
-    required int receiverUid,
-    required int from,
+    required ContactsMessageType msgType,
+    required num receiverUid,
+    required IMSendMessageFrom from,
     String? roomId,
   }) async {
     return _httpClient.postDataOrThrow<im.ContactsMessageData>(
@@ -145,9 +146,9 @@ class ImRequest {
       data: {
         'contact_id': contactId,
         'content': content,
-        'msg_type': msgType,
+        'msg_type': msgType.value,
         'receiver_uid': receiverUid,
-        'from': from,
+        'from': from.value,
         if (roomId != null) 'room_id': roomId,
       },
       fromJson: (d) =>

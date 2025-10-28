@@ -13,6 +13,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../../core/error/app_exceptions.dart';
 import '../../core/http/request/im.dart' as req;
 import '../../core/http/request/album.dart' as album_req;
 import '../../core/http/request/gift.dart' as gift_req;
@@ -402,7 +403,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
         msgId: 0,
         size: 30,
         peerId: _peerUid,
-        from: im.IMFrom.imChatList.value,
+        from: args.from,
       );
 
       final list = res.list ?? <im.ContactsMessageData>[];
@@ -438,7 +439,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
         msgId: msgId,
         size: 20,
         peerId: _peerUid,
-        from: im.IMFrom.imChatList.value,
+        from: args.from,
       );
       final list = res.list ?? <im.ContactsMessageData>[];
       _mergeMessages(list, prepend: true);
@@ -815,23 +816,54 @@ class ChatLogic extends GetxController implements ChatHistoryController {
 
     state.sending.value = true;
     try {
-      final im.ContactsMessageData remote =
-          await req.ImRequest.send1v1PeerMessage(
-            contactId: _contactId,
-            content: content,
-            msgType: type.value,
-            receiverUid: _peerUid,
-            from: im.IMFrom.imChatList.value,
-          );
+      final im.ContactsMessageData remote = await _sendMessageToServer(
+        type: type,
+        content: content,
+      );
+      final bool contactUpdated = _updateContactId(remote.contactId);
+      if (contactUpdated) {
+        _syncPeerConversationContactId(remote.contactId);
+      }
       _replaceLocalMessage(local, remote);
       _updateConversation(remote);
-    } catch (e, s) {
-      appLogger.e('发送消息失败: $e', e, s);
-      feedback.showToast(TranslationKeys.requestFailed.tr);
+      unawaited(UserService.to.refreshWalletInfo());
+    } catch (error, stack) {
+      appLogger.e('发送消息失败: $error', error, stack);
+      final AppException exception = error is AppException
+          ? error
+          : ExceptionHandler.handleError(error);
+      feedback.showToast(exception.message);
+      if (exception is ServerException && exception.statusCode == 20000) {
+        _handleInsufficientBalance();
+      }
       _removeLocalMessage(local);
     } finally {
       state.sending.value = false;
     }
+  }
+
+  Future<im.ContactsMessageData> _sendMessageToServer({
+    required im.ContactsMessageType type,
+    required Map<String, dynamic> content,
+  }) {
+    final bool isOfficial =
+        state.peerConversationInfo.value?.isOfficial ?? false;
+    if (isOfficial) {
+      return req.ImRequest.sendPeerMessage(
+        contactId: _contactId,
+        content: content,
+        msgType: type,
+        receiverUid: _peerUid,
+        from: args.from,
+      );
+    }
+    return req.ImRequest.send1v1PeerMessage(
+      contactId: _contactId,
+      content: content,
+      msgType: type.value,
+      receiverUid: _peerUid,
+      from: args.from.value,
+    );
   }
 
   /// 构建本地临时消息，用于发送前回显与撤回。
@@ -1096,6 +1128,21 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     return true;
   }
 
+  void _syncPeerConversationContactId(num? value) {
+    if (value == null) return;
+    final req.PeerConversationInfo? info = state.peerConversationInfo.value;
+    if (info == null) return;
+    final int resolved = value.toInt();
+    if ((info.contactId ?? 0) == resolved) {
+      return;
+    }
+    state.peerConversationInfo.value = req.PeerConversationInfo(
+      contactId: resolved,
+      lastReadMsgId: info.lastReadMsgId,
+      isOfficial: info.isOfficial,
+    );
+  }
+
   /// 更新会话列表（例如消息摘要、未读数），保持与聊天页同步。
   void _updateConversation(im.ContactsMessageData message) {
     final int? resolved = (_contactId ?? message.contactId)?.toInt();
@@ -1115,6 +1162,10 @@ class ChatLogic extends GetxController implements ChatHistoryController {
   void _syncConversationFromMessages() {
     if (state.messages.isEmpty) return;
     _updateConversation(state.messages.last);
+  }
+
+  void _handleInsufficientBalance() {
+    appLogger.w('余额不足，后续接入支付弹窗');
   }
 
   /// 带动画滚动到列表底部，适配 keyboard 动画。

@@ -7,6 +7,7 @@ import '../../core/http/request/user.dart';
 import '../../core/logger/app_logger.dart';
 import '../../data/models/online_status_models.dart' as osm;
 import '../../data/models/user_models.dart' as um;
+import '../../data/models/im_models.dart' as im;
 import '../../i18n/index.dart';
 import '../../routes/app_routes.dart';
 import '../../services/online_status_repository.dart';
@@ -122,6 +123,7 @@ class UserProfileLogic extends GetxController {
       peerUid: peerUid,
       peerName: peerName,
       peerAvatar: userInfo?.portrait ?? '',
+      from: im.IMSendMessageFrom.userHome,
     );
 
     await AppRoute.chat.toNamed(arguments: navArgs);

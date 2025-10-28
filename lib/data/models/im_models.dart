@@ -239,6 +239,31 @@ enum ContactsMessageType {
   }
 }
 
+enum IMSendMessageFrom {
+  home(1),
+
+  /// 个人主页
+  userHome(2),
+
+  /// im聊天列表
+  imChatList(3),
+
+  /// 语音房
+  voiceRoom(4),
+
+  /// 其它
+  other(0),
+
+  /// push
+  push(5),
+
+  /// 顶部悬浮窗
+  topFloatingWindow(6);
+
+  final int value;
+  const IMSendMessageFrom(this.value);
+}
+
 class ContactsMessageData {
   final num? contactId;
   final ContactsSendUserData? sendUser;

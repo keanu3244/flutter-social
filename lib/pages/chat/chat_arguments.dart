@@ -7,6 +7,7 @@ class ChatArguments {
     required this.peerUid,
     required this.peerName,
     required this.peerAvatar,
+    required this.from,
   });
 
   /// 会话 ID，可能为空（新会话）。
@@ -21,6 +22,9 @@ class ChatArguments {
   /// 聊天对端头像地址。
   final String peerAvatar;
 
+  /// 消息来源标记，用于服务端统计。
+  final im.IMSendMessageFrom from;
+
   /// 从会话数据转换为导航参数，便于消息列表直接跳转。
   factory ChatArguments.fromConversation(im.ContactsData data) {
     final peer = data.peerUser;
@@ -31,6 +35,7 @@ class ChatArguments {
       peerUid: peer?.uid ?? 0,
       peerName: displayNick.isNotEmpty ? displayNick : '${peer?.uid ?? ''}',
       peerAvatar: peer?.portrait ?? '',
+      from: im.IMSendMessageFrom.imChatList,
     );
   }
 
@@ -39,5 +44,6 @@ class ChatArguments {
     'peerUid': peerUid,
     'peerName': peerName,
     'peerAvatar': peerAvatar,
+    'from': from.value,
   };
 }
