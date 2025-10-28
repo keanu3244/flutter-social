@@ -288,9 +288,10 @@ class ChatLogic extends GetxController implements ChatHistoryController {
 
   ChatQuickActionIconBuilder _assetIconBuilder(AssetGenImage image) {
     return (BuildContext context, bool enabled) => image.image(
-      width: 22.w,
-      height: 22.w,
-      color: enabled ? null : const Color(0xFFB3B3B3),
+      width: 28.w,
+      height: 28.w,
+      // color: enabled ? null : const Color(0xFFB3B3B3),
+      matchTextDirection: true,
     );
   }
 

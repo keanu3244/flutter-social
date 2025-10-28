@@ -96,8 +96,8 @@ class ChatMessageTile extends StatelessWidget {
               Flexible(
                 child: Align(
                   alignment: tailOnRight
-                      ? Alignment.centerRight
-                      : Alignment.centerLeft,
+                      ? AlignmentDirectional.centerEnd
+                      : AlignmentDirectional.centerStart,
                   child: bubble,
                 ),
               ),

@@ -137,15 +137,9 @@ class _ChatProfileCard extends StatelessWidget {
         return loading ? SizedBox(height: 12.h) : const SizedBox.shrink();
       }
       final bool isRtl = Directionality.of(context) == TextDirection.rtl;
-      final Color tagColor = peer.gender == um.Gender.male
-          ? const Color(0xFF4CA6FF)
-          : const Color(0xFFFF7DB8);
-      final IconData genderIcon = peer.gender == um.Gender.male
-          ? Icons.male
-          : Icons.female;
 
       return Padding(
-        padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 8.h),
+        padding: EdgeInsets.fromLTRB(16.w, 12.w, 16.w, 8.w),
         child: Material(
           color: Colors.white,
           borderRadius: BorderRadius.circular(16.w),
@@ -159,19 +153,20 @@ class _ChatProfileCard extends StatelessWidget {
                 children: [
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
+                    spacing: 12.w,
                     children: [
                       ClipRRect(
-                        borderRadius: BorderRadius.circular(28.w),
+                        borderRadius: BorderRadius.circular(22.w),
                         child: peer.portrait.isNotEmpty
                             ? ExtendedImage.network(
                                 peer.portrait,
-                                width: 56.w,
-                                height: 56.w,
+                                width: 44.w,
+                                height: 44.w,
                                 fit: BoxFit.cover,
                               )
                             : Container(
-                                width: 56.w,
-                                height: 56.w,
+                                width: 44.w,
+                                height: 44.w,
                                 color: const Color(0xFFE5E5E5),
                                 alignment: Alignment.center,
                                 child: Icon(
@@ -181,49 +176,49 @@ class _ChatProfileCard extends StatelessWidget {
                                 ),
                               ),
                       ),
-                      SizedBox(width: 12.w),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
+                          spacing: 2.w,
                           children: [
                             Text(
                               peer.nick,
                               style: TextStyle(
                                 fontSize: 18.sp,
                                 fontWeight: FontWeight.w600,
-                                color: const Color(0xFF1A1A1A),
+                                color: AppColor.textColorText10.color,
                               ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
-                            Wrap(
-                              spacing: 8.w,
-                              runSpacing: 4.h,
+                            Row(
+                              spacing: 6.w,
                               children: [
-                                if (peer.age > 0)
+                                if (peer.age > 0 && peer.gender != null)
                                   Container(
                                     padding: EdgeInsets.symmetric(
-                                      horizontal: 8.w,
-                                      vertical: 4.h,
+                                      horizontal: 4.w,
+                                      vertical: 1.w,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: tagColor.withValues(alpha: 0.12),
+                                      color: peer.gender?.color,
                                       borderRadius: BorderRadius.circular(12.w),
                                     ),
                                     child: Row(
                                       mainAxisSize: MainAxisSize.min,
+                                      spacing: 2.w,
                                       children: [
-                                        Icon(
-                                          genderIcon,
-                                          size: 12.w,
-                                          color: tagColor,
+                                        peer.gender!.icon.image(
+                                          width: 12.w,
+                                          height: 12.w,
+                                          color: Colors.white,
+                                          matchTextDirection: true,
                                         ),
-                                        SizedBox(width: 4.w),
                                         Text(
                                           '${peer.age.toInt()}',
                                           style: TextStyle(
                                             fontSize: 12.sp,
-                                            color: tagColor,
+                                            color: Colors.white,
                                             fontWeight: FontWeight.w500,
                                           ),
                                         ),
@@ -236,8 +231,18 @@ class _ChatProfileCard extends StatelessWidget {
                                     child: ExtendedImage.network(
                                       peer.countryFlag,
                                       width: 20.w,
-                                      height: 14.w,
-                                      fit: BoxFit.cover,
+                                      height: 20.w,
+                                      fit: BoxFit.contain,
+                                    ),
+                                  ),
+                                if (peer.countryFlag.isNotEmpty &&
+                                    peer.countryName.isNotEmpty)
+                                  Container(
+                                    width: 2.w,
+                                    height: 2.w,
+                                    decoration: ShapeDecoration(
+                                      color: AppColor.textColorText7.color,
+                                      shape: OvalBorder(),
                                     ),
                                   ),
                                 if (peer.countryName.isNotEmpty)
@@ -245,21 +250,20 @@ class _ChatProfileCard extends StatelessWidget {
                                     peer.countryName,
                                     style: TextStyle(
                                       fontSize: 12.sp,
-                                      color: const Color(0xFF666666),
+                                      color: AppColor.textColorText8.color,
+                                      fontWeight: FontWeight.w500,
                                     ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                   ),
+                                Spacer(),
+                                Icon(
+                                  Icons.chevron_right,
+                                  color: AppColor.textColorText4.color,
+                                ),
                               ],
                             ),
                           ],
-                        ),
-                      ),
-                      Transform(
-                        alignment: Alignment.center,
-                        transform: Matrix4.identity()
-                          ..rotateY(isRtl ? math.pi : 0),
-                        child: const Icon(
-                          Icons.chevron_right,
-                          color: Color(0xFFB3B3B3),
                         ),
                       ),
                     ],
@@ -439,7 +443,7 @@ class _ChatInputBar extends StatelessWidget {
                           : ConstrainedBox(
                               constraints: BoxConstraints(
                                 minHeight: 40.w,
-                                maxHeight: 120.h,
+                                maxHeight: 120.w,
                               ),
                               child: TextField(
                                 controller: logic.textController,
@@ -503,7 +507,7 @@ class _ChatInputBar extends StatelessWidget {
                 ),
                 if (emojiVisible)
                   Padding(
-                    padding: EdgeInsets.only(top: 12.h),
+                    padding: EdgeInsets.only(top: 12.w),
                     child: ChatEmojiPanel(
                       onEmojiSelected: logic.appendEmoji,
                       onBackspace: logic.removeEmoji,
@@ -511,7 +515,7 @@ class _ChatInputBar extends StatelessWidget {
                   ),
                 if (!emojiVisible && !keyboardVisible && actions.isNotEmpty)
                   Padding(
-                    padding: EdgeInsets.only(top: 12.h),
+                    padding: EdgeInsets.only(top: 12.w),
                     child: _ChatActionPanel(logic: logic, actions: actions),
                   ),
               ],
@@ -585,6 +589,7 @@ class _SendButton extends StatelessWidget {
             width: 28.w,
             height: 28.w,
             color: !enabled || sending ? const Color(0xFFB3B3B3) : null,
+            matchTextDirection: true,
           ),
         ),
       ),
@@ -620,18 +625,9 @@ class _ChatActionPanel extends StatelessWidget {
             width: 72.w,
             child: Column(
               mainAxisSize: MainAxisSize.min,
+              spacing: 4.w,
               children: [
-                Container(
-                  width: 48.w,
-                  height: 48.w,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF5F5F5),
-                    borderRadius: BorderRadius.circular(12.r),
-                  ),
-                  alignment: Alignment.center,
-                  child: action.buildIcon(context, enabled: enabled),
-                ),
-                SizedBox(height: 6.h),
+                action.buildIcon(context, enabled: enabled),
                 Text(
                   action.titleKey.tr,
                   style: TextStyle(
