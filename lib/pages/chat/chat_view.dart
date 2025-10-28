@@ -150,6 +150,7 @@ class _ChatProfileCard extends StatelessWidget {
               padding: EdgeInsets.all(16.w),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 16.w,
                 children: [
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
