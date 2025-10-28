@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../constants/app_colors.dart';
 import '../chat_layout_config.dart';
 
 /// 套壳通用的对话气泡，负责控制最大宽度与阴影圆角。
@@ -37,7 +38,9 @@ class ChatMessageBubble extends StatelessWidget {
       ),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: isMine ? const Color(0xFF07C160) : Colors.white,
+          color: isMine
+              ? AppColor.primaryColorPrimary.color
+              : Colors.white,
           borderRadius: radius,
           boxShadow: [
             BoxShadow(
