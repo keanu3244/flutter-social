@@ -32,10 +32,14 @@ class ChatHistoryView extends StatelessWidget {
     super.key,
     required this.controller,
     this.layoutConfig = const ChatLayoutConfig(),
+    this.topWidget,
+    required this.showQuickBar,
   });
 
   final ChatHistoryController controller;
   final ChatLayoutConfig layoutConfig;
+  final Widget? topWidget;
+  final bool showQuickBar;
 
   @override
   Widget build(BuildContext context) {
@@ -90,7 +94,12 @@ class ChatHistoryView extends StatelessWidget {
               ),
               slivers: [
                 SliverPadding(
-                  padding: layoutConfig.listPadding(),
+                  padding: EdgeInsets.only(
+                    left: 16.w,
+                    right: 16.w,
+                    top: 16.w,
+                    bottom: 16.w + (showQuickBar ? 44.w : 0),
+                  ),
                   sliver: SliverList(
                     delegate: SliverChildBuilderDelegate((
                       BuildContext context,
@@ -157,6 +166,7 @@ class ChatHistoryView extends StatelessWidget {
                     }, childCount: messages.length),
                   ),
                 ),
+                if (topWidget != null) SliverToBoxAdapter(child: topWidget),
                 SliverToBoxAdapter(
                   child: showLoadMore
                       ? _LoadMoreIndicator(

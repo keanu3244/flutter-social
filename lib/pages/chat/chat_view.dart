@@ -80,7 +80,6 @@ class _ChatViewState extends State<ChatView> {
       ),
       body: Column(
         children: [
-          _ChatProfileHeader(logic: logic),
           Expanded(
             child: Obx(() {
               final bool emojiVisible = logic.state.emojiPanelVisible.value;
@@ -93,14 +92,12 @@ class _ChatViewState extends State<ChatView> {
                   !emojiVisible &&
                   !isOfficial &&
                   (quickLoading || quickMessages.isNotEmpty);
-              final double quickBarHeight = showQuickBar
-                  ? (44.h + 18.h) // bar height + vertical padding
-                  : 0;
               return Stack(
                 children: [
-                  Padding(
-                    padding: EdgeInsets.only(bottom: quickBarHeight),
-                    child: ChatHistoryView(controller: logic),
+                  ChatHistoryView(
+                    controller: logic,
+                    topWidget: _ChatProfileCard(logic: logic),
+                    showQuickBar: showQuickBar,
                   ),
                   if (showQuickBar)
                     Positioned(
@@ -125,8 +122,8 @@ class _ChatViewState extends State<ChatView> {
   }
 }
 
-class _ChatProfileHeader extends StatelessWidget {
-  const _ChatProfileHeader({required this.logic});
+class _ChatProfileCard extends StatelessWidget {
+  const _ChatProfileCard({required this.logic});
 
   final ChatLogic logic;
 
@@ -313,39 +310,22 @@ class _QuickMessageBar extends StatelessWidget {
   final bool isRtl;
   final ValueChanged<String> onTap;
 
-  static final double _barHeight = 22.w;
+  static const double _barHeight = 44;
 
   @override
   Widget build(BuildContext context) {
-    if (loading && messages.isEmpty) {
-      return Padding(
-        padding: EdgeInsets.only(bottom: 12.h),
-        child: SizedBox(
-          height: 32.h,
-          child: Center(
-            child: SizedBox(
-              width: 18.w,
-              height: 18.w,
-              child: const CircularProgressIndicator(strokeWidth: 2),
-            ),
-          ),
-        ),
-      );
-    }
-
     if (messages.isEmpty) {
       return const SizedBox.shrink();
     }
 
     return SizedBox(
-      height: _barHeight,
+      height: _barHeight.w,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         reverse: isRtl,
         itemCount: messages.length,
         padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 8.w),
-        separatorBuilder: (BuildContext context, int _) =>
-            SizedBox(width: 10.w),
+        separatorBuilder: (BuildContext context, int _) => SizedBox(width: 8.w),
         itemBuilder: (BuildContext context, int index) {
           final String text = messages[index];
           return _QuickMessageChip(text: text, onTap: () => onTap(text));
