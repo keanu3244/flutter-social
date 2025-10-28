@@ -142,6 +142,15 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     );
   }
 
+  @override
+  void openSelfProfile() {
+    final int? uid = selfUid;
+    if (uid == null || uid <= 0) return;
+    AppRoute.userProfile.toNamed(
+      arguments: UserProfileArguments(uid: uid),
+    );
+  }
+
   /// 构造本地用户的参与者信息，用于 UI 展示。
   @override
   ChatParticipant get selfParticipant => ChatParticipant(

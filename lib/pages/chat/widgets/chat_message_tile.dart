@@ -22,6 +22,7 @@ class ChatMessageTile extends StatelessWidget {
     this.onPreviewImage,
     this.heroTag,
     this.onPeerAvatarTap,
+    this.onSelfAvatarTap,
     this.layoutConfig = const ChatLayoutConfig(),
   });
 
@@ -35,6 +36,7 @@ class ChatMessageTile extends StatelessWidget {
   final VoidCallback? onPreviewImage;
   final Object? heroTag;
   final VoidCallback? onPeerAvatarTap;
+  final VoidCallback? onSelfAvatarTap;
   final ChatLayoutConfig layoutConfig;
 
   /// 当前消息是否由本地用户发送。
@@ -85,13 +87,7 @@ class ChatMessageTile extends StatelessWidget {
             spacing: 8.w,
             children: [
               if (!tailOnRight)
-                (isMine
-                    ? avatar
-                    : GestureDetector(
-                        onTap: onPeerAvatarTap,
-                        behavior: HitTestBehavior.opaque,
-                        child: avatar,
-                      )),
+                (isMine ? _buildSelfAvatar(avatar) : _buildPeerAvatar(avatar)),
               // 气泡主体使用 Flexible 占据剩余宽度，适配文本/图片长短
               Flexible(
                 child: Align(
@@ -102,17 +98,30 @@ class ChatMessageTile extends StatelessWidget {
                 ),
               ),
               if (tailOnRight)
-                (isMine
-                    ? avatar
-                    : GestureDetector(
-                        onTap: onPeerAvatarTap,
-                        behavior: HitTestBehavior.opaque,
-                        child: avatar,
-                      )),
+                (isMine ? _buildSelfAvatar(avatar) : _buildPeerAvatar(avatar)),
             ],
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildPeerAvatar(Widget avatar) {
+    return GestureDetector(
+      onTap: onPeerAvatarTap,
+      behavior: HitTestBehavior.opaque,
+      child: avatar,
+    );
+  }
+
+  Widget _buildSelfAvatar(Widget avatar) {
+    if (onSelfAvatarTap == null) {
+      return avatar;
+    }
+    return GestureDetector(
+      onTap: onSelfAvatarTap,
+      behavior: HitTestBehavior.opaque,
+      child: avatar,
     );
   }
 }

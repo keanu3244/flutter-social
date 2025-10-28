@@ -23,6 +23,7 @@ abstract class ChatHistoryController {
   void dismissKeyboard();
   void playVoice(im.ContactsMessageData message);
   void openPeerProfile();
+  void openSelfProfile();
   Future<void> loadMore();
 }
 
@@ -160,6 +161,8 @@ class ChatHistoryView extends StatelessWidget {
                           onPeerAvatarTap: isMine
                               ? null
                               : controller.openPeerProfile,
+                          onSelfAvatarTap:
+                              isMine ? controller.openSelfProfile : null,
                           layoutConfig: layoutConfig,
                         ),
                       );
