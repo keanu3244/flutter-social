@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../constants/app_colors.dart';
 import '../../gen/assets.gen.dart';
+import '../../i18n/translation_service.dart';
 
 /// 性别（1:女 2:男）
 enum Gender {
@@ -290,31 +291,105 @@ class WealthLevelSimple {
 
 /// 用户标签的多语言名称
 class AppI18n {
-  final String ar;
-  final String en;
-  final String zh;
-  final String zhTw;
+  final String? ar;
+  final String? en;
+  final String? zh;
+  final String? hi;
+  final String? de;
+  final String? fr;
+  final String? es;
+  final String? pt;
 
   const AppI18n({
-    required this.ar,
-    required this.en,
-    required this.zh,
-    required this.zhTw,
+    this.ar,
+    this.en,
+    this.zh,
+    this.hi,
+    this.de,
+    this.fr,
+    this.es,
+    this.pt,
   });
 
   factory AppI18n.fromJson(Map<String, dynamic> json) => AppI18n(
-    ar: (json['ar'] ?? '') as String,
-    en: (json['en'] ?? '') as String,
-    zh: (json['zh'] ?? '') as String,
-    zhTw: (json['zh_tw'] ?? '') as String,
+    ar: json['ar'] as String?,
+    en: json['en'] as String?,
+    zh: json['zh'] as String?,
+    hi: json['hi'] as String?,
+    de: json['de'] as String?,
+    fr: json['fr'] as String?,
+    es: json['es'] as String?,
+    pt: json['pt'] as String?,
   );
 
   Map<String, dynamic> toJson() => {
     'ar': ar,
     'en': en,
     'zh': zh,
-    'zh_tw': zhTw,
+    'hi': hi,
+    'de': de,
+    'fr': fr,
+    'es': es,
+    'pt': pt,
   };
+}
+
+extension AppI18nShowLangExtension on AppI18n? {
+  /// 根据当前语言返回对应文案，若缺失则回退到英文；两者皆无时返回空字符串。
+  String get showLang {
+    final AppI18n? data = this;
+    if (data == null) return '';
+    final String normalized = _normalizeLocaleCode(
+      TranslationService.currentLanguage,
+    );
+    final String? candidate = _valueForLanguage(data, normalized);
+    if (candidate != null && candidate.isNotEmpty) {
+      return candidate;
+    }
+    final String? fallback = data.en;
+    if (fallback != null && fallback.isNotEmpty) {
+      return fallback;
+    }
+    return candidate ?? '';
+  }
+}
+
+String _normalizeLocaleCode(String? code) {
+  if (code == null || code.isEmpty) return '';
+  final String lower = code.toLowerCase();
+  final int dashIndex = lower.indexOf('-');
+  final int underscoreIndex = lower.indexOf('_');
+  int cutIndex = lower.length;
+  if (dashIndex != -1 && dashIndex < cutIndex) {
+    cutIndex = dashIndex;
+  }
+  if (underscoreIndex != -1 && underscoreIndex < cutIndex) {
+    cutIndex = underscoreIndex;
+  }
+  return lower.substring(0, cutIndex);
+}
+
+String? _valueForLanguage(AppI18n data, String normalizedCode) {
+  switch (normalizedCode) {
+    case 'ar':
+      return data.ar;
+    case 'en':
+      return data.en;
+    case 'zh':
+      return data.zh;
+    case 'hi':
+      return data.hi;
+    case 'de':
+      return data.de;
+    case 'fr':
+      return data.fr;
+    case 'es':
+      return data.es;
+    case 'pt':
+      return data.pt;
+    default:
+      return null;
+  }
 }
 
 /// 用户标签

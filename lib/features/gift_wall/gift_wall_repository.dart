@@ -53,24 +53,10 @@ class GiftWallRepository {
   String resolveGiftName(GiftWallItem gift, {String? languageCode}) {
     final AppI18n? i18n = gift.giftNameI18n;
     if (i18n == null) return gift.giftId?.toString() ?? '';
-    final String language = languageCode ?? TranslationService.currentLanguage;
-    switch (language) {
-      case 'zh':
-        if (i18n.zh.isNotEmpty) return i18n.zh;
-        if (i18n.zhTw.isNotEmpty) return i18n.zhTw;
-        break;
-      case 'ar':
-        if (i18n.ar.isNotEmpty) return i18n.ar;
-        break;
-      case 'en':
-      default:
-        if (i18n.en.isNotEmpty) return i18n.en;
-        break;
+    final String value = i18n.showLang;
+    if (value.isNotEmpty) {
+      return value;
     }
-    if (i18n.en.isNotEmpty) return i18n.en;
-    if (i18n.zh.isNotEmpty) return i18n.zh;
-    if (i18n.zhTw.isNotEmpty) return i18n.zhTw;
-    if (i18n.ar.isNotEmpty) return i18n.ar;
     return gift.giftId?.toString() ?? '';
   }
 
@@ -92,6 +78,7 @@ class GiftWallRepository {
     if (iconUrl != null && iconUrl.isNotEmpty) return iconUrl;
     return null;
   }
+
 
   bool _isExpired(DateTime timestamp) {
     return DateTime.now().difference(timestamp) > cacheTtl;
