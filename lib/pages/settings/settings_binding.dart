@@ -5,7 +5,6 @@ import 'settings_logic.dart';
 class SettingsBinding extends Bindings {
   @override
   void dependencies() {
-    Get.lazyPut<SettingsLogic>(() => SettingsLogic());
+    Get.put<SettingsLogic>(SettingsLogic());
   }
 }
-

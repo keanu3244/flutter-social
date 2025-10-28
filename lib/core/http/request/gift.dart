@@ -9,11 +9,12 @@ class GiftRequest {
 
   /// 获取礼物墙（包含礼物详细信息）
   static Future<ListGiftWallResponseData> listGiftWall({
-    required int fromType,
+    /// 来源类型：1=IM，2=语音房，3=音视频，4=社交IM，5=私密照片
+    required GiftFromType fromType,
   }) async {
     return _httpClient.getDataOrThrow<ListGiftWallResponseData>(
       GiftEndpoints.listGiftWall,
-      queryParameters: {'fromType': fromType},
+      queryParameters: {'fromType': fromType.value},
       fromJson: (d) =>
           ListGiftWallResponseData.fromJson(d as Map<String, dynamic>),
     );
@@ -25,7 +26,7 @@ class GiftRequest {
     required int num,
     int? roomId,
     required List<int> receiverUids,
-    required int fromType,
+    required GiftFromType fromType,
     int? messageId,
     num? contactId,
     String? liveId,
@@ -38,7 +39,7 @@ class GiftRequest {
         'num': num,
         if (roomId != null) 'room_id': roomId,
         'receiver_uids': receiverUids,
-        'from_type': fromType,
+        'from_type': fromType.value,
         if (messageId != null) 'message_id': messageId,
         if (contactId != null) 'contact_id': contactId,
         if (liveId != null) 'live_id': liveId,

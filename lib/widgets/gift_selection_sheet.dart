@@ -7,13 +7,10 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 import '../constants/app_colors.dart';
-import '../core/error/app_exceptions.dart';
-import '../core/http/request/gift.dart';
-import '../core/logger/app_logger.dart';
 import '../data/models/gift_models.dart';
-import '../data/models/user_models.dart';
 import '../gen/assets.gen.dart';
 import '../i18n/index.dart';
+import '../controller/gift_controller.dart';
 import '../services/user_service.dart';
 import 'keep_alive_wrapper.dart';
 
@@ -23,9 +20,10 @@ class GiftSelectionSheet {
 
   static Future<void> show(
     BuildContext context, {
+    required GiftController controller,
     required void Function(GiftWallItem gift, int quantity) onSend,
   }) {
-    return _instance._show(context, onSend: onSend);
+    return _instance._show(context, controller: controller, onSend: onSend);
   }
 
   static void close() => _instance._close();
@@ -38,16 +36,18 @@ class GiftSelectionSheet {
 
   Future<void> _show(
     BuildContext context, {
+    required GiftController controller,
     required void Function(GiftWallItem gift, int quantity) onSend,
   }) {
     _close();
+    controller.preloadGiftTabs();
     final Future<void> future = showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       barrierColor: Colors.transparent,
       backgroundColor: Colors.transparent,
       builder: (_) => _GiftSheetContent(
-        loadTabs: _fetchGiftTabs,
+        controller: controller,
         onSend: onSend,
         registerClose: _registerClose,
         onClosed: _handleClosed,
@@ -88,107 +88,17 @@ class GiftSelectionSheet {
     _currentFuture = null;
     _pendingClose = false;
   }
-
-  static const int _defaultGiftFromType = 1;
-
-  Future<List<GiftWallTabItem>> _fetchGiftTabs() async {
-    final ListGiftWallResponseData response = await GiftRequest.listGiftWall(
-      fromType: _defaultGiftFromType,
-    );
-    return response.tabList
-        .map(_sanitizeTab)
-        .whereType<GiftWallTabItem>()
-        .toList(growable: false);
-  }
-
-  GiftWallTabItem? _sanitizeTab(GiftWallTabItem tab) {
-    final List<GiftWallItem> validGifts = tab.gifts
-        .where(_isGiftValid)
-        .toList(growable: false);
-    if (validGifts.isEmpty) {
-      return null;
-    }
-    return GiftWallTabItem(
-      tabName: tab.tabName,
-      tabType: tab.tabType,
-      gifts: validGifts,
-    );
-  }
-
-  bool _isGiftValid(GiftWallItem gift) => gift.giftId != null;
-
-  static String _displayGiftName(GiftWallItem gift) {
-    final String resolvedName = _resolveGiftName(gift.giftNameI18n).trim();
-    if (resolvedName.isNotEmpty) {
-      return resolvedName;
-    }
-    final int? id = gift.giftId;
-    if (id != null) {
-      return id.toString();
-    }
-    return TranslationKeys.noData.tr;
-  }
-
-  static String _displayGiftPrice(GiftWallItem gift) =>
-      _formatPrice(gift.price);
-
-  static String _resolveGiftName(AppI18n? i18n) {
-    if (i18n == null) {
-      return '';
-    }
-    final String language = TranslationService.currentLanguage;
-    switch (language) {
-      case 'zh':
-        if (i18n.zh.isNotEmpty) return i18n.zh;
-        if (i18n.zhTw.isNotEmpty) return i18n.zhTw;
-        break;
-      case 'ar':
-        if (i18n.ar.isNotEmpty) return i18n.ar;
-        break;
-      case 'en':
-      default:
-        if (i18n.en.isNotEmpty) return i18n.en;
-        break;
-    }
-    if (i18n.en.isNotEmpty) return i18n.en;
-    if (i18n.zh.isNotEmpty) return i18n.zh;
-    if (i18n.zhTw.isNotEmpty) return i18n.zhTw;
-    if (i18n.ar.isNotEmpty) return i18n.ar;
-    return '';
-  }
-
-  static String? _resolveGiftImageUrl(GiftWallItem gift) {
-    final String? main = gift.resUrl?.trim();
-    if (main != null && main.isNotEmpty) {
-      return main;
-    }
-    final String? icon = gift.iconUrl?.trim();
-    if (icon != null && icon.isNotEmpty) {
-      return icon;
-    }
-    return null;
-  }
-
-  static String _formatPrice(num? price) {
-    if (price == null) {
-      return '0';
-    }
-    if (price is int || price == price.roundToDouble()) {
-      return price.toInt().toString();
-    }
-    return price.toStringAsFixed(2);
-  }
 }
 
 class _GiftSheetContent extends StatefulWidget {
   const _GiftSheetContent({
-    required this.loadTabs,
+    required this.controller,
     required this.onSend,
     required this.registerClose,
     required this.onClosed,
   });
 
-  final Future<List<GiftWallTabItem>> Function() loadTabs;
+  final GiftController controller;
   final void Function(GiftWallItem gift, int quantity) onSend;
   final void Function(VoidCallback closeAction) registerClose;
   final VoidCallback onClosed;
@@ -203,9 +113,6 @@ class _GiftSheetContentState extends State<_GiftSheetContent>
   final Rxn<GiftWallItem> _selectedGift = Rxn<GiftWallItem>();
   final RxInt _selectedQuantity = 1.obs;
   bool _closedNotified = false;
-  bool _loading = true;
-  String? _errorMessage;
-  List<GiftWallTabItem> _tabs = const <GiftWallTabItem>[];
   final LayerLink _quantityLayerLink = LayerLink();
   final GlobalKey _quantityAnchorKey = GlobalKey();
   OverlayEntry? _quantityOverlayEntry;
@@ -215,11 +122,21 @@ class _GiftSheetContentState extends State<_GiftSheetContent>
     _maxQuantity,
     (int index) => index + 1,
   );
+  Worker? _tabsWorker;
 
   @override
   void initState() {
     super.initState();
-    _loadTabs();
+    final GiftController giftController = widget.controller;
+    _tabsWorker = ever<List<GiftWallTabItem>>(
+      giftController.tabsRx,
+      _handleTabsChanged,
+    );
+    if (!giftController.isLoading && !giftController.hasData) {
+      giftController.preloadGiftTabs();
+    } else {
+      _handleTabsChanged(giftController.tabs);
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final NavigatorState navigator = Navigator.of(context);
@@ -242,59 +159,107 @@ class _GiftSheetContentState extends State<_GiftSheetContent>
 
   @override
   void dispose() {
+    _tabsWorker?.dispose();
     _notifyClosed();
     _hideQuantityPicker();
     _controller?.dispose();
     super.dispose();
   }
 
-  Future<void> _loadTabs() async {
-    _hideQuantityPicker();
-    if (mounted) {
-      setState(() {
-        _loading = true;
-        _errorMessage = null;
-      });
-    }
-    try {
-      final List<GiftWallTabItem> tabs = await widget.loadTabs();
-      if (!mounted) return;
-      _applyTabs(tabs);
-    } catch (error, stack) {
-      final AppException appError = ExceptionHandler.handleError(error);
-      appLogger.e('加载礼物列表失败: $error', error, stack);
-      if (!mounted) return;
-      final TabController? oldController = _controller;
-      _controller = null;
-      oldController?.dispose();
-      _selectedGift.value = null;
-      _selectedQuantity.value = 1;
-      setState(() {
-        _tabs = const <GiftWallTabItem>[];
-        _loading = false;
-        _errorMessage = appError.message;
-      });
-    }
+  void _handleTabsChanged(List<GiftWallTabItem> tabs) {
+    if (!mounted) return;
+    _rebuildTabController(tabs);
+    _ensureSelectedGift(tabs);
   }
 
-  void _applyTabs(List<GiftWallTabItem> tabs) {
-    final TabController? oldController = _controller;
-    final TabController? newController = tabs.isNotEmpty
-        ? TabController(initialIndex: 0, length: tabs.length, vsync: this)
-        : null;
-    _controller = newController;
-    oldController?.dispose();
-    if (tabs.isNotEmpty && tabs.first.gifts.isNotEmpty) {
-      _selectedGift.value = tabs.first.gifts.first;
+  void _rebuildTabController(List<GiftWallTabItem> tabs) {
+    final TabController? old = _controller;
+    if (tabs.isEmpty) {
+      if (old != null) {
+        setState(() {
+          old.dispose();
+          _controller = null;
+        });
+      }
+      return;
+    }
+    if (old != null && old.length == tabs.length) {
+      final int desiredIndex = old.index.clamp(0, tabs.length - 1);
+      if (desiredIndex != old.index) {
+        old.animateTo(desiredIndex);
+      }
+      return;
+    }
+    final int previousIndex = old?.index ?? 0;
+    final int initialIndex = previousIndex.clamp(0, tabs.length - 1);
+    setState(() {
+      old?.dispose();
+      _controller = TabController(
+        initialIndex: initialIndex,
+        length: tabs.length,
+        vsync: this,
+      );
+    });
+  }
+
+  void _ensureSelectedGift(List<GiftWallTabItem> tabs) {
+    final GiftWallItem? current = _selectedGift.value;
+    if (current != null && _containsGift(tabs, current)) {
+      return;
+    }
+    final GiftWallItem? fallback = _findFirstGift(tabs);
+    if (fallback != null) {
+      final bool shouldAnimate = _selectedGift.value == null;
+      _selectedGift.value = fallback;
+      _selectedQuantity.value = 1;
+      if (shouldAnimate) {
+        _animateToGiftTab(fallback, tabs);
+      }
     } else {
       _selectedGift.value = null;
     }
-    _selectedQuantity.value = 1;
-    setState(() {
-      _tabs = tabs;
-      _loading = false;
-      _errorMessage = null;
-    });
+  }
+
+  bool _containsGift(List<GiftWallTabItem> tabs, GiftWallItem gift) {
+    final int? id = gift.giftId;
+    if (id == null) return false;
+    for (final GiftWallTabItem tab in tabs) {
+      for (final GiftWallItem item in tab.gifts) {
+        if (item.giftId == id) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  GiftWallItem? _findFirstGift(List<GiftWallTabItem> tabs) {
+    for (final GiftWallTabItem tab in tabs) {
+      if (tab.gifts.isNotEmpty) {
+        return tab.gifts.first;
+      }
+    }
+    return null;
+  }
+
+  void _animateToGiftTab(GiftWallItem gift, List<GiftWallTabItem> tabs) {
+    final TabController? controller = _controller;
+    if (controller == null) return;
+    final int index = _findTabIndexForGift(gift, tabs);
+    if (index >= 0 && index < controller.length && controller.index != index) {
+      controller.animateTo(index);
+    }
+  }
+
+  int _findTabIndexForGift(GiftWallItem gift, List<GiftWallTabItem> tabs) {
+    final int? id = gift.giftId;
+    if (id == null) return -1;
+    for (int i = 0; i < tabs.length; i++) {
+      if (tabs[i].gifts.any((GiftWallItem item) => item.giftId == id)) {
+        return i;
+      }
+    }
+    return -1;
   }
 
   @override
@@ -327,84 +292,94 @@ class _GiftSheetContentState extends State<_GiftSheetContent>
   }
 
   Widget _buildTabBar() {
-    final TabController? controller = _controller;
-    if (controller == null || _tabs.isEmpty) {
-      return SizedBox(height: 40.w);
-    }
-    return Theme(
-      data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-      child: ExtendedTabBar(
-        controller: controller,
-        indicatorWeight: 2,
-        dividerColor: Colors.transparent,
-        indicatorColor: Colors.transparent,
-        splashFactory: NoSplash.splashFactory,
-        isScrollable: true,
-        indicatorPadding: EdgeInsets.zero,
-        labelPadding: EdgeInsets.symmetric(horizontal: 12.w),
-        labelStyle: TextStyle(
-          fontSize: 16.sp,
-          fontWeight: FontWeight.w600,
-          color: AppColor.textColorText9.color,
-        ),
-        unselectedLabelStyle: TextStyle(
-          fontSize: 14.sp,
-          color: AppColor.textColorText5.color,
-        ),
-        tabs: _tabs
-            .map((GiftWallTabItem tab) {
-              final String title = tab.tabName.trim().isEmpty
-                  ? TranslationKeys.noData.tr
-                  : tab.tabName.trim();
-              return Tab(text: title, height: 40.w);
-            })
-            .toList(growable: false),
-      ),
-    );
-  }
-
-  Widget _buildBody() {
-    if (_loading) {
-      return const Center(child: CircularProgressIndicator());
-    }
-    if (_errorMessage != null) {
-      return _buildErrorBody();
-    }
-    final TabController? controller = _controller;
-    if (controller == null || _tabs.isEmpty) {
-      return Center(
-        child: Text(
-          TranslationKeys.noData.tr,
-          style: TextStyle(
+    return Obx(() {
+      final List<GiftWallTabItem> tabs = widget.controller.tabs;
+      final TabController? controller = _controller;
+      if (controller == null || tabs.isEmpty) {
+        return SizedBox(height: 40.w);
+      }
+      return Theme(
+        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+        child: ExtendedTabBar(
+          controller: controller,
+          indicatorWeight: 2,
+          dividerColor: Colors.transparent,
+          indicatorColor: Colors.transparent,
+          splashFactory: NoSplash.splashFactory,
+          isScrollable: true,
+          indicatorPadding: EdgeInsets.zero,
+          labelPadding: EdgeInsets.symmetric(horizontal: 12.w),
+          labelStyle: TextStyle(
+            fontSize: 16.sp,
+            fontWeight: FontWeight.w600,
+            color: AppColor.textColorText9.color,
+          ),
+          unselectedLabelStyle: TextStyle(
             fontSize: 14.sp,
             color: AppColor.textColorText5.color,
           ),
+          tabs: tabs
+              .map((GiftWallTabItem tab) {
+                final String title = tab.tabName.trim().isEmpty
+                    ? TranslationKeys.noData.tr
+                    : tab.tabName.trim();
+                return Tab(text: title, height: 40.w);
+              })
+              .toList(growable: false),
         ),
       );
-    }
-    return Obx(
-      () => ExtendedTabBarView(
-        controller: controller,
-        physics: const BouncingScrollPhysics(),
-        link: true,
-        children: _tabs
-            .map(
-              (GiftWallTabItem tab) => KeepAliveWrapper(
-                child: _GiftGrid(
-                  tab: tab,
-                  selected: _selectedGift.value,
-                  onSelect: (GiftWallItem gift) {
-                    _selectedGift.value = gift;
-                  },
-                ),
-              ),
-            )
-            .toList(growable: false),
-      ),
-    );
+    });
   }
 
-  Widget _buildErrorBody() {
+  Widget _buildBody() {
+    return Obx(() {
+      final bool loading = widget.controller.isLoading;
+      final String? errorMessage = widget.controller.errorMessage;
+      final List<GiftWallTabItem> tabs = widget.controller.tabs;
+      if (loading) {
+        return const Center(child: CircularProgressIndicator());
+      }
+      if (errorMessage != null) {
+        return _buildErrorBody(errorMessage);
+      }
+      final TabController? controller = _controller;
+      if (controller == null || tabs.isEmpty) {
+        return Center(
+          child: Text(
+            TranslationKeys.noData.tr,
+            style: TextStyle(
+              fontSize: 14.sp,
+              color: AppColor.textColorText5.color,
+            ),
+          ),
+        );
+      }
+      return Obx(
+        () => ExtendedTabBarView(
+          controller: controller,
+          physics: const BouncingScrollPhysics(),
+          link: true,
+          children: tabs
+              .map(
+                (GiftWallTabItem tab) => KeepAliveWrapper(
+                  child: _GiftGrid(
+                    tab: tab,
+                    selected: _selectedGift.value,
+                    onSelect: (GiftWallItem gift) {
+                      _selectedGift.value = gift;
+                      _animateToGiftTab(gift, tabs);
+                    },
+                    giftController: widget.controller,
+                  ),
+                ),
+              )
+              .toList(growable: false),
+        ),
+      );
+    });
+  }
+
+  Widget _buildErrorBody(String? message) {
     return Center(
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: 24.w),
@@ -413,7 +388,7 @@ class _GiftSheetContentState extends State<_GiftSheetContent>
           spacing: 12.h,
           children: [
             Text(
-              _errorMessage ?? TranslationKeys.requestFailed.tr,
+              message ?? TranslationKeys.requestFailed.tr,
               style: TextStyle(
                 fontSize: 14.sp,
                 color: AppColor.textColorText5.color,
@@ -422,7 +397,7 @@ class _GiftSheetContentState extends State<_GiftSheetContent>
             ),
             SizedBox(height: 4.h),
             TextButton(
-              onPressed: _loadTabs,
+              onPressed: widget.controller.refreshGiftTabs,
               style: TextButton.styleFrom(
                 foregroundColor: AppColor.primaryColorPrimary.color,
               ),
@@ -466,12 +441,13 @@ class _GiftSheetContentState extends State<_GiftSheetContent>
           ),
           Spacer(),
           Obx(() {
-            final bool canSend =
-                !_loading &&
-                _errorMessage == null &&
-                _tabs.isNotEmpty &&
-                _selectedGift.value != null;
+            final bool loading = widget.controller.isLoading;
+            final bool hasError = widget.controller.errorMessage != null;
+            final bool hasTabs = widget.controller.hasData;
+            final GiftWallItem? gift = _selectedGift.value;
             final int quantity = _selectedQuantity.value;
+            final bool canSend =
+                !loading && !hasError && hasTabs && gift != null;
             final Color baseColor = AppColor.primaryColorPrimary.color;
             return Material(
               color: canSend ? baseColor : baseColor.withValues(alpha: 0.4),
@@ -558,7 +534,7 @@ class _GiftSheetContentState extends State<_GiftSheetContent>
   }
 
   void _handleSend() {
-    if (_loading || _errorMessage != null) {
+    if (widget.controller.isLoading || widget.controller.errorMessage != null) {
       return;
     }
     final GiftWallItem? gift = _selectedGift.value;
@@ -588,7 +564,7 @@ class _GiftSheetContentState extends State<_GiftSheetContent>
   }
 
   void _showQuantityPicker() {
-    final overlayState = Overlay.maybeOf(context);
+    final OverlayState? overlayState = Overlay.maybeOf(context);
     if (overlayState == null) {
       return;
     }
@@ -724,6 +700,7 @@ class _GiftGrid extends StatelessWidget {
     required this.tab,
     required this.selected,
     required this.onSelect,
+    required this.giftController,
   });
 
   static const int _itemsPerPage = 8; // 2 行 * 4 列
@@ -731,6 +708,7 @@ class _GiftGrid extends StatelessWidget {
   final GiftWallTabItem tab;
   final GiftWallItem? selected;
   final ValueChanged<GiftWallItem> onSelect;
+  final GiftController giftController;
 
   @override
   Widget build(BuildContext context) {
@@ -743,12 +721,14 @@ class _GiftGrid extends StatelessWidget {
       length: pageCount,
       child: Builder(
         builder: (BuildContext tabContext) {
-          final TabController controller = DefaultTabController.of(tabContext);
+          final TabController tabController = DefaultTabController.of(
+            tabContext,
+          );
           return Column(
             children: [
               Expanded(
                 child: ExtendedTabBarView(
-                  controller: controller,
+                  controller: tabController,
                   link: true,
                   physics: const BouncingScrollPhysics(),
                   children: List<Widget>.generate(pageCount, (int pageIndex) {
@@ -776,6 +756,7 @@ class _GiftGrid extends StatelessWidget {
                           final GiftWallItem gift = pageGifts[index];
                           final bool isSelected = gift == selected;
                           return _GiftTile(
+                            giftController: giftController,
                             gift: gift,
                             selected: isSelected,
                             onTap: () => onSelect(gift),
@@ -788,12 +769,12 @@ class _GiftGrid extends StatelessWidget {
               ),
               SizedBox(height: 6.h),
               AnimatedBuilder(
-                animation: controller,
+                animation: tabController,
                 builder: (BuildContext context, _) {
                   return Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: List<Widget>.generate(pageCount, (int index) {
-                      final bool isActive = controller.index == index;
+                      final bool isActive = tabController.index == index;
                       return AnimatedContainer(
                         duration: const Duration(milliseconds: 200),
                         margin: EdgeInsets.symmetric(horizontal: 4.w),
@@ -820,20 +801,22 @@ class _GiftGrid extends StatelessWidget {
 
 class _GiftTile extends StatelessWidget {
   const _GiftTile({
+    required this.giftController,
     required this.gift,
     required this.selected,
     required this.onTap,
   });
 
+  final GiftController giftController;
   final GiftWallItem gift;
   final bool selected;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final String displayName = GiftSelectionSheet._displayGiftName(gift);
-    final String priceText = GiftSelectionSheet._displayGiftPrice(gift);
-    final String? imageUrl = GiftSelectionSheet._resolveGiftImageUrl(gift);
+    final String displayName = giftController.displayGiftName(gift);
+    final String priceText = giftController.displayGiftPrice(gift);
+    final String? imageUrl = giftController.resolveGiftImageUrl(gift);
     return GestureDetector(
       onTap: onTap,
       child: Container(

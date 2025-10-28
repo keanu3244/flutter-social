@@ -1,5 +1,28 @@
 import 'user_models.dart';
 
+/// 来源类型对应后端接口 `fromType` 字段，统一维护各业务入口的枚举值。
+enum GiftFromType {
+  /// IM 私信场景（聊天页发送礼物等）
+  im(1),
+
+  /// 语音房直播场景
+  voiceRoom(2),
+
+  /// 音视频通话或连麦场景
+  audioVideo(3),
+
+  /// 社交 IM / 群聊等扩展场景
+  socialIm(4),
+
+  /// 私密照片/付费媒资场景
+  privatePhoto(5);
+
+  const GiftFromType(this.value);
+
+  /// 提交接口所需的数值枚举
+  final int value;
+}
+
 /// 带礼物信息的礼物墙响应
 class ListGiftWallResponseData {
   /// 礼物 Tab 列表

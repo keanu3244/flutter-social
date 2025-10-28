@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
+import '../../controller/gift_controller.dart';
 import '../../i18n/index.dart';
 import '../../gen/assets.gen.dart';
 import '../../widgets/global_action_sheet.dart';
@@ -13,21 +14,35 @@ import 'widgets/chat_emoji_panel.dart';
 import 'widgets/chat_history_view.dart';
 
 /// Chat 页面主体，拼装 AppBar、历史列表与输入工具栏。
-class ChatView extends StatelessWidget {
+class ChatView extends StatefulWidget {
   const ChatView({super.key, required this.args});
 
   final ChatArguments args;
 
   @override
+  State<ChatView> createState() => _ChatViewState();
+}
+
+class _ChatViewState extends State<ChatView> {
+  @override
+  void dispose() {
+    Get.delete<ChatLogic>(tag: ChatLogic.buildTag(widget.args));
+    Get.delete<GiftController>(tag: ChatLogic.buildTag(widget.args));
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final ChatLogic logic = Get.find<ChatLogic>(tag: ChatLogic.buildTag(args));
+    final ChatLogic logic = Get.find<ChatLogic>(
+      tag: ChatLogic.buildTag(widget.args),
+    );
 
     return Scaffold(
       backgroundColor: const Color(0xFFF5F5F5),
       resizeToAvoidBottomInset: true,
       appBar: AppBar(
         title: Text(
-          args.peerName,
+          widget.args.peerName,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
