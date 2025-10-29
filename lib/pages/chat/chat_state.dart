@@ -45,6 +45,7 @@ class ChatState {
   /// 正在播放语音的消息 ID。
   final RxnInt playingMessageId = RxnInt();
   final RxnString playingMessageKey = RxnString();
+  final RxnString playingMessageUrl = RxnString();
 
   final Rx<PeerConversationInfo?> peerConversationInfo =
       Rx<PeerConversationInfo?>(null);

@@ -821,6 +821,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
       await _audioPlayer.stop();
       state.playingMessageKey.value = key;
       state.playingMessageId.value = message.msgId;
+      state.playingMessageUrl.value = url;
       final AudioSource source = url.startsWith('http')
           ? AudioSource.uri(Uri.parse(url))
           : AudioSource.file(url);
@@ -831,6 +832,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
       feedback.showToast(TranslationKeys.requestFailed.tr);
       state.playingMessageId.value = null;
       state.playingMessageKey.value = null;
+      state.playingMessageUrl.value = null;
     }
   }
 
@@ -973,18 +975,32 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     im.ContactsMessageData remote,
   ) {
     final String localKey = _messageKey(local);
+    final bool wasPlaying =
+        state.playingMessageKey.value != null &&
+        state.playingMessageKey.value == localKey;
     final List<im.ContactsMessageData> candidates = <im.ContactsMessageData>[
       for (final message in state.messages)
         if (_messageKey(message) != localKey) message,
       remote,
     ];
     _applyMessages(candidates);
+    if (wasPlaying) {
+      state.playingMessageKey.value = _messageKey(remote);
+      state.playingMessageId.value = remote.msgId;
+      state.playingMessageUrl.value =
+          remote.content?.audioContent?.url ?? state.playingMessageUrl.value;
+    }
   }
 
   /// 发送失败时移除本地占位，并回滚会话列表。
   void _removeLocalMessage(im.ContactsMessageData local) {
     final String localKey = _messageKey(local);
     state.messages.removeWhere((m) => _messageKey(m) == localKey);
+    if (state.playingMessageKey.value == localKey) {
+      state.playingMessageKey.value = null;
+      state.playingMessageId.value = null;
+      state.playingMessageUrl.value = null;
+    }
     _syncConversationFromMessages();
   }
 
@@ -1235,6 +1251,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
           state.processingState == ProcessingState.idle) {
         this.state.playingMessageId.value = null;
         this.state.playingMessageKey.value = null;
+        this.state.playingMessageUrl.value = null;
       }
     });
   }

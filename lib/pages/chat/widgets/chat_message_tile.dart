@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../data/models/im_models.dart' as im;
 import '../chat_layout_config.dart';
 import '../chat_participant.dart';
+import '../chat_state.dart';
 import 'chat_avatar.dart';
 import 'chat_bubble_factory.dart';
 import 'chat_message_bubble.dart';
@@ -12,12 +13,12 @@ import 'chat_message_bubble.dart';
 class ChatMessageTile extends StatelessWidget {
   const ChatMessageTile({
     super.key,
+    required this.state,
     required this.message,
     required this.self,
     required this.peer,
     required this.showTime,
     required this.timeLabel,
-    required this.playing,
     required this.onPlayVoice,
     this.onPreviewImage,
     this.heroTag,
@@ -26,12 +27,12 @@ class ChatMessageTile extends StatelessWidget {
     this.layoutConfig = const ChatLayoutConfig(),
   });
 
+  final ChatState state;
   final im.ContactsMessageData message;
   final ChatParticipant self;
   final ChatParticipant peer;
   final bool showTime;
   final String timeLabel;
-  final bool playing;
   final VoidCallback onPlayVoice;
   final VoidCallback? onPreviewImage;
   final Object? heroTag;
@@ -51,10 +52,10 @@ class ChatMessageTile extends StatelessWidget {
     final im.ContactsMessageType msgType =
         message.msgType ?? im.ContactsMessageType.text;
     final Widget content = ChatBubbleFactory(
+      state: state,
       onPlayVoice: onPlayVoice,
       onPreviewImage: onPreviewImage,
       heroTag: heroTag,
-      playing: playing,
     ).build(message, isMine);
     final _BubbleStyle bubbleStyle = _bubbleStyleFor(msgType, isMine);
 

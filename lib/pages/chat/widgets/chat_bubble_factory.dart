@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import '../../../data/models/im_models.dart' as im;
 import '../../../i18n/index.dart';
 import '../chat_image_registry.dart';
+import '../chat_state.dart';
 import 'message_contents/audio_message_content.dart';
 import 'message_contents/image_message_content.dart';
 import 'message_contents/label_message_content.dart';
@@ -12,16 +13,16 @@ import 'message_contents/text_message_content.dart';
 /// 根据消息类型构建对应内容组件的工厂类。
 class ChatBubbleFactory {
   const ChatBubbleFactory({
+    required this.state,
     required this.onPlayVoice,
     this.onPreviewImage,
     this.heroTag,
-    required this.playing,
   });
 
+  final ChatState state;
   final VoidCallback onPlayVoice;
   final VoidCallback? onPreviewImage;
   final Object? heroTag;
-  final bool playing;
 
   /// 根据消息类型返回对应的内容组件。
   Widget build(im.ContactsMessageData message, bool isMine) {
@@ -38,10 +39,12 @@ class ChatBubbleFactory {
         onPreview: onPreviewImage,
       ),
       im.ContactsMessageType.audio => AudioMessageContent(
+        state: state,
         messageKey: ChatImageRegistry.buildMessageKey(message),
+        messageId: message.msgId,
+        messageUrl: message.content?.audioContent?.url,
         durationSeconds: message.content?.audioContent?.duration ?? 0,
         onPlay: onPlayVoice,
-        playing: playing,
         isMine: isMine,
       ),
       im.ContactsMessageType.gift => LabelMessageContent(

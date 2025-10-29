@@ -6,7 +6,6 @@ import 'package:flutter/rendering.dart';
 import '../../../data/models/im_models.dart' as im;
 import '../../../i18n/index.dart';
 import '../../../widgets/image_preview/fullscreen_image_gallery.dart';
-import '../../../widgets/keep_alive_wrapper.dart';
 import '../chat_image_registry.dart';
 import '../chat_layout_config.dart';
 import '../chat_participant.dart';
@@ -131,42 +130,50 @@ class ChatHistoryView extends StatelessWidget {
                                   .abs() >=
                               5;
                       final String timeLabel = _formatTime(currentTime);
-                      final bool playing =
-                          state.playingMessageKey.value ==
+                      final String messageKey =
                           controller.messageKey(message);
+                      final int? messageId = message.msgId;
+                      final String? messageUrl =
+                          message.content?.audioContent?.url;
+                      final bool playing =
+                          (state.playingMessageId.value != null &&
+                              messageId != null &&
+                              state.playingMessageId.value == messageId) ||
+                          state.playingMessageKey.value == messageKey ||
+                          (state.playingMessageUrl.value != null &&
+                              state.playingMessageUrl.value == messageUrl);
                       final Object? heroTag = registry.heroTagFor(message);
                       final int? imageIndex = registry.indexOf(message);
 
-                      // 使用 KeepAliveWrapper 保持语音播放状态、动画等在滚动过程中不被重建
-                      return KeepAliveWrapper(
-                        child: ChatMessageTile(
-                          message: message,
-                          self: controller.selfParticipant,
-                          peer: controller.peerParticipant,
-                          showTime: showTime,
-                          timeLabel: timeLabel,
-                          playing: playing,
-                          onPlayVoice: () => controller.playVoice(message),
-                          onPreviewImage: imageIndex != null
-                              ? () => showFullscreenImageGallery(
-                                  context: context,
-                                  config: ImagePreviewConfig(
-                                    urls: imageUrls,
-                                    initialIndex: imageIndex,
-                                    heroTagBuilder: (int idx) =>
-                                        registry.heroTagByIndex(idx) ??
-                                        'chat-image-${registry.contactId}-$idx',
-                                  ),
-                                )
-                              : null,
-                          heroTag: heroTag,
-                          onPeerAvatarTap: isMine
-                              ? null
-                              : controller.openPeerProfile,
-                          onSelfAvatarTap:
-                              isMine ? controller.openSelfProfile : null,
-                          layoutConfig: layoutConfig,
+                      return ChatMessageTile(
+                        key: ValueKey(
+                          'msg-$messageKey-${playing ? 'playing' : 'idle'}-${state.playingMessageUrl.value ?? ''}',
                         ),
+                        state: state,
+                        message: message,
+                        self: controller.selfParticipant,
+                        peer: controller.peerParticipant,
+                        showTime: showTime,
+                        timeLabel: timeLabel,
+                        onPlayVoice: () => controller.playVoice(message),
+                        onPreviewImage: imageIndex != null
+                            ? () => showFullscreenImageGallery(
+                                context: context,
+                                config: ImagePreviewConfig(
+                                  urls: imageUrls,
+                                  initialIndex: imageIndex,
+                                  heroTagBuilder: (int idx) =>
+                                      registry.heroTagByIndex(idx) ??
+                                      'chat-image-${registry.contactId}-$idx',
+                                ),
+                              )
+                            : null,
+                        heroTag: heroTag,
+                        onPeerAvatarTap:
+                            isMine ? null : controller.openPeerProfile,
+                        onSelfAvatarTap:
+                            isMine ? controller.openSelfProfile : null,
+                        layoutConfig: layoutConfig,
                       );
                     }, childCount: messages.length),
                   ),
