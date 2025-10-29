@@ -5,20 +5,21 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 class AudioMessageContent extends StatelessWidget {
   const AudioMessageContent({
     super.key,
-    required this.durationMs,
+    required this.durationSeconds,
     required this.onPlay,
     required this.playing,
     required this.isMine,
   });
 
-  final int durationMs;
+  final int durationSeconds;
   final VoidCallback onPlay;
   final bool playing;
   final bool isMine;
 
   @override
   Widget build(BuildContext context) {
-    final double seconds = durationMs / 1000;
+    final double seconds =
+        durationSeconds <= 0 ? 1 : durationSeconds.toDouble();
     final String display = '${seconds.clamp(1, 60).toStringAsFixed(0)}\'\'';
     final double bubbleWidth = 60.w + seconds.clamp(1, 20) * 6.w;
 

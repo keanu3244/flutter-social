@@ -1,4 +1,4 @@
-import 'dart:math' as math;
+import 'dart:async';
 
 import 'package:extended_image/extended_image.dart';
 import 'package:flutter/material.dart';
@@ -430,24 +430,11 @@ class _ChatInputBar extends StatelessWidget {
                     ),
                     Expanded(
                       child: voiceMode
-                          // 语音模式：长按开始录音，松开放手发送或取消
-                          ? GestureDetector(
-                              onLongPressStart: (_) => logic.startRecording(),
-                              onLongPressEnd: (details) {
-                                final bool cancel =
-                                    details.velocity.pixelsPerSecond.dy < -50;
-                                logic.stopRecording(discard: cancel);
-                                if (cancel) {
-                                  logic.feedback.showToast(
-                                    TranslationKeys.chatCancelRecording.tr,
-                                  );
-                                }
-                              },
-                              onLongPressUp: () => logic.stopRecording(),
-                              child: _RecordButton(
-                                recording: recording,
-                                durationMs: recordingMs,
-                              ),
+                          // 语音模式：按住即可录音，上滑取消。
+                          ? _VoiceRecordPad(
+                              logic: logic,
+                              recording: recording,
+                              durationMs: recordingMs,
                             )
                           // 文本模式：普通输入框 + 表情占位按钮
                           : ConstrainedBox(
@@ -660,12 +647,128 @@ class _ChatActionPanel extends StatelessWidget {
   }
 }
 
+/// 语音录制手势封装，支持按住录音与上滑取消。
+class _VoiceRecordPad extends StatefulWidget {
+  const _VoiceRecordPad({
+    required this.logic,
+    required this.recording,
+    required this.durationMs,
+  });
+
+  final ChatLogic logic;
+  final bool recording;
+  final int durationMs;
+
+  @override
+  State<_VoiceRecordPad> createState() => _VoiceRecordPadState();
+}
+
+class _VoiceRecordPadState extends State<_VoiceRecordPad> {
+  static const Duration _startDelay = Duration(milliseconds: 150);
+  static const double _cancelDistance = 60;
+
+  Timer? _startTimer;
+  Offset? _downPosition;
+  bool _recordingStarted = false;
+  bool _shouldCancel = false;
+
+  @override
+  void dispose() {
+    _startTimer?.cancel();
+    super.dispose();
+  }
+
+  void _handlePanDown(DragDownDetails details) {
+    _downPosition = details.localPosition;
+    if (_shouldCancel && mounted) {
+      setState(() => _shouldCancel = false);
+    } else {
+      _shouldCancel = false;
+    }
+    _recordingStarted = false;
+    _startTimer?.cancel();
+    widget.logic.prewarmRecorder();
+    _startTimer = Timer(_startDelay, () {
+      _recordingStarted = true;
+      unawaited(widget.logic.startRecording());
+    });
+  }
+
+  void _handlePanUpdate(DragUpdateDetails details) {
+    final Offset? origin = _downPosition;
+    if (origin == null) return;
+    final double delta = origin.dy - details.localPosition.dy;
+    final bool cancel = delta > _cancelDistance;
+    if (cancel != _shouldCancel && mounted) {
+      setState(() => _shouldCancel = cancel);
+    }
+  }
+
+  void _handlePanEnd(DragEndDetails details) {
+    _finish();
+  }
+
+  void _handlePanCancel() {
+    _finish(cancelled: true);
+  }
+
+  void _finish({bool cancelled = false}) {
+    _startTimer?.cancel();
+    _startTimer = null;
+    _downPosition = null;
+    final bool started = _recordingStarted;
+    final bool notifyCancel = _shouldCancel;
+    final bool discard = cancelled || notifyCancel;
+    _recordingStarted = false;
+
+    if (!started) {
+      if (mounted && _shouldCancel) {
+        setState(() => _shouldCancel = false);
+      } else {
+        _shouldCancel = false;
+      }
+      return;
+    }
+
+    if (mounted && _shouldCancel) {
+      setState(() => _shouldCancel = false);
+    } else {
+      _shouldCancel = false;
+    }
+
+    unawaited(widget.logic.stopRecording(discard: discard));
+    if (notifyCancel) {
+      widget.logic.feedback.showToast(TranslationKeys.chatCancelRecording.tr);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onPanDown: _handlePanDown,
+      onPanUpdate: _handlePanUpdate,
+      onPanEnd: _handlePanEnd,
+      onPanCancel: _handlePanCancel,
+      child: _RecordButton(
+        recording: widget.recording,
+        durationMs: widget.durationMs,
+        cancelHint: _shouldCancel,
+      ),
+    );
+  }
+}
+
 /// 语音录制按钮，负责展示录制提示与时长。
 class _RecordButton extends StatelessWidget {
-  const _RecordButton({required this.recording, required this.durationMs});
+  const _RecordButton({
+    required this.recording,
+    required this.durationMs,
+    this.cancelHint = false,
+  });
 
   final bool recording;
   final int durationMs;
+  final bool cancelHint;
 
   @override
   Widget build(BuildContext context) {
@@ -674,7 +777,11 @@ class _RecordButton extends StatelessWidget {
       height: 48.h,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: recording ? const Color(0xFFFAAD14) : const Color(0xFFF5F5F5),
+        color: cancelHint
+            ? const Color(0xFFFF4D4F)
+            : recording
+                ? const Color(0xFFFAAD14)
+                : const Color(0xFFF5F5F5),
         borderRadius: BorderRadius.circular(8.r),
       ),
       child: Column(
@@ -682,12 +789,14 @@ class _RecordButton extends StatelessWidget {
         spacing: 2.h,
         children: [
           Text(
-            recording
-                ? TranslationKeys.chatReleaseToSend.tr
-                : TranslationKeys.chatHoldToTalk.tr,
+            cancelHint
+                ? TranslationKeys.chatCancelRecording.tr
+                : recording
+                    ? TranslationKeys.chatReleaseToSend.tr
+                    : TranslationKeys.chatHoldToTalk.tr,
             style: TextStyle(
               fontSize: 15.sp,
-              color: recording ? Colors.white : Colors.black87,
+              color: recording || cancelHint ? Colors.white : Colors.black87,
             ),
           ),
           if (recording)

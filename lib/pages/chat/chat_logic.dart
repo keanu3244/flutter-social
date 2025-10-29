@@ -626,7 +626,10 @@ class ChatLogic extends GetxController implements ChatHistoryController {
 
     try {
       final String url = result.path;
-      final int durationSeconds = math.max(1, result.duration.inSeconds);
+      final int durationSeconds = math.max(
+        1,
+        (result.duration.inMilliseconds / 1000).ceil(),
+      );
       final Map<String, dynamic> payload = <String, dynamic>{
         'audio_content': <String, dynamic>{
           'url': url,
@@ -766,11 +769,17 @@ class ChatLogic extends GetxController implements ChatHistoryController {
       ]);
       if (!granted) return;
       state.voiceMode.value = true;
+      prewarmRecorder();
       textFocusNode.unfocus();
       return;
     }
     state.voiceMode.value = false;
     textFocusNode.requestFocus();
+  }
+
+  /// 提前初始化录音器，降低首次启动的延迟。
+  void prewarmRecorder() {
+    unawaited(_voiceRecorder.ensureReady());
   }
 
   /// 控制语音消息播放，支持点击同一条时暂停。
@@ -905,7 +914,10 @@ class ChatLogic extends GetxController implements ChatHistoryController {
           attachment.localPath != null) {
         final int durationSeconds = attachment.duration == null
             ? 0
-            : math.max(1, attachment.duration!.inSeconds);
+            : math.max(
+                1,
+                (attachment.duration!.inMilliseconds / 1000).ceil(),
+              );
         mergedContent['audio_content'] = <String, dynamic>{
           'url': attachment.localPath,
           'duration': durationSeconds,

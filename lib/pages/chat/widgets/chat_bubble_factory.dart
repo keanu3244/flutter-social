@@ -38,7 +38,7 @@ class ChatBubbleFactory {
         onPreview: onPreviewImage,
       ),
       im.ContactsMessageType.audio => AudioMessageContent(
-        durationMs: message.content?.audioContent?.duration ?? 0,
+        durationSeconds: message.content?.audioContent?.duration ?? 0,
         onPlay: onPlayVoice,
         playing: playing,
         isMine: isMine,
