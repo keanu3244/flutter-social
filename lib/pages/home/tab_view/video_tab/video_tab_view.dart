@@ -279,10 +279,10 @@ class _AnchorCardState extends State<_AnchorCard> {
 
             // Top-left status chip
             Positioned(
-              top: 8.h,
+              top: 8.w,
               left: 8.w,
               child: Container(
-                padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+                padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.w),
                 decoration: BoxDecoration(
                   color: AppColor.opacityColorBlack30.color,
                   borderRadius: BorderRadius.circular(12.r),
