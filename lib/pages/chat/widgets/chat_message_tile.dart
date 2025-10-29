@@ -48,16 +48,21 @@ class ChatMessageTile extends StatelessWidget {
     final Widget avatar = ChatAvatar(url: owner.avatarUrl, size: 36.w);
     final TextDirection direction = Directionality.of(context);
     final bool tailOnRight = direction == TextDirection.ltr ? isMine : !isMine;
-    final Widget bubble = ChatMessageBubble(
-      isMine: isMine,
-      layoutConfig: layoutConfig,
-      child: ChatBubbleFactory(
-        onPlayVoice: onPlayVoice,
-        onPreviewImage: onPreviewImage,
-        heroTag: heroTag,
-        playing: playing,
-      ).build(message, isMine),
-    );
+    final Widget content = ChatBubbleFactory(
+      onPlayVoice: onPlayVoice,
+      onPreviewImage: onPreviewImage,
+      heroTag: heroTag,
+      playing: playing,
+    ).build(message, isMine);
+
+    final Widget bubble =
+        _shouldWrapWithBubble(message.msgType ?? im.ContactsMessageType.text)
+        ? ChatMessageBubble(
+            isMine: isMine,
+            layoutConfig: layoutConfig,
+            child: content,
+          )
+        : content;
 
     return Column(
       children: [
@@ -123,5 +128,12 @@ class ChatMessageTile extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       child: avatar,
     );
+  }
+
+  bool _shouldWrapWithBubble(im.ContactsMessageType type) {
+    return switch (type) {
+      im.ContactsMessageType.image => false,
+      _ => true,
+    };
   }
 }
