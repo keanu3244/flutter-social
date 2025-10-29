@@ -521,12 +521,11 @@ class ChatLogic extends GetxController implements ChatHistoryController {
 
   /// 解析图片尺寸后，封装为消息体并触发发送。
   Future<void> sendImageMessage(XFile file) async {
+    SmartDialog.showLoading();
     try {
-      SmartDialog.showLoading();
       final Uint8List bytes = await file.readAsBytes();
       final ui.Image decoded = await decodeImageFromList(bytes);
       final String url = await _prepareImageUrl(file, fileBytes: bytes);
-      SmartDialog.dismiss();
       final Map<String, dynamic> payload = <String, dynamic>{
         'image_content': <String, dynamic>{
           'url': url,
@@ -546,6 +545,8 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     } catch (e, s) {
       appLogger.e('发送图片失败: $e', e, s);
       feedback.showToast(TranslationKeys.requestFailed.tr);
+    } finally {
+      SmartDialog.dismiss();
     }
   }
 
@@ -1009,9 +1010,10 @@ class ChatLogic extends GetxController implements ChatHistoryController {
       bytes: bytes,
       fileName: fileName,
     );
-    final String? url = response?.url?.trim().isNotEmpty == true
-        ? response?.url
-        : response?.watermarkUrl;
+    final String? primaryUrl = response?.url?.trim();
+    final String? fallbackUrl = response?.watermarkUrl?.trim();
+    final String? url =
+        (primaryUrl != null && primaryUrl.isNotEmpty) ? primaryUrl : fallbackUrl;
     if (url == null || url.isEmpty) {
       throw ServerException(message: TranslationKeys.requestFailed.tr);
     }
