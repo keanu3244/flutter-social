@@ -340,7 +340,7 @@ extension AppI18nShowLangExtension on AppI18n? {
     final AppI18n? data = this;
     if (data == null) return '';
     final String normalized = _normalizeLocaleCode(
-      TranslationService.currentLanguage,
+      TranslationService.to.currentLanguage,
     );
     final String? candidate = _valueForLanguage(data, normalized);
     if (candidate != null && candidate.isNotEmpty) {

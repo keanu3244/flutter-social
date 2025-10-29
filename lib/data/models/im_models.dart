@@ -1,21 +1,35 @@
 // IM 相关数据模型（由 TS 接口转为 Dart）
 // 说明：字段尽量与后端返回保持一致，均为可选，便于兼容
 
+import 'dart:collection';
+
+import 'package:inke_1v1_demo/i18n/translation_service.dart';
+
 import 'user_models.dart';
 
 // 获取快捷语返回数据
 class GetQuickMessageResponseData {
   // 其它动态键值：任意 key -> 文本数组
   final Map<String, List<String>> entries;
-  final List<String>? hiText;
-  final List<String>? enText;
   final List<String>? arText;
+  final List<String>? enText;
+  final List<String>? zhText;
+  final List<String>? hiText;
+  final List<String>? deText;
+  final List<String>? frText;
+  final List<String>? esText;
+  final List<String>? ptText;
 
   const GetQuickMessageResponseData({
     required this.entries,
-    this.hiText,
-    this.enText,
     this.arText,
+    this.enText,
+    this.zhText,
+    this.hiText,
+    this.deText,
+    this.frText,
+    this.esText,
+    this.ptText,
   });
 
   factory GetQuickMessageResponseData.fromJson(Map<String, dynamic> json) {
@@ -28,18 +42,104 @@ class GetQuickMessageResponseData {
     }
     return GetQuickMessageResponseData(
       entries: map,
-      hiText: (json['hi_text'] as List?)?.map((e) => e.toString()).toList(),
-      enText: (json['en_text'] as List?)?.map((e) => e.toString()).toList(),
       arText: (json['ar_text'] as List?)?.map((e) => e.toString()).toList(),
+      enText: (json['en_text'] as List?)?.map((e) => e.toString()).toList(),
+      zhText: (json['zh_text'] as List?)?.map((e) => e.toString()).toList(),
+      hiText: (json['hi_text'] as List?)?.map((e) => e.toString()).toList(),
+      deText: (json['de_text'] as List?)?.map((e) => e.toString()).toList(),
+      frText: (json['fr_text'] as List?)?.map((e) => e.toString()).toList(),
+      esText: (json['es_text'] as List?)?.map((e) => e.toString()).toList(),
+      ptText: (json['pt_text'] as List?)?.map((e) => e.toString()).toList(),
     );
   }
 
   Map<String, dynamic> toJson() => {
     ...entries,
-    if (hiText != null) 'hi_text': hiText,
-    if (enText != null) 'en_text': enText,
     if (arText != null) 'ar_text': arText,
+    if (enText != null) 'en_text': enText,
+    if (zhText != null) 'zh_text': zhText,
+    if (hiText != null) 'hi_text': hiText,
+    if (deText != null) 'de_text': deText,
+    if (frText != null) 'fr_text': frText,
+    if (esText != null) 'es_text': esText,
+    if (ptText != null) 'pt_text': ptText,
   };
+}
+
+extension GetQuickMessageResponseDataLangExtension
+    on GetQuickMessageResponseData {
+  /// 根据当前语言返回对应快捷语列表，若缺失则回退到英文，再次回退到全部候选。
+  List<String> get showLang {
+    final LinkedHashSet<String> result = LinkedHashSet<String>();
+
+    void addAll(List<String>? source) {
+      if (source == null) return;
+      for (final String item in source) {
+        final String trimmed = item.trim();
+        if (trimmed.isNotEmpty) {
+          result.add(trimmed);
+        }
+      }
+    }
+
+    final String normalized = _normalizeLocaleCodeForQuickMessages(
+      TranslationService.to.currentLanguage,
+    );
+    addAll(_valueListForLanguage(this, normalized));
+
+    if (result.isEmpty) {
+      addAll(enText);
+    }
+
+    if (result.isEmpty) {
+      for (final List<String> values in entries.values) {
+        addAll(values);
+      }
+    }
+
+    return result.toList(growable: false);
+  }
+}
+
+String _normalizeLocaleCodeForQuickMessages(String? code) {
+  if (code == null || code.isEmpty) return '';
+  final String lower = code.toLowerCase();
+  final int dashIndex = lower.indexOf('-');
+  final int underscoreIndex = lower.indexOf('_');
+  int cutIndex = lower.length;
+  if (dashIndex != -1 && dashIndex < cutIndex) {
+    cutIndex = dashIndex;
+  }
+  if (underscoreIndex != -1 && underscoreIndex < cutIndex) {
+    cutIndex = underscoreIndex;
+  }
+  return lower.substring(0, cutIndex);
+}
+
+List<String>? _valueListForLanguage(
+  GetQuickMessageResponseData data,
+  String normalizedCode,
+) {
+  switch (normalizedCode) {
+    case 'ar':
+      return data.arText;
+    case 'en':
+      return data.enText;
+    case 'zh':
+      return data.zhText;
+    case 'hi':
+      return data.hiText;
+    case 'de':
+      return data.deText;
+    case 'fr':
+      return data.frText;
+    case 'es':
+      return data.esText;
+    case 'pt':
+      return data.ptText;
+    default:
+      return data.entries['${normalizedCode}_text'];
+  }
 }
 
 class GetUnreadCountResponseData {

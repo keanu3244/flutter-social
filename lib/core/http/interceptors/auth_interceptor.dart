@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:get/get.dart';
 import '../../../constants/app.dart';
 import '../../../constants/storage_keys.dart';
+import '../../../i18n/translation_service.dart';
 import '../../storage/storage_service.dart';
 import '../../utils/device_info/index.dart';
 import '../../../services/user_service.dart';
@@ -20,7 +21,7 @@ class AuthInterceptor extends Interceptor {
       options.queryParameters['id'] = UserService.to.uid;
     }
 
-    options.queryParameters['lca_lang'] = Get.deviceLocale?.languageCode;
+    options.queryParameters['lca_lang'] = TranslationService.to.currentLanguage;
     options.queryParameters['lca_coun'] = Get.deviceLocale?.countryCode;
     options.queryParameters['cv'] = AppConstants.cv;
     options.queryParameters['dev_name'] =

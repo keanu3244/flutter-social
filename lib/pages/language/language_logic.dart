@@ -18,14 +18,14 @@ class LanguageLogic extends GetxController {
     if (saved != null && saved.isNotEmpty) {
       selected.value = saved;
     } else {
-      final current = TranslationService.currentLanguage;
+      final current = TranslationService.to.currentLanguage;
       selected.value = current.isNotEmpty ? current : 'en';
     }
   }
 
   void choose(String code) {
     selected.value = code;
-    TranslationService.changeLocale(code);
+    TranslationService.to.changeLocale(code);
     _storage.write(StorageKey.languageCode, code);
   }
 }

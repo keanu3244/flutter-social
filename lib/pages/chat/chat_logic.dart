@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:collection';
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -1061,40 +1060,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
   }
 
   List<String> _resolveQuickMessages(im.GetQuickMessageResponseData data) {
-    final LinkedHashSet<String> result = LinkedHashSet<String>();
-    void addAll(List<String>? source) {
-      if (source == null) return;
-      for (final String item in source) {
-        final String trimmed = item.trim();
-        if (trimmed.isNotEmpty) {
-          result.add(trimmed);
-        }
-      }
-    }
-
-    final String lang = TranslationService.currentLanguage;
-    switch (lang) {
-      case 'ar':
-        addAll(data.arText);
-        break;
-      case 'hi':
-        addAll(data.hiText);
-        break;
-      case 'en':
-        addAll(data.enText);
-        break;
-      default:
-        addAll(data.enText);
-        break;
-    }
-
-    if (result.isEmpty) {
-      for (final List<String> values in data.entries.values) {
-        addAll(values);
-      }
-    }
-
-    return result.toList(growable: false);
+    return data.showLang;
   }
 
   Future<void> _loadPeerProfile() async {

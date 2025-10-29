@@ -19,7 +19,7 @@ class GiftWallRepository {
     GiftFromType fromType, {
     bool force = false,
   }) async {
-    final String language = TranslationService.currentLanguage;
+    final String language = TranslationService.to.currentLanguage;
     final _CacheKey key = _CacheKey(fromType: fromType, language: language);
     final _CacheEntry? cached = _cache[key];
     if (!force && cached != null && !_isExpired(cached.timestamp)) {
