@@ -107,6 +107,8 @@ class ChatMessageTile extends StatelessWidget {
                   alignment: tailOnRight
                       ? AlignmentDirectional.centerEnd
                       : AlignmentDirectional.centerStart,
+                  widthFactor: 1,
+                  heightFactor: 1,
                   child: bubble,
                 ),
               ),

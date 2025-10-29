@@ -30,11 +30,10 @@ class AudioMessageContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final double seconds =
-        durationSeconds <= 0 ? 1 : durationSeconds.toDouble();
+    final double seconds = durationSeconds <= 0
+        ? 1
+        : durationSeconds.toDouble();
     final String display = '${seconds.clamp(1, 60).toStringAsFixed(0)}\'\'';
-    final double bubbleWidth = 60.w + seconds.clamp(1, 20) * 6.w;
-
     return Obx(() {
       final bool playing =
           (state.playingMessageId.value != null &&
@@ -48,12 +47,12 @@ class AudioMessageContent extends StatelessWidget {
         onTap: onPlay,
         behavior: HitTestBehavior.opaque,
         child: Container(
-          width: bubbleWidth.clamp(80.w, 220.w),
           padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
           child: Row(
             mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment:
-                isMine ? MainAxisAlignment.end : MainAxisAlignment.start,
+            mainAxisAlignment: isMine
+                ? MainAxisAlignment.end
+                : MainAxisAlignment.start,
             spacing: 8.w,
             children: [
               if (!isMine)
@@ -62,17 +61,6 @@ class AudioMessageContent extends StatelessWidget {
                   playing: playing,
                   messageKey: messageKey,
                 ),
-              Expanded(
-                child: Container(
-                  height: 4.w,
-                  decoration: BoxDecoration(
-                    color: isMine
-                        ? Colors.white.withValues(alpha: 0.8)
-                        : Colors.black.withValues(alpha: 0.2),
-                    borderRadius: BorderRadius.circular(4.r),
-                  ),
-                ),
-              ),
               Text(
                 display,
                 style: TextStyle(
