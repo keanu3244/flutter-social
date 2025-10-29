@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -624,11 +625,12 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     }
 
     try {
-      final String url = await _prepareAudioUrl(result.path);
+      final String url = result.path;
+      final int durationSeconds = math.max(1, result.duration.inSeconds);
       final Map<String, dynamic> payload = <String, dynamic>{
         'audio_content': <String, dynamic>{
           'url': url,
-          'duration': result.duration.inMilliseconds,
+          'duration': durationSeconds,
         },
       };
       await _sendMessage(
@@ -901,9 +903,12 @@ class ChatLogic extends GetxController implements ChatHistoryController {
       }
       if (type == im.ContactsMessageType.audio &&
           attachment.localPath != null) {
+        final int durationSeconds = attachment.duration == null
+            ? 0
+            : math.max(1, attachment.duration!.inSeconds);
         mergedContent['audio_content'] = <String, dynamic>{
           'url': attachment.localPath,
-          'duration': attachment.duration?.inMilliseconds ?? 0,
+          'duration': durationSeconds,
         };
       }
     }
@@ -1018,12 +1023,6 @@ class ChatLogic extends GetxController implements ChatHistoryController {
       throw ServerException(message: TranslationKeys.requestFailed.tr);
     }
     return url;
-  }
-
-  /// 语音上传占位方法，返回本地路径用于 Demo 展示。
-  Future<String> _prepareAudioUrl(String path) async {
-    // TODO: 接入实际上传服务，这里暂返回本地路径以便 Demo 展示。
-    return path;
   }
 
   /// 页面展示后清零会话未读数，不阻塞主流程。
