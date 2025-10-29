@@ -11,11 +11,17 @@ class ChatMessageBubble extends StatelessWidget {
     required this.isMine,
     required this.child,
     required this.layoutConfig,
+    this.padding,
+    this.textStyle,
+    this.applyDefaultTextStyle = true,
   });
 
   final bool isMine;
   final Widget child;
   final ChatLayoutConfig layoutConfig;
+  final EdgeInsetsGeometry? padding;
+  final TextStyle? textStyle;
+  final bool applyDefaultTextStyle;
 
   @override
   Widget build(BuildContext context) {
@@ -30,6 +36,22 @@ class ChatMessageBubble extends StatelessWidget {
       topEnd: tailOnStart ? large : small,
       bottomStart: large,
       bottomEnd: large,
+    );
+
+    final EdgeInsetsGeometry resolvedPadding = padding ??
+        EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h);
+    final Widget content = Padding(
+      padding: resolvedPadding,
+      child: applyDefaultTextStyle
+          ? DefaultTextStyle.merge(
+              style: textStyle ??
+                  TextStyle(
+                    fontSize: 15.sp,
+                    color: isMine ? Colors.white : Colors.black87,
+                  ),
+              child: child,
+            )
+          : child,
     );
 
     return ConstrainedBox(
@@ -50,7 +72,7 @@ class ChatMessageBubble extends StatelessWidget {
             ),
           ],
         ),
-        child: child,
+        child: content,
       ),
     );
   }

@@ -6,23 +6,17 @@ class TextMessageContent extends StatelessWidget {
   const TextMessageContent({
     super.key,
     required this.text,
-    required this.isMine,
+    this.style,
   });
 
   final String text;
-  final bool isMine;
+  final TextStyle? style;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
-      child: Text(
-        text,
-        style: TextStyle(
-          fontSize: 15.sp,
-          color: isMine ? Colors.white : Colors.black87,
-        ),
-      ),
+    return Text(
+      text,
+      style: style ?? TextStyle(fontSize: 15.sp),
     );
   }
 }

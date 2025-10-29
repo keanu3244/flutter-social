@@ -6,23 +6,17 @@ class LabelMessageContent extends StatelessWidget {
   const LabelMessageContent({
     super.key,
     required this.label,
-    required this.isMine,
+    this.style,
   });
 
   final String label;
-  final bool isMine;
+  final TextStyle? style;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
-      child: Text(
-        label,
-        style: TextStyle(
-          fontSize: 14.sp,
-          color: isMine ? Colors.white : Colors.black54,
-        ),
-      ),
+    return Text(
+      label,
+      style: style ?? TextStyle(fontSize: 14.sp),
     );
   }
 }

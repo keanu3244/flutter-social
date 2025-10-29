@@ -48,18 +48,24 @@ class ChatMessageTile extends StatelessWidget {
     final Widget avatar = ChatAvatar(url: owner.avatarUrl, size: 36.w);
     final TextDirection direction = Directionality.of(context);
     final bool tailOnRight = direction == TextDirection.ltr ? isMine : !isMine;
+    final im.ContactsMessageType msgType =
+        message.msgType ?? im.ContactsMessageType.text;
     final Widget content = ChatBubbleFactory(
       onPlayVoice: onPlayVoice,
       onPreviewImage: onPreviewImage,
       heroTag: heroTag,
       playing: playing,
     ).build(message, isMine);
+    final _BubbleStyle bubbleStyle = _bubbleStyleFor(msgType, isMine);
 
     final Widget bubble =
-        _shouldWrapWithBubble(message.msgType ?? im.ContactsMessageType.text)
+        _shouldWrapWithBubble(msgType)
         ? ChatMessageBubble(
             isMine: isMine,
             layoutConfig: layoutConfig,
+            padding: bubbleStyle.padding,
+            textStyle: bubbleStyle.textStyle,
+            applyDefaultTextStyle: bubbleStyle.applyDefaultTextStyle,
             child: content,
           )
         : content;
@@ -136,4 +142,40 @@ class ChatMessageTile extends StatelessWidget {
       _ => true,
     };
   }
+
+  _BubbleStyle _bubbleStyleFor(im.ContactsMessageType type, bool isMine) {
+    switch (type) {
+      case im.ContactsMessageType.audio:
+        return _BubbleStyle(
+          padding: EdgeInsets.zero,
+          applyDefaultTextStyle: false,
+        );
+      case im.ContactsMessageType.tips:
+      case im.ContactsMessageType.gift:
+      case im.ContactsMessageType.video:
+      case im.ContactsMessageType.videoChat:
+      case im.ContactsMessageType.shareRoom:
+      case im.ContactsMessageType.card:
+        return _BubbleStyle(
+          textStyle: TextStyle(
+            fontSize: 14.sp,
+            color: isMine ? Colors.white : Colors.black54,
+          ),
+        );
+      default:
+        return _BubbleStyle();
+    }
+  }
+}
+
+class _BubbleStyle {
+  const _BubbleStyle({
+    this.padding,
+    this.textStyle,
+    this.applyDefaultTextStyle = true,
+  });
+
+  final EdgeInsetsGeometry? padding;
+  final TextStyle? textStyle;
+  final bool applyDefaultTextStyle;
 }

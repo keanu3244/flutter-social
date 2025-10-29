@@ -27,7 +27,6 @@ class ChatBubbleFactory {
     return switch (message.msgType) {
       im.ContactsMessageType.text => TextMessageContent(
         text: message.content?.textContent?.content ?? '',
-        isMine: isMine,
       ),
       im.ContactsMessageType.image => ImageMessageContent(
         url: message.content?.imageContent?.url,
@@ -45,31 +44,24 @@ class ChatBubbleFactory {
       ),
       im.ContactsMessageType.gift => LabelMessageContent(
         label: TranslationKeys.msgTypeGift.tr,
-        isMine: isMine,
       ),
       im.ContactsMessageType.video => LabelMessageContent(
         label: TranslationKeys.msgTypeVideo.tr,
-        isMine: isMine,
       ),
       im.ContactsMessageType.videoChat => LabelMessageContent(
         label: TranslationKeys.msgTypeVideoChat.tr,
-        isMine: isMine,
       ),
       im.ContactsMessageType.shareRoom => LabelMessageContent(
         label: TranslationKeys.msgTypeShareRoom.tr,
-        isMine: isMine,
       ),
       im.ContactsMessageType.card => LabelMessageContent(
         label: TranslationKeys.msgTypeCard.tr,
-        isMine: isMine,
       ),
       im.ContactsMessageType.tips => LabelMessageContent(
         label: TranslationKeys.msgTypeTips.tr,
-        isMine: isMine,
       ),
       _ => LabelMessageContent(
         label: TranslationKeys.requestFailed.tr,
-        isMine: isMine,
       ),
     };
   }
