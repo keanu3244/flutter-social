@@ -1,9 +1,6 @@
 import 'dart:typed_data';
 
-import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:http_parser/http_parser.dart';
-import 'package:inke_1v1_demo/core/logger/app_logger.dart';
-import 'package:inke_1v1_demo/data/models/api_response.dart';
 import 'package:mime/mime.dart';
 import 'package:path/path.dart' as p;
 
@@ -96,6 +93,22 @@ class UploadRequest {
       throw ServerException(message: parsed.errorMsg!);
     }
     return parsed;
+  }
+
+  static String? resolveUrl(UploadImageResponseData response) {
+    final String? primary = response.url?.trim();
+    if (primary != null && primary.isNotEmpty) {
+      return primary;
+    }
+    final String? watermark = response.watermarkUrl?.trim();
+    if (watermark != null && watermark.isNotEmpty) {
+      return watermark;
+    }
+    final String? data = response.data?.trim();
+    if (data != null && data.isNotEmpty) {
+      return data;
+    }
+    return null;
   }
 
   static Uri _resolveUploadBaseUri() {

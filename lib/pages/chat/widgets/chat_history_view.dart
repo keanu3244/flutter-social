@@ -135,13 +135,11 @@ class ChatHistoryView extends StatelessWidget {
                       final int? messageId = message.msgId;
                       final String? messageUrl =
                           message.content?.audioContent?.url;
-                      final bool playing =
-                          (state.playingMessageId.value != null &&
-                              messageId != null &&
-                              state.playingMessageId.value == messageId) ||
-                          state.playingMessageKey.value == messageKey ||
-                          (state.playingMessageUrl.value != null &&
-                              state.playingMessageUrl.value == messageUrl);
+                      final bool playing = state.isPlayingMessage(
+                        messageKey: messageKey,
+                        messageId: messageId,
+                        messageUrl: messageUrl,
+                      );
                       final Object? heroTag = registry.heroTagFor(message);
                       final int? imageIndex = registry.indexOf(message);
 

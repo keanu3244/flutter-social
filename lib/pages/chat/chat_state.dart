@@ -47,6 +47,27 @@ class ChatState {
   final RxnString playingMessageKey = RxnString();
   final RxnString playingMessageUrl = RxnString();
 
+  bool isPlayingMessage({
+    String? messageKey,
+    int? messageId,
+    String? messageUrl,
+  }) {
+    if (messageId != null && playingMessageId.value != null) {
+      if (playingMessageId.value == messageId) {
+        return true;
+      }
+    }
+    if (messageKey != null && playingMessageKey.value == messageKey) {
+      return true;
+    }
+    if (messageUrl != null &&
+        playingMessageUrl.value != null &&
+        playingMessageUrl.value == messageUrl) {
+      return true;
+    }
+    return false;
+  }
+
   final Rx<PeerConversationInfo?> peerConversationInfo =
       Rx<PeerConversationInfo?>(null);
 

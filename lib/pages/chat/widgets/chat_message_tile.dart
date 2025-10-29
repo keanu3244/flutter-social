@@ -1,13 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
 
 import '../../../data/models/im_models.dart' as im;
+import '../../../i18n/index.dart';
 import '../chat_layout_config.dart';
 import '../chat_participant.dart';
 import '../chat_state.dart';
+import '../chat_image_registry.dart';
 import 'chat_avatar.dart';
-import 'chat_bubble_factory.dart';
 import 'chat_message_bubble.dart';
+import 'message_contents/audio_message_content.dart';
+import 'message_contents/image_message_content.dart';
+import 'message_contents/label_message_content.dart';
+import 'message_contents/text_message_content.dart';
 
 /// 单条聊天消息的展示组件，负责拼装头像、气泡与时间标签。
 class ChatMessageTile extends StatelessWidget {
@@ -51,12 +57,7 @@ class ChatMessageTile extends StatelessWidget {
     final bool tailOnRight = direction == TextDirection.ltr ? isMine : !isMine;
     final im.ContactsMessageType msgType =
         message.msgType ?? im.ContactsMessageType.text;
-    final Widget content = ChatBubbleFactory(
-      state: state,
-      onPlayVoice: onPlayVoice,
-      onPreviewImage: onPreviewImage,
-      heroTag: heroTag,
-    ).build(message, isMine);
+    final Widget content = _buildMessageContent(msgType, isMine);
     final _BubbleStyle bubbleStyle = _bubbleStyleFor(msgType, isMine);
 
     final Widget bubble =
@@ -142,6 +143,51 @@ class ChatMessageTile extends StatelessWidget {
       im.ContactsMessageType.image => false,
       _ => true,
     };
+  }
+
+  Widget _buildMessageContent(
+    im.ContactsMessageType type,
+    bool isMine,
+  ) {
+    switch (type) {
+      case im.ContactsMessageType.text:
+        return TextMessageContent(
+          text: message.content?.textContent?.content ?? '',
+        );
+      case im.ContactsMessageType.image:
+        return ImageMessageContent(
+          url: message.content?.imageContent?.url,
+          width: message.content?.imageContent?.width,
+          height: message.content?.imageContent?.height,
+          isMine: isMine,
+          heroTag: heroTag,
+          onPreview: onPreviewImage,
+        );
+      case im.ContactsMessageType.audio:
+        return AudioMessageContent(
+          state: state,
+          messageKey: ChatImageRegistry.buildMessageKey(message),
+          messageId: message.msgId,
+          messageUrl: message.content?.audioContent?.url,
+          durationSeconds: message.content?.audioContent?.duration ?? 0,
+          onPlay: onPlayVoice,
+          isMine: isMine,
+        );
+      case im.ContactsMessageType.gift:
+        return LabelMessageContent(label: TranslationKeys.msgTypeGift.tr);
+      case im.ContactsMessageType.video:
+        return LabelMessageContent(label: TranslationKeys.msgTypeVideo.tr);
+      case im.ContactsMessageType.videoChat:
+        return LabelMessageContent(label: TranslationKeys.msgTypeVideoChat.tr);
+      case im.ContactsMessageType.shareRoom:
+        return LabelMessageContent(label: TranslationKeys.msgTypeShareRoom.tr);
+      case im.ContactsMessageType.card:
+        return LabelMessageContent(label: TranslationKeys.msgTypeCard.tr);
+      case im.ContactsMessageType.tips:
+        return LabelMessageContent(label: TranslationKeys.msgTypeTips.tr);
+      default:
+        return LabelMessageContent(label: TranslationKeys.requestFailed.tr);
+    }
   }
 
   _BubbleStyle _bubbleStyleFor(im.ContactsMessageType type, bool isMine) {

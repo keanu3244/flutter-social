@@ -637,7 +637,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
         mimeType: 'audio/aac',
       );
       feedback.dismissLoading();
-      final String? remoteUrl = _resolveUploadUrl(response);
+      final String? remoteUrl = upload_req.UploadRequest.resolveUrl(response);
       if (remoteUrl == null) {
         feedback.showToast(TranslationKeys.requestFailed.tr);
         return;
@@ -1060,34 +1060,19 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     final String fileName = (file.name.isNotEmpty)
         ? file.name
         : file.path.split(RegExp(r'[\\/]')).last;
-    final response = await upload_req.UploadRequest.uploadImage(
+    final UploadImageResponseData? response =
+        await upload_req.UploadRequest.uploadImage(
       bytes: bytes,
       fileName: fileName,
     );
-    final String? primaryUrl = response?.url?.trim();
-    final String? fallbackUrl = response?.watermarkUrl?.trim();
-    final String? url =
-        (primaryUrl != null && primaryUrl.isNotEmpty) ? primaryUrl : fallbackUrl;
+    if (response == null) {
+      throw ServerException(message: TranslationKeys.requestFailed.tr);
+    }
+    final String? url = upload_req.UploadRequest.resolveUrl(response);
     if (url == null || url.isEmpty) {
       throw ServerException(message: TranslationKeys.requestFailed.tr);
     }
     return url;
-  }
-
-  String? _resolveUploadUrl(UploadImageResponseData response) {
-    final String? primary = response.url?.trim();
-    if (primary != null && primary.isNotEmpty) {
-      return primary;
-    }
-    final String? watermark = response.watermarkUrl?.trim();
-    if (watermark != null && watermark.isNotEmpty) {
-      return watermark;
-    }
-    final String? data = response.data?.trim();
-    if (data != null && data.isNotEmpty) {
-      return data;
-    }
-    return null;
   }
 
   /// 页面展示后清零会话未读数，不阻塞主流程。
