@@ -25,6 +25,7 @@ abstract class ChatHistoryController {
   void openPeerProfile();
   void openSelfProfile();
   Future<void> loadMore();
+  String messageKey(im.ContactsMessageData message);
 }
 
 /// 聊天历史列表组件，处理消息展示、懒加载与图片预览。
@@ -131,7 +132,8 @@ class ChatHistoryView extends StatelessWidget {
                               5;
                       final String timeLabel = _formatTime(currentTime);
                       final bool playing =
-                          state.playingMessageId.value == message.msgId;
+                          state.playingMessageKey.value ==
+                          controller.messageKey(message);
                       final Object? heroTag = registry.heroTagFor(message);
                       final int? imageIndex = registry.indexOf(message);
 

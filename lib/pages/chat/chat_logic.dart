@@ -7,7 +7,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
-import 'package:flutter_sound/flutter_sound.dart' hide PlayerState;
+import 'package:flutter_sound/flutter_sound.dart' hide PlayerState, AudioSource;
 import 'package:get/get.dart';
 import 'package:flutter_keyboard_visibility/flutter_keyboard_visibility.dart';
 import 'package:image_picker/image_picker.dart';
@@ -25,6 +25,7 @@ import '../../core/permissions/permission_manager.dart';
 import '../../data/models/gift_models.dart';
 import '../../data/models/im_models.dart' as im;
 import '../../data/models/user_models.dart' as um;
+import '../../data/models/upload_models.dart';
 import '../../features/gift_wall/gift_wall_controller.dart';
 import '../../gen/assets.gen.dart';
 import '../../i18n/index.dart';
@@ -625,14 +626,29 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     }
 
     try {
-      final String url = result.path;
+      feedback.showLoading();
+      final File audioFile = File(result.path);
+      final Uint8List bytes = await audioFile.readAsBytes();
+      final String fileName = audioFile.path.split(Platform.pathSeparator).last;
+      final UploadImageResponseData response =
+          await upload_req.UploadRequest.uploadMedia(
+        bytes: bytes,
+        fileName: fileName.isEmpty ? 'audio.aac' : fileName,
+        mimeType: 'audio/aac',
+      );
+      feedback.dismissLoading();
+      final String? remoteUrl = _resolveUploadUrl(response);
+      if (remoteUrl == null) {
+        feedback.showToast(TranslationKeys.requestFailed.tr);
+        return;
+      }
       final int durationSeconds = math.max(
         1,
         (result.duration.inMilliseconds / 1000).ceil(),
       );
       final Map<String, dynamic> payload = <String, dynamic>{
         'audio_content': <String, dynamic>{
-          'url': url,
+          'url': remoteUrl,
           'duration': durationSeconds,
         },
       };
@@ -645,6 +661,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
         ),
       );
     } catch (e, s) {
+      feedback.dismissLoading();
       appLogger.e('发送语音失败: $e', e, s);
       feedback.showToast(TranslationKeys.requestFailed.tr);
     }
@@ -785,10 +802,12 @@ class ChatLogic extends GetxController implements ChatHistoryController {
   /// 控制语音消息播放，支持点击同一条时暂停。
   @override
   void playVoice(im.ContactsMessageData message) async {
-    final int? current = state.playingMessageId.value;
-    if (current != null && current == message.msgId) {
+    final String key = _messageKey(message);
+    final String? currentKey = state.playingMessageKey.value;
+    if (currentKey != null && currentKey == key) {
       await _audioPlayer.stop();
       state.playingMessageId.value = null;
+      state.playingMessageKey.value = null;
       return;
     }
 
@@ -799,17 +818,19 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     }
 
     try {
+      await _audioPlayer.stop();
+      state.playingMessageKey.value = key;
       state.playingMessageId.value = message.msgId;
-      if (url.startsWith('http')) {
-        await _audioPlayer.setUrl(url);
-      } else {
-        await _audioPlayer.setFilePath(url);
-      }
+      final AudioSource source = url.startsWith('http')
+          ? AudioSource.uri(Uri.parse(url))
+          : AudioSource.file(url);
+      await _audioPlayer.setAudioSource(source, preload: true);
       await _audioPlayer.play();
     } catch (e, s) {
       appLogger.e('播放语音失败: $e', e, s);
       feedback.showToast(TranslationKeys.requestFailed.tr);
       state.playingMessageId.value = null;
+      state.playingMessageKey.value = null;
     }
   }
 
@@ -1037,6 +1058,22 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     return url;
   }
 
+  String? _resolveUploadUrl(UploadImageResponseData response) {
+    final String? primary = response.url?.trim();
+    if (primary != null && primary.isNotEmpty) {
+      return primary;
+    }
+    final String? watermark = response.watermarkUrl?.trim();
+    if (watermark != null && watermark.isNotEmpty) {
+      return watermark;
+    }
+    final String? data = response.data?.trim();
+    if (data != null && data.isNotEmpty) {
+      return data;
+    }
+    return null;
+  }
+
   /// 页面展示后清零会话未读数，不阻塞主流程。
   Future<void> _clearConversationUnread() async {
     if ((_contactId ?? 0) <= 0) return;
@@ -1197,9 +1234,14 @@ class ChatLogic extends GetxController implements ChatHistoryController {
       if (state.processingState == ProcessingState.completed ||
           state.processingState == ProcessingState.idle) {
         this.state.playingMessageId.value = null;
+        this.state.playingMessageKey.value = null;
       }
     });
   }
+
+  /// 对外暴露的消息键值，用于界面上做唯一标识。
+  @override
+  String messageKey(im.ContactsMessageData message) => _messageKey(message);
 
   /// 检查并申请所需权限，失败时统一弹 Toast。
   Future<bool> _ensureUsages(

@@ -1,16 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:svgaplayer_flutter_rhr/svgaplayer_flutter.dart';
 
-/// 语音消息展示组件，模拟宽度变化与播放状态。
+import '../../../../gen/assets.gen.dart';
+import '../../../../widgets/rtl_mirror.dart';
+
+/// 语音消息展示组件，模拟宽度与播放状态。
 class AudioMessageContent extends StatelessWidget {
   const AudioMessageContent({
     super.key,
+    required this.messageKey,
     required this.durationSeconds,
     required this.onPlay,
     required this.playing,
     required this.isMine,
   });
 
+  final String messageKey;
   final int durationSeconds;
   final VoidCallback onPlay;
   final bool playing;
@@ -25,28 +31,28 @@ class AudioMessageContent extends StatelessWidget {
 
     return GestureDetector(
       onTap: onPlay,
+      behavior: HitTestBehavior.opaque,
       child: Container(
         width: bubbleWidth.clamp(80.w, 220.w),
-        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
+        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
         child: Row(
           mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: isMine
-              ? MainAxisAlignment.end
-              : MainAxisAlignment.start,
-          spacing: 6.w,
+          mainAxisAlignment:
+              isMine ? MainAxisAlignment.end : MainAxisAlignment.start,
+          spacing: 8.w,
           children: [
             if (!isMine)
-              Icon(
-                playing ? Icons.volume_up : Icons.volume_mute,
-                color: isMine ? Colors.white : Colors.black87,
-                size: 18.w,
+              _SoundWaveIcon(
+                isMine: false,
+                playing: playing,
+                messageKey: messageKey,
               ),
             Expanded(
               child: Container(
                 height: 4.w,
                 decoration: BoxDecoration(
                   color: isMine
-                      ? Colors.white
+                      ? Colors.white.withValues(alpha: 0.8)
                       : Colors.black.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(4.r),
                 ),
@@ -60,14 +66,57 @@ class AudioMessageContent extends StatelessWidget {
               ),
             ),
             if (isMine)
-              Icon(
-                playing ? Icons.volume_up : Icons.volume_mute,
-                color: Colors.white,
-                size: 18.w,
+              _SoundWaveIcon(
+                isMine: true,
+                playing: playing,
+                messageKey: messageKey,
               ),
           ],
         ),
       ),
+    );
+  }
+}
+
+class _SoundWaveIcon extends StatelessWidget {
+  const _SoundWaveIcon({
+    required this.isMine,
+    required this.playing,
+    required this.messageKey,
+  });
+
+  final bool isMine;
+  final bool playing;
+  final String messageKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final double size = 20.w;
+    if (playing) {
+      final String asset = isMine
+          ? Assets.images.selfSoundWaveAnimation
+          : Assets.images.otherSoundWaveAnimation;
+      return SizedBox(
+        width: size,
+        height: size,
+        child: RtlMirror(
+          enabled: !isMine,
+          child: SVGASimpleImage(
+            key: ValueKey('${asset}_$isMine-$messageKey'),
+            assetsName: asset,
+          ),
+        ),
+      );
+    }
+    final AssetGenImage image = isMine
+        ? Assets.images.selfSoundWaveIco
+        : Assets.images.otherSoundWaveIco;
+    return image.image(
+      width: size,
+      height: size,
+      fit: BoxFit.contain,
+      matchTextDirection: !isMine,
+      key: ValueKey('png-$isMine-$messageKey'),
     );
   }
 }

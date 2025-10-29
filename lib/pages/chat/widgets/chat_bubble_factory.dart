@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../../../data/models/im_models.dart' as im;
 import '../../../i18n/index.dart';
+import '../chat_image_registry.dart';
 import 'message_contents/audio_message_content.dart';
 import 'message_contents/image_message_content.dart';
 import 'message_contents/label_message_content.dart';
@@ -37,6 +38,7 @@ class ChatBubbleFactory {
         onPreview: onPreviewImage,
       ),
       im.ContactsMessageType.audio => AudioMessageContent(
+        messageKey: ChatImageRegistry.buildMessageKey(message),
         durationSeconds: message.content?.audioContent?.duration ?? 0,
         onPlay: onPlayVoice,
         playing: playing,

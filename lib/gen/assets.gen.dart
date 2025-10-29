@@ -78,6 +78,12 @@ class $AssetsImagesGen {
   /// File path: assets/images/more_ico.png
   AssetGenImage get moreIco => const AssetGenImage('assets/images/more_ico.png');
 
+  /// File path: assets/images/other_sound_wave_animation.svga
+  String get otherSoundWaveAnimation => 'assets/images/other_sound_wave_animation.svga';
+
+  /// File path: assets/images/other_sound_wave_ico.png
+  AssetGenImage get otherSoundWaveIco => const AssetGenImage('assets/images/other_sound_wave_ico.png');
+
   /// File path: assets/images/personalized_signature_background.png
   AssetGenImage get personalizedSignatureBackground =>
       const AssetGenImage('assets/images/personalized_signature_background.png');
@@ -87,6 +93,12 @@ class $AssetsImagesGen {
 
   /// File path: assets/images/right_arrow_ico.png
   AssetGenImage get rightArrowIco => const AssetGenImage('assets/images/right_arrow_ico.png');
+
+  /// File path: assets/images/self_sound_wave_animation.svga
+  String get selfSoundWaveAnimation => 'assets/images/self_sound_wave_animation.svga';
+
+  /// File path: assets/images/self_sound_wave_ico.png
+  AssetGenImage get selfSoundWaveIco => const AssetGenImage('assets/images/self_sound_wave_ico.png');
 
   /// File path: assets/images/send_ico.png
   AssetGenImage get sendIco => const AssetGenImage('assets/images/send_ico.png');
@@ -139,9 +151,13 @@ class $AssetsImagesGen {
     maleIco,
     microphoneIco,
     moreIco,
+    otherSoundWaveAnimation,
+    otherSoundWaveIco,
     personalizedSignatureBackground,
     photoIco,
     rightArrowIco,
+    selfSoundWaveAnimation,
+    selfSoundWaveIco,
     sendIco,
     settingIco,
     tabbarMe,
