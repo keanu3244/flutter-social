@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
+import 'package:inke_1v1_demo/data/models/user_models.dart';
 import '../../../../constants/app_colors.dart';
 import 'me_tab_logic.dart';
 import 'package:inke_1v1_demo/gen/assets.gen.dart';
@@ -142,15 +143,22 @@ class _UserHeaderCard extends StatelessWidget {
                             ),
                           ),
                         ),
-                        Image.asset(
-                          isFemale
-                              ? Assets.images.femaleIco.path
-                              : Assets.images.maleIco.path,
-                          width: 18.w,
-                          height: 18.w,
-                          fit: BoxFit.contain,
-                          matchTextDirection: true,
-                        ),
+                        if (info?.gender != null)
+                          Container(
+                            width: 12.w,
+                            height: 12.w,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: info!.gender!.color,
+                              borderRadius: BorderRadius.circular(6.r),
+                            ),
+                            child: info.gender!.icon.image(
+                              width: 10.w,
+                              height: 10.w,
+                              fit: BoxFit.contain,
+                              matchTextDirection: true,
+                            ),
+                          ),
                       ],
                     ),
                     Row(
