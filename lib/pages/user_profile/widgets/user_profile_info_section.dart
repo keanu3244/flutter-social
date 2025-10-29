@@ -58,54 +58,51 @@ class _ProfileInfo extends StatelessWidget {
                 ),
               ),
               WidgetSpan(child: SizedBox(width: 5.w)),
-              WidgetSpan(
-                alignment: PlaceholderAlignment.middle,
-                child: IntrinsicWidth(
-                  child: Container(
-                    height: 16.h,
-                    padding: EdgeInsets.symmetric(horizontal: 4.w),
-                    decoration: BoxDecoration(
-                      color: userInfo.gender == Gender.female
-                          ? AppColor.secondaryColorSecondaryRed.color
-                          : AppColor.v05BuleV05Bule6.color,
-                      borderRadius: BorderRadius.circular(8.r),
-                    ),
-                    alignment: Alignment.center,
-                    child: Row(
-                      spacing: 2.w,
-                      mainAxisSize: MainAxisSize.min,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Image.asset(
-                          userInfo.gender == Gender.female
-                              ? Assets.images.femaleIco.path
-                              : Assets.images.maleIco.path,
-                          width: 12.w,
-                          height: 12.w,
-                          fit: BoxFit.contain,
-                        ),
-                        Text(
-                          userInfo.age.toString(),
-                          style: TextStyle(
-                            fontSize: 12.sp,
-                            color: AppColor.textColorText0.color,
-                            height: 1,
+              if (userInfo.gender != null)
+                WidgetSpan(
+                  alignment: PlaceholderAlignment.middle,
+                  child: IntrinsicWidth(
+                    child: Container(
+                      height: 16.w,
+                      padding: EdgeInsets.symmetric(horizontal: 4.w),
+                      decoration: BoxDecoration(
+                        color: userInfo.gender!.color,
+                        borderRadius: BorderRadius.circular(8.r),
+                      ),
+                      alignment: Alignment.center,
+                      child: Row(
+                        spacing: 2.w,
+                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          userInfo.gender!.icon.image(
+                            width: 12.w,
+                            height: 12.w,
+                            fit: BoxFit.contain,
+                            matchTextDirection: true,
                           ),
-                        ),
-                      ],
+                          Text(
+                            userInfo.age.toString(),
+                            style: TextStyle(
+                              fontSize: 12.sp,
+                              color: AppColor.textColorText0.color,
+                              height: 1,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              ),
               WidgetSpan(child: SizedBox(width: 5.w)),
               if (userInfo.countryFlag.isNotEmpty)
                 WidgetSpan(
                   alignment: PlaceholderAlignment.middle,
                   child: ExtendedImage.network(
                     userInfo.countryFlag,
-                    width: 16.w,
-                    height: 16.h,
+                    width: 20.w,
+                    height: 20.w,
                     fit: BoxFit.contain,
                     cache: true,
                   ),
@@ -117,7 +114,7 @@ class _ProfileInfo extends StatelessWidget {
           spacing: 8.w,
           children: [
             Container(
-              height: 18.h,
+              height: 18.w,
               decoration: BoxDecoration(
                 color: AppColor.fillColorFillGrey1.color,
                 borderRadius: BorderRadius.circular(9.r),
@@ -164,8 +161,8 @@ class _ProfileInfo extends StatelessWidget {
               ),
             ),
             Container(
-              width: 2.w,
-              height: 10.h,
+              width: 1.w,
+              height: 10.w,
               color: AppColor.fillColorFillGrey3.color,
             ),
             if (status != null) _StatusBadge(status: status!),
@@ -190,27 +187,39 @@ class _Signature extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 8.h,
-      children: [
-        Text(
-          TranslationKeys.personalSignature.tr,
-          style: TextStyle(
-            fontSize: 16.sp,
-            fontWeight: FontWeight.w600,
-            color: Color(0xFF222222),
-          ),
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        image: DecorationImage(
+          image: Assets.images.personalizedSignatureBackground.provider(),
+          fit: BoxFit.cover,
         ),
-        Text(
-          description.isEmpty ? TranslationKeys.noData.tr : description,
-          style: TextStyle(
-            fontSize: 14.sp,
-            color: Color(0xFF666666),
-            height: 1.4,
+        borderRadius: BorderRadius.circular(16.r),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 12.w,
+        children: [
+          Text(
+            TranslationKeys.personalSignature.tr,
+            style: TextStyle(
+              fontSize: 18.sp,
+              fontFamily: 'Avenir Next',
+              fontWeight: FontWeight.w500,
+              height: 1.33,
+            ),
           ),
-        ),
-      ],
+          Text(
+            description.isEmpty ? "" : description,
+            style: TextStyle(
+              color: AppColor.textColorText7.color,
+              fontSize: 14.sp,
+              fontFamily: 'Avenir Next',
+              fontWeight: FontWeight.w400,
+            ),
+          ),
+        ],
+      ).paddingAll(16.w),
     );
   }
 }

@@ -78,6 +78,10 @@ class $AssetsImagesGen {
   /// File path: assets/images/more_ico.png
   AssetGenImage get moreIco => const AssetGenImage('assets/images/more_ico.png');
 
+  /// File path: assets/images/personalized_signature_background.png
+  AssetGenImage get personalizedSignatureBackground =>
+      const AssetGenImage('assets/images/personalized_signature_background.png');
+
   /// File path: assets/images/photo_ico.png
   AssetGenImage get photoIco => const AssetGenImage('assets/images/photo_ico.png');
 
@@ -135,6 +139,7 @@ class $AssetsImagesGen {
     maleIco,
     microphoneIco,
     moreIco,
+    personalizedSignatureBackground,
     photoIco,
     rightArrowIco,
     sendIco,
