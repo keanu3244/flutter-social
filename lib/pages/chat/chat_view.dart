@@ -387,6 +387,15 @@ class _ChatInputBar extends StatelessWidget {
       final int recordingMs = state.recordingDurationMs.value;
       // 快捷操作列表由逻辑层动态给出，便于后续增删
       final List<ChatQuickAction> actions = logic.quickActions;
+      final bool isOfficial =
+          state.peerConversationInfo.value?.isOfficial ?? false;
+      final List<ChatQuickAction> visibleActions = isOfficial
+          ? actions
+              .where((ChatQuickAction action) =>
+                  action.type != ChatQuickActionType.videoCall &&
+                  action.type != ChatQuickActionType.gift)
+              .toList(growable: false)
+          : actions;
 
       return Container(
         decoration: const BoxDecoration(
@@ -514,10 +523,13 @@ class _ChatInputBar extends StatelessWidget {
                       onBackspace: logic.removeEmoji,
                     ),
                   ),
-                if (!emojiVisible && !keyboardVisible && actions.isNotEmpty)
+                if (!emojiVisible &&
+                    !keyboardVisible &&
+                    visibleActions.isNotEmpty)
                   Padding(
                     padding: EdgeInsets.only(top: 12.w),
-                    child: _ChatActionPanel(logic: logic, actions: actions),
+                    child:
+                        _ChatActionPanel(logic: logic, actions: visibleActions),
                   ),
               ],
             ),

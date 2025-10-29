@@ -124,6 +124,7 @@ class UserProfileLogic extends GetxController {
       peerName: peerName,
       peerAvatar: userInfo?.portrait ?? '',
       from: im.IMSendMessageFrom.userHome,
+      isOfficial: userInfo?.isOfficial,
     );
 
     await AppRoute.chat.toNamed(arguments: navArgs);

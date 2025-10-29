@@ -240,8 +240,13 @@ class ImRequest {
 
 /// 查询关系对会话信息响应
 class PeerConversationInfo {
+  /// 联系人ID
   final int? contactId;
+
+  /// 最后已读消息ID
   final int? lastReadMsgId;
+
+  /// 是否为官方账号
   final bool? isOfficial;
 
   const PeerConversationInfo({

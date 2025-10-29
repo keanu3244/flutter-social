@@ -87,7 +87,21 @@ class ChatLogic extends GetxController implements ChatHistoryController {
            userProvider ??
            (userService != null
                ? _UserServiceAdapter(userService)
-               : _UserServiceAdapter(UserService.to));
+               : _UserServiceAdapter(UserService.to)) {
+    final bool? officialFlag = args.isOfficial;
+    if (officialFlag != null) {
+      final req.PeerConversationInfo? existing =
+          state.peerConversationInfo.value;
+      state.peerConversationInfo.value = req.PeerConversationInfo(
+        contactId: (_contactId ?? existing?.contactId)?.toInt(),
+        lastReadMsgId: existing?.lastReadMsgId,
+        isOfficial: officialFlag,
+      );
+      if (officialFlag) {
+        state.quickMessages.clear();
+      }
+    }
+  }
 
   final ChatArguments args;
   @override

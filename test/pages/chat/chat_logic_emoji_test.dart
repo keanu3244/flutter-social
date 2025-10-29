@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:inke_1v1_demo/data/models/im_models.dart' as im;
 
 import 'package:inke_1v1_demo/pages/chat/chat_arguments.dart';
 import 'package:inke_1v1_demo/pages/chat/chat_logic.dart';
@@ -25,6 +26,7 @@ void main() {
           peerUid: 2,
           peerName: 'Test',
           peerAvatar: '',
+          from: im.IMSendMessageFrom.imChatList,
         ),
         imService: _StubImService(),
         userProvider: const _StubUserProvider(),
