@@ -125,7 +125,7 @@ class _UserHeaderCard extends StatelessWidget {
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 4.h,
+                  spacing: 4.w,
                   children: [
                     Row(
                       mainAxisSize: MainAxisSize.min,
@@ -163,6 +163,7 @@ class _UserHeaderCard extends StatelessWidget {
                     ),
                     Row(
                       mainAxisSize: MainAxisSize.min,
+                      spacing: 2.w,
                       children: [
                         Text(
                           TranslationKeys.idLabel.trParams({'uid': uid}),
@@ -171,7 +172,6 @@ class _UserHeaderCard extends StatelessWidget {
                             color: AppColor.textColorText5.color,
                           ),
                         ),
-                        SizedBox(width: 6.w),
                         GestureDetector(
                           onTap: () => _copy(uid),
                           child: Assets.images.copyIco.image(
@@ -230,7 +230,7 @@ class _WalletCard extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: 16.w),
       child: Container(
         width: double.infinity,
-        height: 68.h,
+        height: 68.w,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16.r),
           image: DecorationImage(
@@ -243,7 +243,7 @@ class _WalletCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.center,
-          spacing: 5.h,
+          spacing: 5.w,
           children: [
             Text(
               '${TranslationKeys.wallet.tr}:',
