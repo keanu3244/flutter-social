@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 import '../../../../data/models/im_models.dart' as im;
 import '../../../../data/models/user_models.dart';
 import '../../../../gen/assets.gen.dart';
+import '../../../../gen/fonts.gen.dart';
 import '../../../../i18n/translation_keys.dart';
 
 /// 礼物消息内容组件，展示礼物图与数量等信息。
@@ -52,6 +53,7 @@ class GiftMessageContent extends StatelessWidget {
               fontSize: 12.sp,
               fontWeight: FontWeight.w600,
               color: Colors.white,
+              fontFamily: FontFamily.avenirNext,
             ),
           ),
         Text(
@@ -61,6 +63,7 @@ class GiftMessageContent extends StatelessWidget {
             fontWeight: FontWeight.w700,
             color: Colors.white,
             height: 1.1,
+            fontFamily: FontFamily.avenirNext,
           ),
         ),
       ],

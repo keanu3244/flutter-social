@@ -9,6 +9,16 @@
 
 import 'package:flutter/widgets.dart';
 
+class $AssetsFontsGen {
+  const $AssetsFontsGen();
+
+  /// File path: assets/fonts/AvenirNext.ttc
+  String get avenirNext => 'assets/fonts/AvenirNext.ttc';
+
+  /// List of all assets
+  List<String> get values => [avenirNext];
+}
+
 class $AssetsImagesGen {
   const $AssetsImagesGen();
 
@@ -177,6 +187,7 @@ class $AssetsImagesGen {
 class Assets {
   const Assets._();
 
+  static const $AssetsFontsGen fonts = $AssetsFontsGen();
   static const $AssetsImagesGen images = $AssetsImagesGen();
 }
 
