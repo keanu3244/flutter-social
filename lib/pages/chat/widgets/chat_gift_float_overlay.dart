@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:extended_image/extended_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -120,6 +122,7 @@ class _ChatGiftFloatCard extends StatelessWidget {
               left: 140.w,
               top: -8.w,
               child: Row(
+                spacing: 4.w,
                 children: [
                   ExtendedImage.network(
                     giftImage,
@@ -129,29 +132,91 @@ class _ChatGiftFloatCard extends StatelessWidget {
                   ),
 
                   Row(
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
                     spacing: 4.w,
                     children: [
-                      Text(
-                        'x',
-                        style: TextStyle(
-                          color: const Color(0xFFFADC59),
-                          fontSize: 16.sp,
-                          fontWeight: FontWeight.w700,
-                        ),
+                      _OutlinedText(
+                        text: 'x',
+                        fillColor: const Color(0xFFFADC59),
+                        strokeColor: const Color(0xFFCC6716),
+                        strokeWidth: 2,
+                        fontSize: 16.sp,
                       ),
-                      Text(
-                        '${data.quantity}',
-                        style: TextStyle(
-                          color: const Color(0xFFFADC59),
-                          fontSize: 28.sp,
-                          fontWeight: FontWeight.w700,
-                        ),
+                      _OutlinedText(
+                        text: '${data.quantity}',
+                        fillColor: const Color(0xFFFADC59),
+                        strokeColor: const Color(0xFFCC6716),
+                        strokeWidth: 2,
+                        fontSize: 28.sp,
                       ),
                     ],
                   ),
                 ],
               ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _OutlinedText extends StatelessWidget {
+  const _OutlinedText({
+    required this.text,
+    required this.fillColor,
+    required this.strokeColor,
+    required this.strokeWidth,
+    required this.fontSize,
+  });
+
+  final String text;
+  final Color fillColor;
+  final Color strokeColor;
+  final double strokeWidth;
+  final double fontSize;
+
+  @override
+  Widget build(BuildContext context) {
+    final double scaledStrokeWidth = strokeWidth.w;
+    final TextStyle baseStyle = TextStyle(
+      color: fillColor,
+      fontSize: fontSize,
+      fontWeight: FontWeight.w700,
+      height: 1,
+    );
+    final TextDirection textDirection = Directionality.of(context);
+    final double textScaleFactor =
+        MediaQuery.maybeOf(context)?.textScaleFactor ?? 1.0;
+    final TextPainter painter = TextPainter(
+      text: TextSpan(text: text, style: baseStyle),
+      textDirection: textDirection,
+      textScaleFactor: textScaleFactor,
+    )..layout();
+    final double height = painter.height;
+    final double baseline =
+        painter.computeDistanceToActualBaseline(TextBaseline.alphabetic) ??
+        height;
+
+    return Baseline(
+      baseline: baseline,
+      baselineType: TextBaseline.alphabetic,
+      child: SizedBox(
+        height: height,
+        child: Stack(
+          alignment: Alignment.bottomLeft,
+          children: [
+            Text(
+              text,
+              style: baseStyle.copyWith(
+                foreground: ui.Paint()
+                  ..style = ui.PaintingStyle.stroke
+                  ..strokeWidth = scaledStrokeWidth
+                  ..color = strokeColor,
+              ),
+            ),
+            Text(text, style: baseStyle),
           ],
         ),
       ),
