@@ -1,5 +1,4 @@
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
-import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:inke_1v1_demo/core/logger/app_logger.dart';
 import 'package:inke_1v1_demo/services/user_service.dart';

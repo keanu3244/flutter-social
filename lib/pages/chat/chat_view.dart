@@ -391,10 +391,12 @@ class _ChatInputBar extends StatelessWidget {
           state.peerConversationInfo.value?.isOfficial ?? false;
       final List<ChatQuickAction> visibleActions = isOfficial
           ? actions
-              .where((ChatQuickAction action) =>
-                  action.type != ChatQuickActionType.videoCall &&
-                  action.type != ChatQuickActionType.gift)
-              .toList(growable: false)
+                .where(
+                  (ChatQuickAction action) =>
+                      action.type != ChatQuickActionType.videoCall &&
+                      action.type != ChatQuickActionType.gift,
+                )
+                .toList(growable: false)
           : actions;
 
       return Container(
@@ -404,13 +406,13 @@ class _ChatInputBar extends StatelessWidget {
         ),
         child: SafeArea(
           top: false,
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(12.w, 8.h, 12.w, 12.h),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              spacing: 0,
-              children: [
-                Row(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 0,
+            children: [
+              Padding(
+                padding: EdgeInsets.fromLTRB(12.w, 9.w, 12.w, 9.w),
+                child: Row(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   spacing: 12.w,
                   children: [
@@ -502,24 +504,26 @@ class _ChatInputBar extends StatelessWidget {
                     ),
                   ],
                 ),
-                if (emojiVisible)
-                  Padding(
-                    padding: EdgeInsets.only(top: 12.w),
-                    child: ChatEmojiPanel(
-                      onEmojiSelected: logic.appendEmoji,
-                      onBackspace: logic.removeEmoji,
-                    ),
+              ),
+              if (emojiVisible)
+                Padding(
+                  padding: EdgeInsets.only(top: 12.w),
+                  child: ChatEmojiPanel(
+                    onEmojiSelected: logic.appendEmoji,
+                    onBackspace: logic.removeEmoji,
                   ),
-                if (!emojiVisible &&
-                    !keyboardVisible &&
-                    visibleActions.isNotEmpty)
-                  Padding(
-                    padding: EdgeInsets.only(top: 12.w),
-                    child:
-                        _ChatActionPanel(logic: logic, actions: visibleActions),
+                ),
+              if (!emojiVisible &&
+                  !keyboardVisible &&
+                  visibleActions.isNotEmpty)
+                Padding(
+                  padding: EdgeInsets.only(bottom: 12.w),
+                  child: _ChatActionPanel(
+                    logic: logic,
+                    actions: visibleActions,
                   ),
-              ],
-            ),
+                ),
+            ],
           ),
         ),
       );
@@ -607,42 +611,53 @@ class _ChatActionPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (actions.isEmpty) return const SizedBox.shrink();
-    return Wrap(
-      spacing: 16.w,
-      runSpacing: 12.h,
-      alignment: WrapAlignment.start,
-      children: actions.map((ChatQuickAction action) {
-        final bool enabled = action.isEnabled?.call() ?? true;
-        return GestureDetector(
-          onTap: () {
-            if (enabled) {
-              logic.executeQuickAction(action);
-            } else if (action.disabledHintKey != null) {
-              logic.feedback.showToast(action.disabledHintKey!.tr);
-            }
-          },
-          child: SizedBox(
-            width: 72.w,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              spacing: 4.w,
-              children: [
-                action.buildIcon(context, enabled: enabled),
-                Text(
-                  action.titleKey.tr,
-                  style: TextStyle(
-                    fontSize: 12.sp,
-                    color: enabled ? Colors.black54 : Colors.black26,
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        final double maxWidth =
+            constraints.hasBoundedWidth && constraints.maxWidth.isFinite
+            ? constraints.maxWidth
+            : MediaQuery.sizeOf(context).width;
+        final double itemWidth = maxWidth / 4;
+
+        return SizedBox(
+          width: maxWidth,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: actions.map((ChatQuickAction action) {
+              final bool enabled = action.isEnabled?.call() ?? true;
+              return GestureDetector(
+                onTap: () {
+                  if (enabled) {
+                    logic.executeQuickAction(action);
+                  } else if (action.disabledHintKey != null) {
+                    logic.feedback.showToast(action.disabledHintKey!.tr);
+                  }
+                },
+                child: SizedBox(
+                  width: itemWidth,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: 4.w,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      action.buildIcon(context, enabled: enabled),
+                      Text(
+                        action.titleKey.tr,
+                        style: TextStyle(
+                          fontSize: 12.sp,
+                          color: enabled ? Colors.black54 : Colors.black26,
+                        ),
+                        softWrap: true,
+                        maxLines: 2,
+                      ),
+                    ],
                   ),
-                  textAlign: TextAlign.center,
-                  softWrap: true,
-                  maxLines: 2,
                 ),
-              ],
-            ),
+              );
+            }).toList(),
           ),
         );
-      }).toList(),
+      },
     );
   }
 }
@@ -780,8 +795,8 @@ class _RecordButton extends StatelessWidget {
         color: cancelHint
             ? const Color(0xFFFF4D4F)
             : recording
-                ? const Color(0xFFFAAD14)
-                : const Color(0xFFF5F5F5),
+            ? const Color(0xFFFAAD14)
+            : const Color(0xFFF5F5F5),
         borderRadius: BorderRadius.circular(8.r),
       ),
       child: Column(
@@ -792,8 +807,8 @@ class _RecordButton extends StatelessWidget {
             cancelHint
                 ? TranslationKeys.chatCancelRecording.tr
                 : recording
-                    ? TranslationKeys.chatReleaseToSend.tr
-                    : TranslationKeys.chatHoldToTalk.tr,
+                ? TranslationKeys.chatReleaseToSend.tr
+                : TranslationKeys.chatHoldToTalk.tr,
             style: TextStyle(
               fontSize: 15.sp,
               color: recording || cancelHint ? Colors.white : Colors.black87,
