@@ -470,10 +470,13 @@ class _GiftSheetContentState extends State<_GiftSheetContent>
                                       textAlign: TextAlign.center,
                                     ),
                                   ),
-                                  Icon(
-                                    Icons.expand_more,
-                                    size: 16.sp,
-                                    color: AppColor.textColorText9.color,
+                                  Transform.rotate(
+                                    angle: -math.pi / 2,
+                                    child: Icon(
+                                      Icons.arrow_forward_ios,
+                                      size: 12.sp,
+                                      color: AppColor.textColorText9.color,
+                                    ),
                                   ),
                                 ],
                               ),
