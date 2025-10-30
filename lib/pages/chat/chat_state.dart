@@ -88,4 +88,49 @@ class ChatState {
 
   /// 快捷语加载标记
   final RxBool quickMessagesLoading = false.obs;
+
+  /// 礼物浮窗队列
+  final RxList<ChatGiftFloatData> giftFloatBubbles =
+      <ChatGiftFloatData>[].obs;
+}
+
+/// 礼物浮窗展示数据
+class ChatGiftFloatData {
+  const ChatGiftFloatData({
+    required this.id,
+    required this.userName,
+    required this.userAvatar,
+    required this.giftName,
+    required this.giftImageUrl,
+    required this.quantity,
+    required this.visible,
+  });
+
+  final String id;
+  final String userName;
+  final String userAvatar;
+  final String giftName;
+  final String giftImageUrl;
+  final int quantity;
+  final bool visible;
+
+  ChatGiftFloatData copyWith({
+    String? id,
+    String? userName,
+    String? userAvatar,
+    String? giftName,
+    String? giftImageUrl,
+    int? quantity,
+    bool? visible,
+  }) {
+    return ChatGiftFloatData(
+      id: id ?? this.id,
+      userName: userName ?? this.userName,
+      userAvatar: userAvatar ?? this.userAvatar,
+      giftName: giftName ?? this.giftName,
+      giftImageUrl: giftImageUrl ?? this.giftImageUrl,
+      quantity: quantity ?? this.quantity,
+      visible: visible ?? this.visible,
+    );
+  }
 }

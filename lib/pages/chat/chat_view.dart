@@ -17,6 +17,7 @@ import 'chat_state.dart';
 import 'chat_quick_action.dart';
 import 'widgets/chat_emoji_panel.dart';
 import 'widgets/chat_history_view.dart';
+import 'widgets/chat_gift_float_overlay.dart';
 
 /// Chat 页面主体，拼装 AppBar、历史列表与输入工具栏。
 class ChatView extends StatefulWidget {
@@ -92,6 +93,8 @@ class _ChatViewState extends State<ChatView> {
                   !emojiVisible &&
                   !isOfficial &&
                   (quickLoading || quickMessages.isNotEmpty);
+              final List<ChatGiftFloatData> giftFloats =
+                  logic.state.giftFloatBubbles.toList(growable: false);
               return Stack(
                 children: [
                   ChatHistoryView(
@@ -99,6 +102,18 @@ class _ChatViewState extends State<ChatView> {
                     topWidget: _ChatProfileCard(logic: logic),
                     showQuickBar: showQuickBar,
                   ),
+                  if (giftFloats.isNotEmpty)
+                    Positioned.fill(
+                      child: IgnorePointer(
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: Padding(
+                            padding: EdgeInsets.only(left: 16.w, top: 16.w),
+                            child: ChatGiftFloatOverlay(entries: giftFloats),
+                          ),
+                        ),
+                      ),
+                    ),
                   if (showQuickBar)
                     Positioned(
                       left: 0,

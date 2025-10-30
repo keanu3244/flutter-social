@@ -140,4 +140,5 @@ const Map<String, String> zh = {
   TranslationKeys.erFooterFailed: '加载失败',
   TranslationKeys.erFooterNoMore: '没有更多数据',
   TranslationKeys.erFooterMessage: '上次更新：%T',
+  TranslationKeys.chatGiftMultiplySymbol: 'x',
 };

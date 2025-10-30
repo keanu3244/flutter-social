@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 
 /// 聊天模块中统一的 UI 反馈接口。
@@ -20,7 +21,7 @@ class SmartDialogFeedbackService implements ChatFeedbackService {
 
   @override
   void dismissLoading() {
-    SmartDialog.dismiss();
+    SmartDialog.dismiss(status: SmartStatus.loading);
   }
 
   @override
@@ -35,6 +36,14 @@ class SmartDialogFeedbackService implements ChatFeedbackService {
   @override
   void showToast(String message) {
     if (message.isEmpty) return;
-    SmartDialog.showToast(message);
+    final AppLifecycleState? state = WidgetsBinding.instance.lifecycleState;
+    if (state != null && state != AppLifecycleState.resumed) {
+      return;
+    }
+    SmartDialog.showToast(
+      message,
+      displayType: SmartToastType.onlyRefresh,
+      debounce: true,
+    );
   }
 }

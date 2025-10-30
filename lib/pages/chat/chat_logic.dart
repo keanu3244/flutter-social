@@ -40,6 +40,7 @@ import 'chat_participant.dart';
 import 'chat_quick_action.dart';
 import 'chat_state.dart';
 import 'chat_voice_recorder_controller.dart';
+import 'chat_gift_float_constants.dart';
 import 'widgets/chat_history_view.dart';
 import '../../widgets/gift_selection_sheet.dart';
 
@@ -134,6 +135,11 @@ class ChatLogic extends GetxController implements ChatHistoryController {
   bool _peerAlbumRequested = false;
   late final List<ChatQuickAction> quickActions = _buildQuickActions();
   final Set<String> _runningActions = <String>{};
+  static const int _maxGiftFloatCount = kChatGiftFloatMaxCount;
+  static const Duration _giftFloatDisplayDuration =
+      kChatGiftFloatDisplayDuration;
+  final Map<String, Timer> _giftFloatTimers = <String, Timer>{};
+  final Map<String, Timer> _giftFloatClosingTimers = <String, Timer>{};
 
   int? get selfUid => _userProvider.uid;
   String get selfAvatar => _userProvider.portrait ?? '';
@@ -301,6 +307,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
       GiftSelectionSheet.close();
       await UserService.to.refreshWalletInfo();
       feedback.showToast(TranslationKeys.giftSendButton.tr);
+      _enqueueGiftFloat(gift, quantity);
       if (_contactId == null) {
         unawaited(_loadConversationInfoIfNeeded());
       }
@@ -319,6 +326,117 @@ class ChatLogic extends GetxController implements ChatHistoryController {
       feedback.dismissLoading();
       GiftSelectionSheet.close();
     }
+  }
+
+  void _enqueueGiftFloat(GiftWallItem gift, int quantity) {
+    final String id =
+        'gift_float_${DateTime.now().microsecondsSinceEpoch}_${math.Random().nextInt(1000)}';
+    final String userName = _resolveGiftSenderName();
+    final String avatar = effectiveSelfAvatar;
+    final String giftName = _resolveGiftName(gift);
+    final String giftImage = _resolveGiftImageUrl(gift) ?? '';
+    final ChatGiftFloatData entry = ChatGiftFloatData(
+      id: id,
+      userName: userName,
+      userAvatar: avatar,
+      giftName: giftName,
+      giftImageUrl: giftImage,
+      quantity: quantity,
+      visible: false,
+    );
+
+    final List<ChatGiftFloatData> list = state.giftFloatBubbles;
+    while (list.length >= _maxGiftFloatCount) {
+      _removeGiftFloat(list.first.id);
+    }
+    list.add(entry);
+    _setGiftFloatVisibility(id, true);
+
+    _giftFloatTimers[id]?.cancel();
+    _giftFloatTimers[id] = Timer(_giftFloatDisplayDuration, () {
+      _removeGiftFloat(id, cancelTimer: false);
+    });
+  }
+
+  void _removeGiftFloat(String id, {bool cancelTimer = true}) {
+    final Timer? displayTimer = _giftFloatTimers.remove(id);
+    if (cancelTimer) {
+      displayTimer?.cancel();
+    }
+    final int index = state.giftFloatBubbles
+        .indexWhere((ChatGiftFloatData item) => item.id == id);
+    if (index < 0) return;
+    final ChatGiftFloatData data = state.giftFloatBubbles[index];
+    if (!data.visible) {
+      state.giftFloatBubbles.removeAt(index);
+      return;
+    }
+    state.giftFloatBubbles[index] = data.copyWith(visible: false);
+    _giftFloatClosingTimers[id]?.cancel();
+    _giftFloatClosingTimers[id] = Timer(kChatGiftFloatExitDuration, () {
+      _giftFloatClosingTimers.remove(id);
+      state.giftFloatBubbles.removeWhere(
+        (ChatGiftFloatData item) => item.id == id,
+      );
+    });
+  }
+
+  void _cancelAllGiftFloatTimers() {
+    for (final Timer timer in _giftFloatTimers.values) {
+      timer.cancel();
+    }
+    _giftFloatTimers.clear();
+    for (final Timer timer in _giftFloatClosingTimers.values) {
+      timer.cancel();
+    }
+    _giftFloatClosingTimers.clear();
+  }
+
+  void _setGiftFloatVisibility(String id, bool visible) {
+    final int index = state.giftFloatBubbles
+        .indexWhere((ChatGiftFloatData item) => item.id == id);
+    if (index < 0) return;
+    final ChatGiftFloatData current = state.giftFloatBubbles[index];
+    if (current.visible == visible) return;
+    state.giftFloatBubbles[index] = current.copyWith(visible: visible);
+  }
+
+  String _resolveGiftSenderName() {
+    final String trimmed = selfDisplayName.trim();
+    if (trimmed.isNotEmpty) {
+      return trimmed;
+    }
+    final int? uid = selfUid;
+    if (uid != null && uid > 0) {
+      return TranslationKeys.userWithId.trParams(<String, String>{
+        'uid': '$uid',
+      });
+    }
+    return TranslationKeys.chat.tr;
+  }
+
+  String _resolveGiftName(GiftWallItem gift) {
+    final String resolved = gift.giftNameI18n?.showLang ?? '';
+    if (resolved.isNotEmpty) {
+      return resolved;
+    }
+    final int? giftId = gift.giftId;
+    if (giftId != null) {
+      return '$giftId';
+    }
+    return TranslationKeys.msgTypeGift.tr;
+  }
+
+  String? _resolveGiftImageUrl(GiftWallItem gift) {
+    final String? resUrl = gift.resUrl?.trim();
+    if (resUrl != null && resUrl.isNotEmpty) {
+      return resUrl;
+    }
+    final String? iconUrl = gift.iconUrl?.trim();
+    if (iconUrl != null && iconUrl.isNotEmpty) {
+      return iconUrl;
+    }
+    return null;
   }
 
   ChatQuickActionIconBuilder _assetIconBuilder(AssetGenImage image) {
@@ -408,8 +526,9 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     textFocusNode.dispose();
     scrollController.dispose();
     unawaited(_voiceRecorder.dispose());
-    _audioPlayer.dispose();
-    GiftSelectionSheet.close();
+   _audioPlayer.dispose();
+   GiftSelectionSheet.close();
+    _cancelAllGiftFloatTimers();
     super.onClose();
   }
 

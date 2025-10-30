@@ -142,4 +142,5 @@ const Map<String, String> en = {
   TranslationKeys.erFooterFailed: 'Load failed',
   TranslationKeys.erFooterNoMore: 'No more data',
   TranslationKeys.erFooterMessage: 'Last update: %T',
+  TranslationKeys.chatGiftMultiplySymbol: 'x',
 };
