@@ -56,7 +56,8 @@ class ChatMessageTile extends StatelessWidget {
     final ChatParticipant owner = isMine ? self : peer;
     final Widget avatar = ChatAvatar(url: owner.avatarUrl, size: 36.w);
     final TextDirection direction = Directionality.of(context);
-    final bool tailOnRight = direction == TextDirection.ltr ? isMine : !isMine;
+    final bool alignRight =
+        direction == TextDirection.ltr ? isMine : !isMine;
     final im.ContactsMessageType msgType =
         message.msgType ?? im.ContactsMessageType.text;
     final Widget content = _buildMessageContent(msgType, isMine);
@@ -95,26 +96,26 @@ class ChatMessageTile extends StatelessWidget {
         Padding(
           padding: EdgeInsets.symmetric(vertical: 4.h),
           child: Row(
-            mainAxisAlignment: tailOnRight
+            textDirection: TextDirection.ltr,
+            mainAxisAlignment: alignRight
                 ? MainAxisAlignment.end
                 : MainAxisAlignment.start,
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 8.w,
             children: [
-              if (!tailOnRight)
+              if (!alignRight)
                 (isMine ? _buildSelfAvatar(avatar) : _buildPeerAvatar(avatar)),
               // 气泡主体使用 Flexible 占据剩余宽度，适配文本/图片长短
               Flexible(
                 child: Align(
-                  alignment: tailOnRight
-                      ? AlignmentDirectional.centerEnd
-                      : AlignmentDirectional.centerStart,
+                  alignment:
+                      alignRight ? Alignment.centerRight : Alignment.centerLeft,
                   widthFactor: 1,
                   heightFactor: 1,
                   child: bubble,
                 ),
               ),
-              if (tailOnRight)
+              if (alignRight)
                 (isMine ? _buildSelfAvatar(avatar) : _buildPeerAvatar(avatar)),
             ],
           ),

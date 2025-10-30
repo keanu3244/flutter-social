@@ -26,19 +26,12 @@ class GiftMessageContent extends StatelessWidget {
     final int rawQuantity = content?.num ?? 1;
     final int quantity = rawQuantity > 0 ? rawQuantity : 1;
     final String multiplySymbol = TranslationKeys.chatGiftMultiplySymbol.tr;
-    final TextDirection direction = Directionality.of(context);
-    final bool bubbleOnRight = direction == TextDirection.ltr
-        ? isMine
-        : !isMine;
-    final bool overflowToRight = !bubbleOnRight;
-    final bool iconBeforeText = bubbleOnRight;
     final double bubbleHeight = 48.w;
     final double bubbleMaxWidth = 200.w;
-    final double insideSpacing = 0.w;
-    final double horizontalPadding = 12.w;
+    final bool iconOnStart = isMine ? true : false;
+    final double iconOffset = bubbleHeight / 2;
 
     final Widget info = Column(
-      mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: isMine
           ? CrossAxisAlignment.end
@@ -73,32 +66,24 @@ class GiftMessageContent extends StatelessWidget {
       height: bubbleHeight,
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: bubbleMaxWidth),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.center,
+        child: Stack(
+          clipBehavior: Clip.none,
           children: [
-            if (iconBeforeText) ...[
-              _GiftImageOverflow(
-                imageUrl: content?.giftPic,
-                size: bubbleHeight,
-                overflowToRight: overflowToRight,
-              ),
-              SizedBox(width: insideSpacing),
-            ],
-            Flexible(
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
-                child: info,
-              ),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SizedBox(width: isMine ? 34.w : 12.w),
+                info,
+                SizedBox(width: isMine ? 12.w : 34.w),
+              ],
             ),
-            if (!iconBeforeText) ...[
-              SizedBox(width: insideSpacing),
-              _GiftImageOverflow(
-                imageUrl: content?.giftPic,
-                size: bubbleHeight,
-                overflowToRight: overflowToRight,
-              ),
-            ],
+            PositionedDirectional(
+              start: iconOnStart ? -iconOffset : null,
+              end: iconOnStart ? null : -iconOffset,
+              top: 0,
+              bottom: 0,
+              child: _GiftImage(imageUrl: content?.giftPic, size: bubbleHeight),
+            ),
           ],
         ),
       ),
@@ -137,36 +122,6 @@ class _GiftImage extends StatelessWidget {
       width: size,
       height: size,
       child: ClipRRect(borderRadius: borderRadius, child: image),
-    );
-  }
-}
-
-class _GiftImageOverflow extends StatelessWidget {
-  const _GiftImageOverflow({
-    required this.imageUrl,
-    required this.size,
-    required this.overflowToRight,
-  });
-
-  final String? imageUrl;
-  final double size;
-  final bool overflowToRight;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: size / 2,
-      height: size,
-      child: OverflowBox(
-        alignment: overflowToRight
-            ? Alignment.centerLeft
-            : Alignment.centerRight,
-        minWidth: size,
-        maxWidth: size,
-        minHeight: size,
-        maxHeight: size,
-        child: _GiftImage(imageUrl: imageUrl, size: size),
-      ),
     );
   }
 }

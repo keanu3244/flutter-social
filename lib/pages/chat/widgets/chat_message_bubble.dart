@@ -27,17 +27,17 @@ class ChatMessageBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final TextDirection textDirection = Directionality.of(context);
-    final bool tailOnStart = textDirection == TextDirection.rtl
-        ? isMine
-        : !isMine;
+    final TextDirection direction = Directionality.of(context);
+    final bool alignRight =
+        direction == TextDirection.ltr ? isMine : !isMine;
+    final bool tailOnStart = !alignRight;
     final Radius large = Radius.circular(16.r);
     final Radius small = Radius.circular(4.r);
-    final BorderRadiusGeometry radius = BorderRadiusDirectional.only(
-      topStart: tailOnStart ? small : large,
-      topEnd: tailOnStart ? large : small,
-      bottomStart: large,
-      bottomEnd: large,
+    final BorderRadius radius = BorderRadius.only(
+      topLeft: tailOnStart ? small : large,
+      topRight: tailOnStart ? large : small,
+      bottomLeft: large,
+      bottomRight: large,
     );
 
     final EdgeInsetsGeometry resolvedPadding =

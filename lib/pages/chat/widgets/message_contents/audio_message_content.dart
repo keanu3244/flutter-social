@@ -34,6 +34,8 @@ class AudioMessageContent extends StatelessWidget {
         ? 1
         : durationSeconds.toDouble();
     final String display = '${seconds.clamp(1, 60).toStringAsFixed(0)}\'\'';
+    final TextDirection direction = Directionality.of(context);
+    final bool alignRight = direction == TextDirection.ltr ? isMine : !isMine;
     return Obx(() {
       final bool playing =
           (state.playingMessageId.value != null &&
@@ -49,32 +51,42 @@ class AudioMessageContent extends StatelessWidget {
         child: Container(
           padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
           child: Row(
+            textDirection: TextDirection.ltr,
             mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: isMine
+            mainAxisAlignment: alignRight
                 ? MainAxisAlignment.end
                 : MainAxisAlignment.start,
-            spacing: 8.w,
-            children: [
-              if (!isMine)
-                _SoundWaveIcon(
-                  isMine: false,
-                  playing: playing,
-                  messageKey: messageKey,
-                ),
-              Text(
-                display,
-                style: TextStyle(
-                  fontSize: 13.sp,
-                  color: isMine ? Colors.white : Colors.black87,
-                ),
-              ),
-              if (isMine)
-                _SoundWaveIcon(
-                  isMine: true,
-                  playing: playing,
-                  messageKey: messageKey,
-                ),
-            ],
+            children: alignRight
+                ? <Widget>[
+                    Text(
+                      display,
+                      style: TextStyle(
+                        fontSize: 13.sp,
+                        color: isMine ? Colors.white : Colors.black87,
+                      ),
+                    ),
+                    SizedBox(width: 8.w),
+                    _SoundWaveIcon(
+                      isMine: isMine,
+                      playing: playing,
+                      messageKey: messageKey,
+                    ),
+                  ]
+                : <Widget>[
+                    _SoundWaveIcon(
+                      isMine: isMine,
+                      playing: playing,
+                      messageKey: messageKey,
+                    ),
+                    SizedBox(width: 8.w),
+                    Text(
+                      display,
+                      style: TextStyle(
+                        fontSize: 13.sp,
+                        color: isMine ? Colors.white : Colors.black87,
+                      ),
+                    ),
+                  ],
           ),
         ),
       );
@@ -119,7 +131,7 @@ class _SoundWaveIcon extends StatelessWidget {
       width: size,
       height: size,
       fit: BoxFit.contain,
-      matchTextDirection: !isMine,
+      matchTextDirection: true,
       key: ValueKey('png-$isMine-$messageKey'),
     );
   }

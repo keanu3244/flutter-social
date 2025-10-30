@@ -36,9 +36,11 @@ class _ChatGiftFloatCard extends StatelessWidget {
     final String avatar = data.userAvatar.trim();
     final String giftImage = data.giftImageUrl.trim();
     final bool isVisible = data.visible;
+    final bool isRtl = Directionality.of(context) == TextDirection.rtl;
+    final Offset hiddenOffset = isRtl ? const Offset(1, 0) : const Offset(-1, 0);
     return AnimatedSlide(
       key: ValueKey<String>(data.id),
-      offset: isVisible ? Offset.zero : const Offset(-1, 0),
+      offset: isVisible ? Offset.zero : hiddenOffset,
       duration: isVisible
           ? kChatGiftFloatEnterDuration
           : kChatGiftFloatExitDuration,
@@ -56,12 +58,12 @@ class _ChatGiftFloatCard extends StatelessWidget {
             Container(
               width: 200.w,
               height: 52.w,
-              alignment: Alignment.centerLeft,
+              alignment: AlignmentDirectional.centerStart,
               padding: EdgeInsets.symmetric(horizontal: 6.w),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
+                gradient: LinearGradient(
+                  begin: AlignmentDirectional.centerStart,
+                  end: AlignmentDirectional.centerEnd,
                   colors: <Color>[
                     Color(0xFFFFB377),
                     Color(0xFFFF811C),
@@ -118,8 +120,8 @@ class _ChatGiftFloatCard extends StatelessWidget {
                 ],
               ),
             ),
-            Positioned(
-              left: 140.w,
+            PositionedDirectional(
+              start: 140.w,
               top: -8.w,
               child: Row(
                 spacing: 4.w,
@@ -187,17 +189,16 @@ class _OutlinedText extends StatelessWidget {
       height: 1,
     );
     final TextDirection textDirection = Directionality.of(context);
-    final double textScaleFactor =
-        MediaQuery.maybeOf(context)?.textScaleFactor ?? 1.0;
+    final TextScaler textScaler =
+        MediaQuery.maybeOf(context)?.textScaler ?? TextScaler.linear(1.0);
     final TextPainter painter = TextPainter(
       text: TextSpan(text: text, style: baseStyle),
       textDirection: textDirection,
-      textScaleFactor: textScaleFactor,
+      textScaler: textScaler,
     )..layout();
     final double height = painter.height;
     final double baseline =
-        painter.computeDistanceToActualBaseline(TextBaseline.alphabetic) ??
-        height;
+        painter.computeDistanceToActualBaseline(TextBaseline.alphabetic);
 
     return Baseline(
       baseline: baseline,
@@ -205,7 +206,7 @@ class _OutlinedText extends StatelessWidget {
       child: SizedBox(
         height: height,
         child: Stack(
-          alignment: Alignment.bottomLeft,
+          alignment: AlignmentDirectional.bottomStart,
           children: [
             Text(
               text,

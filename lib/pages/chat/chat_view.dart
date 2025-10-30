@@ -43,8 +43,11 @@ class _ChatViewState extends State<ChatView> {
     final ChatLogic logic = Get.find<ChatLogic>(
       tag: ChatLogic.buildTag(widget.args),
     );
+    final TextDirection textDirection = _resolveTextDirection(context);
 
-    return Scaffold(
+    return Directionality(
+      textDirection: textDirection,
+      child: Scaffold(
       backgroundColor: const Color(0xFFF5F5F5),
       resizeToAvoidBottomInset: true,
       appBar: AppBar(
@@ -106,9 +109,12 @@ class _ChatViewState extends State<ChatView> {
                     Positioned.fill(
                       child: IgnorePointer(
                         child: Align(
-                          alignment: Alignment.centerLeft,
+                          alignment: AlignmentDirectional.centerStart,
                           child: Padding(
-                            padding: EdgeInsets.only(left: 16.w, top: 16.w),
+                            padding: EdgeInsetsDirectional.only(
+                              start: 16.w,
+                              top: 16.w,
+                            ),
                             child: ChatGiftFloatOverlay(entries: giftFloats),
                           ),
                         ),
@@ -133,7 +139,21 @@ class _ChatViewState extends State<ChatView> {
           _ChatInputBar(logic: logic),
         ],
       ),
+      ),
     );
+  }
+
+  TextDirection _resolveTextDirection(BuildContext context) {
+    final Locale? locale = Get.locale ?? Localizations.maybeLocaleOf(context);
+    if (locale == null) {
+      return Directionality.of(context);
+    }
+    const Set<String> rtlLanguages = <String>{'ar', 'fa', 'he', 'ur', 'ps'};
+    final String code = locale.languageCode.toLowerCase();
+    if (rtlLanguages.contains(code)) {
+      return TextDirection.rtl;
+    }
+    return TextDirection.ltr;
   }
 }
 
