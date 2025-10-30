@@ -295,6 +295,19 @@ class ChatLogic extends GetxController implements ChatHistoryController {
       return;
     }
     feedback.showLoading();
+    bool loadingDismissed = false;
+    bool sheetClosed = false;
+    void dismissLoading() {
+      if (loadingDismissed) return;
+      loadingDismissed = true;
+      feedback.dismissLoading();
+    }
+
+    void closeGiftSheet() {
+      if (sheetClosed) return;
+      sheetClosed = true;
+      GiftSelectionSheet.close();
+    }
     try {
       await gift_req.GiftRequest.payGiftOrder(
         giftId: giftId,
@@ -303,8 +316,8 @@ class ChatLogic extends GetxController implements ChatHistoryController {
         fromType: GiftFromType.socialIm,
         contactId: _contactId,
       );
-      feedback.dismissLoading();
-      GiftSelectionSheet.close();
+      dismissLoading();
+      closeGiftSheet();
       await UserService.to.refreshWalletInfo();
       feedback.showToast(TranslationKeys.giftSendButton.tr);
       _enqueueGiftFloat(gift, quantity);
@@ -312,6 +325,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
         unawaited(_loadConversationInfoIfNeeded());
       }
     } on ServerException catch (error) {
+      dismissLoading();
       appLogger.e('发送礼物失败: $error', error, null);
       if (error.statusCode == 20000) {
         // TODO: 余额不足，打开金币商店弹窗
@@ -319,12 +333,12 @@ class ChatLogic extends GetxController implements ChatHistoryController {
         feedback.showToast(error.message);
       }
     } catch (error, stack) {
-      feedback.dismissLoading();
+      dismissLoading();
       appLogger.e('发送礼物失败: $error', error, stack);
       feedback.showToast(TranslationKeys.requestFailed.tr);
     } finally {
-      feedback.dismissLoading();
-      GiftSelectionSheet.close();
+      dismissLoading();
+      closeGiftSheet();
     }
   }
 
@@ -347,7 +361,12 @@ class ChatLogic extends GetxController implements ChatHistoryController {
 
     final List<ChatGiftFloatData> list = state.giftFloatBubbles;
     while (list.length >= _maxGiftFloatCount) {
-      _removeGiftFloat(list.first.id);
+      final ChatGiftFloatData oldest = list.first;
+      final bool wasVisible = oldest.visible;
+      _removeGiftFloat(oldest.id);
+      if (wasVisible) {
+        break;
+      }
     }
     list.add(entry);
     _scheduleGiftFloatEntrance(id);

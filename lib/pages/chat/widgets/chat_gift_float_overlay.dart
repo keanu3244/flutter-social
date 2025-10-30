@@ -36,13 +36,18 @@ class _ChatGiftFloatCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final String avatar = data.userAvatar.trim();
     final String giftImage = data.giftImageUrl.trim();
+    final bool isVisible = data.visible;
     return AnimatedSlide(
       key: ValueKey<String>(data.id),
-      offset: data.visible ? Offset.zero : const Offset(-1, 0),
-      duration: kChatGiftFloatExitDuration,
+      offset: isVisible ? Offset.zero : const Offset(-1, 0),
+      duration:
+          isVisible ? kChatGiftFloatEnterDuration : kChatGiftFloatExitDuration,
+      curve: isVisible ? kChatGiftFloatEnterCurve : kChatGiftFloatExitCurve,
       child: AnimatedOpacity(
-        duration: kChatGiftFloatExitDuration,
-        opacity: data.visible ? 1 : 0,
+        duration:
+            isVisible ? kChatGiftFloatEnterDuration : kChatGiftFloatExitDuration,
+        curve: isVisible ? kChatGiftFloatEnterCurve : kChatGiftFloatExitCurve,
+        opacity: isVisible ? 1 : 0,
         child: Container(
           width: 280.w,
           height: 68.w,
