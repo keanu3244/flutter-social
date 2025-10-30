@@ -290,7 +290,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     }
     feedback.showLoading();
     try {
-      final response = await gift_req.GiftRequest.payGiftOrder(
+      await gift_req.GiftRequest.payGiftOrder(
         giftId: giftId,
         num: quantity,
         receiverUids: <int>[_peerUid],
@@ -304,10 +304,20 @@ class ChatLogic extends GetxController implements ChatHistoryController {
       if (_contactId == null) {
         unawaited(_loadConversationInfoIfNeeded());
       }
+    } on ServerException catch (error) {
+      appLogger.e('发送礼物失败: $error', error, null);
+      if (error.statusCode == 20000) {
+        // TODO: 余额不足，打开金币商店弹窗
+      } else {
+        feedback.showToast(error.message);
+      }
     } catch (error, stack) {
       feedback.dismissLoading();
       appLogger.e('发送礼物失败: $error', error, stack);
       feedback.showToast(TranslationKeys.requestFailed.tr);
+    } finally {
+      feedback.dismissLoading();
+      GiftSelectionSheet.close();
     }
   }
 

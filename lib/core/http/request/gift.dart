@@ -32,7 +32,7 @@ class GiftRequest {
     String? liveId,
     int? businessType,
   }) async {
-    return _httpClient.postDataOrThrow<EmptyResponse>(
+    return _httpClient.postDataOrThrow<dynamic>(
       GiftEndpoints.payGiftOrder,
       data: {
         'gift_id': giftId,
