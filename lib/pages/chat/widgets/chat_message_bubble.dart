@@ -14,6 +14,7 @@ class ChatMessageBubble extends StatelessWidget {
     this.padding,
     this.textStyle,
     this.applyDefaultTextStyle = true,
+    this.decoration,
   });
 
   final bool isMine;
@@ -22,6 +23,7 @@ class ChatMessageBubble extends StatelessWidget {
   final EdgeInsetsGeometry? padding;
   final TextStyle? textStyle;
   final bool applyDefaultTextStyle;
+  final BoxDecoration? decoration;
 
   @override
   Widget build(BuildContext context) {
@@ -38,13 +40,43 @@ class ChatMessageBubble extends StatelessWidget {
       bottomEnd: large,
     );
 
-    final EdgeInsetsGeometry resolvedPadding = padding ??
-        EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h);
+    final EdgeInsetsGeometry resolvedPadding =
+        padding ?? EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h);
+
+    final List<BoxShadow> defaultShadow = [
+      BoxShadow(
+        color: Colors.black.withValues(alpha: 0.04),
+        offset: const Offset(0, 2),
+        blurRadius: 6,
+      ),
+    ];
+
+    final BoxDecoration resolvedDecoration;
+    if (decoration != null) {
+      resolvedDecoration = decoration!.copyWith(
+        borderRadius: decoration!.borderRadius ?? radius,
+        boxShadow: decoration!.boxShadow ?? defaultShadow,
+      );
+    } else {
+      resolvedDecoration = BoxDecoration(
+        color: isMine ? AppColor.primaryColorPrimary.color : Colors.white,
+        borderRadius: radius,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            offset: const Offset(0, 2),
+            blurRadius: 6,
+          ),
+        ],
+      );
+    }
+
     final Widget content = Padding(
       padding: resolvedPadding,
       child: applyDefaultTextStyle
           ? DefaultTextStyle.merge(
-              style: textStyle ??
+              style:
+                  textStyle ??
                   TextStyle(
                     fontSize: 15.sp,
                     color: isMine ? Colors.white : Colors.black87,
@@ -58,22 +90,7 @@ class ChatMessageBubble extends StatelessWidget {
       constraints: BoxConstraints(
         maxWidth: layoutConfig.bubbleMaxWidth(context),
       ),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: isMine
-              ? AppColor.primaryColorPrimary.color
-              : Colors.white,
-          borderRadius: radius,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.04),
-              offset: const Offset(0, 2),
-              blurRadius: 6,
-            ),
-          ],
-        ),
-        child: content,
-      ),
+      child: DecoratedBox(decoration: resolvedDecoration, child: content),
     );
   }
 }

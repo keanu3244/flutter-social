@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 import '../../../data/models/im_models.dart' as im;
+import '../../../gen/assets.gen.dart';
 import '../../../i18n/index.dart';
 import '../chat_layout_config.dart';
 import '../chat_participant.dart';
@@ -12,6 +13,7 @@ import 'chat_avatar.dart';
 import 'chat_message_bubble.dart';
 import 'message_contents/audio_message_content.dart';
 import 'message_contents/image_message_content.dart';
+import 'message_contents/gift_message_content.dart';
 import 'message_contents/label_message_content.dart';
 import 'message_contents/text_message_content.dart';
 
@@ -60,14 +62,14 @@ class ChatMessageTile extends StatelessWidget {
     final Widget content = _buildMessageContent(msgType, isMine);
     final _BubbleStyle bubbleStyle = _bubbleStyleFor(msgType, isMine);
 
-    final Widget bubble =
-        _shouldWrapWithBubble(msgType)
+    final Widget bubble = _shouldWrapWithBubble(msgType)
         ? ChatMessageBubble(
             isMine: isMine,
             layoutConfig: layoutConfig,
             padding: bubbleStyle.padding,
             textStyle: bubbleStyle.textStyle,
             applyDefaultTextStyle: bubbleStyle.applyDefaultTextStyle,
+            decoration: bubbleStyle.decoration,
             child: content,
           )
         : content;
@@ -147,10 +149,7 @@ class ChatMessageTile extends StatelessWidget {
     };
   }
 
-  Widget _buildMessageContent(
-    im.ContactsMessageType type,
-    bool isMine,
-  ) {
+  Widget _buildMessageContent(im.ContactsMessageType type, bool isMine) {
     switch (type) {
       case im.ContactsMessageType.text:
         return TextMessageContent(
@@ -176,7 +175,10 @@ class ChatMessageTile extends StatelessWidget {
           isMine: isMine,
         );
       case im.ContactsMessageType.gift:
-        return LabelMessageContent(label: TranslationKeys.msgTypeGift.tr);
+        return GiftMessageContent(
+          content: message.content?.giftContent,
+          isMine: isMine,
+        );
       case im.ContactsMessageType.video:
         return LabelMessageContent(label: TranslationKeys.msgTypeVideo.tr);
       case im.ContactsMessageType.videoChat:
@@ -199,8 +201,18 @@ class ChatMessageTile extends StatelessWidget {
           padding: EdgeInsets.zero,
           applyDefaultTextStyle: false,
         );
-      case im.ContactsMessageType.tips:
       case im.ContactsMessageType.gift:
+        return _BubbleStyle(
+          padding: EdgeInsets.zero,
+          applyDefaultTextStyle: false,
+          decoration: BoxDecoration(
+            image: DecorationImage(
+              image: Assets.images.giftMsgBg3x.provider(),
+              fit: BoxFit.cover,
+            ),
+          ),
+        );
+      case im.ContactsMessageType.tips:
       case im.ContactsMessageType.video:
       case im.ContactsMessageType.videoChat:
       case im.ContactsMessageType.shareRoom:
@@ -222,9 +234,11 @@ class _BubbleStyle {
     this.padding,
     this.textStyle,
     this.applyDefaultTextStyle = true,
+    this.decoration,
   });
 
   final EdgeInsetsGeometry? padding;
   final TextStyle? textStyle;
   final bool applyDefaultTextStyle;
+  final BoxDecoration? decoration;
 }
