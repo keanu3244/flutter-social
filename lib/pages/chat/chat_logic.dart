@@ -350,7 +350,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
       _removeGiftFloat(list.first.id);
     }
     list.add(entry);
-    _setGiftFloatVisibility(id, true);
+    _scheduleGiftFloatEntrance(id);
 
     _giftFloatTimers[id]?.cancel();
     _giftFloatTimers[id] = Timer(_giftFloatDisplayDuration, () {
@@ -390,6 +390,21 @@ class ChatLogic extends GetxController implements ChatHistoryController {
       timer.cancel();
     }
     _giftFloatClosingTimers.clear();
+  }
+
+  void _scheduleGiftFloatEntrance(String id) {
+    final WidgetsBinding? binding = WidgetsBinding.instance;
+    if (binding != null) {
+      binding.addPostFrameCallback((Duration _) {
+        if (isClosed) return;
+        _setGiftFloatVisibility(id, true);
+      });
+      return;
+    }
+    Future.microtask(() {
+      if (isClosed) return;
+      _setGiftFloatVisibility(id, true);
+    });
   }
 
   void _setGiftFloatVisibility(String id, bool visible) {
