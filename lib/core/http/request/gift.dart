@@ -21,7 +21,7 @@ class GiftRequest {
   }
 
   /// 支付礼物订单
-  static Future<EmptyResponse> payGiftOrder({
+  static Future<dynamic> payGiftOrder({
     required int giftId,
     required int num,
     int? roomId,
@@ -45,7 +45,7 @@ class GiftRequest {
         if (liveId != null) 'live_id': liveId,
         if (businessType != null) 'business_type': businessType,
       },
-      fromJson: EmptyResponse.fromJson,
+      fromJson: (d) => d,
     );
   }
 

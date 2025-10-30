@@ -76,7 +76,7 @@ const Map<String, String> zh = {
   TranslationKeys.giftTabPopular: '热门',
   TranslationKeys.giftTabLuxury: '豪华',
   TranslationKeys.giftTabFun: '趣味',
-  TranslationKeys.giftSendButton: '送出礼物',
+  TranslationKeys.giftSendButton: '发送',
   TranslationKeys.giftLoadRetry: '重试',
 
   // 权限相关

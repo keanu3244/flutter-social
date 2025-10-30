@@ -77,7 +77,7 @@ const Map<String, String> ar = {
   TranslationKeys.giftTabPopular: 'شائع',
   TranslationKeys.giftTabLuxury: 'فاخر',
   TranslationKeys.giftTabFun: 'مرح',
-  TranslationKeys.giftSendButton: 'إرسال هدية',
+  TranslationKeys.giftSendButton: 'إرسال',
   TranslationKeys.giftLoadRetry: 'إعادة المحاولة',
 
   // Permissions

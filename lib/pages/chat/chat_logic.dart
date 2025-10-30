@@ -290,11 +290,11 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     }
     feedback.showLoading();
     try {
-      await gift_req.GiftRequest.payGiftOrder(
+      final response = await gift_req.GiftRequest.payGiftOrder(
         giftId: giftId,
         num: quantity,
         receiverUids: <int>[_peerUid],
-        fromType: GiftFromType.im,
+        fromType: GiftFromType.socialIm,
         contactId: _contactId,
       );
       feedback.dismissLoading();
@@ -632,10 +632,10 @@ class ChatLogic extends GetxController implements ChatHistoryController {
       final String fileName = audioFile.path.split(Platform.pathSeparator).last;
       final UploadImageResponseData response =
           await upload_req.UploadRequest.uploadMedia(
-        bytes: bytes,
-        fileName: fileName.isEmpty ? 'audio.aac' : fileName,
-        mimeType: 'audio/aac',
-      );
+            bytes: bytes,
+            fileName: fileName.isEmpty ? 'audio.aac' : fileName,
+            mimeType: 'audio/aac',
+          );
       feedback.dismissLoading();
       final String? remoteUrl = upload_req.UploadRequest.resolveUrl(response);
       if (remoteUrl == null) {
@@ -937,10 +937,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
           attachment.localPath != null) {
         final int durationSeconds = attachment.duration == null
             ? 0
-            : math.max(
-                1,
-                (attachment.duration!.inMilliseconds / 1000).ceil(),
-              );
+            : math.max(1, (attachment.duration!.inMilliseconds / 1000).ceil());
         mergedContent['audio_content'] = <String, dynamic>{
           'url': attachment.localPath,
           'duration': durationSeconds,
@@ -1060,11 +1057,8 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     final String fileName = (file.name.isNotEmpty)
         ? file.name
         : file.path.split(RegExp(r'[\\/]')).last;
-    final UploadImageResponseData? response =
-        await upload_req.UploadRequest.uploadImage(
-      bytes: bytes,
-      fileName: fileName,
-    );
+    final UploadImageResponseData? response = await upload_req
+        .UploadRequest.uploadImage(bytes: bytes, fileName: fileName);
     if (response == null) {
       throw ServerException(message: TranslationKeys.requestFailed.tr);
     }

@@ -77,7 +77,7 @@ const Map<String, String> en = {
   TranslationKeys.giftTabPopular: 'Popular',
   TranslationKeys.giftTabLuxury: 'Luxury',
   TranslationKeys.giftTabFun: 'Fun',
-  TranslationKeys.giftSendButton: 'Send Gift',
+  TranslationKeys.giftSendButton: 'Send',
   TranslationKeys.giftLoadRetry: 'Retry',
 
   // Permissions
