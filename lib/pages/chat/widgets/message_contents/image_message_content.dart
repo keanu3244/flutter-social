@@ -26,15 +26,15 @@ class ImageMessageContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final double maxWidth = 200.w;
-    final double maxHeight = 240.h;
+    final double maxHeight = 240.w;
     double displayWidth = 160.w;
-    double displayHeight = 160.h;
+    double displayHeight = 160.w;
 
     if (width != null && height != null && width! > 0 && height! > 0) {
       final double ratio = width! / height!;
       if (ratio > 1) {
         displayWidth = maxWidth;
-        displayHeight = (maxWidth / ratio).clamp(80.h, maxHeight);
+        displayHeight = (maxWidth / ratio).clamp(80.w, maxHeight);
       } else {
         displayHeight = maxHeight;
         displayWidth = (maxHeight * ratio).clamp(80.w, maxWidth);
@@ -68,8 +68,19 @@ class ImageMessageContent extends StatelessWidget {
       child = _imagePlaceholder(displayWidth, displayHeight);
     }
 
+    bool isLtr = Directionality.of(context) == TextDirection.ltr;
+
     final Widget content = ClipRRect(
-      borderRadius: BorderRadius.circular(12.r),
+      borderRadius: BorderRadius.only(
+        topLeft: isMine
+            ? Radius.circular(isLtr ? 16.r : 4.r)
+            : Radius.circular(isLtr ? 4.r : 16.r),
+        topRight: isMine
+            ? Radius.circular(isLtr ? 4.r : 16.r)
+            : Radius.circular(isLtr ? 16.r : 4.r),
+        bottomLeft: Radius.circular(16.r),
+        bottomRight: Radius.circular(16.r),
+      ),
       child: child,
     );
 
