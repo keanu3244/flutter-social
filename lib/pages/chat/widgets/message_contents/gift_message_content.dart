@@ -67,7 +67,9 @@ class GiftMessageContent extends StatelessWidget {
       ],
     );
 
-    final bool tailOnStart = !isMine;
+    final TextDirection direction = Directionality.of(context);
+    final bool alignRight = direction == TextDirection.ltr ? isMine : !isMine;
+    final bool tailOnStart = !alignRight;
     final Radius large = Radius.circular(16.r);
     final Radius small = Radius.circular(4.r);
     final BorderRadius borderRadius = BorderRadius.only(
