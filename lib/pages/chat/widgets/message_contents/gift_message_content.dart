@@ -181,6 +181,7 @@ class GiftMessageContent extends StatelessWidget {
 
   void _showGiftDialog(BuildContext context, im.GiftMessageContentData data) {
     const List<int> quantityOptions = <int>[1, 7, 17, 77, 777];
+    const String qtyPopupTag = 'gift-qty-popup';
     final String name = (data.giftNameI18N?.showLang ?? '').trim();
     final String resolvedName = name.isNotEmpty ? name : '';
     final String? pic = data.giftPic;
@@ -190,220 +191,227 @@ class GiftMessageContent extends StatelessWidget {
       alignment: Alignment.center,
       maskColor: Colors.black.withValues(alpha: 0.45),
       clickMaskDismiss: true,
+      onMask: () => SmartDialog.dismiss(tag: qtyPopupTag),
       builder: (BuildContext _) {
         int selected = quantityOptions.first;
         bool showDropdown = false;
         return StatefulBuilder(
-          builder: (BuildContext context, void Function(void Function()) setState) {
-            return Material(
-              color: Colors.transparent,
-              child: Container(
-                width: 280.w,
-                padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 24.w),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16.r),
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(12.r),
-                      child: pic != null && pic.isNotEmpty
-                          ? ExtendedImage.network(
-                              pic,
-                              width: 96.w,
-                              height: 96.w,
-                              fit: BoxFit.cover,
-                              cache: true,
-                            )
-                          : Assets.images.giftIco.image(
-                              width: 96.w,
-                              height: 96.w,
-                              fit: BoxFit.cover,
+          builder:
+              (BuildContext context, void Function(void Function()) setState) {
+                final GlobalKey qtyAnchorKey = GlobalKey();
+                final double dialogWidth = 262.w;
+                final double dialogRadius = 16.r;
+                final double iconSize = 125.w;
+                final double iconOffset = 63.w;
+                final double priceIconSize = 16.w;
+                final double sendBarHeight = 44.w;
+                final double sendBarRadius = 22.r;
+                final double dropdownWidth = 120.w;
+                final double dropdownHeight = 200.w;
+                final double dropdownGap = 8.w;
+
+                Widget buildQuantityPopup(ValueChanged<int> onSelect) {
+                  return Padding(
+                    padding: EdgeInsets.only(top: dropdownGap, left: 58.w),
+                    child: Material(
+                      color: Colors.transparent,
+                      child: Container(
+                        width: dropdownWidth,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(8.r),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.1),
+                              blurRadius: 10.r,
+                              offset: Offset(0, 4.w),
                             ),
-                    ),
-                    SizedBox(height: 12.w),
-                    Text(
-                      resolvedName,
-                      textAlign: TextAlign.center,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 16.sp,
-                        fontWeight: FontWeight.w600,
-                        color: AppColor.textColorPrimary.color,
-                        fontFamily: FontFamily.avenirNext,
-                      ),
-                    ),
-                    SizedBox(height: 12.w),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Assets.images.coinsIco.image(width: 18.w, height: 18.w),
-                        SizedBox(width: 6.w),
-                        Text(
-                          '$price',
-                          style: TextStyle(
-                            fontSize: 18.sp,
-                            fontWeight: FontWeight.w500,
-                            color: AppColor.textColorText5.color,
-                            fontFamily: FontFamily.avenirNext,
-                          ),
+                          ],
                         ),
-                      ],
-                    ),
-                    SizedBox(height: 20.w),
-                    SizedBox(
-                      height: 60.w,
-                      child: Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          Container(
-                            height: 60.w,
-                            decoration: BoxDecoration(
-                              color: AppColor.primaryColorPrimary.color,
-                              borderRadius: BorderRadius.circular(32.r),
-                            ),
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 4.w,
-                              vertical: 4.w,
-                            ),
-                            child: Row(
-                              children: [
-                                GestureDetector(
-                                  onTap: () {
-                                    setState(() {
-                                      showDropdown = !showDropdown;
-                                    });
-                                  },
-                                  behavior: HitTestBehavior.opaque,
-                                  child: Container(
-                                    height: double.infinity,
-                                    padding: EdgeInsets.symmetric(
-                                      horizontal: 18.w,
-                                      vertical: 8.w,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: Colors.white,
-                                      borderRadius: BorderRadius.circular(32.r),
-                                    ),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        SizedBox(
-                                          width: 52.w,
-                                          child: Text(
-                                            '$selected',
-                                            textAlign: TextAlign.center,
-                                            style: TextStyle(
-                                              fontSize: 16.sp,
-                                              fontWeight: FontWeight.w600,
-                                              color: AppColor
-                                                  .textColorPrimary
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxHeight: dropdownHeight,
+                          ),
+                          child: ListView.builder(
+                            padding: EdgeInsets.zero,
+                            shrinkWrap: true,
+                            itemCount: quantityOptions.length,
+                            itemBuilder: (BuildContext context, int index) {
+                              final int option = quantityOptions[index];
+                              final bool isLast =
+                                  index == quantityOptions.length - 1;
+                              return GestureDetector(
+                                behavior: HitTestBehavior.opaque,
+                                onTap: () => onSelect(option),
+                                child: Container(
+                                  padding: EdgeInsets.symmetric(vertical: 8.w),
+                                  alignment: Alignment.center,
+                                  decoration: BoxDecoration(
+                                    border: Border(
+                                      bottom: BorderSide(
+                                        color: isLast
+                                            ? Colors.transparent
+                                            : AppColor
+                                                  .opacityColorBlack10
                                                   .color,
-                                              fontFamily: FontFamily.avenirNext,
-                                            ),
-                                          ),
-                                        ),
-                                        Icon(
-                                          showDropdown
-                                              ? Icons.expand_less
-                                              : Icons.expand_more,
-                                          size: 18.sp,
-                                          color:
-                                              AppColor.textColorPrimary.color,
-                                        ),
-                                      ],
+                                        width: 0.5,
+                                      ),
+                                    ),
+                                  ),
+                                  child: Text(
+                                    '$option',
+                                    style: TextStyle(
+                                      fontSize: 12.sp,
+                                      color: AppColor.textColorPrimary.color,
+                                      fontWeight: FontWeight.w500,
                                     ),
                                   ),
                                 ),
-                                SizedBox(width: 8.w),
-                                Expanded(
-                                  child: GestureDetector(
-                                    behavior: HitTestBehavior.opaque,
-                                    onTap: () async {
-                                      final Future<void> Function(int quantity)?
-                                      callback = onSend;
-                                      if (callback != null) {
-                                        await callback(selected);
-                                      }
-                                      await SmartDialog.dismiss();
-                                    },
-                                    child: Container(
-                                      alignment: Alignment.center,
-                                      height: double.infinity,
-                                      child: Text(
-                                        TranslationKeys.giftSendButton.tr,
-                                        style: TextStyle(
-                                          fontSize: 16.sp,
-                                          fontWeight: FontWeight.w600,
-                                          color: Colors.white,
-                                          fontFamily: FontFamily.avenirNext,
-                                        ),
-                                      ),
-                                    ),
+                              );
+                            },
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                }
+
+                void closeDropdown() {
+                  if (!showDropdown) return;
+                  SmartDialog.dismiss(tag: qtyPopupTag);
+                  setState(() {
+                    showDropdown = false;
+                  });
+                }
+
+                Future<void> openDropdown() async {
+                  final BuildContext? anchorContext =
+                      qtyAnchorKey.currentContext;
+                  if (anchorContext == null) return;
+                  setState(() {
+                    showDropdown = true;
+                  });
+                  await SmartDialog.showAttach(
+                    targetContext: anchorContext,
+                    tag: qtyPopupTag,
+                    alignment: Alignment.bottomLeft,
+                    usePenetrate: false,
+                    maskColor: Colors.transparent,
+                    onMask: closeDropdown,
+                    builder: (BuildContext _) =>
+                        buildQuantityPopup((int option) {
+                          setState(() {
+                            selected = option;
+                          });
+                          closeDropdown();
+                        }),
+                  );
+                  if (showDropdown) {
+                    setState(() {
+                      showDropdown = false;
+                    });
+                  }
+                }
+
+                void toggleDropdown() {
+                  if (showDropdown) {
+                    closeDropdown();
+                  } else {
+                    openDropdown();
+                  }
+                }
+
+                return Material(
+                  color: Colors.transparent,
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    alignment: Alignment.topCenter,
+                    children: [
+                      Container(
+                        width: dialogWidth,
+                        padding: EdgeInsets.fromLTRB(
+                          26.w,
+                          iconOffset + 16.w,
+                          26.w,
+                          26.w,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(dialogRadius),
+                        ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              resolvedName,
+                              textAlign: TextAlign.center,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 20.sp,
+                                fontWeight: FontWeight.w500,
+                                color: AppColor.textColorText9.color,
+                                fontFamily: FontFamily.avenirNext,
+                              ),
+                            ),
+                            SizedBox(height: 8.w),
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Assets.images.coinsIco.image(
+                                  width: priceIconSize,
+                                  height: priceIconSize,
+                                ),
+                                SizedBox(width: 4.w),
+                                Text(
+                                  '$price',
+                                  style: TextStyle(
+                                    fontSize: 16.sp,
+                                    fontWeight: FontWeight.w400,
+                                    color: AppColor.textColorText5.color,
+                                    fontFamily: FontFamily.avenirNext,
                                   ),
                                 ),
                               ],
                             ),
-                          ),
-                          if (showDropdown)
-                            Positioned(
-                              top: 64.w,
-                              left: 0,
-                              child: Container(
-                                width: 140.w,
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(12.r),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.black.withValues(
-                                        alpha: 0.12,
-                                      ),
-                                      offset: Offset(0, 8.w),
-                                      blurRadius: 20.r,
-                                    ),
-                                  ],
+                            SizedBox(height: 24.w),
+                            Container(
+                              height: sendBarHeight,
+                              decoration: BoxDecoration(
+                                color: AppColor.primaryColorPrimary.color,
+                                borderRadius: BorderRadius.circular(
+                                  sendBarRadius,
                                 ),
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: quantityOptions
-                                      .map(
-                                        (int option) => GestureDetector(
-                                          behavior: HitTestBehavior.opaque,
-                                          onTap: () {
-                                            setState(() {
-                                              selected = option;
-                                              showDropdown = false;
-                                            });
-                                          },
-                                          child: Container(
-                                            width: double.infinity,
-                                            padding: EdgeInsets.symmetric(
-                                              vertical: 12.w,
-                                            ),
-                                            alignment: Alignment.center,
-                                            decoration: BoxDecoration(
-                                              border: Border(
-                                                bottom: BorderSide(
-                                                  color:
-                                                      option ==
-                                                          quantityOptions.last
-                                                      ? Colors.transparent
-                                                      : AppColor
-                                                            .opacityColorBlack10
-                                                            .color,
-                                                  width: 0.5,
-                                                ),
-                                              ),
-                                            ),
+                              ),
+                              padding: EdgeInsets.all(2.w),
+                              child: Row(
+                                children: [
+                                  GestureDetector(
+                                    onTap: toggleDropdown,
+                                    behavior: HitTestBehavior.opaque,
+                                    child: Container(
+                                      key: qtyAnchorKey,
+                                      height: double.infinity,
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: 12.w,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.horizontal(
+                                          left: Radius.circular(sendBarRadius),
+                                        ),
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          SizedBox(
+                                            width: 44.w,
                                             child: Text(
-                                              '$option',
+                                              '$selected',
+                                              textAlign: TextAlign.center,
                                               style: TextStyle(
-                                                fontSize: 15.sp,
+                                                fontSize: 16.sp,
+                                                fontWeight: FontWeight.w500,
                                                 color: AppColor
                                                     .textColorPrimary
                                                     .color,
@@ -412,21 +420,76 @@ class GiftMessageContent extends StatelessWidget {
                                               ),
                                             ),
                                           ),
+                                          SizedBox(width: 8.w),
+                                          Icon(
+                                            showDropdown
+                                                ? Icons.expand_less
+                                                : Icons.expand_more,
+                                            size: 16.w,
+                                            color:
+                                                AppColor.textColorPrimary.color,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                  SizedBox(width: 8.w),
+                                  Expanded(
+                                    child: GestureDetector(
+                                      behavior: HitTestBehavior.opaque,
+                                      onTap: () async {
+                                        closeDropdown();
+                                        final Future<void> Function(
+                                          int quantity,
+                                        )?
+                                        callback = onSend;
+                                        if (callback != null) {
+                                          await callback(selected);
+                                        }
+                                        await SmartDialog.dismiss();
+                                      },
+                                      child: Center(
+                                        child: Text(
+                                          TranslationKeys.giftSendButton.tr,
+                                          style: TextStyle(
+                                            fontSize: 16.sp,
+                                            fontWeight: FontWeight.w500,
+                                            color: Colors.white,
+                                            fontFamily: FontFamily.avenirNext,
+                                          ),
                                         ),
-                                      )
-                                      .toList(),
-                                ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                    SizedBox(height: showDropdown ? 80.w : 0),
-                  ],
-                ),
-              ),
-            );
-          },
+                      Positioned(
+                        top: -iconOffset,
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(16.r),
+                          child: pic != null && pic.isNotEmpty
+                              ? ExtendedImage.network(
+                                  pic,
+                                  width: iconSize,
+                                  height: iconSize,
+                                  fit: BoxFit.cover,
+                                  cache: true,
+                                )
+                              : Assets.images.giftIco.image(
+                                  width: iconSize,
+                                  height: iconSize,
+                                  fit: BoxFit.cover,
+                                ),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
         );
       },
     );
