@@ -48,6 +48,7 @@ const Map<String, String> en = {
   TranslationKeys.msgTypeVideo: '[Video]',
   TranslationKeys.msgTypePrivateVideo: '[Private Video]',
   TranslationKeys.msgTypePrivateImage: '[Private Image]',
+  TranslationKeys.unsupportedMessageType: '[Unsupported message]',
 
   // Common
   TranslationKeys.commonCancel: 'Cancel',

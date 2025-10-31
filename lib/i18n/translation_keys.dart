@@ -45,6 +45,7 @@ class TranslationKeys {
   static const String msgTypeVideo = 'MSG_TYPE_VIDEO';
   static const String msgTypePrivateVideo = 'MSG_TYPE_PRIVATE_VIDEO';
   static const String msgTypePrivateImage = 'MSG_TYPE_PRIVATE_IMAGE';
+  static const String unsupportedMessageType = 'UNSUPPORTED_MESSAGE_TYPE';
 
   // 通用
   static const String commonCancel = 'COMMON_CANCEL';

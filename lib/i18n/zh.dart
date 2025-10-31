@@ -47,6 +47,7 @@ const Map<String, String> zh = {
   TranslationKeys.msgTypeVideo: '[视频]',
   TranslationKeys.msgTypePrivateVideo: '[私密视频]',
   TranslationKeys.msgTypePrivateImage: '[私密图片]',
+  TranslationKeys.unsupportedMessageType: '[暂不支持的消息类型]',
 
   // 通用
   TranslationKeys.commonCancel: '取消',

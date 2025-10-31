@@ -48,6 +48,7 @@ const Map<String, String> ar = {
   TranslationKeys.msgTypeVideo: '[فيديو]',
   TranslationKeys.msgTypePrivateVideo: '[فيديو خاص]',
   TranslationKeys.msgTypePrivateImage: '[صورة خاصة]',
+  TranslationKeys.unsupportedMessageType: '[رسالة غير مدعومة]',
 
   // عام
   TranslationKeys.commonCancel: 'إلغاء',

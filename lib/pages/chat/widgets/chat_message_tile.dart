@@ -195,15 +195,11 @@ class ChatMessageTile extends StatelessWidget {
           content: message.content?.giftContent,
           isMine: isMine,
         );
-      case im.ContactsMessageType.video:
-        return LabelMessageContent(label: TranslationKeys.msgTypeVideo.tr);
       case im.ContactsMessageType.videoChat:
         return VideoChatMessageContent(
           content: message.content?.textContent,
           isMine: isMine,
         );
-      case im.ContactsMessageType.shareRoom:
-        return LabelMessageContent(label: TranslationKeys.msgTypeShareRoom.tr);
       case im.ContactsMessageType.card:
         return CardMessageContent(
           content: message.content?.cardContent,
@@ -214,7 +210,11 @@ class ChatMessageTile extends StatelessWidget {
           content: message.content?.tipsContent,
         );
       default:
-        return LabelMessageContent(label: TranslationKeys.requestFailed.tr);
+        return TipsMessageContent(
+          content: im.TipsMessageContentData(
+            tips: TranslationKeys.unsupportedMessageType.tr,
+          ),
+        );
     }
   }
 
@@ -237,9 +237,7 @@ class ChatMessageTile extends StatelessWidget {
           ),
         );
       case im.ContactsMessageType.tips:
-      case im.ContactsMessageType.video:
       case im.ContactsMessageType.videoChat:
-      case im.ContactsMessageType.shareRoom:
       case im.ContactsMessageType.card:
         return _BubbleStyle(
           textStyle: TextStyle(
