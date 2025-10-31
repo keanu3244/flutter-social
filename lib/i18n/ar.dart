@@ -143,4 +143,5 @@ const Map<String, String> ar = {
   TranslationKeys.erFooterNoMore: 'لا مزيد من البيانات',
   TranslationKeys.erFooterMessage: 'آخر تحديث: %T',
   TranslationKeys.chatGiftMultiplySymbol: 'x',
+  TranslationKeys.chatCardClickToView: 'انقر للعرض',
 };

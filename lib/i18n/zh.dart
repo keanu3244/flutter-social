@@ -141,4 +141,5 @@ const Map<String, String> zh = {
   TranslationKeys.erFooterNoMore: '没有更多数据',
   TranslationKeys.erFooterMessage: '上次更新：%T',
   TranslationKeys.chatGiftMultiplySymbol: 'x',
+  TranslationKeys.chatCardClickToView: '点击查看',
 };

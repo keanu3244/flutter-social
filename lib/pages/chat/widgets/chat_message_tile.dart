@@ -13,6 +13,7 @@ import 'chat_avatar.dart';
 import 'chat_message_bubble.dart';
 import 'message_contents/audio_message_content.dart';
 import 'message_contents/image_message_content.dart';
+import 'message_contents/card_message_content.dart';
 import 'message_contents/gift_message_content.dart';
 import 'message_contents/label_message_content.dart';
 import 'message_contents/text_message_content.dart';
@@ -146,6 +147,7 @@ class ChatMessageTile extends StatelessWidget {
   bool _shouldWrapWithBubble(im.ContactsMessageType type) {
     return switch (type) {
       im.ContactsMessageType.image => false,
+      im.ContactsMessageType.card => false,
       _ => true,
     };
   }
@@ -187,7 +189,10 @@ class ChatMessageTile extends StatelessWidget {
       case im.ContactsMessageType.shareRoom:
         return LabelMessageContent(label: TranslationKeys.msgTypeShareRoom.tr);
       case im.ContactsMessageType.card:
-        return LabelMessageContent(label: TranslationKeys.msgTypeCard.tr);
+        return CardMessageContent(
+          content: message.content?.cardContent,
+          isMine: isMine,
+        );
       case im.ContactsMessageType.tips:
         return LabelMessageContent(label: TranslationKeys.msgTypeTips.tr);
       default:
