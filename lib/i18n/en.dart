@@ -81,6 +81,7 @@ const Map<String, String> en = {
   TranslationKeys.giftTabFun: 'Fun',
   TranslationKeys.giftSendButton: 'Send',
   TranslationKeys.giftLoadRetry: 'Retry',
+  TranslationKeys.giftReceived: 'Received',
 
   // Permissions
   TranslationKeys.permissionDialogTitle: 'Permission Required',

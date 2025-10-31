@@ -1021,6 +1021,64 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     unawaited(_voiceRecorder.ensureReady());
   }
 
+  @override
+  Future<void> sendGiftAgain(
+    im.GiftMessageContentData content,
+    int quantity,
+  ) async {
+    final int? giftId = content.giftId;
+    if (giftId == null || giftId <= 0) {
+      feedback.showToast(TranslationKeys.requestFailed.tr);
+      return;
+    }
+    final int count = quantity > 0 ? quantity : 1;
+    bool loadingVisible = false;
+    try {
+      feedback.showLoading();
+      loadingVisible = true;
+      await gift_req.GiftRequest.payGiftOrder(
+        giftId: giftId,
+        num: count,
+        receiverUids: <int>[_peerUid],
+        fromType: GiftFromType.socialIm,
+        contactId: _contactId,
+      );
+      if (loadingVisible) {
+        feedback.dismissLoading();
+        loadingVisible = false;
+      }
+      await UserService.to.refreshWalletInfo();
+      final GiftWallItem giftItem = GiftWallItem(
+        giftId: giftId,
+        giftNameI18n: content.giftNameI18N,
+        resUrl: content.giftPic,
+        iconUrl: content.giftPic,
+      );
+      _enqueueGiftFloat(giftItem, count);
+      if (_contactId == null) {
+        unawaited(_loadConversationInfoIfNeeded());
+      }
+    } on ServerException catch (error) {
+      if (loadingVisible) {
+        feedback.dismissLoading();
+        loadingVisible = false;
+      }
+      appLogger.e('再次发送礼物失败: ${error.message}', error, null);
+      feedback.showToast(error.message);
+    } catch (error, stack) {
+      if (loadingVisible) {
+        feedback.dismissLoading();
+        loadingVisible = false;
+      }
+      appLogger.e('再次发送礼物异常: $error', error, stack);
+      feedback.showToast(TranslationKeys.requestFailed.tr);
+    } finally {
+      if (loadingVisible) {
+        feedback.dismissLoading();
+      }
+    }
+  }
+
   /// 控制语音消息播放，支持点击同一条时暂停。
   @override
   void playVoice(im.ContactsMessageData message) async {

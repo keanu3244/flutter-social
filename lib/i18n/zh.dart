@@ -80,6 +80,7 @@ const Map<String, String> zh = {
   TranslationKeys.giftTabFun: '趣味',
   TranslationKeys.giftSendButton: '发送',
   TranslationKeys.giftLoadRetry: '重试',
+  TranslationKeys.giftReceived: '已收到',
 
   // 权限相关
   TranslationKeys.permissionDialogTitle: '权限申请',

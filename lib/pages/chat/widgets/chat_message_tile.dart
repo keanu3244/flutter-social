@@ -15,7 +15,6 @@ import 'message_contents/audio_message_content.dart';
 import 'message_contents/image_message_content.dart';
 import 'message_contents/card_message_content.dart';
 import 'message_contents/gift_message_content.dart';
-import 'message_contents/label_message_content.dart';
 import 'message_contents/text_message_content.dart';
 import 'message_contents/video_chat_message_content.dart';
 import 'message_contents/tips_message_content.dart';
@@ -35,6 +34,7 @@ class ChatMessageTile extends StatelessWidget {
     this.heroTag,
     this.onPeerAvatarTap,
     this.onSelfAvatarTap,
+    this.onGiftSend,
     this.layoutConfig = const ChatLayoutConfig(),
   });
 
@@ -49,6 +49,10 @@ class ChatMessageTile extends StatelessWidget {
   final Object? heroTag;
   final VoidCallback? onPeerAvatarTap;
   final VoidCallback? onSelfAvatarTap;
+  final Future<void> Function(
+    im.GiftMessageContentData content,
+    int quantity,
+  )? onGiftSend;
   final ChatLayoutConfig layoutConfig;
 
   /// 当前消息是否由本地用户发送。
@@ -81,12 +85,12 @@ class ChatMessageTile extends StatelessWidget {
     final Widget messageBody;
     if (msgType == im.ContactsMessageType.tips) {
       messageBody = Padding(
-        padding: EdgeInsets.symmetric(vertical: 6.h),
+        padding: EdgeInsets.symmetric(vertical: 6.w),
         child: bubble,
       );
     } else {
       messageBody = Padding(
-        padding: EdgeInsets.symmetric(vertical: 4.h),
+        padding: EdgeInsets.symmetric(vertical: 4.w),
         child: Row(
           textDirection: TextDirection.ltr,
           mainAxisAlignment: alignRight
@@ -119,9 +123,9 @@ class ChatMessageTile extends StatelessWidget {
         if (showTime)
           // 仅在需要时展示的时间提示气泡
           Padding(
-            padding: EdgeInsets.symmetric(vertical: 8.h),
+            padding: EdgeInsets.symmetric(vertical: 8.w),
             child: Container(
-              padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+              padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.w),
               decoration: BoxDecoration(
                 color: Colors.black.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(6.r),
@@ -159,6 +163,7 @@ class ChatMessageTile extends StatelessWidget {
   bool _shouldWrapWithBubble(im.ContactsMessageType type) {
     return switch (type) {
       im.ContactsMessageType.image => false,
+      im.ContactsMessageType.gift => false,
       im.ContactsMessageType.card => false,
       im.ContactsMessageType.tips => false,
       _ => true,
@@ -194,6 +199,18 @@ class ChatMessageTile extends StatelessWidget {
         return GiftMessageContent(
           content: message.content?.giftContent,
           isMine: isMine,
+          onSend: (int quantity) async {
+            final im.GiftMessageContentData? gift =
+                message.content?.giftContent;
+            if (gift == null) return;
+            final Future<void> Function(
+              im.GiftMessageContentData,
+              int,
+            )? callback = onGiftSend;
+            if (callback != null) {
+              await callback(gift, quantity);
+            }
+          },
         );
       case im.ContactsMessageType.videoChat:
         return VideoChatMessageContent(
@@ -224,17 +241,6 @@ class ChatMessageTile extends StatelessWidget {
         return _BubbleStyle(
           padding: EdgeInsets.zero,
           applyDefaultTextStyle: false,
-        );
-      case im.ContactsMessageType.gift:
-        return _BubbleStyle(
-          padding: EdgeInsets.zero,
-          applyDefaultTextStyle: false,
-          decoration: BoxDecoration(
-            image: DecorationImage(
-              image: Assets.images.giftMsgBg3x.provider(),
-              fit: BoxFit.cover,
-            ),
-          ),
         );
       case im.ContactsMessageType.tips:
       case im.ContactsMessageType.videoChat:

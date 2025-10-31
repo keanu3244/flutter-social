@@ -25,6 +25,10 @@ abstract class ChatHistoryController {
   void openSelfProfile();
   Future<void> loadMore();
   String messageKey(im.ContactsMessageData message);
+  Future<void> sendGiftAgain(
+    im.GiftMessageContentData content,
+    int quantity,
+  );
 }
 
 /// 聊天历史列表组件，处理消息展示、懒加载与图片预览。
@@ -171,6 +175,7 @@ class ChatHistoryView extends StatelessWidget {
                             isMine ? null : controller.openPeerProfile,
                         onSelfAvatarTap:
                             isMine ? controller.openSelfProfile : null,
+                        onGiftSend: controller.sendGiftAgain,
                         layoutConfig: layoutConfig,
                       );
                     }, childCount: messages.length),

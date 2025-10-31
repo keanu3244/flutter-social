@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../constants/app_colors.dart';
-import '../../../../gen/fonts.gen.dart';
 import '../../../../data/models/im_models.dart' as im;
 
 /// Tips 消息内容组件，按照 H5 样式展示系统提示信息。
