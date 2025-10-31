@@ -31,12 +31,16 @@ class AppEndpoints {
   static const String userBehaviorReport =
       '/api/recommend/video_speed_pair/upload_action';
   static const String activityConfig = '/api/app/active/activity_conf/get';
-  static const String coreBusinessPoint = '/api/v1/client/log';
   static const String joyToken = '/api/v1/joy/get_token';
   static const String signInInfo = '/api/signin/v1/info';
   static const String signInNotify = '/api/signin/v1/notify';
   static const String signInComplete = '/api/signin/v1/complete';
   static const String wsNodes = '/api/ws-nodes';
+}
+
+class ClientEndpoints {
+  static const String uploadLog = '/api/v1/client/kfk/uploadLog';
+  static const String log = '/api/v1/client/log';
 }
 
 class AlbumEndpoints {
@@ -92,6 +96,8 @@ class PayEndpoints {
   static const String orderStatus = '/api/finance/pay/order_status';
   static const String globalFirstProducts =
       '/api/finance/pay/global_first/products';
+  static const String appleClientNotice =
+      '/api/finance/pay/apple/client_notice';
 }
 
 /// 在线状态相关接口

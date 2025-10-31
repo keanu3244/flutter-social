@@ -21,14 +21,29 @@ class H5BLogic extends GetxController {
   String get fixedUrl =>
       '$baseUrl?id=${UserService.to.uid}&cc=TG000009999&cv=MOTOMEET1.1.00_Iphone&dev_name=iPhone&osversion=$systemVersion&ik_appid=aXBhcnR5Ok1PVE9NRUVU&uuid=$uuid&sid=${UserService.to.session}&uid=${UserService.to.uid}&is_flutter=1';
 
+  late final String initialUrl;
   late InAppWebViewSettings webViewSettings;
   InAppWebViewController? webViewController;
 
   @override
   void onInit() {
     super.onInit();
+    _initInitialUrl();
     _initWebViewSettings();
     _requestPermissions();
+  }
+
+  void _initInitialUrl() {
+    final dynamic raw = Get.arguments;
+    if (raw is String && raw.isNotEmpty) {
+      initialUrl = raw;
+    } else if (raw is Uri) {
+      initialUrl = raw.toString();
+    } else if (raw is Map && raw['url'] is String) {
+      initialUrl = raw['url'] as String;
+    } else {
+      initialUrl = fixedUrl;
+    }
   }
 
   /// 初始化 WebView 配置选项

@@ -3,7 +3,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 import '../../../data/models/im_models.dart' as im;
-import '../../../gen/assets.gen.dart';
 import '../../../i18n/index.dart';
 import '../chat_layout_config.dart';
 import '../chat_participant.dart';
@@ -49,10 +48,8 @@ class ChatMessageTile extends StatelessWidget {
   final Object? heroTag;
   final VoidCallback? onPeerAvatarTap;
   final VoidCallback? onSelfAvatarTap;
-  final Future<void> Function(
-    im.GiftMessageContentData content,
-    int quantity,
-  )? onGiftSend;
+  final Future<void> Function(im.GiftMessageContentData content, int quantity)?
+  onGiftSend;
   final ChatLayoutConfig layoutConfig;
 
   /// 当前消息是否由本地用户发送。
@@ -63,8 +60,7 @@ class ChatMessageTile extends StatelessWidget {
     final ChatParticipant owner = isMine ? self : peer;
     final Widget avatar = ChatAvatar(url: owner.avatarUrl, size: 36.w);
     final TextDirection direction = Directionality.of(context);
-    final bool alignRight =
-        direction == TextDirection.ltr ? isMine : !isMine;
+    final bool alignRight = direction == TextDirection.ltr ? isMine : !isMine;
     final im.ContactsMessageType msgType =
         message.msgType ?? im.ContactsMessageType.text;
     final Widget content = _buildMessageContent(msgType, isMine);
@@ -104,8 +100,9 @@ class ChatMessageTile extends StatelessWidget {
             // 气泡主体使用 Flexible 占据剩余宽度，适配文本/图片长短
             Flexible(
               child: Align(
-                alignment:
-                    alignRight ? Alignment.centerRight : Alignment.centerLeft,
+                alignment: alignRight
+                    ? Alignment.centerRight
+                    : Alignment.centerLeft,
                 widthFactor: 1,
                 heightFactor: 1,
                 child: bubble,
@@ -203,10 +200,8 @@ class ChatMessageTile extends StatelessWidget {
             final im.GiftMessageContentData? gift =
                 message.content?.giftContent;
             if (gift == null) return;
-            final Future<void> Function(
-              im.GiftMessageContentData,
-              int,
-            )? callback = onGiftSend;
+            final Future<void> Function(im.GiftMessageContentData, int)?
+            callback = onGiftSend;
             if (callback != null) {
               await callback(gift, quantity);
             }
@@ -223,9 +218,7 @@ class ChatMessageTile extends StatelessWidget {
           isMine: isMine,
         );
       case im.ContactsMessageType.tips:
-        return TipsMessageContent(
-          content: message.content?.tipsContent,
-        );
+        return TipsMessageContent(content: message.content?.tipsContent);
       default:
         return TipsMessageContent(
           content: im.TipsMessageContentData(

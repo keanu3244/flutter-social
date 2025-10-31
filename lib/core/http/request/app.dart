@@ -1,6 +1,5 @@
 import '../../../data/models/anchor_models.dart';
 import '../../../data/models/app_models.dart';
-import '../../../data/models/common_models.dart';
 import '../http_client.dart';
 import '../endpoints.dart';
 
@@ -77,17 +76,6 @@ class AppRequest {
       data: {'type': type.code},
       fromJson: (d) =>
           GetActivityConfigResponseData.fromJson(d as Map<String, dynamic>),
-    );
-  }
-
-  /// 业务埋点上报
-  static Future<EmptyResponse> postCoreBusinessPoint({
-    Map<String, dynamic>? payload,
-  }) async {
-    return _httpClient.postDataOrThrow<EmptyResponse>(
-      AppEndpoints.coreBusinessPoint,
-      data: payload ?? const <String, dynamic>{},
-      fromJson: EmptyResponse.fromJson,
     );
   }
 

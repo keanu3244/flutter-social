@@ -1,3 +1,33 @@
+import 'package:flutter/widgets.dart';
+
+/// 订单状态枚举
+enum OrderStatus {
+  /// 待支付
+  pending(0),
+
+  /// 已支付
+  paid(1),
+
+  /// 支付失败
+  failed(2);
+
+  const OrderStatus(this.value);
+  final int value;
+
+  factory OrderStatus.fromCode(int? code) {
+    switch (code) {
+      case 0:
+        return OrderStatus.pending;
+      case 1:
+        return OrderStatus.paid;
+      case 2:
+        return OrderStatus.failed;
+      default:
+        return OrderStatus.pending;
+    }
+  }
+}
+
 /// 支付方式枚举
 enum PaymentManner {
   /// 苹果支付
@@ -262,16 +292,37 @@ class GetProductsListResponse {
 
 /// 创单返回数据
 class CreateOrderResponse {
+  /// 苹果 appAccountToken（非必须）
   final String? appAccountToken;
+
+  /// 地区码（非必须）
   final String? countryCode;
+
+  /// 是否首充（非必须）
   final bool? isFirstCharge;
+
+  /// 实际金额（非必须）
   final num? money;
+
+  /// 虚拟币数量（非必须）
   final num? numValue;
+
+  /// 订单ID（非必须）
   final String? orderId;
+
+  /// 支付码（非必须）
   final String? paycode;
+
+  /// 实际价格（单位分）（非必须）
   final num? price;
+
+  /// 苹果/谷歌产品ID（非必须）
   final String? productId;
+
+  /// 第三方支付链接（非必须）
   final String? href;
+
+  /// 支付信息（U收款时返回）（非必须）
   final String? payInfo;
 
   const CreateOrderResponse({
@@ -318,21 +369,51 @@ class CreateOrderResponse {
   };
 }
 
-/// 查询订单状态返回
+/// 订单状态数据模型
 class OrderStatusData {
-  /// 订单 ID
+  /// 订单ID（非必须）
   final String? orderId;
 
-  /// 订单状态：0 待支付 1 已支付 2 支付失败
+  /// 订单状态：0.待支付，1.已支付，2.支付失败（非必须）
   final int? agree;
 
-  const OrderStatusData({this.orderId, this.agree});
+  /// 订单状态枚举（非必须）
+  final OrderStatus? status;
 
-  factory OrderStatusData.fromJson(Map<String, dynamic> json) =>
-      OrderStatusData(
-        orderId: json['order_id']?.toString(),
-        agree: (json['agree'] as num?)?.toInt(),
-      );
+  const OrderStatusData({this.orderId, this.agree, this.status});
 
-  Map<String, dynamic> toJson() => {'order_id': orderId, 'agree': agree};
+  factory OrderStatusData.fromJson(Map<String, dynamic> json) {
+    final int? agree = _toInt(json['agree'] ?? json['status']);
+    return OrderStatusData(
+      orderId: json['order_id']?.toString(),
+      agree: agree,
+      status: OrderStatus.fromCode(agree),
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {'order_id': orderId, 'agree': agree};
+  }
+
+  @override
+  String toString() {
+    return 'OrderStatusData('
+        'orderId: $orderId, '
+        'agree: $agree, '
+        'status: $status)';
+  }
+}
+
+int? _toInt(dynamic value) {
+  if (value == null) {
+    return null;
+  }
+  if (value is int) {
+    return value;
+  }
+  if (value is num) {
+    return value.toInt();
+  }
+  final parsed = int.tryParse(value.toString());
+  return parsed;
 }

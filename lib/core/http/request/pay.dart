@@ -54,6 +54,7 @@ class PayRequest {
   static Future<CreateOrderResponse> createOrder({
     int? chargeId,
     required PaymentManner mannerId,
+    String? subChannel,
     String? frontBackUrl,
     required String fBackU,
     required String fFailU,
@@ -65,6 +66,8 @@ class PayRequest {
       data: {
         if (chargeId != null) 'charge_id': chargeId,
         'manner_id': mannerId.code,
+        if (subChannel != null && subChannel.isNotEmpty)
+          'sub_channel': subChannel,
         if (frontBackUrl != null) 'front_back_url': frontBackUrl,
         'f_back_u': fBackU,
         'f_fail_u': fFailU,
@@ -77,12 +80,11 @@ class PayRequest {
 
   /// 查询订单状态
   static Future<OrderStatusData> getOrderStatus({
-    required dynamic uid,
     required String orderId,
   }) async {
     return _httpClient.getDataOrThrow<OrderStatusData>(
       PayEndpoints.orderStatus,
-      queryParameters: {'uid': uid, 'order_id': orderId},
+      queryParameters: {'order_id': orderId},
       fromJson: (d) => OrderStatusData.fromJson(d as Map<String, dynamic>),
     );
   }
@@ -108,6 +110,35 @@ class PayRequest {
       },
       fromJson: (d) =>
           GetProductsListResponse.fromJson(d as Map<String, dynamic>),
+    );
+  }
+
+  /// 苹果客户端通知，将 receipt 等信息发送给服务端
+  // 服务端约定：苹果内购通知固定填 manner_id=3, receipt_version=v2
+  static const int _inPurchaseAppMannerId = 3;
+  static const String _receiptVersion = 'v2';
+
+  static Future<void> appleClientNotice({
+    required String orderId,
+    required String receiptData,
+    required String receiptVersion,
+    String? transactionId,
+  }) async {
+    final Map<String, dynamic> body = {
+      'order_id': orderId,
+      'manner_id': _inPurchaseAppMannerId,
+      'receipt_data': receiptData,
+      'receipt_version': receiptVersion.isNotEmpty
+          ? receiptVersion
+          : _receiptVersion,
+      if (transactionId != null && transactionId.isNotEmpty)
+        'transaction_id': transactionId,
+    };
+
+    await _httpClient.postDataOrThrow<dynamic>(
+      PayEndpoints.appleClientNotice,
+      data: body,
+      fromJson: (d) => d,
     );
   }
 }

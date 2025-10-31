@@ -6,6 +6,8 @@ enum StorageKey {
   /// 用户 UID
   userUid('user_uid'),
 
+  orderCreateList('orderCreateList'),
+
   /// 语言偏好
   languageCode('language_code');
 

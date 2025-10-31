@@ -102,6 +102,17 @@ class TranslationKeys {
 
   // 金币商店
   static const String coinStore = 'COIN_STORE';
+  static const String coinStoreTitle = 'COIN_STORE_TITLE';
+  static const String coinStoreHistory = 'COIN_STORE_HISTORY';
+  static const String coinStoreChannels = 'COIN_STORE_CHANNELS';
+  static const String coinStoreNoChannels = 'COIN_STORE_NO_CHANNELS';
+  static const String coinStoreNoProducts = 'COIN_STORE_NO_PRODUCTS';
+  static const String coinStoreConfirm = 'COIN_STORE_CONFIRM';
+  static const String coinStoreTip = 'COIN_STORE_TIP';
+  static const String coinStoreCustomerService = 'COIN_STORE_CUSTOMER_SERVICE';
+  static const String coinStoreLoading = 'COIN_STORE_LOADING';
+  static const String coinStoreRemainTime = 'COIN_STORE_REMAIN_TIME';
+  static const String coinStoreIapComingSoon = 'COIN_STORE_IAP_COMING_SOON';
 
   // 视频 Tab 页
   static const String trending = 'TRENDING';

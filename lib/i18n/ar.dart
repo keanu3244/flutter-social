@@ -101,6 +101,19 @@ const Map<String, String> ar = {
 
   // متجر العملات
   TranslationKeys.coinStore: 'متجر العملات',
+  TranslationKeys.coinStoreTitle: 'عملاتي',
+  TranslationKeys.coinStoreHistory: 'السجل',
+  TranslationKeys.coinStoreChannels: 'قنوات إعادة الشحن',
+  TranslationKeys.coinStoreNoChannels: 'لا توجد قنوات متاحة',
+  TranslationKeys.coinStoreNoProducts: 'لا توجد باقات متاحة',
+  TranslationKeys.coinStoreConfirm: 'تأكيد إعادة الشحن',
+  TranslationKeys.coinStoreTip:
+      'إذا واجهت مشاكل في إعادة الشحن، يُرجى التواصل مع',
+  TranslationKeys.coinStoreCustomerService: 'خدمة العملاء',
+  TranslationKeys.coinStoreLoading: 'جارٍ التحميل...',
+  TranslationKeys.coinStoreRemainTime: 'الوقت المتبقي',
+  TranslationKeys.coinStoreIapComingSoon:
+      'قناة الشراء داخل التطبيق قيد الإعداد',
 
   // Video tab
   TranslationKeys.trending: 'الشائع',

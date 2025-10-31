@@ -101,6 +101,18 @@ const Map<String, String> en = {
 
   // Coin store
   TranslationKeys.coinStore: 'Coin Store',
+  TranslationKeys.coinStoreTitle: 'My Coins',
+  TranslationKeys.coinStoreHistory: 'History',
+  TranslationKeys.coinStoreChannels: 'Recharge channels',
+  TranslationKeys.coinStoreNoChannels: 'No channels available',
+  TranslationKeys.coinStoreNoProducts: 'No packages available',
+  TranslationKeys.coinStoreConfirm: 'Confirm recharge',
+  TranslationKeys.coinStoreTip:
+      'If you encounter top up issues, please contact',
+  TranslationKeys.coinStoreCustomerService: 'Customer Service',
+  TranslationKeys.coinStoreLoading: 'Loading...',
+  TranslationKeys.coinStoreRemainTime: 'Time left',
+  TranslationKeys.coinStoreIapComingSoon: 'In-app purchase channel coming soon',
 
   // Video tab
   TranslationKeys.trending: 'Trending',

@@ -8,7 +8,6 @@ import 'package:get/get.dart';
 import '../../constants/app_colors.dart';
 import '../../data/models/user_models.dart' as um;
 import '../../features/gift_wall/gift_wall_coordinator.dart';
-import '../../gen/fonts.gen.dart';
 import '../../i18n/index.dart';
 import '../../gen/assets.gen.dart';
 import '../../widgets/global_action_sheet.dart';

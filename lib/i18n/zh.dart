@@ -99,6 +99,17 @@ const Map<String, String> zh = {
 
   // 金币商店
   TranslationKeys.coinStore: '金币商店',
+  TranslationKeys.coinStoreTitle: '我的金币',
+  TranslationKeys.coinStoreHistory: '充值记录',
+  TranslationKeys.coinStoreChannels: '充值渠道',
+  TranslationKeys.coinStoreNoChannels: '暂无可用渠道',
+  TranslationKeys.coinStoreNoProducts: '暂无可选档位',
+  TranslationKeys.coinStoreConfirm: '确认充值',
+  TranslationKeys.coinStoreTip: '遇到充值问题可联系',
+  TranslationKeys.coinStoreCustomerService: '客服',
+  TranslationKeys.coinStoreLoading: '加载中...',
+  TranslationKeys.coinStoreRemainTime: '剩余时间',
+  TranslationKeys.coinStoreIapComingSoon: '内购渠道即将上线',
 
   // 视频 Tab 页
   TranslationKeys.trending: '推荐',

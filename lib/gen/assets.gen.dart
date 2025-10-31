@@ -49,6 +49,33 @@ class $AssetsImagesGen {
   /// File path: assets/images/coin_card_bg.png
   AssetGenImage get coinCardBg => const AssetGenImage('assets/images/coin_card_bg.png');
 
+  /// File path: assets/images/coin_store_banner.png
+  AssetGenImage get coinStoreBanner => const AssetGenImage('assets/images/coin_store_banner.png');
+
+  /// File path: assets/images/coin_store_banner_ar.png
+  AssetGenImage get coinStoreBannerAr => const AssetGenImage('assets/images/coin_store_banner_ar.png');
+
+  /// File path: assets/images/coin_store_coin_card_bg_icon.png
+  AssetGenImage get coinStoreCoinCardBgIcon => const AssetGenImage('assets/images/coin_store_coin_card_bg_icon.png');
+
+  /// File path: assets/images/coin_store_coin_icon.png
+  AssetGenImage get coinStoreCoinIcon => const AssetGenImage('assets/images/coin_store_coin_icon.png');
+
+  /// File path: assets/images/coin_store_count_down_bg.png
+  AssetGenImage get coinStoreCountDownBg => const AssetGenImage('assets/images/coin_store_count_down_bg.png');
+
+  /// File path: assets/images/coin_store_select.png
+  AssetGenImage get coinStoreSelect => const AssetGenImage('assets/images/coin_store_select.png');
+
+  /// File path: assets/images/coin_store_time.png
+  AssetGenImage get coinStoreTime => const AssetGenImage('assets/images/coin_store_time.png');
+
+  /// File path: assets/images/coin_store_time_bg.png
+  AssetGenImage get coinStoreTimeBg => const AssetGenImage('assets/images/coin_store_time_bg.png');
+
+  /// File path: assets/images/coin_store_un_select.png
+  AssetGenImage get coinStoreUnSelect => const AssetGenImage('assets/images/coin_store_un_select.png');
+
   /// File path: assets/images/coins_ico.png
   AssetGenImage get coinsIco => const AssetGenImage('assets/images/coins_ico.png');
 
@@ -157,6 +184,15 @@ class $AssetsImagesGen {
     chatBtn2,
     chatFaceTimeIco,
     coinCardBg,
+    coinStoreBanner,
+    coinStoreBannerAr,
+    coinStoreCoinCardBgIcon,
+    coinStoreCoinIcon,
+    coinStoreCountDownBg,
+    coinStoreSelect,
+    coinStoreTime,
+    coinStoreTimeBg,
+    coinStoreUnSelect,
     coinsIco,
     conversationListItemBg,
     copyIco,
