@@ -325,7 +325,6 @@ class ChatLogic extends GetxController implements ChatHistoryController {
       dismissLoading();
       closeGiftSheet();
       await UserService.to.refreshWalletInfo();
-      feedback.showToast(TranslationKeys.giftSendButton.tr);
       _enqueueGiftFloat(gift, quantity);
       if (_contactId == null) {
         unawaited(_loadConversationInfoIfNeeded());
