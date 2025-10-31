@@ -17,6 +17,7 @@ import 'message_contents/card_message_content.dart';
 import 'message_contents/gift_message_content.dart';
 import 'message_contents/label_message_content.dart';
 import 'message_contents/text_message_content.dart';
+import 'message_contents/video_chat_message_content.dart';
 
 /// 单条聊天消息的展示组件，负责拼装头像、气泡与时间标签。
 class ChatMessageTile extends StatelessWidget {
@@ -185,7 +186,10 @@ class ChatMessageTile extends StatelessWidget {
       case im.ContactsMessageType.video:
         return LabelMessageContent(label: TranslationKeys.msgTypeVideo.tr);
       case im.ContactsMessageType.videoChat:
-        return LabelMessageContent(label: TranslationKeys.msgTypeVideoChat.tr);
+        return VideoChatMessageContent(
+          content: message.content?.textContent,
+          isMine: isMine,
+        );
       case im.ContactsMessageType.shareRoom:
         return LabelMessageContent(label: TranslationKeys.msgTypeShareRoom.tr);
       case im.ContactsMessageType.card:
