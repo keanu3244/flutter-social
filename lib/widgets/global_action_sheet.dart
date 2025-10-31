@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
+import '../constants/app_colors.dart';
 import '../i18n/index.dart';
 
 /// 全局底部菜单弹窗，统一管理外观与交互。
@@ -74,63 +75,60 @@ class _ActionSheetBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final double bottomInset = MediaQuery.of(context).viewInsets.bottom;
-    return SafeArea(
-      top: false,
-      minimum: EdgeInsets.only(left: 16.w, right: 16.w, bottom: bottomInset),
-      child: Padding(
-        padding: EdgeInsets.only(bottom: 12.h),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            _buildMenu(context),
-            if (showCancel) ...[
-              SizedBox(height: 12.h),
-              _buildCancelButton(context),
+    return ClipRRect(
+      borderRadius: BorderRadius.only(
+        topLeft: Radius.circular(16.r),
+        topRight: Radius.circular(16.r),
+      ),
+      child: Container(
+        color: Colors.white,
+        child: SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _buildMenu(context),
+              if (showCancel) ...[
+                Container(
+                  height: 6.w,
+                  color: AppColor.fillColorFillGrey1.color,
+                ),
+                _buildCancelButton(context),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
   }
 
   Widget _buildMenu(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(16.r),
-      child: Container(
-        color: Colors.white,
-        child: ListView.separated(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: items.length,
-          separatorBuilder: (_, __) =>
-              Container(height: 1, color: const Color(0xFFE6E6E6)),
-          itemBuilder: (context, index) {
-            final String text = items[index];
-            return _SheetItem(text: text, onTap: () => onItemTap(index));
-          },
-        ),
-      ),
+    return ListView.separated(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      itemCount: items.length,
+      separatorBuilder: (_, __) =>
+          Container(height: 1, color: AppColor.borderColorBorder1.color),
+      itemBuilder: (context, index) {
+        final String text = items[index];
+        return _SheetItem(text: text, onTap: () => onItemTap(index));
+      },
     );
   }
 
   Widget _buildCancelButton(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(16.r),
-      child: Material(
-        color: Colors.white,
-        child: InkWell(
-          onTap: () => GlobalActionSheet.dismiss(context),
-          child: Container(
-            height: 52.h,
-            alignment: Alignment.center,
-            child: Text(
-              cancelText,
-              style: TextStyle(
-                fontSize: 16.sp,
-                color: Colors.black87,
-                fontWeight: FontWeight.w500,
-              ),
+    return Material(
+      color: Colors.white,
+      child: InkWell(
+        onTap: () => GlobalActionSheet.dismiss(context),
+        child: Container(
+          height: 54.w,
+          alignment: Alignment.center,
+          child: Text(
+            cancelText,
+            style: TextStyle(
+              fontSize: 12.sp,
+              color: AppColor.textColorText5.color,
+              fontWeight: FontWeight.w500,
             ),
           ),
         ),
@@ -152,11 +150,15 @@ class _SheetItem extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Container(
-          height: 52.h,
+          height: 54.w,
           alignment: Alignment.center,
           child: Text(
             text,
-            style: TextStyle(fontSize: 16.sp, color: const Color(0xFF333333)),
+            style: TextStyle(
+              fontSize: 14.sp,
+              color: AppColor.textColorText9.color,
+              fontWeight: FontWeight.w500,
+            ),
           ),
         ),
       ),
