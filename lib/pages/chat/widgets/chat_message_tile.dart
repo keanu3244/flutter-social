@@ -18,6 +18,7 @@ import 'message_contents/gift_message_content.dart';
 import 'message_contents/label_message_content.dart';
 import 'message_contents/text_message_content.dart';
 import 'message_contents/video_chat_message_content.dart';
+import 'message_contents/tips_message_content.dart';
 
 /// 单条聊天消息的展示组件，负责拼装头像、气泡与时间标签。
 class ChatMessageTile extends StatelessWidget {
@@ -77,6 +78,42 @@ class ChatMessageTile extends StatelessWidget {
           )
         : content;
 
+    final Widget messageBody;
+    if (msgType == im.ContactsMessageType.tips) {
+      messageBody = Padding(
+        padding: EdgeInsets.symmetric(vertical: 6.h),
+        child: bubble,
+      );
+    } else {
+      messageBody = Padding(
+        padding: EdgeInsets.symmetric(vertical: 4.h),
+        child: Row(
+          textDirection: TextDirection.ltr,
+          mainAxisAlignment: alignRight
+              ? MainAxisAlignment.end
+              : MainAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 8.w,
+          children: [
+            if (!alignRight)
+              (isMine ? _buildSelfAvatar(avatar) : _buildPeerAvatar(avatar)),
+            // 气泡主体使用 Flexible 占据剩余宽度，适配文本/图片长短
+            Flexible(
+              child: Align(
+                alignment:
+                    alignRight ? Alignment.centerRight : Alignment.centerLeft,
+                widthFactor: 1,
+                heightFactor: 1,
+                child: bubble,
+              ),
+            ),
+            if (alignRight)
+              (isMine ? _buildSelfAvatar(avatar) : _buildPeerAvatar(avatar)),
+          ],
+        ),
+      );
+    }
+
     return Column(
       children: [
         if (showTime)
@@ -95,33 +132,7 @@ class ChatMessageTile extends StatelessWidget {
               ),
             ),
           ),
-        Padding(
-          padding: EdgeInsets.symmetric(vertical: 4.h),
-          child: Row(
-            textDirection: TextDirection.ltr,
-            mainAxisAlignment: alignRight
-                ? MainAxisAlignment.end
-                : MainAxisAlignment.start,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 8.w,
-            children: [
-              if (!alignRight)
-                (isMine ? _buildSelfAvatar(avatar) : _buildPeerAvatar(avatar)),
-              // 气泡主体使用 Flexible 占据剩余宽度，适配文本/图片长短
-              Flexible(
-                child: Align(
-                  alignment:
-                      alignRight ? Alignment.centerRight : Alignment.centerLeft,
-                  widthFactor: 1,
-                  heightFactor: 1,
-                  child: bubble,
-                ),
-              ),
-              if (alignRight)
-                (isMine ? _buildSelfAvatar(avatar) : _buildPeerAvatar(avatar)),
-            ],
-          ),
-        ),
+        messageBody,
       ],
     );
   }
@@ -149,6 +160,7 @@ class ChatMessageTile extends StatelessWidget {
     return switch (type) {
       im.ContactsMessageType.image => false,
       im.ContactsMessageType.card => false,
+      im.ContactsMessageType.tips => false,
       _ => true,
     };
   }
@@ -198,7 +210,9 @@ class ChatMessageTile extends StatelessWidget {
           isMine: isMine,
         );
       case im.ContactsMessageType.tips:
-        return LabelMessageContent(label: TranslationKeys.msgTypeTips.tr);
+        return TipsMessageContent(
+          content: message.content?.tipsContent,
+        );
       default:
         return LabelMessageContent(label: TranslationKeys.requestFailed.tr);
     }
