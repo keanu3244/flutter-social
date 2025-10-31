@@ -299,52 +299,41 @@ class ChatLogic extends GetxController implements ChatHistoryController {
       feedback.showToast(TranslationKeys.requestFailed.tr);
       return;
     }
-    feedback.showLoading();
-    bool loadingDismissed = false;
-    bool sheetClosed = false;
-    void dismissLoading() {
-      if (loadingDismissed) return;
-      loadingDismissed = true;
-      feedback.dismissLoading();
-    }
+    await _processGiftOrder(
+      giftId: giftId,
+      quantity: quantity,
+      giftItem: gift,
+      closeGiftSheetOnFinish: true,
+      logContext: '发送礼物',
+    );
+  }
 
-    void closeGiftSheet() {
-      if (sheetClosed) return;
-      sheetClosed = true;
-      GiftSelectionSheet.close();
+  Future<void> _submitGiftOrder({
+    required int giftId,
+    required int quantity,
+    GiftWallItem? giftItem,
+    im.GiftMessageContentData? giftMessage,
+  }) async {
+    await gift_req.GiftRequest.payGiftOrder(
+      giftId: giftId,
+      num: quantity,
+      receiverUids: <int>[_peerUid],
+      fromType: GiftFromType.socialIm,
+      contactId: _contactId,
+    );
+    final GiftWallItem resolvedGift =
+        giftItem ??
+        GiftWallItem(
+          giftId: giftId,
+          giftNameI18n: giftMessage?.giftNameI18N,
+          resUrl: giftMessage?.giftPic,
+          iconUrl: giftMessage?.giftPic,
+        );
+    _enqueueGiftFloat(resolvedGift, quantity);
+    if (_contactId == null) {
+      unawaited(_loadConversationInfoIfNeeded());
     }
-
-    try {
-      await gift_req.GiftRequest.payGiftOrder(
-        giftId: giftId,
-        num: quantity,
-        receiverUids: <int>[_peerUid],
-        fromType: GiftFromType.socialIm,
-        contactId: _contactId,
-      );
-      dismissLoading();
-      closeGiftSheet();
-      await UserService.to.refreshWalletInfo();
-      _enqueueGiftFloat(gift, quantity);
-      if (_contactId == null) {
-        unawaited(_loadConversationInfoIfNeeded());
-      }
-    } on ServerException catch (error) {
-      dismissLoading();
-      appLogger.e('发送礼物失败: $error', error, null);
-      if (error.statusCode == 20000) {
-        // TODO: 余额不足，打开金币商店弹窗
-      } else {
-        feedback.showToast(error.message);
-      }
-    } catch (error, stack) {
-      dismissLoading();
-      appLogger.e('发送礼物失败: $error', error, stack);
-      feedback.showToast(TranslationKeys.requestFailed.tr);
-    } finally {
-      dismissLoading();
-      closeGiftSheet();
-    }
+    await UserService.to.refreshWalletInfo();
   }
 
   void _enqueueGiftFloat(GiftWallItem gift, int quantity) {
@@ -1032,50 +1021,62 @@ class ChatLogic extends GetxController implements ChatHistoryController {
       return;
     }
     final int count = quantity > 0 ? quantity : 1;
+    await _processGiftOrder(
+      giftId: giftId,
+      quantity: count,
+      giftMessage: content,
+      logContext: '再次发送礼物',
+    );
+  }
+
+  Future<void> _processGiftOrder({
+    required int giftId,
+    required int quantity,
+    GiftWallItem? giftItem,
+    im.GiftMessageContentData? giftMessage,
+    bool closeGiftSheetOnFinish = false,
+    String logContext = '发送礼物',
+  }) async {
     bool loadingVisible = false;
     try {
       feedback.showLoading();
       loadingVisible = true;
-      await gift_req.GiftRequest.payGiftOrder(
+      await _submitGiftOrder(
         giftId: giftId,
-        num: count,
-        receiverUids: <int>[_peerUid],
-        fromType: GiftFromType.socialIm,
-        contactId: _contactId,
+        quantity: quantity,
+        giftItem: giftItem,
+        giftMessage: giftMessage,
       );
       if (loadingVisible) {
         feedback.dismissLoading();
         loadingVisible = false;
       }
-      await UserService.to.refreshWalletInfo();
-      final GiftWallItem giftItem = GiftWallItem(
-        giftId: giftId,
-        giftNameI18n: content.giftNameI18N,
-        resUrl: content.giftPic,
-        iconUrl: content.giftPic,
-      );
-      _enqueueGiftFloat(giftItem, count);
-      if (_contactId == null) {
-        unawaited(_loadConversationInfoIfNeeded());
+      if (closeGiftSheetOnFinish) {
+        GiftSelectionSheet.close();
       }
     } on ServerException catch (error) {
+      if (closeGiftSheetOnFinish) {
+        GiftSelectionSheet.close();
+      }
       if (loadingVisible) {
         feedback.dismissLoading();
         loadingVisible = false;
       }
-      appLogger.e('再次发送礼物失败: ${error.message}', error, null);
+      appLogger.e('$logContext失败: ${error.message}', error, null);
       feedback.showToast(error.message);
+      if (error.statusCode == 20000) {
+        // TODO: 显示金币商店弹窗
+      }
     } catch (error, stack) {
+      if (closeGiftSheetOnFinish) {
+        GiftSelectionSheet.close();
+      }
       if (loadingVisible) {
         feedback.dismissLoading();
         loadingVisible = false;
       }
-      appLogger.e('再次发送礼物异常: $error', error, stack);
+      appLogger.e('$logContext异常: $error', error, stack);
       feedback.showToast(TranslationKeys.requestFailed.tr);
-    } finally {
-      if (loadingVisible) {
-        feedback.dismissLoading();
-      }
     }
   }
 
