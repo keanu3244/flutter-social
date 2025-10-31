@@ -21,8 +21,12 @@ class VideoChatMessageContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final String text = _decodeContent(content?.content);
     final List<String> leading = content?.leading ?? const <String>[];
-    final int iconIndex = isMine && leading.length > 1 ? 0 : (leading.length > 1 ? 1 : 0);
-    final String? iconUrl = leading.isEmpty ? null : leading[iconIndex.clamp(0, leading.length - 1)];
+    final int iconIndex = isMine && leading.length > 1
+        ? 0
+        : (leading.length > 1 ? 1 : 0);
+    final String? iconUrl = leading.isEmpty
+        ? null
+        : leading[iconIndex.clamp(0, leading.length - 1)];
 
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -37,15 +41,12 @@ class VideoChatMessageContent extends StatelessWidget {
               height: 28.w,
               fit: BoxFit.contain,
               cache: true,
+              matchTextDirection: true,
             ),
           ),
-          Flexible(
-            child: Text(
-              text,
-              style: TextStyle(fontSize: 15.sp),
-              softWrap: true,
-            ),
-          ),
+        Flexible(
+          child: Text(text, style: TextStyle(fontSize: 15.sp), softWrap: true),
+        ),
       ],
     );
   }
