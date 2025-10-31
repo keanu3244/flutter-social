@@ -107,6 +107,9 @@ class $AssetsImagesGen {
   /// File path: assets/images/photo_ico.png
   AssetGenImage get photoIco => const AssetGenImage('assets/images/photo_ico.png');
 
+  /// File path: assets/images/recording_ico.svga
+  String get recordingIco => 'assets/images/recording_ico.svga';
+
   /// File path: assets/images/right_arrow_ico.png
   AssetGenImage get rightArrowIco => const AssetGenImage('assets/images/right_arrow_ico.png');
 
@@ -173,6 +176,7 @@ class $AssetsImagesGen {
     otherSoundWaveIco,
     personalizedSignatureBackground,
     photoIco,
+    recordingIco,
     rightArrowIco,
     selfSoundWaveAnimation,
     selfSoundWaveIco,
