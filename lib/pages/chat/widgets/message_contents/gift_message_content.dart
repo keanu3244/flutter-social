@@ -126,7 +126,7 @@ class GiftMessageContent extends StatelessWidget {
       child: giftBody,
     );
 
-        final int giftPrice = gift.giftPrice ?? 0;
+    final int giftPrice = gift.giftPrice ?? 0;
     final bool showReceived = !isMine && giftPrice > 0;
 
     final AlignmentDirectional bubbleAlignment = isMine
@@ -191,8 +191,8 @@ class GiftMessageContent extends StatelessWidget {
     const List<int> quantityOptions = <int>[1, 7, 17, 77, 777];
     final String name = (gift.giftNameI18N?.showLang ?? '').trim();
     final String resolvedName = name.isNotEmpty ? name : '';
-        final String? pic = gift.giftPic;
-            final int price = gift.giftPrice ?? 0;
+    final String? pic = gift.giftPic;
+    final int price = gift.giftPrice ?? 0;
 
     SmartDialog.show(
       alignment: Alignment.center,
@@ -206,6 +206,8 @@ class GiftMessageContent extends StatelessWidget {
           builder:
               (BuildContext context, void Function(void Function()) setState) {
                 final GlobalKey qtyAnchorKey = GlobalKey();
+                final bool isRtl =
+                    Directionality.of(context) == TextDirection.rtl;
                 final double dialogWidth = 262.w;
                 final double dialogRadius = 16.r;
                 final double iconSize = 125.w;
@@ -219,7 +221,7 @@ class GiftMessageContent extends StatelessWidget {
 
                 Widget buildQuantityPopup(ValueChanged<int> onSelect) {
                   return Padding(
-                    padding: EdgeInsets.only(top: dropdownGap),
+                    padding: EdgeInsets.only(top: dropdownGap, left: 58.w),
                     child: Material(
                       color: Colors.transparent,
                       child: Container(
@@ -400,9 +402,17 @@ class GiftMessageContent extends StatelessWidget {
                                       ),
                                       decoration: BoxDecoration(
                                         color: Colors.white,
-                                        borderRadius: BorderRadius.horizontal(
-                                          left: Radius.circular(sendBarRadius),
-                                        ),
+                                        borderRadius: isRtl
+                                            ? BorderRadius.horizontal(
+                                                right: Radius.circular(
+                                                  sendBarRadius,
+                                                ),
+                                              )
+                                            : BorderRadius.horizontal(
+                                                left: Radius.circular(
+                                                  sendBarRadius,
+                                                ),
+                                              ),
                                       ),
                                       child: Row(
                                         mainAxisSize: MainAxisSize.min,
@@ -415,7 +425,9 @@ class GiftMessageContent extends StatelessWidget {
                                               style: _avenirStyle(
                                                 16.sp,
                                                 weight: FontWeight.w500,
-                                                color: AppColor.textColorText10.color,
+                                                color: AppColor
+                                                    .textColorText10
+                                                    .color,
                                               ),
                                             ),
                                           ),
@@ -496,20 +508,20 @@ class GiftMessageContent extends StatelessWidget {
   }
 }
 
-  TextStyle _avenirStyle(
-    double size, {
-    FontWeight weight = FontWeight.w400,
-    Color? color,
-    double? height,
-  }) {
-    return TextStyle(
-      fontSize: size,
-      fontWeight: weight,
-      color: color ?? AppColor.textColorPrimary.color,
-      height: height,
-      fontFamily: FontFamily.avenirNext,
-    );
-  }
+TextStyle _avenirStyle(
+  double size, {
+  FontWeight weight = FontWeight.w400,
+  Color? color,
+  double? height,
+}) {
+  return TextStyle(
+    fontSize: size,
+    fontWeight: weight,
+    color: color ?? AppColor.textColorPrimary.color,
+    height: height,
+    fontFamily: FontFamily.avenirNext,
+  );
+}
 
 class _GiftImage extends StatelessWidget {
   const _GiftImage({required this.imageUrl, required this.size});
