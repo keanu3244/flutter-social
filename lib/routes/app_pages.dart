@@ -20,6 +20,8 @@ import '../pages/login/login_view.dart';
 import '../pages/splash/splash_view.dart';
 import '../pages/video_call/video_call_binding.dart';
 import '../pages/video_call/video_call_view.dart';
+import '../pages/coin_store/coin_store_binding.dart';
+import '../pages/coin_store/coin_store_view.dart';
 import 'app_routes.dart';
 
 class AppPages {
@@ -79,6 +81,12 @@ class AppPages {
       name: AppRoute.h5B.path,
       page: () => const H5BView(),
       binding: H5BBinding(),
+      transition: Transition.cupertino,
+    ),
+    GetPage(
+      name: AppRoute.coinStore.path,
+      page: () => const CoinStoreView(),
+      binding: CoinStoreBinding(),
       transition: Transition.cupertino,
     ),
     GetPage(

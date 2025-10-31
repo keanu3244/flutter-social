@@ -11,6 +11,7 @@ enum AppRoute<T> {
   userProfile('/user_profile'),
   videoCall('/video_call'),
   h5B('/h5_b'),
+  coinStore('/coin_store'),
   settings('/settings'),
   language('/language');
 

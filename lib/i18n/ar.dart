@@ -99,6 +99,9 @@ const Map<String, String> ar = {
   TranslationKeys.helpAndFeedback: 'مساعدة وملاحظات',
   TranslationKeys.settings: 'الإعدادات',
 
+  // متجر العملات
+  TranslationKeys.coinStore: 'متجر العملات',
+
   // Video tab
   TranslationKeys.trending: 'الشائع',
   TranslationKeys.openProfile: 'فتح الملف: @name (@uid)',

@@ -97,6 +97,9 @@ const Map<String, String> zh = {
   TranslationKeys.helpAndFeedback: '帮助与反馈',
   TranslationKeys.settings: '设置',
 
+  // 金币商店
+  TranslationKeys.coinStore: '金币商店',
+
   // 视频 Tab 页
   TranslationKeys.trending: '推荐',
   TranslationKeys.openProfile: '打开资料：@name (@uid)',

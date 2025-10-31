@@ -288,6 +288,13 @@ class _EntryList extends StatelessWidget {
         child: Column(
           children: [
             _entry(
+              iconPath: Assets.images.coinsIco.path,
+              title: TranslationKeys.coinStore.tr,
+              onTap: () {
+                AppRoute.coinStore.toNamed();
+              },
+            ),
+            _entry(
               iconPath: Assets.images.helpIco.path,
               title: TranslationKeys.helpAndFeedback.tr,
               onTap: () {

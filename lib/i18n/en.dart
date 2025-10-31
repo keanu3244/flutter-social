@@ -99,6 +99,9 @@ const Map<String, String> en = {
   TranslationKeys.helpAndFeedback: 'Help & Feedback',
   TranslationKeys.settings: 'Settings',
 
+  // Coin store
+  TranslationKeys.coinStore: 'Coin Store',
+
   // Video tab
   TranslationKeys.trending: 'Trending',
   TranslationKeys.openProfile: 'Open profile: @name (@uid)',

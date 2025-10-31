@@ -100,6 +100,9 @@ class TranslationKeys {
   static const String helpAndFeedback = 'HELP_AND_FEEDBACK';
   static const String settings = 'SETTINGS';
 
+  // 金币商店
+  static const String coinStore = 'COIN_STORE';
+
   // 视频 Tab 页
   static const String trending = 'TRENDING';
   static const String openProfile = 'OPEN_PROFILE'; // 占位：@name, @uid
