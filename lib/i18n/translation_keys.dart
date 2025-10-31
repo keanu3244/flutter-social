@@ -79,6 +79,9 @@ class TranslationKeys {
   static const String giftLoadRetry = 'GIFT_LOAD_RETRY';
   static const String chatGiftMultiplySymbol = 'CHAT_GIFT_MULTIPLY_SYMBOL';
   static const String chatCardClickToView = 'CHAT_CARD_CLICK_TO_VIEW';
+  static const String chatClearConfirmMessage = 'CHAT_CLEAR_CONFIRM_MESSAGE';
+  static const String chatClearConfirmButton = 'CHAT_CLEAR_CONFIRM_BUTTON';
+  static const String chatClearCloseButton = 'CHAT_CLEAR_CLOSE_BUTTON';
 
   // 权限相关
   static const String permissionDialogTitle = 'PERMISSION_DIALOG_TITLE';

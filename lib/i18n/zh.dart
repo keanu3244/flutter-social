@@ -143,4 +143,7 @@ const Map<String, String> zh = {
   TranslationKeys.erFooterMessage: '上次更新：%T',
   TranslationKeys.chatGiftMultiplySymbol: 'x',
   TranslationKeys.chatCardClickToView: '点击查看',
+  TranslationKeys.chatClearConfirmMessage: '确定要清空与该用户的聊天记录吗？',
+  TranslationKeys.chatClearConfirmButton: '确认',
+  TranslationKeys.chatClearCloseButton: '关闭',
 };

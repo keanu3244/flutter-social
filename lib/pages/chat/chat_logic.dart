@@ -44,6 +44,7 @@ import 'chat_gift_float_constants.dart';
 import 'widgets/chat_history_view.dart';
 import 'widgets/chat_recording_dialog.dart';
 import '../../widgets/gift_selection_sheet.dart';
+import '../../widgets/app_confirm_dialog.dart';
 
 /// 对当前用户信息的最小依赖抽象，便于测试与解耦。
 abstract class ChatUserProvider {
@@ -312,6 +313,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
       sheetClosed = true;
       GiftSelectionSheet.close();
     }
+
     try {
       await gift_req.GiftRequest.payGiftOrder(
         giftId: giftId,
@@ -386,8 +388,9 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     if (cancelTimer) {
       displayTimer?.cancel();
     }
-    final int index = state.giftFloatBubbles
-        .indexWhere((ChatGiftFloatData item) => item.id == id);
+    final int index = state.giftFloatBubbles.indexWhere(
+      (ChatGiftFloatData item) => item.id == id,
+    );
     if (index < 0) return;
     final ChatGiftFloatData data = state.giftFloatBubbles[index];
     if (!data.visible) {
@@ -431,8 +434,9 @@ class ChatLogic extends GetxController implements ChatHistoryController {
   }
 
   void _setGiftFloatVisibility(String id, bool visible) {
-    final int index = state.giftFloatBubbles
-        .indexWhere((ChatGiftFloatData item) => item.id == id);
+    final int index = state.giftFloatBubbles.indexWhere(
+      (ChatGiftFloatData item) => item.id == id,
+    );
     if (index < 0) return;
     final ChatGiftFloatData current = state.giftFloatBubbles[index];
     if (current.visible == visible) return;
@@ -521,7 +525,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
         feedback.showToast(TranslationKeys.commonBlock.tr);
         break;
       case 2:
-        unawaited(_clearConversationMessages());
+        _showClearChatConfirmDialog();
         break;
       default:
         break;
@@ -543,8 +547,10 @@ class ChatLogic extends GetxController implements ChatHistoryController {
         state.emojiPanelVisible.value = false;
       }
     });
-    _recordingStateWorker =
-        ever<bool>(state.recording, _handleRecordingStatusChanged);
+    _recordingStateWorker = ever<bool>(
+      state.recording,
+      _handleRecordingStatusChanged,
+    );
     unawaited(_loadPeerProfile());
     unawaited(_loadPeerAlbums());
     loadInitialMessages();
@@ -1470,10 +1476,20 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     return false;
   }
 
+  void _showClearChatConfirmDialog() {
+    AppConfirmDialog.show(
+      message: TranslationKeys.chatClearConfirmMessage.tr,
+      confirmText: TranslationKeys.chatClearConfirmButton.tr,
+      closeText: TranslationKeys.chatClearCloseButton.tr,
+      onConfirm: () => unawaited(_clearConversationMessages()),
+    );
+  }
+
   /// 调用接口清空当前会话消息，并同步本地会话列表。
   Future<void> _clearConversationMessages() async {
     if ((_contactId ?? 0) <= 0) return;
     try {
+      feedback.showLoading();
       await req.ImRequest.clearConversationMessage(contactId: _contactId!);
       state.messages.clear();
       state.hasMore.value = false;
@@ -1506,6 +1522,8 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     } catch (e, s) {
       appLogger.e('清空聊天记录失败: $e', e, s);
       feedback.showToast(TranslationKeys.requestFailed.tr);
+    } finally {
+      feedback.dismissLoading();
     }
   }
 }

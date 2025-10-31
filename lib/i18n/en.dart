@@ -145,4 +145,8 @@ const Map<String, String> en = {
   TranslationKeys.erFooterMessage: 'Last update: %T',
   TranslationKeys.chatGiftMultiplySymbol: 'x',
   TranslationKeys.chatCardClickToView: 'Click to view',
+  TranslationKeys.chatClearConfirmMessage:
+      'Are you sure to clear the chat history with this user?',
+  TranslationKeys.chatClearConfirmButton: 'Confirm',
+  TranslationKeys.chatClearCloseButton: 'Closed',
 };
