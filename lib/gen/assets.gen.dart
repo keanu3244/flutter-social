@@ -79,6 +79,9 @@ class $AssetsImagesGen {
   /// File path: assets/images/help_ico.png
   AssetGenImage get helpIco => const AssetGenImage('assets/images/help_ico.png');
 
+  /// File path: assets/images/keyboard_ico.png
+  AssetGenImage get keyboardIco => const AssetGenImage('assets/images/keyboard_ico.png');
+
   /// File path: assets/images/left_arrow_ico.png
   AssetGenImage get leftArrowIco => const AssetGenImage('assets/images/left_arrow_ico.png');
 
@@ -161,6 +164,7 @@ class $AssetsImagesGen {
     giftIco,
     headBg,
     helpIco,
+    keyboardIco,
     leftArrowIco,
     maleIco,
     microphoneIco,

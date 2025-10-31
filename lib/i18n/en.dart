@@ -69,6 +69,7 @@ const Map<String, String> en = {
   TranslationKeys.chatCancelRecording: 'Recording cancelled',
   TranslationKeys.chatRecordTooShort: 'Recording is too short',
   TranslationKeys.chatAudioUnavailable: 'Audio unavailable',
+  TranslationKeys.chatRecordSlideUpHint: 'Release send, slide up to cancel',
   TranslationKeys.chatInputPlaceholder: 'Message...',
   TranslationKeys.chatSend: 'Send',
   TranslationKeys.chatEmojiComingSoon: 'Emoji panel coming soon',

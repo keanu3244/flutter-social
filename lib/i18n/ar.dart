@@ -69,6 +69,7 @@ const Map<String, String> ar = {
   TranslationKeys.chatCancelRecording: 'تم إلغاء التسجيل',
   TranslationKeys.chatRecordTooShort: 'التسجيل قصير جدًا',
   TranslationKeys.chatAudioUnavailable: 'الصوت غير متاح',
+  TranslationKeys.chatRecordSlideUpHint: 'حرر للإرسال، اسحب للأعلى للإلغاء',
   TranslationKeys.chatInputPlaceholder: 'اكتب رسالة...',
   TranslationKeys.chatSend: 'إرسال',
   TranslationKeys.chatEmojiComingSoon: 'لوحة الرموز التعبيرية قريبًا',

@@ -66,6 +66,7 @@ class TranslationKeys {
   static const String chatCancelRecording = 'CHAT_CANCEL_RECORDING';
   static const String chatRecordTooShort = 'CHAT_RECORD_TOO_SHORT';
   static const String chatAudioUnavailable = 'CHAT_AUDIO_UNAVAILABLE';
+  static const String chatRecordSlideUpHint = 'CHAT_RECORD_SLIDE_UP_HINT';
   static const String chatInputPlaceholder = 'CHAT_INPUT_PLACEHOLDER';
   static const String chatSend = 'CHAT_SEND';
   static const String chatEmojiComingSoon = 'CHAT_EMOJI_COMING_SOON';

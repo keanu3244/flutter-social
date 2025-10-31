@@ -33,6 +33,9 @@ class ChatState {
   /// 正在录音。
   final RxBool recording = false.obs;
 
+  /// 是否处于录音取消提示状态。
+  final RxBool recordingCancelHint = false.obs;
+
   /// 当前录音时长（毫秒），用于 UI 展示。
   final RxInt recordingDurationMs = 0.obs;
 

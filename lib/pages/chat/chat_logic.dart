@@ -140,6 +140,9 @@ class ChatLogic extends GetxController implements ChatHistoryController {
       kChatGiftFloatDisplayDuration;
   final Map<String, Timer> _giftFloatTimers = <String, Timer>{};
   final Map<String, Timer> _giftFloatClosingTimers = <String, Timer>{};
+  static const String _recordingDialogTag = 'chat-recording-dialog';
+  bool _recordingDialogVisible = false;
+  Worker? _recordingStateWorker;
 
   int? get selfUid => _userProvider.uid;
   String get selfAvatar => _userProvider.portrait ?? '';
@@ -539,6 +542,8 @@ class ChatLogic extends GetxController implements ChatHistoryController {
         state.emojiPanelVisible.value = false;
       }
     });
+    _recordingStateWorker =
+        ever<bool>(state.recording, _handleRecordingStatusChanged);
     unawaited(_loadPeerProfile());
     unawaited(_loadPeerAlbums());
     loadInitialMessages();
@@ -560,9 +565,11 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     textFocusNode.dispose();
     scrollController.dispose();
     unawaited(_voiceRecorder.dispose());
-   _audioPlayer.dispose();
-   GiftSelectionSheet.close();
+    _audioPlayer.dispose();
+    GiftSelectionSheet.close();
     _cancelAllGiftFloatTimers();
+    _recordingStateWorker?.dispose();
+    _hideRecordingDialog();
     super.onClose();
   }
 
@@ -715,6 +722,47 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     }
   }
 
+  void updateRecordingCancelHint(bool value) {
+    if (!state.recording.value) {
+      value = false;
+    }
+    if (state.recordingCancelHint.value == value) {
+      return;
+    }
+    state.recordingCancelHint.value = value;
+  }
+
+  void _handleRecordingStatusChanged(bool isRecording) {
+    if (isRecording) {
+      updateRecordingCancelHint(false);
+      _showRecordingDialog();
+      return;
+    }
+    updateRecordingCancelHint(false);
+    _hideRecordingDialog();
+  }
+
+  void _showRecordingDialog() {
+    if (_recordingDialogVisible) return;
+    SmartDialog.show(
+      tag: _recordingDialogTag,
+      alignment: Alignment.center,
+      usePenetrate: true,
+      maskColor: Colors.transparent,
+      clickMaskDismiss: false,
+      backDismiss: false,
+      keepSingle: true,
+      builder: (_) => _ChatRecordingDialog(state: state),
+    );
+    _recordingDialogVisible = true;
+  }
+
+  void _hideRecordingDialog() {
+    if (!_recordingDialogVisible) return;
+    SmartDialog.dismiss(tag: _recordingDialogTag);
+    _recordingDialogVisible = false;
+  }
+
   /// 启动语音录制，并通过回调刷新 UI 状态。
   Future<void> startRecording() async {
     final bool granted = await _ensureUsages(const <PermissionUsage>[
@@ -739,6 +787,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
           onStart: () {
             state.recording.value = true;
             state.recordingDurationMs.value = 0;
+            updateRecordingCancelHint(false);
           },
           onProgress: (Duration elapsed) {
             state.recordingDurationMs.value = elapsed.inMilliseconds;
@@ -746,13 +795,16 @@ class ChatLogic extends GetxController implements ChatHistoryController {
           onCancel: () {
             state.recording.value = false;
             state.recordingDurationMs.value = 0;
+            updateRecordingCancelHint(false);
           },
           onComplete: (_) {
             state.recording.value = false;
+            updateRecordingCancelHint(false);
           },
           onError: (_) {
             state.recording.value = false;
             state.recordingDurationMs.value = 0;
+            updateRecordingCancelHint(false);
           },
         ),
       );
@@ -1468,4 +1520,87 @@ class _ChatLocalAttachment {
   final int? width;
   final int? height;
   final Duration? duration;
+}
+
+class _ChatRecordingDialog extends StatelessWidget {
+  const _ChatRecordingDialog({required this.state});
+
+  final ChatState state;
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      ignoring: true,
+      child: Obx(() {
+        final bool cancelHint = state.recordingCancelHint.value;
+        final int durationMs = state.recordingDurationMs.value;
+        final Gradient gradient = cancelHint
+            ? const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: <Color>[
+                  Color(0xFFFB9798),
+                  Color(0xFFFE6E6E),
+                ],
+              )
+            : const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: <Color>[
+                  Color(0xFFB4B6C3),
+                  Color(0xFF8F8E9C),
+                ],
+              );
+        final String durationText = _formatDuration(durationMs);
+
+        return Material(
+          color: Colors.transparent,
+          child: Container(
+            decoration: BoxDecoration(
+              gradient: gradient,
+              borderRadius: BorderRadius.circular(16.r),
+            ),
+            padding: EdgeInsets.symmetric(horizontal: 32.w, vertical: 20.w),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 8.h,
+              children: [
+                Text(
+                  durationText,
+                  style: TextStyle(
+                    fontSize: 28.sp,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white,
+                    height: 1.2,
+                  ),
+                ),
+                Text(
+                  TranslationKeys.chatRecordSlideUpHint.tr,
+                  style: TextStyle(
+                    fontSize: 14.sp,
+                    color: Colors.white,
+                    height: 1.4,
+                  ),
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                ),
+              ],
+            ),
+          ),
+        );
+      }),
+    );
+  }
+
+  String _formatDuration(int milliseconds) {
+    if (milliseconds <= 0) {
+      return '0:00';
+    }
+    final int totalSeconds = (milliseconds / 1000).floor();
+    final int minutes = totalSeconds ~/ 60;
+    final int seconds = totalSeconds % 60;
+    final String minutesPart = minutes.toString();
+    final String secondsPart = seconds.toString().padLeft(2, '0');
+    return '$minutesPart:$secondsPart';
+  }
 }

@@ -8,6 +8,7 @@ import 'package:get/get.dart';
 import '../../constants/app_colors.dart';
 import '../../data/models/user_models.dart' as um;
 import '../../features/gift_wall/gift_wall_coordinator.dart';
+import '../../gen/fonts.gen.dart';
 import '../../i18n/index.dart';
 import '../../gen/assets.gen.dart';
 import '../../widgets/global_action_sheet.dart';
@@ -48,97 +49,101 @@ class _ChatViewState extends State<ChatView> {
     return Directionality(
       textDirection: textDirection,
       child: Scaffold(
-      backgroundColor: const Color(0xFFF5F5F5),
-      resizeToAvoidBottomInset: true,
-      appBar: AppBar(
-        title: Text(
-          widget.args.peerName,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontSize: 18.sp,
-            fontWeight: FontWeight.w600,
-            color: Colors.black87,
+        backgroundColor: const Color(0xFFF5F5F5),
+        resizeToAvoidBottomInset: true,
+        appBar: AppBar(
+          title: Text(
+            widget.args.peerName,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 18.sp,
+              fontWeight: FontWeight.w600,
+              color: Colors.black87,
+            ),
           ),
+          centerTitle: true,
+          elevation: 0.5,
+          shadowColor: Colors.black12,
+          backgroundColor: Colors.white,
+          actions: [
+            IconButton(
+              onPressed: () {
+                GlobalActionSheet.show(
+                  context: context,
+                  items: [
+                    TranslationKeys.commonReport.tr,
+                    TranslationKeys.commonBlock.tr,
+                    TranslationKeys.commonClearChat.tr,
+                  ],
+                  onItemTap: logic.handleMenuAction,
+                );
+              },
+              icon: const Icon(Icons.more_horiz),
+            ),
+          ],
         ),
-        centerTitle: true,
-        elevation: 0.5,
-        shadowColor: Colors.black12,
-        backgroundColor: Colors.white,
-        actions: [
-          IconButton(
-            onPressed: () {
-              GlobalActionSheet.show(
-                context: context,
-                items: [
-                  TranslationKeys.commonReport.tr,
-                  TranslationKeys.commonBlock.tr,
-                  TranslationKeys.commonClearChat.tr,
-                ],
-                onItemTap: logic.handleMenuAction,
-              );
-            },
-            icon: const Icon(Icons.more_horiz),
-          ),
-        ],
-      ),
-      body: Column(
-        children: [
-          Expanded(
-            child: Obx(() {
-              final bool emojiVisible = logic.state.emojiPanelVisible.value;
-              final bool isOfficial =
-                  logic.state.peerConversationInfo.value?.isOfficial ?? false;
-              final List<String> quickMessages = logic.state.quickMessages
-                  .toList(growable: false);
-              final bool quickLoading = logic.state.quickMessagesLoading.value;
-              final bool showQuickBar =
-                  !emojiVisible &&
-                  !isOfficial &&
-                  (quickLoading || quickMessages.isNotEmpty);
-              final List<ChatGiftFloatData> giftFloats =
-                  logic.state.giftFloatBubbles.toList(growable: false);
-              return Stack(
-                children: [
-                  ChatHistoryView(
-                    controller: logic,
-                    topWidget: _ChatProfileCard(logic: logic),
-                    showQuickBar: showQuickBar,
-                  ),
-                  if (giftFloats.isNotEmpty)
-                    Positioned.fill(
-                      child: IgnorePointer(
-                        child: Align(
-                          alignment: AlignmentDirectional.centerStart,
-                          child: Padding(
-                            padding: EdgeInsetsDirectional.only(
-                              start: 16.w,
-                              top: 16.w,
+        body: Column(
+          children: [
+            Expanded(
+              child: Obx(() {
+                final bool emojiVisible = logic.state.emojiPanelVisible.value;
+                final bool isOfficial =
+                    logic.state.peerConversationInfo.value?.isOfficial ?? false;
+                final List<String> quickMessages = logic.state.quickMessages
+                    .toList(growable: false);
+                final bool quickLoading =
+                    logic.state.quickMessagesLoading.value;
+                final bool showQuickBar =
+                    !emojiVisible &&
+                    !isOfficial &&
+                    (quickLoading || quickMessages.isNotEmpty);
+                final List<ChatGiftFloatData> giftFloats = logic
+                    .state
+                    .giftFloatBubbles
+                    .toList(growable: false);
+                return Stack(
+                  children: [
+                    ChatHistoryView(
+                      controller: logic,
+                      topWidget: _ChatProfileCard(logic: logic),
+                      showQuickBar: showQuickBar,
+                    ),
+                    if (giftFloats.isNotEmpty)
+                      Positioned.fill(
+                        child: IgnorePointer(
+                          child: Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: Padding(
+                              padding: EdgeInsetsDirectional.only(
+                                start: 16.w,
+                                top: 16.w,
+                              ),
+                              child: ChatGiftFloatOverlay(entries: giftFloats),
                             ),
-                            child: ChatGiftFloatOverlay(entries: giftFloats),
                           ),
                         ),
                       ),
-                    ),
-                  if (showQuickBar)
-                    Positioned(
-                      left: 0,
-                      right: 0,
-                      bottom: 0,
-                      child: _QuickMessageBar(
-                        messages: quickMessages,
-                        loading: quickLoading,
-                        isRtl: Directionality.of(context) == TextDirection.rtl,
-                        onTap: logic.onQuickMessageTap,
+                    if (showQuickBar)
+                      Positioned(
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        child: _QuickMessageBar(
+                          messages: quickMessages,
+                          loading: quickLoading,
+                          isRtl:
+                              Directionality.of(context) == TextDirection.rtl,
+                          onTap: logic.onQuickMessageTap,
+                        ),
                       ),
-                    ),
-                ],
-              );
-            }),
-          ),
-          _ChatInputBar(logic: logic),
-        ],
-      ),
+                  ],
+                );
+              }),
+            ),
+            _ChatInputBar(logic: logic),
+          ],
+        ),
       ),
     );
   }
@@ -455,13 +460,17 @@ class _ChatInputBar extends StatelessWidget {
                       size: 28.w,
                       backgroundColor: Colors.transparent,
                       icon: voiceMode
-                          ? const Icon(
-                              Icons.keyboard_alt_outlined,
-                              color: Colors.black54,
+                          ? Assets.images.keyboardIco.image(
+                              width: 28.w,
+                              height: 28.w,
+                              color: AppColor.textColorText9.color,
+                              matchTextDirection: true,
                             )
                           : Assets.images.microphoneIco.image(
                               width: 28.w,
                               height: 28.w,
+                              color: AppColor.textColorText9.color,
+                              matchTextDirection: true,
                             ),
                       onTap: () => logic.toggleVoiceMode(),
                     ),
@@ -735,6 +744,7 @@ class _VoiceRecordPadState extends State<_VoiceRecordPad> {
     } else {
       _shouldCancel = false;
     }
+    widget.logic.updateRecordingCancelHint(false);
     _recordingStarted = false;
     _startTimer?.cancel();
     widget.logic.prewarmRecorder();
@@ -752,6 +762,7 @@ class _VoiceRecordPadState extends State<_VoiceRecordPad> {
     if (cancel != _shouldCancel && mounted) {
       setState(() => _shouldCancel = cancel);
     }
+    widget.logic.updateRecordingCancelHint(cancel);
   }
 
   void _handlePanEnd(DragEndDetails details) {
@@ -777,6 +788,7 @@ class _VoiceRecordPadState extends State<_VoiceRecordPad> {
       } else {
         _shouldCancel = false;
       }
+      widget.logic.updateRecordingCancelHint(false);
       return;
     }
 
@@ -785,6 +797,7 @@ class _VoiceRecordPadState extends State<_VoiceRecordPad> {
     } else {
       _shouldCancel = false;
     }
+    widget.logic.updateRecordingCancelHint(false);
 
     unawaited(widget.logic.stopRecording(discard: discard));
     if (notifyCancel) {
@@ -822,39 +835,31 @@ class _RecordButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final double seconds = durationMs / 1000;
     return Container(
-      height: 48.h,
+      height: 40.w,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: cancelHint
-            ? const Color(0xFFFF4D4F)
+            ? AppColor.textColorText3.color
             : recording
-            ? const Color(0xFFFAAD14)
-            : const Color(0xFFF5F5F5),
-        borderRadius: BorderRadius.circular(8.r),
+            ? AppColor.textColorText3.color
+            : AppColor.textColorText2.color,
+        borderRadius: BorderRadius.circular(20.w),
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        spacing: 2.h,
-        children: [
-          Text(
-            cancelHint
-                ? TranslationKeys.chatCancelRecording.tr
-                : recording
-                ? TranslationKeys.chatReleaseToSend.tr
-                : TranslationKeys.chatHoldToTalk.tr,
-            style: TextStyle(
-              fontSize: 15.sp,
-              color: recording || cancelHint ? Colors.white : Colors.black87,
-            ),
-          ),
-          if (recording)
-            Text(
-              '${seconds.toStringAsFixed(1)}s',
-              style: TextStyle(fontSize: 11.sp, color: Colors.white70),
-            ),
-        ],
+      child: Text(
+        cancelHint
+            ? TranslationKeys.chatCancelRecording.tr
+            : recording
+            ? TranslationKeys.chatReleaseToSend.tr
+            : TranslationKeys.chatHoldToTalk.tr,
+        style: TextStyle(
+          fontSize: 14.sp,
+          color: AppColor.textColorText9.color,
+          fontWeight: FontWeight.w500,
+        ),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        textAlign: TextAlign.center,
       ),
     );
   }

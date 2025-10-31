@@ -68,6 +68,7 @@ const Map<String, String> zh = {
   TranslationKeys.chatCancelRecording: '已取消',
   TranslationKeys.chatRecordTooShort: '录音时间太短',
   TranslationKeys.chatAudioUnavailable: '语音不可用',
+  TranslationKeys.chatRecordSlideUpHint: '松开发送，上滑取消',
   TranslationKeys.chatInputPlaceholder: '发送消息...',
   TranslationKeys.chatSend: '发送',
   TranslationKeys.chatEmojiComingSoon: '表情面板即将上线',
