@@ -116,7 +116,6 @@ class _SoundWaveIcon extends StatelessWidget {
         width: size,
         height: size,
         child: RtlMirror(
-          enabled: !isMine,
           child: SVGASimpleImage(
             key: ValueKey('${asset}_$isMine-$messageKey'),
             assetsName: asset,
