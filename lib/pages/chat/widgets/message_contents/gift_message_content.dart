@@ -5,11 +5,13 @@ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 
 import '../../../../constants/app_colors.dart';
-import '../../../../data/models/im_models.dart' as im;
 import '../../../../data/models/user_models.dart';
+import '../../../../data/models/im_models.dart' as im;
 import '../../../../gen/assets.gen.dart';
 import '../../../../gen/fonts.gen.dart';
 import '../../../../i18n/translation_keys.dart';
+
+const String _giftQtyPopupTag = 'gift-qty-popup';
 
 /// 礼物消息内容组件，展示礼物图与数量等信息。
 class GiftMessageContent extends StatelessWidget {
@@ -26,15 +28,22 @@ class GiftMessageContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final im.GiftMessageContentData? data = content;
-    final String giftName = (data?.giftNameI18N?.showLang ?? '').trim();
-    final int rawQuantity = content?.num ?? 1;
+    final im.GiftMessageContentData? rawGift = content;
+    if (rawGift == null) {
+      return const SizedBox.shrink();
+    }
+    final im.GiftMessageContentData gift = rawGift;
+
+    final String giftName = (gift.giftNameI18N?.showLang ?? '').trim();
+    final int rawQuantity = gift.num ?? 1;
     final int quantity = rawQuantity > 0 ? rawQuantity : 1;
     final String multiplySymbol = TranslationKeys.chatGiftMultiplySymbol.tr;
     final double bubbleHeight = 48.w;
     final double bubbleMaxWidth = 200.w;
-    final bool iconOnStart = isMine ? true : false;
+    final bool iconOnStart = isMine;
     final double iconOffset = bubbleHeight / 2;
+    final double leadingPadding = isMine ? 34.w : 12.w;
+    final double trailingPadding = isMine ? 12.w : 34.w;
 
     final Widget info = Column(
       mainAxisAlignment: MainAxisAlignment.center,
@@ -47,21 +56,19 @@ class GiftMessageContent extends StatelessWidget {
             giftName,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 12.sp,
-              fontWeight: FontWeight.w600,
+            style: _avenirStyle(
+              12.sp,
+              weight: FontWeight.w600,
               color: Colors.white,
-              fontFamily: FontFamily.avenirNext,
             ),
           ),
         Text(
           '$multiplySymbol$quantity',
-          style: TextStyle(
-            fontSize: 14.sp,
-            fontWeight: FontWeight.w700,
+          style: _avenirStyle(
+            14.sp,
+            weight: FontWeight.w700,
             color: Colors.white,
             height: 1.1,
-            fontFamily: FontFamily.avenirNext,
           ),
         ),
       ],
@@ -96,9 +103,9 @@ class GiftMessageContent extends StatelessWidget {
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                SizedBox(width: isMine ? 34.w : 12.w),
+                SizedBox(width: leadingPadding),
                 info,
-                SizedBox(width: isMine ? 12.w : 34.w),
+                SizedBox(width: trailingPadding),
               ],
             ),
             PositionedDirectional(
@@ -106,7 +113,7 @@ class GiftMessageContent extends StatelessWidget {
               end: iconOnStart ? null : -iconOffset,
               top: 0,
               bottom: 0,
-              child: _GiftImage(imageUrl: content?.giftPic, size: bubbleHeight),
+              child: _GiftImage(imageUrl: gift.giftPic, size: bubbleHeight),
             ),
           ],
         ),
@@ -115,11 +122,12 @@ class GiftMessageContent extends StatelessWidget {
 
     final Widget bubble = GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: data == null ? null : () => _showGiftDialog(context, data),
+      onTap: () => _showGiftDialog(context, gift),
       child: giftBody,
     );
 
-    final bool showReceived = !isMine && (data?.giftPrice ?? 0) > 0;
+        final int giftPrice = gift.giftPrice ?? 0;
+    final bool showReceived = !isMine && giftPrice > 0;
 
     final AlignmentDirectional bubbleAlignment = isMine
         ? AlignmentDirectional.centerEnd
@@ -156,18 +164,18 @@ class GiftMessageContent extends StatelessWidget {
             children: [
               Text(
                 TranslationKeys.giftReceived.tr,
-                style: TextStyle(
-                  fontSize: 12.sp,
+                style: _avenirStyle(
+                  12.sp,
                   color: AppColor.textColorText5.color,
                 ),
               ),
               SizedBox(width: 4.w),
               Text(
-                '${data!.giftPrice}',
-                style: TextStyle(
-                  fontSize: 12.sp,
+                '$giftPrice',
+                style: _avenirStyle(
+                  12.sp,
+                  weight: FontWeight.w500,
                   color: AppColor.textColorText5.color,
-                  fontWeight: FontWeight.w500,
                 ),
               ),
               SizedBox(width: 4.w),
@@ -179,19 +187,18 @@ class GiftMessageContent extends StatelessWidget {
     );
   }
 
-  void _showGiftDialog(BuildContext context, im.GiftMessageContentData data) {
+  void _showGiftDialog(BuildContext context, im.GiftMessageContentData gift) {
     const List<int> quantityOptions = <int>[1, 7, 17, 77, 777];
-    const String qtyPopupTag = 'gift-qty-popup';
-    final String name = (data.giftNameI18N?.showLang ?? '').trim();
+    final String name = (gift.giftNameI18N?.showLang ?? '').trim();
     final String resolvedName = name.isNotEmpty ? name : '';
-    final String? pic = data.giftPic;
-    final int price = data.giftPrice ?? 0;
+        final String? pic = gift.giftPic;
+            final int price = gift.giftPrice ?? 0;
 
     SmartDialog.show(
       alignment: Alignment.center,
       maskColor: Colors.black.withValues(alpha: 0.45),
       clickMaskDismiss: true,
-      onMask: () => SmartDialog.dismiss(tag: qtyPopupTag),
+      onMask: () => SmartDialog.dismiss(tag: _giftQtyPopupTag),
       builder: (BuildContext _) {
         int selected = quantityOptions.first;
         bool showDropdown = false;
@@ -212,7 +219,7 @@ class GiftMessageContent extends StatelessWidget {
 
                 Widget buildQuantityPopup(ValueChanged<int> onSelect) {
                   return Padding(
-                    padding: EdgeInsets.only(top: dropdownGap, left: 58.w),
+                    padding: EdgeInsets.only(top: dropdownGap),
                     child: Material(
                       color: Colors.transparent,
                       child: Container(
@@ -260,10 +267,9 @@ class GiftMessageContent extends StatelessWidget {
                                   ),
                                   child: Text(
                                     '$option',
-                                    style: TextStyle(
-                                      fontSize: 12.sp,
-                                      color: AppColor.textColorPrimary.color,
-                                      fontWeight: FontWeight.w500,
+                                    style: _avenirStyle(
+                                      14.sp,
+                                      weight: FontWeight.w500,
                                     ),
                                   ),
                                 ),
@@ -278,7 +284,7 @@ class GiftMessageContent extends StatelessWidget {
 
                 void closeDropdown() {
                   if (!showDropdown) return;
-                  SmartDialog.dismiss(tag: qtyPopupTag);
+                  SmartDialog.dismiss(tag: _giftQtyPopupTag);
                   setState(() {
                     showDropdown = false;
                   });
@@ -293,7 +299,7 @@ class GiftMessageContent extends StatelessWidget {
                   });
                   await SmartDialog.showAttach(
                     targetContext: anchorContext,
-                    tag: qtyPopupTag,
+                    tag: _giftQtyPopupTag,
                     alignment: Alignment.bottomLeft,
                     usePenetrate: false,
                     maskColor: Colors.transparent,
@@ -313,12 +319,12 @@ class GiftMessageContent extends StatelessWidget {
                   }
                 }
 
-                void toggleDropdown() {
+                Future<void> toggleDropdown() async {
                   if (showDropdown) {
                     closeDropdown();
-                  } else {
-                    openDropdown();
+                    return;
                   }
+                  await openDropdown();
                 }
 
                 return Material(
@@ -347,11 +353,10 @@ class GiftMessageContent extends StatelessWidget {
                               textAlign: TextAlign.center,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 20.sp,
-                                fontWeight: FontWeight.w500,
+                              style: _avenirStyle(
+                                20.sp,
+                                weight: FontWeight.w500,
                                 color: AppColor.textColorText9.color,
-                                fontFamily: FontFamily.avenirNext,
                               ),
                             ),
                             SizedBox(height: 8.w),
@@ -365,9 +370,8 @@ class GiftMessageContent extends StatelessWidget {
                                 SizedBox(width: 4.w),
                                 Text(
                                   '$price',
-                                  style: TextStyle(
-                                    fontSize: 16.sp,
-                                    fontWeight: FontWeight.w400,
+                                  style: _avenirStyle(
+                                    16.sp,
                                     color: AppColor.textColorText5.color,
                                   ),
                                 ),
@@ -408,12 +412,10 @@ class GiftMessageContent extends StatelessWidget {
                                             child: Text(
                                               '$selected',
                                               textAlign: TextAlign.center,
-                                              style: TextStyle(
-                                                fontSize: 16.sp,
-                                                fontWeight: FontWeight.w500,
-                                                color: AppColor
-                                                    .textColorText10
-                                                    .color,
+                                              style: _avenirStyle(
+                                                16.sp,
+                                                weight: FontWeight.w500,
+                                                color: AppColor.textColorText10.color,
                                               ),
                                             ),
                                           ),
@@ -448,9 +450,9 @@ class GiftMessageContent extends StatelessWidget {
                                       child: Center(
                                         child: Text(
                                           TranslationKeys.giftSendButton.tr,
-                                          style: TextStyle(
-                                            fontSize: 16.sp,
-                                            fontWeight: FontWeight.w500,
+                                          style: _avenirStyle(
+                                            16.sp,
+                                            weight: FontWeight.w500,
                                             color: Colors.white,
                                           ),
                                           maxLines: 1,
@@ -493,6 +495,21 @@ class GiftMessageContent extends StatelessWidget {
     );
   }
 }
+
+  TextStyle _avenirStyle(
+    double size, {
+    FontWeight weight = FontWeight.w400,
+    Color? color,
+    double? height,
+  }) {
+    return TextStyle(
+      fontSize: size,
+      fontWeight: weight,
+      color: color ?? AppColor.textColorPrimary.color,
+      height: height,
+      fontFamily: FontFamily.avenirNext,
+    );
+  }
 
 class _GiftImage extends StatelessWidget {
   const _GiftImage({required this.imageUrl, required this.size});
