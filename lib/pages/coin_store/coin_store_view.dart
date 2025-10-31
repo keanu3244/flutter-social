@@ -843,7 +843,7 @@ class _FirstChargeBannerState extends State<_FirstChargeBanner> {
   @override
   void initState() {
     super.initState();
-    _pageController = PageController(viewportFraction: 0.92);
+    _pageController = PageController();
   }
 
   @override
@@ -870,7 +870,7 @@ class _FirstChargeBannerState extends State<_FirstChargeBanner> {
           : Assets.images.coinStoreBanner;
 
       return SizedBox(
-        height: 86.h,
+        height: 86.w,
         child: Stack(
           children: [
             PageView.builder(
@@ -878,84 +878,64 @@ class _FirstChargeBannerState extends State<_FirstChargeBanner> {
               onPageChanged: widget.controller.setFirstChargeIndex,
               itemCount: items.length,
               itemBuilder: (context, index) {
-                final product = items[index];
-                final num totalCoins =
-                    (product.numValue ?? 0) + (product.totalSysNum ?? 0);
-                final num price = (product.payMoney ?? 0) / 100;
-                final String currency = product.currencySymbol ?? '';
-
-                return Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 4.w),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(18.r),
-                      image: DecorationImage(
-                        image: bannerImage.provider(),
-                        fit: BoxFit.cover,
+                return Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(8.r),
+                    image: DecorationImage(
+                      image: bannerImage.provider(),
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                  child: Align(
+                    alignment: Alignment.topLeft,
+                    child: Container(
+                      width: 68.w,
+                      height: 18.w,
+                      decoration: ShapeDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment(0.00, 0.00),
+                          end: Alignment(0.94, 1.00),
+                          colors: [
+                            const Color(0xFFFDD017),
+                            const Color(0xFFFB6210),
+                          ],
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.only(
+                            topLeft: Radius.circular(8.r),
+                            topRight: Radius.circular(1.r),
+                            bottomLeft: Radius.circular(1.r),
+                            bottomRight: Radius.circular(8.r),
+                          ),
+                        ),
                       ),
-                    ),
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 20.w,
-                      vertical: 14.h,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          width: 67.w,
-                          height: 18.h,
-                          decoration: BoxDecoration(
-                            image: DecorationImage(
-                              image: Assets.images.coinStoreTimeBg.provider(),
-                              fit: BoxFit.cover,
+                      padding: EdgeInsets.symmetric(horizontal: 6.w),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        spacing: 2.w,
+                        children: [
+                          Assets.images.coinStoreTime.image(
+                            width: 12.w,
+                            height: 12.w,
+                            fit: BoxFit.contain,
+                          ),
+                          Text(
+                            widget.controller.countdownText,
+                            style: TextStyle(
+                              fontSize: 10.sp,
+                              color: Colors.white,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
-                          padding: EdgeInsets.symmetric(horizontal: 6.w),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Assets.images.coinStoreTime.image(
-                                width: 12.w,
-                                height: 12.w,
-                                fit: BoxFit.contain,
-                              ),
-                              SizedBox(width: 4.w),
-                              Text(
-                                widget.controller.countdownText,
-                                style: TextStyle(
-                                  fontSize: 10.sp,
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const Spacer(),
-                        Text(
-                          '${totalCoins.toStringAsFixed(totalCoins % 1 == 0 ? 0 : 2)} ${TranslationKeys.coinStore.tr}',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 20.sp,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        SizedBox(height: 4.h),
-                        Text(
-                          '$currency${price.toStringAsFixed(2)}',
-                          style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.9),
-                            fontSize: 16.sp,
-                          ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 );
               },
             ),
             Positioned(
-              bottom: 6.h,
+              bottom: 6.w,
               left: 0,
               right: 0,
               child: Obx(() {
