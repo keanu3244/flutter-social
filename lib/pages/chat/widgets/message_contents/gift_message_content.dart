@@ -369,7 +369,6 @@ class GiftMessageContent extends StatelessWidget {
                                     fontSize: 16.sp,
                                     fontWeight: FontWeight.w400,
                                     color: AppColor.textColorText5.color,
-                                    fontFamily: FontFamily.avenirNext,
                                   ),
                                 ),
                               ],
@@ -413,10 +412,8 @@ class GiftMessageContent extends StatelessWidget {
                                                 fontSize: 16.sp,
                                                 fontWeight: FontWeight.w500,
                                                 color: AppColor
-                                                    .textColorPrimary
+                                                    .textColorText10
                                                     .color,
-                                                fontFamily:
-                                                    FontFamily.avenirNext,
                                               ),
                                             ),
                                           ),
@@ -427,7 +424,7 @@ class GiftMessageContent extends StatelessWidget {
                                                 : Icons.expand_more,
                                             size: 16.w,
                                             color:
-                                                AppColor.textColorPrimary.color,
+                                                AppColor.textColorText10.color,
                                           ),
                                         ],
                                       ),
@@ -455,8 +452,9 @@ class GiftMessageContent extends StatelessWidget {
                                             fontSize: 16.sp,
                                             fontWeight: FontWeight.w500,
                                             color: Colors.white,
-                                            fontFamily: FontFamily.avenirNext,
                                           ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
                                         ),
                                       ),
                                     ),
