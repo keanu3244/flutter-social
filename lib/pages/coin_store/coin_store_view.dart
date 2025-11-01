@@ -223,13 +223,7 @@ class _ChannelGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     return Obx(() {
       if (controller.channelLoading.value && controller.channels.isEmpty) {
-        return Center(
-          child: SizedBox(
-            width: 24.w,
-            height: 24.w,
-            child: const CircularProgressIndicator(strokeWidth: 2),
-          ),
-        );
+        return const _ChannelGridSkeleton();
       }
       if (controller.channels.isEmpty) {
         return Padding(
@@ -340,6 +334,63 @@ class _ChannelGrid extends StatelessWidget {
   }
 }
 
+class _ChannelGridSkeleton extends StatelessWidget {
+  const _ChannelGridSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        const int columns = 2;
+        const int rows = 3;
+        final double crossSpacing = 12.w;
+        final double mainSpacing = 8.h;
+        final double itemHeight = 38.h;
+        final double availableWidth = constraints.maxWidth - crossSpacing;
+        final double childAspectRatio = (availableWidth / columns) / itemHeight;
+        final double totalHeight =
+            rows * itemHeight + math.max(0, rows - 1) * mainSpacing;
+
+        return SizedBox(
+          height: totalHeight,
+          child: GridView.builder(
+            padding: EdgeInsets.zero,
+            physics: const NeverScrollableScrollPhysics(),
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: columns,
+              crossAxisSpacing: crossSpacing,
+              mainAxisSpacing: mainSpacing,
+              childAspectRatio: childAspectRatio,
+            ),
+            itemCount: columns * rows,
+            itemBuilder: (context, index) => const _ChannelSkeletonCard(),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _ChannelSkeletonCard extends StatelessWidget {
+  const _ChannelSkeletonCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16.r),
+        border: Border.all(
+          color: AppColor.borderColorBorder1.color,
+          width: 1,
+        ),
+      ),
+      alignment: Alignment.center,
+      child: _SkeletonBox(width: 94.w, height: 18.h),
+    );
+  }
+}
+
 class _ProductGrid extends StatelessWidget {
   const _ProductGrid({required this.controller});
 
@@ -348,14 +399,8 @@ class _ProductGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Obx(() {
-      if (controller.productLoading.value && controller.products.isEmpty) {
-        return Center(
-          child: SizedBox(
-            width: 24.w,
-            height: 24.w,
-            child: const CircularProgressIndicator(strokeWidth: 2),
-          ),
-        );
+      if (controller.productLoading.value) {
+        return const _ProductGridSkeleton();
       }
       if (controller.products.isEmpty) {
         return Padding(
@@ -428,6 +473,106 @@ class _ProductGrid extends StatelessWidget {
         },
       );
     });
+  }
+}
+
+class _ProductGridSkeleton extends StatelessWidget {
+  const _ProductGridSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        const int columns = 3;
+        const int rows = 2;
+        final double crossSpacing = 10.w;
+        final double mainSpacing = 10.h;
+        final double availableWidth =
+            constraints.maxWidth - crossSpacing * (columns - 1);
+        final double itemWidth = availableWidth / columns;
+        final double itemHeight = 88.h;
+        final double childAspectRatio = itemWidth / itemHeight;
+        final double totalHeight =
+            rows * itemHeight + math.max(0, rows - 1) * mainSpacing;
+
+        return SizedBox(
+          height: totalHeight,
+          child: GridView.builder(
+            padding: EdgeInsets.zero,
+            physics: const NeverScrollableScrollPhysics(),
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: columns,
+              crossAxisSpacing: crossSpacing,
+              mainAxisSpacing: mainSpacing,
+              childAspectRatio: childAspectRatio,
+            ),
+            itemCount: columns * rows,
+            itemBuilder: (context, index) => const _ProductSkeletonCard(),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _ProductSkeletonCard extends StatelessWidget {
+  const _ProductSkeletonCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16.r),
+        border: Border.all(
+          color: AppColor.borderColorBorder1.color,
+          width: 1,
+        ),
+      ),
+      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Align(
+            alignment: Alignment.topLeft,
+            child: _SkeletonBox(width: 48.w, height: 10.h),
+          ),
+          const Spacer(),
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _SkeletonBox(width: 42.w, height: 14.h),
+              SizedBox(height: 8.h),
+              _SkeletonBox(width: 72.w, height: 12.h),
+            ],
+          ),
+          const Spacer(),
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: _SkeletonBox(width: 80.w, height: 12.h),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SkeletonBox extends StatelessWidget {
+  const _SkeletonBox({required this.width, required this.height});
+
+  final double width;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        color: AppColor.fillColorFillGrey1.color.withValues(alpha: 0.6),
+        borderRadius: BorderRadius.circular(6.r),
+      ),
+    );
   }
 }
 

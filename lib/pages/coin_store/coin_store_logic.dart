@@ -243,6 +243,7 @@ class CoinStoreLogic extends GetxController {
   }
 
   void selectProduct(ProductItem product) {
+    if (productLoading.value) return;
     final int index = products.indexOf(product);
     if (index < 0) return;
     if (_selectedProductIndex == index) return;
