@@ -84,7 +84,10 @@ class UserService extends GetxService {
   }
 
   Future<void> init() async {
-    await refreshUserInfo();
-    await refreshWalletInfo();
+    try {
+      await Future.wait([refreshUserInfo(), refreshWalletInfo()]);
+    } catch (error) {
+      return init();
+    }
   }
 }
