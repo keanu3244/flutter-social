@@ -10,9 +10,9 @@ import '../../data/models/pay_models.dart';
 import '../../gen/assets.gen.dart';
 import '../../i18n/index.dart';
 import '../../services/user_service.dart';
-import 'coin_store_logic.dart';
+import '../../services/goods_service.dart';
 
-class CoinStoreView extends GetView<CoinStoreLogic> {
+class CoinStoreView extends GetView<GoodsService> {
   const CoinStoreView({super.key});
 
   @override
@@ -82,7 +82,7 @@ class CoinStoreView extends GetView<CoinStoreLogic> {
 class _NavigationBar extends StatelessWidget {
   const _NavigationBar({required this.controller});
 
-  final CoinStoreLogic controller;
+  final GoodsService controller;
 
   @override
   Widget build(BuildContext context) {
@@ -217,15 +217,19 @@ class _SectionHeader extends StatelessWidget {
 class _ChannelGrid extends StatelessWidget {
   const _ChannelGrid({required this.controller});
 
-  final CoinStoreLogic controller;
+  final GoodsService controller;
 
   @override
   Widget build(BuildContext context) {
     return Obx(() {
-      if (controller.channelLoading.value && controller.channels.isEmpty) {
+      final bool loading =
+          controller.channelLoading.value && controller.channels.isEmpty;
+      if (loading) {
         return const _ChannelGridSkeleton();
       }
-      if (controller.channels.isEmpty) {
+
+      final List<MannerItem> channels = controller.channels;
+      if (channels.isEmpty) {
         return Padding(
           padding: EdgeInsets.symmetric(vertical: 20.h),
           child: Text(
@@ -239,94 +243,85 @@ class _ChannelGrid extends StatelessWidget {
         );
       }
 
-      return GetBuilder<CoinStoreLogic>(
-        id: CoinStoreLogic.channelGridId,
-        builder: (logic) {
-          return LayoutBuilder(
-            builder: (context, constraints) {
-              const int columns = 2;
-              final double crossSpacing = 12.w;
-              final double mainSpacing = 8.h;
-              final double itemHeight = 38.h;
-              final double availableWidth =
-                  constraints.maxWidth - crossSpacing;
-              final double childAspectRatio =
-                  (availableWidth / columns) / itemHeight;
-              final int rows = (logic.channels.length / columns).ceil();
-              final double totalHeight =
-                  rows * itemHeight + math.max(0, rows - 1) * mainSpacing;
-              final double maxHeight = 138.h;
-              final double height = math.min(totalHeight, maxHeight);
-              final bool scrollable = totalHeight > maxHeight;
+      return LayoutBuilder(
+        builder: (context, constraints) {
+          const int columns = 2;
+          final double crossSpacing = 12.w;
+          final double mainSpacing = 8.h;
+          final double itemHeight = 38.h;
+          final double availableWidth = constraints.maxWidth - crossSpacing;
+          final double childAspectRatio =
+              (availableWidth / columns) / itemHeight;
+          final int rows = (channels.length / columns).ceil();
+          final double totalHeight =
+              rows * itemHeight + math.max(0, rows - 1) * mainSpacing;
+          final double maxHeight = 138.h;
+          final double height = math.min(totalHeight, maxHeight);
+          final bool scrollable = totalHeight > maxHeight;
 
-              return SizedBox(
-                height: height,
-                child: GridView.builder(
-                  padding: EdgeInsets.zero,
-                  physics: scrollable
-                      ? const BouncingScrollPhysics()
-                      : const NeverScrollableScrollPhysics(),
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: columns,
-                    crossAxisSpacing: crossSpacing,
-                    mainAxisSpacing: mainSpacing,
-                    childAspectRatio: childAspectRatio,
-                  ),
-                  itemCount: logic.channels.length,
-                  itemBuilder: (context, index) {
-                    final item = logic.channels[index];
-                    return GetBuilder<CoinStoreLogic>(
-                      id: CoinStoreLogic.channelItemId(index),
-                      builder: (state) {
-                        final bool selected =
-                            state.selectedChannelIndex == index;
-                        return GestureDetector(
-                          behavior: HitTestBehavior.opaque,
-                          onTap: () => controller.selectChannel(item),
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 180),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(16.r),
-                              border: Border.all(
-                                color: selected
-                                    ? AppColor.primaryColorPrimary.color
-                                    : AppColor.borderColorBorder1.color,
-                                width: selected ? 1.5 : 1,
+          return SizedBox(
+            height: height,
+            child: GridView.builder(
+              padding: EdgeInsets.zero,
+              physics: scrollable
+                  ? const BouncingScrollPhysics()
+                  : const NeverScrollableScrollPhysics(),
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: columns,
+                crossAxisSpacing: crossSpacing,
+                mainAxisSpacing: mainSpacing,
+                childAspectRatio: childAspectRatio,
+              ),
+              itemCount: channels.length,
+              itemBuilder: (context, index) {
+                final MannerItem item = channels[index];
+                return Obx(() {
+                  final bool selected =
+                      controller.selectedChannelIndex.value == index;
+                  return GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => controller.selectChannel(item),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 180),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(16.r),
+                        border: Border.all(
+                          color: selected
+                              ? AppColor.primaryColorPrimary.color
+                              : AppColor.borderColorBorder1.color,
+                          width: selected ? 1.5 : 1,
+                        ),
+                      ),
+                      alignment: Alignment.center,
+                      child: item.icon != null && item.icon!.isNotEmpty
+                          ? Image.network(
+                              item.icon!,
+                              width: 94.w,
+                              height: 30.h,
+                              fit: BoxFit.contain,
+                              errorBuilder:
+                                  (context, error, stackTrace) => Text(
+                                item.mannerName ?? '',
+                                style: TextStyle(
+                                  fontSize: 14.sp,
+                                  color: AppColor.textColorText7.color,
+                                ),
                               ),
+                            )
+                          : Text(
+                              item.mannerName ?? '',
+                              style: TextStyle(
+                                fontSize: 14.sp,
+                                color: AppColor.textColorText7.color,
+                              ),
+                              textAlign: TextAlign.center,
                             ),
-                            alignment: Alignment.center,
-                            child: item.icon != null && item.icon!.isNotEmpty
-                                ? Image.network(
-                                    item.icon!,
-                                    width: 94.w,
-                                    height: 30.h,
-                                    fit: BoxFit.contain,
-                                    errorBuilder:
-                                        (context, error, stackTrace) => Text(
-                                      item.mannerName ?? '',
-                                      style: TextStyle(
-                                        fontSize: 14.sp,
-                                        color: AppColor.textColorText7.color,
-                                      ),
-                                    ),
-                                  )
-                                : Text(
-                                    item.mannerName ?? '',
-                                    style: TextStyle(
-                                      fontSize: 14.sp,
-                                      color: AppColor.textColorText7.color,
-                                    ),
-                                    textAlign: TextAlign.center,
-                                  ),
-                          ),
-                        );
-                      },
-                    );
-                  },
-                ),
-              );
-            },
+                    ),
+                  );
+                });
+              },
+            ),
           );
         },
       );
@@ -394,7 +389,7 @@ class _ChannelSkeletonCard extends StatelessWidget {
 class _ProductGrid extends StatelessWidget {
   const _ProductGrid({required this.controller});
 
-  final CoinStoreLogic controller;
+  final GoodsService controller;
 
   @override
   Widget build(BuildContext context) {
@@ -402,7 +397,8 @@ class _ProductGrid extends StatelessWidget {
       if (controller.productLoading.value) {
         return const _ProductGridSkeleton();
       }
-      if (controller.products.isEmpty) {
+      final List<ProductItem> products = controller.products;
+      if (products.isEmpty) {
         return Padding(
           padding: EdgeInsets.symmetric(vertical: 24.h),
           child: Text(
@@ -416,59 +412,51 @@ class _ProductGrid extends StatelessWidget {
         );
       }
 
-      return GetBuilder<CoinStoreLogic>(
-        id: CoinStoreLogic.productGridId,
-        builder: (logic) {
-          return LayoutBuilder(
-            builder: (context, constraints) {
-              const int columns = 3;
-              final double crossSpacing = 10.w;
-              final double mainSpacing = 10.h;
-              final double availableWidth =
-                  constraints.maxWidth - crossSpacing * (columns - 1);
-              final double itemWidth = availableWidth / columns;
-              final double itemHeight = 88.h;
-              final double childAspectRatio = itemWidth / itemHeight;
-              final int rows = (logic.products.length / columns).ceil();
-              final double totalHeight =
-                  rows * itemHeight + math.max(0, rows - 1) * mainSpacing;
-              final double maxHeight = 274.h;
-              final double height = math.min(totalHeight, maxHeight);
-              final bool scrollable = totalHeight > maxHeight;
+      return LayoutBuilder(
+        builder: (context, constraints) {
+          const int columns = 3;
+          final double crossSpacing = 10.w;
+          final double mainSpacing = 10.h;
+          final double availableWidth =
+              constraints.maxWidth - crossSpacing * (columns - 1);
+          final double itemWidth = availableWidth / columns;
+          final double itemHeight = 88.h;
+          final double childAspectRatio = itemWidth / itemHeight;
+          final int rows = (products.length / columns).ceil();
+          final double totalHeight =
+              rows * itemHeight + math.max(0, rows - 1) * mainSpacing;
+          final double maxHeight = 274.h;
+          final double height = math.min(totalHeight, maxHeight);
+          final bool scrollable = totalHeight > maxHeight;
 
-              return SizedBox(
-                height: height,
-                child: GridView.builder(
-                  padding: EdgeInsets.zero,
-                  physics: scrollable
-                      ? const BouncingScrollPhysics()
-                      : const NeverScrollableScrollPhysics(),
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: columns,
-                    crossAxisSpacing: crossSpacing,
-                    mainAxisSpacing: mainSpacing,
-                    childAspectRatio: childAspectRatio,
-                  ),
-                  itemCount: logic.products.length,
-                  itemBuilder: (context, index) {
-                    final product = logic.products[index];
-                    return GetBuilder<CoinStoreLogic>(
-                      id: CoinStoreLogic.productItemId(index),
-                      builder: (state) {
-                        final bool selected =
-                            state.selectedProductIndex == index;
-                        return _ProductCard(
-                          product: product,
-                          selected: selected,
-                          controller: controller,
-                          onTap: () => controller.selectProduct(product),
-                        );
-                      },
-                    );
-                  },
-                ),
-              );
-            },
+          return SizedBox(
+            height: height,
+            child: GridView.builder(
+              padding: EdgeInsets.zero,
+              physics: scrollable
+                  ? const BouncingScrollPhysics()
+                  : const NeverScrollableScrollPhysics(),
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: columns,
+                crossAxisSpacing: crossSpacing,
+                mainAxisSpacing: mainSpacing,
+                childAspectRatio: childAspectRatio,
+              ),
+              itemCount: products.length,
+              itemBuilder: (context, index) {
+                final ProductItem product = products[index];
+                return Obx(() {
+                  final bool selected =
+                      controller.selectedProductIndex.value == index;
+                  return _ProductCard(
+                    product: product,
+                    selected: selected,
+                    controller: controller,
+                    onTap: () => controller.selectProduct(product),
+                  );
+                });
+              },
+            ),
           );
         },
       );
@@ -586,7 +574,7 @@ class _ProductCard extends StatelessWidget {
 
   final ProductItem product;
   final bool selected;
-  final CoinStoreLogic controller;
+  final GoodsService controller;
   final VoidCallback onTap;
 
   @override
@@ -641,7 +629,7 @@ class _NormalProductCard extends StatelessWidget {
 
   final ProductItem product;
   final bool selected;
-  final CoinStoreLogic controller;
+  final GoodsService controller;
 
   @override
   Widget build(BuildContext context) {
@@ -771,7 +759,7 @@ class _ColorProductCard extends StatelessWidget {
 
   final ProductItem product;
   final bool selected;
-  final CoinStoreLogic controller;
+  final GoodsService controller;
 
   @override
   Widget build(BuildContext context) {
@@ -886,7 +874,7 @@ class _ColorProductCard extends StatelessWidget {
 class _BottomActionBar extends StatelessWidget {
   const _BottomActionBar({required this.controller});
 
-  final CoinStoreLogic controller;
+  final GoodsService controller;
 
   @override
   Widget build(BuildContext context) {
@@ -1001,7 +989,7 @@ class _BottomActionBar extends StatelessWidget {
 class _FirstChargeBanner extends StatefulWidget {
   const _FirstChargeBanner({required this.controller});
 
-  final CoinStoreLogic controller;
+  final GoodsService controller;
 
   @override
   State<_FirstChargeBanner> createState() => _FirstChargeBannerState();

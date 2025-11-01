@@ -4,23 +4,25 @@ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../constants/app.dart';
-import '../../core/http/request/pay.dart';
-import '../../core/logger/app_logger.dart';
-import '../../data/models/pay_models.dart';
-import '../../i18n/translation_keys.dart';
-import '../../i18n/translation_service.dart';
-import '../../routes/app_routes.dart';
-import '../../services/user_service.dart';
+import '../constants/app.dart';
+import '../core/http/request/pay.dart';
+import '../core/logger/app_logger.dart';
+import '../data/models/pay_models.dart';
+import '../i18n/translation_keys.dart';
+import '../i18n/translation_service.dart';
+import '../routes/app_routes.dart';
+import 'user_service.dart';
 
-class CoinStoreLogic extends GetxController {
-  final UserService _userService = UserService.to;
+/// 商品渠道与档位的全局服务，统一负责金币商店相关数据与操作。
+class GoodsService extends GetxService {
+  GoodsService();
+
+  static GoodsService get to => Get.find<GoodsService>();
+
   static const int _firstChargeCountdownCycleSeconds = 10 * 60;
   static DateTime? _countdownAnchor;
-  static const String channelGridId = 'channel_grid';
-  static const String productGridId = 'product_grid';
-  static String channelItemId(int index) => 'channel_item_$index';
-  static String productItemId(int index) => 'product_item_$index';
+
+  final UserService _userService = UserService.to;
 
   final RxBool pageLoading = false.obs;
   final RxBool channelLoading = false.obs;
@@ -29,14 +31,11 @@ class CoinStoreLogic extends GetxController {
 
   final RxList<MannerItem> channels = <MannerItem>[].obs;
   final Rxn<MannerItem> selectedChannel = Rxn<MannerItem>();
-  int _selectedChannelIndex = -1;
+  final RxInt selectedChannelIndex = (-1).obs;
 
   final RxList<ProductItem> products = <ProductItem>[].obs;
   final Rxn<ProductItem> selectedProduct = Rxn<ProductItem>();
-  int _selectedProductIndex = -1;
-
-  int get selectedChannelIndex => _selectedChannelIndex;
-  int get selectedProductIndex => _selectedProductIndex;
+  final RxInt selectedProductIndex = (-1).obs;
 
   final RxList<ProductItem> firstChargeProducts = <ProductItem>[].obs;
   final RxBool firstChargeAvailable = false.obs;
@@ -45,10 +44,10 @@ class CoinStoreLogic extends GetxController {
 
   Timer? _countdownTimer;
 
-  @override
-  void onInit() {
-    super.onInit();
-    refreshAll();
+  /// 应用启动时触发，串行拉取渠道与商品数据。
+  Future<void> bootstrap() async {
+    if (pageLoading.value) return;
+    await refreshAll();
   }
 
   @override
@@ -79,9 +78,8 @@ class CoinStoreLogic extends GetxController {
       products.clear();
       selectedChannel.value = null;
       selectedProduct.value = null;
-      _selectedChannelIndex = -1;
-      _selectedProductIndex = -1;
-      update([channelGridId, productGridId]);
+      selectedChannelIndex.value = -1;
+      selectedProductIndex.value = -1;
       return;
     }
 
@@ -110,23 +108,18 @@ class CoinStoreLogic extends GetxController {
         selectedChannel.value = null;
         products.clear();
         selectedProduct.value = null;
-        _selectedChannelIndex = -1;
-        _selectedProductIndex = -1;
-        update([channelGridId, productGridId]);
+        selectedChannelIndex.value = -1;
+        selectedProductIndex.value = -1;
         firstChargeProducts.clear();
         firstChargeAvailable.value = false;
         return;
       }
 
       final MannerItem defaultChannel = filtered.first;
-      _selectedChannelIndex = 0;
+      selectedChannelIndex.value = 0;
       selectedChannel.value = defaultChannel;
-      _selectedProductIndex = -1;
+      selectedProductIndex.value = -1;
       selectedProduct.value = null;
-      update([
-        channelGridId,
-        channelItemId(_selectedChannelIndex),
-      ]);
       await _fetchProducts(defaultChannel);
     } catch (e, s) {
       appLogger.e('获取充值渠道失败', e, s);
@@ -139,22 +132,13 @@ class CoinStoreLogic extends GetxController {
   Future<void> selectChannel(MannerItem channel) async {
     final int index = channels.indexOf(channel);
     if (index < 0) return;
-    if (_selectedChannelIndex == index) {
+    if (selectedChannelIndex.value == index) {
       return;
     }
-    final int previousIndex = _selectedChannelIndex;
-    final int previousProductIndex = _selectedProductIndex;
-    _selectedChannelIndex = index;
+    selectedChannelIndex.value = index;
     selectedChannel.value = channel;
-    _selectedProductIndex = -1;
+    selectedProductIndex.value = -1;
     selectedProduct.value = null;
-    update([
-      channelItemId(index),
-      if (previousIndex >= 0) channelItemId(previousIndex),
-    ]);
-    if (previousProductIndex >= 0) {
-      update([productItemId(previousProductIndex)]);
-    }
     await _fetchProducts(channel);
   }
 
@@ -164,8 +148,7 @@ class CoinStoreLogic extends GetxController {
     if (uid == null || manner == null) {
       products.clear();
       selectedProduct.value = null;
-      _selectedProductIndex = -1;
-      update([productGridId]);
+      selectedProductIndex.value = -1;
       return;
     }
 
@@ -184,19 +167,17 @@ class CoinStoreLogic extends GetxController {
       selectedProduct.value = defaultProduct;
       if (defaultProduct != null) {
         final int defaultIndex = products.indexOf(defaultProduct);
-        _selectedProductIndex = defaultIndex >= 0 ? defaultIndex : 0;
+        selectedProductIndex.value = defaultIndex >= 0 ? defaultIndex : 0;
       } else {
-        _selectedProductIndex = -1;
+        selectedProductIndex.value = -1;
       }
-      update([productGridId]);
       await _fetchFirstCharge(channel);
     } catch (e, s) {
       appLogger.e('获取充值档位失败', e, s);
       SmartDialog.showToast(TranslationKeys.requestFailed.tr);
       products.clear();
       selectedProduct.value = null;
-      _selectedProductIndex = -1;
-      update([productGridId]);
+      selectedProductIndex.value = -1;
       firstChargeProducts.clear();
       firstChargeAvailable.value = false;
     } finally {
@@ -246,14 +227,9 @@ class CoinStoreLogic extends GetxController {
     if (productLoading.value) return;
     final int index = products.indexOf(product);
     if (index < 0) return;
-    if (_selectedProductIndex == index) return;
-    final int previousIndex = _selectedProductIndex;
-    _selectedProductIndex = index;
+    if (selectedProductIndex.value == index) return;
+    selectedProductIndex.value = index;
     selectedProduct.value = product;
-    update([
-      productItemId(index),
-      if (previousIndex >= 0) productItemId(previousIndex),
-    ]);
   }
 
   Future<void> confirmRecharge() async {
@@ -364,9 +340,8 @@ class CoinStoreLogic extends GetxController {
 
   Uri _buildH5Url(String pathWithFragment) {
     final String base = AppConstants.h5Url.toString();
-    final String replaced = base.contains('app5')
-        ? base.replaceFirst('app5', 'h5')
-        : base;
+    final String replaced =
+        base.contains('app5') ? base.replaceFirst('app5', 'h5') : base;
     return Uri.parse('$replaced$pathWithFragment');
   }
 
