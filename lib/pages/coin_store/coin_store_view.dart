@@ -48,29 +48,25 @@ class CoinStoreView extends GetView<GoodsService> {
               Expanded(
                 child: Stack(
                   children: [
-                    RefreshIndicator(
-                      onRefresh: controller.refreshAll,
-                      child: ListView(
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        padding: EdgeInsets.fromLTRB(
-                          16.w,
-                          12.h,
-                          16.w,
-                          bottomReserved,
-                        ),
-                        children: [
-                          _SectionHeader(
-                            title: TranslationKeys.coinStoreChannels.tr,
-                          ),
-                          SizedBox(height: 6.h),
-                          _ChannelGrid(controller: controller),
-                          SizedBox(height: 12.h),
-                          _FirstChargeBanner(controller: controller),
-                          SizedBox(height: 18.h),
-                          SizedBox(height: 6.h),
-                          _ProductGrid(controller: controller),
-                        ],
+                    ListView(
+                      padding: EdgeInsets.fromLTRB(
+                        16.w,
+                        12.h,
+                        16.w,
+                        bottomReserved,
                       ),
+                      children: [
+                        _SectionHeader(
+                          title: TranslationKeys.coinStoreChannels.tr,
+                        ),
+                        SizedBox(height: 6.h),
+                        _ChannelGrid(controller: controller),
+                        SizedBox(height: 12.h),
+                        _FirstChargeBanner(controller: controller),
+                        SizedBox(height: 18.h),
+                        SizedBox(height: 6.h),
+                        _ProductGrid(controller: controller),
+                      ],
                     ),
                     _BottomActionBar(controller: controller),
                   ],
