@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -9,20 +7,24 @@ import '../core/http/request/pay.dart';
 import '../core/logger/app_logger.dart';
 import '../data/models/pay_models.dart';
 import '../i18n/translation_keys.dart';
-import '../i18n/translation_service.dart';
 import '../routes/app_routes.dart';
+import '../pages/coin_store/data/coin_store_repository.dart';
+import '../pages/coin_store/utils/first_charge_timer.dart';
 import 'user_service.dart';
 
-/// 商品渠道与档位的全局服务，统一负责金币商店相关数据与操作。
+/// 金币商店服务：统一维护支付渠道、商品档位、首充信息及下单能力
 class GoodsService extends GetxService {
-  GoodsService();
+  GoodsService({CoinStoreRepository? repository, FirstChargeTimer? timer})
+      : _repository = repository ?? CoinStoreRepository(),
+        _timer = timer ?? FirstChargeTimer(cycleSeconds: _countdownCycleSeconds);
 
   static GoodsService get to => Get.find<GoodsService>();
 
-  static const int _firstChargeCountdownCycleSeconds = 10 * 60;
-  static DateTime? _countdownAnchor;
+  static const int _countdownCycleSeconds = 10 * 60;
 
   final UserService _userService = UserService.to;
+  final CoinStoreRepository _repository;
+  final FirstChargeTimer _timer;
 
   final RxBool pageLoading = false.obs;
   final RxBool channelLoading = false.obs;
@@ -40,11 +42,14 @@ class GoodsService extends GetxService {
   final RxList<ProductItem> firstChargeProducts = <ProductItem>[].obs;
   final RxBool firstChargeAvailable = false.obs;
   final RxInt firstChargeIndex = 0.obs;
-  final RxInt countdownSeconds = 0.obs;
 
-  Timer? _countdownTimer;
+  final Rxn<GoodsError> error = Rxn<GoodsError>();
 
-  /// 应用启动时触发，串行拉取渠道与商品数据。
+  String? _latestProductRequestKey;
+
+  FirstChargeTimer get timer => _timer;
+
+  /// 启动应用时调用，串行刷新钱包、渠道与商品
   Future<void> bootstrap() async {
     if (pageLoading.value) return;
     await refreshAll();
@@ -52,17 +57,19 @@ class GoodsService extends GetxService {
 
   @override
   void onClose() {
-    _stopCountdown();
+    _timer.dispose();
     super.onClose();
   }
 
   Future<void> refreshAll() async {
     if (pageLoading.value) return;
     pageLoading.value = true;
+    error.value = null;
     try {
       await _userService.refreshWalletInfo();
-      await _fetchChannels();
+      await _loadChannels();
     } catch (e, s) {
+      error.value = GoodsError(GoodsErrorType.network, '$e');
       appLogger.e('刷新金币商店失败', e, s);
       SmartDialog.showToast(TranslationKeys.systemError.tr);
     } finally {
@@ -70,58 +77,64 @@ class GoodsService extends GetxService {
     }
   }
 
-  Future<void> _fetchChannels() async {
+  /// 拉取渠道列表并根据现有选择加载初始商品
+  Future<void> _loadChannels() async {
     final int? uid = _userService.uid;
     if (uid == null) {
-      SmartDialog.showToast(TranslationKeys.notLoggedIn.tr);
+      final GoodsError err = GoodsError(
+        GoodsErrorType.notLoggedIn,
+        TranslationKeys.notLoggedIn.tr,
+      );
+      error.value = err;
       channels.clear();
       products.clear();
       selectedChannel.value = null;
       selectedProduct.value = null;
       selectedChannelIndex.value = -1;
       selectedProductIndex.value = -1;
+      firstChargeProducts.clear();
+      firstChargeAvailable.value = false;
+      firstChargeIndex.value = 0;
+      _timer.stop();
+      _latestProductRequestKey = null;
+      SmartDialog.showToast(err.message);
       return;
     }
 
     channelLoading.value = true;
     try {
-      final res = await PayRequest.getMannerList(
-        uid: uid,
-        cv: AppConstants.cv,
-        lcaLang: TranslationService.to.currentLanguage,
-        lcaCoun: Get.deviceLocale?.countryCode,
-      );
-
-      final List<MannerItem> filtered =
-          res.mannerList
-              .where(
-                (item) =>
-                    (item.status ?? 0) == 1 &&
-                    item.mannerId != null &&
-                    (item.icon?.isNotEmpty ?? false),
-              )
-              .toList()
-            ..sort((a, b) => (b.sort ?? 0).compareTo(a.sort ?? 0));
-
-      channels.assignAll(filtered);
-      if (filtered.isEmpty) {
+      final List<MannerItem> fetched = await _repository.fetchChannels(uid: uid);
+      channels.assignAll(fetched);
+      if (fetched.isNotEmpty) {
+        error.value = null;
+      }
+      if (fetched.isEmpty) {
         selectedChannel.value = null;
+        selectedChannelIndex.value = -1;
         products.clear();
         selectedProduct.value = null;
-        selectedChannelIndex.value = -1;
         selectedProductIndex.value = -1;
         firstChargeProducts.clear();
         firstChargeAvailable.value = false;
+        firstChargeIndex.value = 0;
+        _timer.stop();
+        _latestProductRequestKey = null;
         return;
       }
 
-      final MannerItem defaultChannel = filtered.first;
-      selectedChannelIndex.value = 0;
-      selectedChannel.value = defaultChannel;
-      selectedProductIndex.value = -1;
-      selectedProduct.value = null;
-      await _fetchProducts(defaultChannel);
+      final int nextIndex = fetched.indexWhere((e) =>
+          e.mannerId == selectedChannel.value?.mannerId &&
+          e.subChannel == selectedChannel.value?.subChannel);
+      if (nextIndex >= 0) {
+        selectedChannelIndex.value = nextIndex;
+        selectedChannel.value = fetched[nextIndex];
+      } else {
+        selectedChannelIndex.value = 0;
+        selectedChannel.value = fetched.first;
+      }
+      await _loadProductsForSelected(uid: uid);
     } catch (e, s) {
+      error.value = GoodsError(GoodsErrorType.network, '$e');
       appLogger.e('获取充值渠道失败', e, s);
       SmartDialog.showToast(TranslationKeys.requestFailed.tr);
     } finally {
@@ -132,47 +145,65 @@ class GoodsService extends GetxService {
   Future<void> selectChannel(MannerItem channel) async {
     final int index = channels.indexOf(channel);
     if (index < 0) return;
-    if (selectedChannelIndex.value == index) {
-      return;
-    }
+    if (selectedChannelIndex.value == index) return;
     selectedChannelIndex.value = index;
     selectedChannel.value = channel;
     selectedProductIndex.value = -1;
     selectedProduct.value = null;
-    await _fetchProducts(channel);
+    final int? uid = _userService.uid;
+    if (uid == null) return;
+    await _loadProductsForSelected(uid: uid);
   }
 
-  Future<void> _fetchProducts(MannerItem channel) async {
-    final int? uid = _userService.uid;
-    final PaymentManner? manner = channel.mannerId;
-    if (uid == null || manner == null) {
+  /// 针对当前选中渠道刷新商品列表，使用请求 Key 避免竞态覆盖
+  Future<void> _loadProductsForSelected({required int uid}) async {
+    final MannerItem? channel = selectedChannel.value;
+    final PaymentManner? manner = channel?.mannerId;
+    if (channel == null || manner == null) {
       products.clear();
       selectedProduct.value = null;
       selectedProductIndex.value = -1;
+      firstChargeProducts.clear();
+      firstChargeAvailable.value = false;
+      firstChargeIndex.value = 0;
+      _timer.stop();
+      _latestProductRequestKey = null;
       return;
     }
 
+    final String requestKey = _buildChannelKey(channel);
+    _latestProductRequestKey = requestKey;
     productLoading.value = true;
     try {
-      final res = await PayRequest.getProductsList(
+      final GetProductsListResponse productResponse =
+          await _repository.fetchProducts(
         uid: uid,
-        cv: AppConstants.cv,
-        mannerId: manner,
-        lcaLang: TranslationService.to.currentLanguage,
-        lcaCoun: Get.deviceLocale?.countryCode,
+        manner: manner,
         subChannel: channel.subChannel,
       );
-      products.assignAll(res.payments);
-      final ProductItem? defaultProduct = _pickDefaultProduct(res.payments);
-      selectedProduct.value = defaultProduct;
-      if (defaultProduct != null) {
-        final int defaultIndex = products.indexOf(defaultProduct);
-        selectedProductIndex.value = defaultIndex >= 0 ? defaultIndex : 0;
-      } else {
-        selectedProductIndex.value = -1;
+      if (_latestProductRequestKey != requestKey) {
+        return;
       }
-      await _fetchFirstCharge(channel);
+
+      products.assignAll(productResponse.payments);
+      if (products.isEmpty) {
+        selectedProduct.value = null;
+        selectedProductIndex.value = -1;
+      } else {
+        final ProductItem? defaultProduct = _pickDefaultProduct(products);
+        selectedProduct.value = defaultProduct ?? products.first;
+        selectedProductIndex.value = defaultProduct != null
+            ? products.indexOf(defaultProduct)
+            : 0;
+      }
+
+      await _loadFirstCharge(uid: uid, channel: channel, requestKey: requestKey);
+      error.value = null;
     } catch (e, s) {
+      if (_latestProductRequestKey != requestKey) {
+        return;
+      }
+      error.value = GoodsError(GoodsErrorType.network, '$e');
       appLogger.e('获取充值档位失败', e, s);
       SmartDialog.showToast(TranslationKeys.requestFailed.tr);
       products.clear();
@@ -180,46 +211,61 @@ class GoodsService extends GetxService {
       selectedProductIndex.value = -1;
       firstChargeProducts.clear();
       firstChargeAvailable.value = false;
+      firstChargeIndex.value = 0;
+      _timer.stop();
+      _latestProductRequestKey = null;
     } finally {
-      productLoading.value = false;
+      if (_latestProductRequestKey == requestKey) {
+        productLoading.value = false;
+      }
     }
   }
 
-  Future<void> _fetchFirstCharge(MannerItem channel) async {
-    final int? uid = _userService.uid;
+  /// 刷新首充商品并驱动倒计时
+  Future<void> _loadFirstCharge({
+    required int uid,
+    required MannerItem channel,
+    required String requestKey,
+  }) async {
     final PaymentManner? manner = channel.mannerId;
-    if (uid == null || manner == null) {
+    if (manner == null) {
       firstChargeProducts.clear();
       firstChargeAvailable.value = false;
-      _stopCountdown();
+      _timer.stop();
       return;
     }
 
     try {
-      final res = await PayRequest.getGlobalFirstProducts(
+      final GetProductsListResponse response =
+          await _repository.fetchFirstChargeProducts(
         uid: uid,
-        cv: AppConstants.cv,
-        mannerId: manner,
-        lcaLang: TranslationService.to.currentLanguage,
-        lcaCoun: Get.deviceLocale?.countryCode,
+        manner: manner,
         subChannel: channel.subChannel,
       );
+      if (_latestProductRequestKey != requestKey) {
+        return;
+      }
 
-      firstChargeProducts.assignAll(res.payments);
+      firstChargeProducts.assignAll(response.payments);
       firstChargeAvailable.value =
-          res.isFirstCharge && firstChargeProducts.isNotEmpty;
-
+          response.isFirstCharge && firstChargeProducts.isNotEmpty;
+      firstChargeIndex.value = 0;
       if (firstChargeAvailable.value &&
           firstChargeProducts.any((item) => item.isCountDown == true)) {
-        _startCountdown();
+        _timer.resetCycle();
+        _timer.start();
       } else {
-        _stopCountdown();
+        _timer.stop();
       }
     } catch (e, s) {
+      if (_latestProductRequestKey != requestKey) {
+        return;
+      }
       appLogger.e('获取首充信息失败', e, s);
       firstChargeProducts.clear();
       firstChargeAvailable.value = false;
-      _stopCountdown();
+      firstChargeIndex.value = 0;
+      _timer.stop();
     }
   }
 
@@ -284,12 +330,14 @@ class GoodsService extends GetxService {
     firstChargeIndex.value = index;
   }
 
+  RxInt get countdownSeconds => _timer.remainingSeconds;
+
   String get countdownText {
-    final int seconds = countdownSeconds.value;
+    final int seconds = _timer.remainingSeconds.value;
     if (seconds <= 0) return '00:00';
     final Duration duration = Duration(seconds: seconds);
-    final int minutes = duration.inMinutes.remainder(60);
     final int hours = duration.inHours;
+    final int minutes = duration.inMinutes.remainder(60);
     final int secs = duration.inSeconds.remainder(60);
     if (hours > 0) {
       return '${hours.toString().padLeft(2, '0')}:${minutes.toString().padLeft(2, '0')}:${secs.toString().padLeft(2, '0')}';
@@ -302,40 +350,13 @@ class GoodsService extends GetxService {
     for (final ProductItem item in list) {
       if (item.isDefault == true) return item;
     }
-    return list.first;
+    return null;
   }
 
-  void _startCountdown() {
-    if (_countdownTimer != null) {
-      if (countdownSeconds.value <= 0) {
-        countdownSeconds.value = _firstChargeCountdownCycleSeconds;
-      }
-      return;
-    }
-
-    _countdownAnchor ??= DateTime.now();
-    final int elapsedSeconds =
-        DateTime.now().difference(_countdownAnchor!).inSeconds;
-    final int remainInCycle = _firstChargeCountdownCycleSeconds -
-        (elapsedSeconds % _firstChargeCountdownCycleSeconds);
-    countdownSeconds.value = remainInCycle == 0
-        ? _firstChargeCountdownCycleSeconds
-        : remainInCycle;
-
-    _countdownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      final int next = countdownSeconds.value - 1;
-      if (next <= 0) {
-        countdownSeconds.value = _firstChargeCountdownCycleSeconds;
-      } else {
-        countdownSeconds.value = next;
-      }
-    });
-  }
-
-  void _stopCountdown() {
-    countdownSeconds.value = 0;
-    _countdownTimer?.cancel();
-    _countdownTimer = null;
+  String _buildChannelKey(MannerItem channel) {
+    final int id = channel.mannerId?.code ?? 0;
+    final String sub = channel.subChannel ?? '';
+    return '$id::$sub';
   }
 
   Uri _buildH5Url(String pathWithFragment) {
@@ -362,4 +383,17 @@ class GoodsService extends GetxService {
       SmartDialog.showToast(TranslationKeys.requestFailed.tr);
     }
   }
+}
+
+class GoodsError {
+  const GoodsError(this.type, this.message);
+
+  final GoodsErrorType type;
+  final String message;
+}
+
+enum GoodsErrorType {
+  notLoggedIn,
+  network,
+  unknown,
 }

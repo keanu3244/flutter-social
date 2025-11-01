@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:flutter/widgets.dart' show WidgetState, WidgetStateProperty;
 
 import '../../constants/app_colors.dart';
 import '../../data/models/pay_models.dart';
@@ -11,6 +12,10 @@ import '../../gen/assets.gen.dart';
 import '../../i18n/index.dart';
 import '../../services/user_service.dart';
 import '../../services/goods_service.dart';
+import 'widgets/channel_tile.dart';
+import 'widgets/channel_skeleton.dart';
+import 'widgets/product_tile.dart';
+import 'widgets/product_skeleton.dart';
 
 class CoinStoreView extends GetView<GoodsService> {
   const CoinStoreView({super.key});
@@ -214,6 +219,7 @@ class _SectionHeader extends StatelessWidget {
   }
 }
 
+/// 渠道网格，负责展示渠道卡片
 class _ChannelGrid extends StatelessWidget {
   const _ChannelGrid({required this.controller});
 
@@ -225,7 +231,7 @@ class _ChannelGrid extends StatelessWidget {
       final bool loading =
           controller.channelLoading.value && controller.channels.isEmpty;
       if (loading) {
-        return const _ChannelGridSkeleton();
+        return const ChannelGridSkeleton();
       }
 
       final List<MannerItem> channels = controller.channels;
@@ -278,46 +284,10 @@ class _ChannelGrid extends StatelessWidget {
                 return Obx(() {
                   final bool selected =
                       controller.selectedChannelIndex.value == index;
-                  return GestureDetector(
-                    behavior: HitTestBehavior.opaque,
+                  return ChannelTile(
+                    channel: item,
+                    selected: selected,
                     onTap: () => controller.selectChannel(item),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 180),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(16.r),
-                        border: Border.all(
-                          color: selected
-                              ? AppColor.primaryColorPrimary.color
-                              : AppColor.borderColorBorder1.color,
-                          width: selected ? 1.5 : 1,
-                        ),
-                      ),
-                      alignment: Alignment.center,
-                      child: item.icon != null && item.icon!.isNotEmpty
-                          ? Image.network(
-                              item.icon!,
-                              width: 94.w,
-                              height: 30.h,
-                              fit: BoxFit.contain,
-                              errorBuilder:
-                                  (context, error, stackTrace) => Text(
-                                item.mannerName ?? '',
-                                style: TextStyle(
-                                  fontSize: 14.sp,
-                                  color: AppColor.textColorText7.color,
-                                ),
-                              ),
-                            )
-                          : Text(
-                              item.mannerName ?? '',
-                              style: TextStyle(
-                                fontSize: 14.sp,
-                                color: AppColor.textColorText7.color,
-                              ),
-                              textAlign: TextAlign.center,
-                            ),
-                    ),
                   );
                 });
               },
@@ -329,63 +299,7 @@ class _ChannelGrid extends StatelessWidget {
   }
 }
 
-class _ChannelGridSkeleton extends StatelessWidget {
-  const _ChannelGridSkeleton();
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        const int columns = 2;
-        const int rows = 3;
-        final double crossSpacing = 12.w;
-        final double mainSpacing = 8.h;
-        final double itemHeight = 38.h;
-        final double availableWidth = constraints.maxWidth - crossSpacing;
-        final double childAspectRatio = (availableWidth / columns) / itemHeight;
-        final double totalHeight =
-            rows * itemHeight + math.max(0, rows - 1) * mainSpacing;
-
-        return SizedBox(
-          height: totalHeight,
-          child: GridView.builder(
-            padding: EdgeInsets.zero,
-            physics: const NeverScrollableScrollPhysics(),
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: columns,
-              crossAxisSpacing: crossSpacing,
-              mainAxisSpacing: mainSpacing,
-              childAspectRatio: childAspectRatio,
-            ),
-            itemCount: columns * rows,
-            itemBuilder: (context, index) => const _ChannelSkeletonCard(),
-          ),
-        );
-      },
-    );
-  }
-}
-
-class _ChannelSkeletonCard extends StatelessWidget {
-  const _ChannelSkeletonCard();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(
-          color: AppColor.borderColorBorder1.color,
-          width: 1,
-        ),
-      ),
-      alignment: Alignment.center,
-      child: _SkeletonBox(width: 94.w, height: 18.h),
-    );
-  }
-}
-
+/// 商品网格，展示可购买档位
 class _ProductGrid extends StatelessWidget {
   const _ProductGrid({required this.controller});
 
@@ -395,7 +309,7 @@ class _ProductGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     return Obx(() {
       if (controller.productLoading.value) {
-        return const _ProductGridSkeleton();
+        return const ProductGridSkeleton();
       }
       final List<ProductItem> products = controller.products;
       if (products.isEmpty) {
@@ -448,7 +362,7 @@ class _ProductGrid extends StatelessWidget {
                 return Obx(() {
                   final bool selected =
                       controller.selectedProductIndex.value == index;
-                  return _ProductCard(
+                  return ProductTile(
                     product: product,
                     selected: selected,
                     controller: controller,
@@ -464,413 +378,7 @@ class _ProductGrid extends StatelessWidget {
   }
 }
 
-class _ProductGridSkeleton extends StatelessWidget {
-  const _ProductGridSkeleton();
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        const int columns = 3;
-        const int rows = 2;
-        final double crossSpacing = 10.w;
-        final double mainSpacing = 10.h;
-        final double availableWidth =
-            constraints.maxWidth - crossSpacing * (columns - 1);
-        final double itemWidth = availableWidth / columns;
-        final double itemHeight = 88.h;
-        final double childAspectRatio = itemWidth / itemHeight;
-        final double totalHeight =
-            rows * itemHeight + math.max(0, rows - 1) * mainSpacing;
-
-        return SizedBox(
-          height: totalHeight,
-          child: GridView.builder(
-            padding: EdgeInsets.zero,
-            physics: const NeverScrollableScrollPhysics(),
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: columns,
-              crossAxisSpacing: crossSpacing,
-              mainAxisSpacing: mainSpacing,
-              childAspectRatio: childAspectRatio,
-            ),
-            itemCount: columns * rows,
-            itemBuilder: (context, index) => const _ProductSkeletonCard(),
-          ),
-        );
-      },
-    );
-  }
-}
-
-class _ProductSkeletonCard extends StatelessWidget {
-  const _ProductSkeletonCard();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(
-          color: AppColor.borderColorBorder1.color,
-          width: 1,
-        ),
-      ),
-      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Align(
-            alignment: Alignment.topLeft,
-            child: _SkeletonBox(width: 48.w, height: 10.h),
-          ),
-          const Spacer(),
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _SkeletonBox(width: 42.w, height: 14.h),
-              SizedBox(height: 8.h),
-              _SkeletonBox(width: 72.w, height: 12.h),
-            ],
-          ),
-          const Spacer(),
-          Align(
-            alignment: Alignment.bottomCenter,
-            child: _SkeletonBox(width: 80.w, height: 12.h),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SkeletonBox extends StatelessWidget {
-  const _SkeletonBox({required this.width, required this.height});
-
-  final double width;
-  final double height;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: width,
-      height: height,
-      decoration: BoxDecoration(
-        color: AppColor.fillColorFillGrey1.color.withValues(alpha: 0.6),
-        borderRadius: BorderRadius.circular(6.r),
-      ),
-    );
-  }
-}
-
-class _ProductCard extends StatelessWidget {
-  const _ProductCard({
-    required this.product,
-    required this.selected,
-    required this.controller,
-    required this.onTap,
-  });
-
-  final ProductItem product;
-  final bool selected;
-  final GoodsService controller;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final bool special = product.isColorRendering == true;
-    final Widget card = special
-        ? _ColorProductCard(
-            product: product,
-            selected: selected,
-            controller: controller,
-          )
-        : _NormalProductCard(
-            product: product,
-            selected: selected,
-            controller: controller,
-          );
-
-    final bool hasIcon = product.actIcon?.isNotEmpty ?? false;
-    final bool isSvga =
-        hasIcon && product.actIcon!.toLowerCase().endsWith('.svga');
-
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          card,
-          if (hasIcon && !isSvga)
-            Positioned(
-              top: -18.h,
-              left: 0,
-              right: 0,
-              child: Image.network(
-                product.actIcon!,
-                height: 48.h,
-                fit: BoxFit.contain,
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _NormalProductCard extends StatelessWidget {
-  const _NormalProductCard({
-    required this.product,
-    required this.selected,
-    required this.controller,
-  });
-
-  final ProductItem product;
-  final bool selected;
-  final GoodsService controller;
-
-  @override
-  Widget build(BuildContext context) {
-    final num baseCoins = product.numValue ?? 0;
-    final num bonus = product.totalSysNum ?? 0;
-    final num totalCoins = baseCoins + bonus;
-    final String currency = product.currencySymbol ?? '';
-    final num payMoney = product.payMoney ?? 0;
-    final num originMoney = product.originMoney ?? 0;
-    final bool showCountdown = product.isCountDown == true;
-
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(
-          color: selected
-              ? AppColor.primaryColorPrimary.color
-              : AppColor.borderColorBorder1.color,
-          width: selected ? 1.5 : 1,
-        ),
-      ),
-      child: Column(
-        children: [
-          if (showCountdown)
-            Align(
-              alignment: Alignment.topLeft,
-              child: Container(
-                width: 64.w,
-                height: 20.h,
-                decoration: BoxDecoration(
-                  image: DecorationImage(
-                    image: Assets.images.coinStoreCountDownBg.provider(),
-                    fit: BoxFit.cover,
-                  ),
-                ),
-                alignment: Alignment.center,
-                child: Obx(() {
-                  return Text(
-                    controller.countdownText,
-                    style: TextStyle(
-                      fontSize: 10.sp,
-                      color: AppColor.textColorText9.color,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  );
-                }),
-              ),
-            ),
-          Expanded(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Assets.images.coinStoreCoinIcon.image(
-                      width: 16.w,
-                      height: 16.w,
-                    ),
-                    SizedBox(width: 6.w),
-                    Text(
-                      totalCoins.toStringAsFixed(totalCoins % 1 == 0 ? 0 : 2),
-                      style: TextStyle(
-                        fontSize: 20.sp,
-                        fontWeight: FontWeight.w600,
-                        color: AppColor.textColorText10.color,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          Container(
-            height: 34.h,
-            decoration: BoxDecoration(
-              color: AppColor.fillColorFillGrey1.color.withValues(alpha: 0.8),
-              borderRadius: BorderRadius.only(
-                bottomLeft: Radius.circular(16.r),
-                bottomRight: Radius.circular(16.r),
-              ),
-            ),
-            padding: EdgeInsets.symmetric(horizontal: 6.w),
-            alignment: Alignment.center,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Text(
-                  '$currency${(payMoney / 100).toStringAsFixed(2)}',
-                  style: TextStyle(
-                    fontSize: 13.sp,
-                    fontWeight: FontWeight.w600,
-                    color: AppColor.textColorText9.color,
-                  ),
-                ),
-                if (product.isUseOriginMoney == true && originMoney > 0)
-                  Text(
-                    '$currency${(originMoney / 100).toStringAsFixed(2)}',
-                    style: TextStyle(
-                      color: const Color(0xB2742B2B),
-                      fontSize: 9.sp,
-                      fontFamily: 'Avenir Next',
-                      fontWeight: FontWeight.w600,
-                      decoration: TextDecoration.lineThrough,
-                      height: 1.11,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ColorProductCard extends StatelessWidget {
-  const _ColorProductCard({
-    required this.product,
-    required this.selected,
-    required this.controller,
-  });
-
-  final ProductItem product;
-  final bool selected;
-  final GoodsService controller;
-
-  @override
-  Widget build(BuildContext context) {
-    final num baseCoins = product.numValue ?? 0;
-    final num bonus = product.totalSysNum ?? 0;
-    final num totalCoins = baseCoins + bonus;
-    final String currency = product.currencySymbol ?? '';
-    final num payMoney = product.payMoney ?? 0;
-    final num originMoney = product.originMoney ?? 0;
-    final bool showCountdown = product.isCountDown == true;
-
-    final AssetGenImage background = selected
-        ? Assets.images.coinStoreSelect
-        : Assets.images.coinStoreUnSelect;
-
-    return Container(
-      decoration: BoxDecoration(
-        image: DecorationImage(image: background.provider(), fit: BoxFit.cover),
-      ),
-      child: Column(
-        children: [
-          if (showCountdown)
-            Align(
-              alignment: Alignment.topLeft,
-              child: Container(
-                width: 64.w,
-                height: 20.h,
-                decoration: BoxDecoration(
-                  image: DecorationImage(
-                    image: Assets.images.coinStoreCountDownBg.provider(),
-                    fit: BoxFit.cover,
-                  ),
-                ),
-                alignment: Alignment.center,
-                child: Obx(() {
-                  return Text(
-                    controller.countdownText,
-                    style: TextStyle(
-                      fontSize: 10.sp,
-                      color: AppColor.textColorText9.color,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  );
-                }),
-              ),
-            ),
-          Expanded(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Assets.images.coinStoreCoinIcon.image(
-                      width: 16.w,
-                      height: 16.w,
-                    ),
-                    SizedBox(width: 4.w),
-                    Text(
-                      totalCoins.toStringAsFixed(totalCoins % 1 == 0 ? 0 : 2),
-                      style: TextStyle(
-                        fontSize: 22.sp,
-                        fontWeight: FontWeight.w800,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: EdgeInsets.only(bottom: 4.w),
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    '$currency${(payMoney / 100).toStringAsFixed(2)}',
-                    style: TextStyle(
-                      fontSize: 13.sp,
-                      fontWeight: FontWeight.w600,
-                      color: const Color(0xFF742B2B),
-                    ),
-                  ),
-                  if (product.isUseOriginMoney == true && originMoney > 0) ...[
-                    SizedBox(width: 6.w),
-                    Text(
-                      '$currency${(originMoney / 100).toStringAsFixed(2)}',
-                      style: TextStyle(
-                        color: const Color(0xB2742B2B),
-                        fontSize: 9.sp,
-                        fontFamily: 'Avenir Next',
-                        fontWeight: FontWeight.w600,
-                        decoration: TextDecoration.lineThrough,
-                        height: 1.11,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
+/// 底部操作栏，提供确认按钮与客服入口
 class _BottomActionBar extends StatelessWidget {
   const _BottomActionBar({required this.controller});
 
@@ -914,18 +422,18 @@ class _BottomActionBar extends StatelessWidget {
                         fontWeight: FontWeight.w600,
                       ),
                     ).copyWith(
-                      backgroundColor: MaterialStateProperty.resolveWith((
+                      backgroundColor: WidgetStateProperty.resolveWith((
                         states,
                       ) {
-                        if (states.contains(MaterialState.disabled)) {
+                        if (states.contains(WidgetState.disabled)) {
                           return AppColor.fillColorFillGrey1.color;
                         }
                         return AppColor.primaryColorPrimary.color;
                       }),
-                      foregroundColor: MaterialStateProperty.resolveWith((
+                      foregroundColor: WidgetStateProperty.resolveWith((
                         states,
                       ) {
-                        if (states.contains(MaterialState.disabled)) {
+                        if (states.contains(WidgetState.disabled)) {
                           return AppColor.textColorText5.color;
                         }
                         return Colors.white;
@@ -986,6 +494,7 @@ class _BottomActionBar extends StatelessWidget {
   }
 }
 
+/// 首充横幅，展示倒计时与轮播
 class _FirstChargeBanner extends StatefulWidget {
   const _FirstChargeBanner({required this.controller});
 
