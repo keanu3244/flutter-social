@@ -8,7 +8,14 @@
   - `services/`：应用级服务（如用户、Socket）
   - `i18n/`、`constants/`、`bindings/`、`widgets/`
 - `test/`：Dart/Flutter 测试（`*_test.dart`），路径镜像 `lib/`
-- 平台目录：`android/`、`ios/`、`macos/`、`windows/`、`linux/`、`web/`
+- 平台目录：`android/`、`ios/`
+- 目录组织：放在所属页面目录下，按功能模块分组。例如（Home Tabs）：
+  - `lib/pages/home/tab_view/video_tab/video_tab_view.dart`
+  - `lib/pages/home/tab_view/video_tab/video_tab_logic.dart`
+  - `lib/pages/home/tab_view/message_tab/message_tab_view.dart`
+  - `lib/pages/home/tab_view/message_tab/message_tab_logic.dart`
+  - `lib/pages/home/tab_view/me_tab/me_tab_view.dart`
+  - `lib/pages/home/tab_view/me_tab/me_tab_logic.dart`
 
 ## 构建、测试与开发命令
 - 安装依赖：`flutter pub get`
@@ -63,17 +70,11 @@
 1) 创建 `lib/pages/<feature>/{<feature>_view, <feature>_logic, <feature>_binding}.dart`
 2) 在 `routes/app_routes.dart` 中新增路由常量
 3) 在 `routes/app_pages.dart` 中通过 `GetPage` 注册页面
-4) 使用 `Get.toNamed(AppRoutes.<feature>)` 导航
+4) 使用 `AppRoute.xxx.toNamed()` 导航
 
-## 组件型 Widget（GetX）规范
+## GetX规范
 - 适用范围：非路由页面、组件式 UI（例如 Home 的 Tab 内容区），不单独作为路由存在。
-- 目录组织：放在所属页面目录下，按功能模块分组。例如（Home Tabs）：
-  - `lib/pages/home/tab_view/video_tab/video_tab_view.dart`
-  - `lib/pages/home/tab_view/video_tab/video_tab_logic.dart`
-  - `lib/pages/home/tab_view/message_tab/message_tab_view.dart`
-  - `lib/pages/home/tab_view/message_tab/message_tab_logic.dart`
-  - `lib/pages/home/tab_view/me_tab/me_tab_view.dart`
-  - `lib/pages/home/tab_view/me_tab/me_tab_logic.dart`
+
 - GetX 生命周期管理：
   - 组件使用 StatefulWidget，自主管理其 GetX Controller 生命周期。
   - 在 `initState` 中：`Get.put(<Feature>Logic(), tag: _tag)`，其中 `_tag = UniqueKey().toString()`。
@@ -87,12 +88,14 @@
   - 通过底部 `BottomNavigationBar` 控制切换，调用 `DefaultTabController.of(context).animateTo(index)`。
 - Tab 索引状态存放在所属页面的 GetX Logic 中（如 `HomeLogic.selectedTabIndex`）。
 
+
 说明：路由级页面维持既有三件套结构，放置于 `lib/pages/<feature>/`，并在 `routes/app_pages.dart` 中集中注册。
 
 ## GetX 状态管理约定
 - 控制器中的响应式字段需按职责拆分为细粒度 `Rx`（例如 `Rxn<UserInfo>`、`RxList<UserAlbum>`、`Rx<ProfileLoadingStatus>` 等），避免大型聚合对象统一 `.obs`，以便未来扩展与局部刷新。
 - 仅当业务需要一致性快照时，才额外引入派生只读 view model，并保持其生成逻辑集中于控制器内部。
 - 路由参数统一封装为专用数据类（如 `UserProfileArguments`），绑定层负责解构并以 `uid` 作为唯一 tag 注册逻辑，页面通过 `logic.args` 或 `logic.state` 读取。
+- UI使用Obx颗粒化刷新。合理使用Getx状态管理，发挥最大的优势。
 
 ## 路由参数规范
 - 所有路由跳转若需传递参数，必须定义类型明确的数据模型（如 `XXXArguments`），禁止直接使用 `Map` / `dynamic` 传参。

@@ -9,6 +9,7 @@ import '../data/models/user_models.dart' as um;
 
 class UserService extends GetxService {
   static UserService get to => Get.find();
+  static const int _maxInitRetry = 3;
 
   final StorageService _storage = StorageService();
 
@@ -83,11 +84,22 @@ class UserService extends GetxService {
     }
   }
 
-  Future<void> init() async {
+  Future<void> init({int retry = 0}) async {
     try {
       await Future.wait([refreshUserInfo(), refreshWalletInfo()]);
-    } catch (error) {
-      return init();
+    } catch (error, stack) {
+      if (retry >= _maxInitRetry) {
+        appLogger.e('用户服务初始化失败，已超过最大重试次数: $error', error, stack);
+        rethrow;
+      }
+      final backoff = Duration(milliseconds: 500 * (retry + 1));
+      appLogger.w(
+        '用户服务初始化失败，准备第${retry + 1}次重试: $error',
+        error,
+        stack,
+      );
+      await Future.delayed(backoff);
+      return init(retry: retry + 1);
     }
   }
 }

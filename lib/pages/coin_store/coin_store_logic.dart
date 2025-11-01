@@ -15,6 +15,12 @@ import '../../services/user_service.dart';
 
 class CoinStoreLogic extends GetxController {
   final UserService _userService = UserService.to;
+  static const int _firstChargeCountdownCycleSeconds = 10 * 60;
+  static DateTime? _countdownAnchor;
+  static const String channelGridId = 'channel_grid';
+  static const String productGridId = 'product_grid';
+  static String channelItemId(int index) => 'channel_item_$index';
+  static String productItemId(int index) => 'product_item_$index';
 
   final RxBool pageLoading = false.obs;
   final RxBool channelLoading = false.obs;
@@ -23,9 +29,14 @@ class CoinStoreLogic extends GetxController {
 
   final RxList<MannerItem> channels = <MannerItem>[].obs;
   final Rxn<MannerItem> selectedChannel = Rxn<MannerItem>();
+  int _selectedChannelIndex = -1;
 
   final RxList<ProductItem> products = <ProductItem>[].obs;
   final Rxn<ProductItem> selectedProduct = Rxn<ProductItem>();
+  int _selectedProductIndex = -1;
+
+  int get selectedChannelIndex => _selectedChannelIndex;
+  int get selectedProductIndex => _selectedProductIndex;
 
   final RxList<ProductItem> firstChargeProducts = <ProductItem>[].obs;
   final RxBool firstChargeAvailable = false.obs;
@@ -68,6 +79,9 @@ class CoinStoreLogic extends GetxController {
       products.clear();
       selectedChannel.value = null;
       selectedProduct.value = null;
+      _selectedChannelIndex = -1;
+      _selectedProductIndex = -1;
+      update([channelGridId, productGridId]);
       return;
     }
 
@@ -96,13 +110,23 @@ class CoinStoreLogic extends GetxController {
         selectedChannel.value = null;
         products.clear();
         selectedProduct.value = null;
+        _selectedChannelIndex = -1;
+        _selectedProductIndex = -1;
+        update([channelGridId, productGridId]);
         firstChargeProducts.clear();
         firstChargeAvailable.value = false;
         return;
       }
 
       final MannerItem defaultChannel = filtered.first;
+      _selectedChannelIndex = 0;
       selectedChannel.value = defaultChannel;
+      _selectedProductIndex = -1;
+      selectedProduct.value = null;
+      update([
+        channelGridId,
+        channelItemId(_selectedChannelIndex),
+      ]);
       await _fetchProducts(defaultChannel);
     } catch (e, s) {
       appLogger.e('获取充值渠道失败', e, s);
@@ -113,11 +137,24 @@ class CoinStoreLogic extends GetxController {
   }
 
   Future<void> selectChannel(MannerItem channel) async {
-    if (selectedChannel.value?.mannerId == channel.mannerId &&
-        selectedChannel.value?.subChannel == channel.subChannel) {
+    final int index = channels.indexOf(channel);
+    if (index < 0) return;
+    if (_selectedChannelIndex == index) {
       return;
     }
+    final int previousIndex = _selectedChannelIndex;
+    final int previousProductIndex = _selectedProductIndex;
+    _selectedChannelIndex = index;
     selectedChannel.value = channel;
+    _selectedProductIndex = -1;
+    selectedProduct.value = null;
+    update([
+      channelItemId(index),
+      if (previousIndex >= 0) channelItemId(previousIndex),
+    ]);
+    if (previousProductIndex >= 0) {
+      update([productItemId(previousProductIndex)]);
+    }
     await _fetchProducts(channel);
   }
 
@@ -127,6 +164,8 @@ class CoinStoreLogic extends GetxController {
     if (uid == null || manner == null) {
       products.clear();
       selectedProduct.value = null;
+      _selectedProductIndex = -1;
+      update([productGridId]);
       return;
     }
 
@@ -141,13 +180,23 @@ class CoinStoreLogic extends GetxController {
         subChannel: channel.subChannel,
       );
       products.assignAll(res.payments);
-      selectedProduct.value = _pickDefaultProduct(res.payments);
+      final ProductItem? defaultProduct = _pickDefaultProduct(res.payments);
+      selectedProduct.value = defaultProduct;
+      if (defaultProduct != null) {
+        final int defaultIndex = products.indexOf(defaultProduct);
+        _selectedProductIndex = defaultIndex >= 0 ? defaultIndex : 0;
+      } else {
+        _selectedProductIndex = -1;
+      }
+      update([productGridId]);
       await _fetchFirstCharge(channel);
     } catch (e, s) {
       appLogger.e('获取充值档位失败', e, s);
       SmartDialog.showToast(TranslationKeys.requestFailed.tr);
       products.clear();
       selectedProduct.value = null;
+      _selectedProductIndex = -1;
+      update([productGridId]);
       firstChargeProducts.clear();
       firstChargeAvailable.value = false;
     } finally {
@@ -181,7 +230,7 @@ class CoinStoreLogic extends GetxController {
 
       if (firstChargeAvailable.value &&
           firstChargeProducts.any((item) => item.isCountDown == true)) {
-        _startCountdown(const Duration(minutes: 10));
+        _startCountdown();
       } else {
         _stopCountdown();
       }
@@ -194,8 +243,16 @@ class CoinStoreLogic extends GetxController {
   }
 
   void selectProduct(ProductItem product) {
-    if (selectedProduct.value?.id == product.id) return;
+    final int index = products.indexOf(product);
+    if (index < 0) return;
+    if (_selectedProductIndex == index) return;
+    final int previousIndex = _selectedProductIndex;
+    _selectedProductIndex = index;
     selectedProduct.value = product;
+    update([
+      productItemId(index),
+      if (previousIndex >= 0) productItemId(previousIndex),
+    ]);
   }
 
   Future<void> confirmRecharge() async {
@@ -271,14 +328,29 @@ class CoinStoreLogic extends GetxController {
     return list.first;
   }
 
-  void _startCountdown(Duration duration) {
-    _stopCountdown();
-    countdownSeconds.value = duration.inSeconds;
-    _countdownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+  void _startCountdown() {
+    if (_countdownTimer != null) {
       if (countdownSeconds.value <= 0) {
-        timer.cancel();
+        countdownSeconds.value = _firstChargeCountdownCycleSeconds;
+      }
+      return;
+    }
+
+    _countdownAnchor ??= DateTime.now();
+    final int elapsedSeconds =
+        DateTime.now().difference(_countdownAnchor!).inSeconds;
+    final int remainInCycle = _firstChargeCountdownCycleSeconds -
+        (elapsedSeconds % _firstChargeCountdownCycleSeconds);
+    countdownSeconds.value = remainInCycle == 0
+        ? _firstChargeCountdownCycleSeconds
+        : remainInCycle;
+
+    _countdownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      final int next = countdownSeconds.value - 1;
+      if (next <= 0) {
+        countdownSeconds.value = _firstChargeCountdownCycleSeconds;
       } else {
-        countdownSeconds.value = countdownSeconds.value - 1;
+        countdownSeconds.value = next;
       }
     });
   }

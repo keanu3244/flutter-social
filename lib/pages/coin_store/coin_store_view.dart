@@ -245,84 +245,94 @@ class _ChannelGrid extends StatelessWidget {
         );
       }
 
-      return LayoutBuilder(
-        builder: (context, constraints) {
-          const int columns = 2;
-          final double crossSpacing = 12.w;
-          final double mainSpacing = 8.h;
-          final double itemHeight = 38.h;
-          final double availableWidth = constraints.maxWidth - crossSpacing;
-          final double childAspectRatio =
-              (availableWidth / columns) / itemHeight;
-          final int rows = (controller.channels.length / columns).ceil();
-          final double totalHeight =
-              rows * itemHeight + math.max(0, rows - 1) * mainSpacing;
-          final double maxHeight = 138.h;
-          final double height = math.min(totalHeight, maxHeight);
-          final bool scrollable = totalHeight > maxHeight;
+      return GetBuilder<CoinStoreLogic>(
+        id: CoinStoreLogic.channelGridId,
+        builder: (logic) {
+          return LayoutBuilder(
+            builder: (context, constraints) {
+              const int columns = 2;
+              final double crossSpacing = 12.w;
+              final double mainSpacing = 8.h;
+              final double itemHeight = 38.h;
+              final double availableWidth =
+                  constraints.maxWidth - crossSpacing;
+              final double childAspectRatio =
+                  (availableWidth / columns) / itemHeight;
+              final int rows = (logic.channels.length / columns).ceil();
+              final double totalHeight =
+                  rows * itemHeight + math.max(0, rows - 1) * mainSpacing;
+              final double maxHeight = 138.h;
+              final double height = math.min(totalHeight, maxHeight);
+              final bool scrollable = totalHeight > maxHeight;
 
-          return SizedBox(
-            height: height,
-            child: GridView.builder(
-              padding: EdgeInsets.zero,
-              physics: scrollable
-                  ? const BouncingScrollPhysics()
-                  : const NeverScrollableScrollPhysics(),
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: columns,
-                crossAxisSpacing: crossSpacing,
-                mainAxisSpacing: mainSpacing,
-                childAspectRatio: childAspectRatio,
-              ),
-              itemCount: controller.channels.length,
-              itemBuilder: (context, index) {
-                final item = controller.channels[index];
-                final bool selected =
-                    controller.selectedChannel.value?.mannerId ==
-                        item.mannerId &&
-                    controller.selectedChannel.value?.subChannel ==
-                        item.subChannel;
-                return GestureDetector(
-                  onTap: () => controller.selectChannel(item),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 180),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(16.r),
-                      border: Border.all(
-                        color: selected
-                            ? AppColor.primaryColorPrimary.color
-                            : AppColor.borderColorBorder1.color,
-                        width: selected ? 1.5 : 1,
-                      ),
-                    ),
-                    alignment: Alignment.center,
-                    child: item.icon != null && item.icon!.isNotEmpty
-                        ? Image.network(
-                            item.icon!,
-                            width: 94.w,
-                            height: 30.h,
-                            fit: BoxFit.contain,
-                            errorBuilder: (context, error, stackTrace) => Text(
-                              item.mannerName ?? '',
-                              style: TextStyle(
-                                fontSize: 14.sp,
-                                color: AppColor.textColorText7.color,
+              return SizedBox(
+                height: height,
+                child: GridView.builder(
+                  padding: EdgeInsets.zero,
+                  physics: scrollable
+                      ? const BouncingScrollPhysics()
+                      : const NeverScrollableScrollPhysics(),
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: columns,
+                    crossAxisSpacing: crossSpacing,
+                    mainAxisSpacing: mainSpacing,
+                    childAspectRatio: childAspectRatio,
+                  ),
+                  itemCount: logic.channels.length,
+                  itemBuilder: (context, index) {
+                    final item = logic.channels[index];
+                    return GetBuilder<CoinStoreLogic>(
+                      id: CoinStoreLogic.channelItemId(index),
+                      builder: (state) {
+                        final bool selected =
+                            state.selectedChannelIndex == index;
+                        return GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () => controller.selectChannel(item),
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 180),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(16.r),
+                              border: Border.all(
+                                color: selected
+                                    ? AppColor.primaryColorPrimary.color
+                                    : AppColor.borderColorBorder1.color,
+                                width: selected ? 1.5 : 1,
                               ),
                             ),
-                          )
-                        : Text(
-                            item.mannerName ?? '',
-                            style: TextStyle(
-                              fontSize: 14.sp,
-                              color: AppColor.textColorText7.color,
-                            ),
-                            textAlign: TextAlign.center,
+                            alignment: Alignment.center,
+                            child: item.icon != null && item.icon!.isNotEmpty
+                                ? Image.network(
+                                    item.icon!,
+                                    width: 94.w,
+                                    height: 30.h,
+                                    fit: BoxFit.contain,
+                                    errorBuilder:
+                                        (context, error, stackTrace) => Text(
+                                      item.mannerName ?? '',
+                                      style: TextStyle(
+                                        fontSize: 14.sp,
+                                        color: AppColor.textColorText7.color,
+                                      ),
+                                    ),
+                                  )
+                                : Text(
+                                    item.mannerName ?? '',
+                                    style: TextStyle(
+                                      fontSize: 14.sp,
+                                      color: AppColor.textColorText7.color,
+                                    ),
+                                    textAlign: TextAlign.center,
+                                  ),
                           ),
-                  ),
-                );
-              },
-            ),
+                        );
+                      },
+                    );
+                  },
+                ),
+              );
+            },
           );
         },
       );
@@ -361,49 +371,59 @@ class _ProductGrid extends StatelessWidget {
         );
       }
 
-      return LayoutBuilder(
-        builder: (context, constraints) {
-          const int columns = 3;
-          final double crossSpacing = 10.w;
-          final double mainSpacing = 10.h;
-          final double availableWidth =
-              constraints.maxWidth - crossSpacing * (columns - 1);
-          final double itemWidth = availableWidth / columns;
-          final double itemHeight = 88.h;
-          final double childAspectRatio = itemWidth / itemHeight;
-          final int rows = (controller.products.length / columns).ceil();
-          final double totalHeight =
-              rows * itemHeight + math.max(0, rows - 1) * mainSpacing;
-          final double maxHeight = 274.h;
-          final double height = math.min(totalHeight, maxHeight);
-          final bool scrollable = totalHeight > maxHeight;
+      return GetBuilder<CoinStoreLogic>(
+        id: CoinStoreLogic.productGridId,
+        builder: (logic) {
+          return LayoutBuilder(
+            builder: (context, constraints) {
+              const int columns = 3;
+              final double crossSpacing = 10.w;
+              final double mainSpacing = 10.h;
+              final double availableWidth =
+                  constraints.maxWidth - crossSpacing * (columns - 1);
+              final double itemWidth = availableWidth / columns;
+              final double itemHeight = 88.h;
+              final double childAspectRatio = itemWidth / itemHeight;
+              final int rows = (logic.products.length / columns).ceil();
+              final double totalHeight =
+                  rows * itemHeight + math.max(0, rows - 1) * mainSpacing;
+              final double maxHeight = 274.h;
+              final double height = math.min(totalHeight, maxHeight);
+              final bool scrollable = totalHeight > maxHeight;
 
-          return SizedBox(
-            height: height,
-            child: GridView.builder(
-              padding: EdgeInsets.zero,
-              physics: scrollable
-                  ? const BouncingScrollPhysics()
-                  : const NeverScrollableScrollPhysics(),
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: columns,
-                crossAxisSpacing: crossSpacing,
-                mainAxisSpacing: mainSpacing,
-                childAspectRatio: childAspectRatio,
-              ),
-              itemCount: controller.products.length,
-              itemBuilder: (context, index) {
-                final product = controller.products[index];
-                final bool selected =
-                    controller.selectedProduct.value?.id == product.id;
-                return _ProductCard(
-                  product: product,
-                  selected: selected,
-                  countdownText: controller.countdownText,
-                  onTap: () => controller.selectProduct(product),
-                );
-              },
-            ),
+              return SizedBox(
+                height: height,
+                child: GridView.builder(
+                  padding: EdgeInsets.zero,
+                  physics: scrollable
+                      ? const BouncingScrollPhysics()
+                      : const NeverScrollableScrollPhysics(),
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: columns,
+                    crossAxisSpacing: crossSpacing,
+                    mainAxisSpacing: mainSpacing,
+                    childAspectRatio: childAspectRatio,
+                  ),
+                  itemCount: logic.products.length,
+                  itemBuilder: (context, index) {
+                    final product = logic.products[index];
+                    return GetBuilder<CoinStoreLogic>(
+                      id: CoinStoreLogic.productItemId(index),
+                      builder: (state) {
+                        final bool selected =
+                            state.selectedProductIndex == index;
+                        return _ProductCard(
+                          product: product,
+                          selected: selected,
+                          controller: controller,
+                          onTap: () => controller.selectProduct(product),
+                        );
+                      },
+                    );
+                  },
+                ),
+              );
+            },
           );
         },
       );
@@ -415,13 +435,13 @@ class _ProductCard extends StatelessWidget {
   const _ProductCard({
     required this.product,
     required this.selected,
-    required this.countdownText,
+    required this.controller,
     required this.onTap,
   });
 
   final ProductItem product;
   final bool selected;
-  final String countdownText;
+  final CoinStoreLogic controller;
   final VoidCallback onTap;
 
   @override
@@ -431,12 +451,12 @@ class _ProductCard extends StatelessWidget {
         ? _ColorProductCard(
             product: product,
             selected: selected,
-            countdownText: countdownText,
+            controller: controller,
           )
         : _NormalProductCard(
             product: product,
             selected: selected,
-            countdownText: countdownText,
+            controller: controller,
           );
 
     final bool hasIcon = product.actIcon?.isNotEmpty ?? false;
@@ -444,6 +464,7 @@ class _ProductCard extends StatelessWidget {
         hasIcon && product.actIcon!.toLowerCase().endsWith('.svga');
 
     return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: Stack(
         clipBehavior: Clip.none,
@@ -470,12 +491,12 @@ class _NormalProductCard extends StatelessWidget {
   const _NormalProductCard({
     required this.product,
     required this.selected,
-    required this.countdownText,
+    required this.controller,
   });
 
   final ProductItem product;
   final bool selected;
-  final String countdownText;
+  final CoinStoreLogic controller;
 
   @override
   Widget build(BuildContext context) {
@@ -513,14 +534,16 @@ class _NormalProductCard extends StatelessWidget {
                   ),
                 ),
                 alignment: Alignment.center,
-                child: Text(
-                  countdownText,
-                  style: TextStyle(
-                    fontSize: 10.sp,
-                    color: AppColor.textColorText9.color,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
+                child: Obx(() {
+                  return Text(
+                    controller.countdownText,
+                    style: TextStyle(
+                      fontSize: 10.sp,
+                      color: AppColor.textColorText9.color,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  );
+                }),
               ),
             ),
           Expanded(
@@ -598,12 +621,12 @@ class _ColorProductCard extends StatelessWidget {
   const _ColorProductCard({
     required this.product,
     required this.selected,
-    required this.countdownText,
+    required this.controller,
   });
 
   final ProductItem product;
   final bool selected;
-  final String countdownText;
+  final CoinStoreLogic controller;
 
   @override
   Widget build(BuildContext context) {
@@ -638,14 +661,16 @@ class _ColorProductCard extends StatelessWidget {
                   ),
                 ),
                 alignment: Alignment.center,
-                child: Text(
-                  countdownText,
-                  style: TextStyle(
-                    fontSize: 10.sp,
-                    color: AppColor.textColorText9.color,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
+                child: Obx(() {
+                  return Text(
+                    controller.countdownText,
+                    style: TextStyle(
+                      fontSize: 10.sp,
+                      color: AppColor.textColorText9.color,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  );
+                }),
               ),
             ),
           Expanded(
@@ -919,14 +944,16 @@ class _FirstChargeBannerState extends State<_FirstChargeBanner> {
                             height: 12.w,
                             fit: BoxFit.contain,
                           ),
-                          Text(
-                            widget.controller.countdownText,
-                            style: TextStyle(
-                              fontSize: 10.sp,
-                              color: Colors.white,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
+                          Obx(() {
+                            return Text(
+                              widget.controller.countdownText,
+                              style: TextStyle(
+                                fontSize: 10.sp,
+                                color: Colors.white,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            );
+                          }),
                         ],
                       ),
                     ),
