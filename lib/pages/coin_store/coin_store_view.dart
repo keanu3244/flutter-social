@@ -23,7 +23,7 @@ class CoinStoreView extends GetView<GoodsService> {
   @override
   Widget build(BuildContext context) {
     final EdgeInsets padding = MediaQuery.of(context).padding;
-    final double bottomReserved = 44.h + 36.h + padding.bottom + 16.h;
+    final double bottomReserved = 44.w + 36.w + padding.bottom + 16.w;
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -39,19 +39,18 @@ class CoinStoreView extends GetView<GoodsService> {
             ),
           ),
           child: Column(
+            spacing: 16.w,
             children: [
               SizedBox(height: padding.top),
               _NavigationBar(controller: controller),
-              SizedBox(height: 10.h),
               const _WalletCard(),
-              SizedBox(height: 12.h),
               Expanded(
                 child: Stack(
                   children: [
                     ListView(
                       padding: EdgeInsets.fromLTRB(
                         16.w,
-                        12.h,
+                        12.w,
                         16.w,
                         bottomReserved,
                       ),
@@ -59,12 +58,12 @@ class CoinStoreView extends GetView<GoodsService> {
                         _SectionHeader(
                           title: TranslationKeys.coinStoreChannels.tr,
                         ),
-                        SizedBox(height: 6.h),
+                        SizedBox(height: 6.w),
                         _ChannelGrid(controller: controller),
-                        SizedBox(height: 12.h),
+                        SizedBox(height: 12.w),
                         _FirstChargeBanner(controller: controller),
-                        SizedBox(height: 18.h),
-                        SizedBox(height: 6.h),
+                        SizedBox(height: 18.w),
+                        SizedBox(height: 6.w),
                         _ProductGrid(controller: controller),
                       ],
                     ),
@@ -159,7 +158,7 @@ class _WalletCard extends StatelessWidget {
             fit: BoxFit.cover,
           ),
         ),
-        padding: EdgeInsets.symmetric(horizontal: 21.w, vertical: 21.h),
+        padding: EdgeInsets.symmetric(horizontal: 21.w, vertical: 21.w),
         child: Row(
           spacing: 16.w,
           children: [
@@ -217,7 +216,7 @@ class _ChannelGrid extends StatelessWidget {
       final List<MannerItem> channels = controller.channels;
       if (channels.isEmpty) {
         return Padding(
-          padding: EdgeInsets.symmetric(vertical: 20.h),
+          padding: EdgeInsets.symmetric(vertical: 20.w),
           child: Text(
             TranslationKeys.coinStoreNoChannels.tr,
             style: TextStyle(
@@ -233,15 +232,15 @@ class _ChannelGrid extends StatelessWidget {
         builder: (context, constraints) {
           const int columns = 2;
           final double crossSpacing = 12.w;
-          final double mainSpacing = 8.h;
-          final double itemHeight = 38.h;
+          final double mainSpacing = 8.w;
+          final double itemHeight = 38.w;
           final double availableWidth = constraints.maxWidth - crossSpacing;
           final double childAspectRatio =
               (availableWidth / columns) / itemHeight;
           final int rows = (channels.length / columns).ceil();
           final double totalHeight =
               rows * itemHeight + math.max(0, rows - 1) * mainSpacing;
-          final double maxHeight = 138.h;
+          final double maxHeight = 138.w;
           final double height = math.min(totalHeight, maxHeight);
           final bool scrollable = totalHeight > maxHeight;
 
@@ -294,7 +293,7 @@ class _ProductGrid extends StatelessWidget {
       final List<ProductItem> products = controller.products;
       if (products.isEmpty) {
         return Padding(
-          padding: EdgeInsets.symmetric(vertical: 24.h),
+          padding: EdgeInsets.symmetric(vertical: 24.w),
           child: Text(
             TranslationKeys.coinStoreNoProducts.tr,
             style: TextStyle(
@@ -310,16 +309,16 @@ class _ProductGrid extends StatelessWidget {
         builder: (context, constraints) {
           const int columns = 3;
           final double crossSpacing = 10.w;
-          final double mainSpacing = 10.h;
+          final double mainSpacing = 10.w;
           final double availableWidth =
               constraints.maxWidth - crossSpacing * (columns - 1);
           final double itemWidth = availableWidth / columns;
-          final double itemHeight = 88.h;
+          final double itemHeight = 88.w;
           final double childAspectRatio = itemWidth / itemHeight;
           final int rows = (products.length / columns).ceil();
           final double totalHeight =
               rows * itemHeight + math.max(0, rows - 1) * mainSpacing;
-          final double maxHeight = 274.h;
+          final double maxHeight = 274.w;
           final double height = math.min(totalHeight, maxHeight);
           final bool scrollable = totalHeight > maxHeight;
 
@@ -369,6 +368,7 @@ class _BottomActionBar extends StatelessWidget {
     return Align(
       alignment: Alignment.bottomCenter,
       child: Container(
+        width: double.infinity,
         decoration: BoxDecoration(
           color: Colors.white,
           boxShadow: [
@@ -381,7 +381,7 @@ class _BottomActionBar extends StatelessWidget {
         ),
         child: SafeArea(
           top: false,
-          minimum: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 16.h),
+          minimum: EdgeInsets.fromLTRB(16.w, 12.w, 16.w, 16.w),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -422,7 +422,7 @@ class _BottomActionBar extends StatelessWidget {
 
                 return SizedBox(
                   width: 312.w,
-                  height: 44.h,
+                  height: 44.w,
                   child: FilledButton(
                     style: style,
                     onPressed: enabled ? controller.confirmRecharge : null,
@@ -439,7 +439,7 @@ class _BottomActionBar extends StatelessWidget {
                   ),
                 );
               }),
-              SizedBox(height: 10.h),
+              SizedBox(height: 10.w),
               Text.rich(
                 TextSpan(
                   text: '${TranslationKeys.coinStoreTip.tr} ',
@@ -458,6 +458,7 @@ class _BottomActionBar extends StatelessWidget {
                             fontSize: 10.sp,
                             color: AppColor.primaryColorPrimary.color,
                             decoration: TextDecoration.underline,
+                            decorationColor: AppColor.primaryColorPrimary.color,
                           ),
                         ),
                       ),
