@@ -153,9 +153,9 @@ class _WalletCard extends StatelessWidget {
       alignment: Alignment.center,
       child: Container(
         width: 343.w,
-        height: 102.h,
+        height: 102.w,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16.r),
+          borderRadius: BorderRadius.circular(8.r),
           color: AppColor.primaryColorPrimary.color,
           image: DecorationImage(
             image: Assets.images.coinStoreCoinCardBgIcon.provider(),
@@ -165,33 +165,17 @@ class _WalletCard extends StatelessWidget {
         ),
         padding: EdgeInsets.symmetric(horizontal: 21.w, vertical: 21.h),
         child: Row(
+          spacing: 16.w,
           children: [
             Assets.images.coinsIco.image(width: 42.w, height: 42.w),
-            SizedBox(width: 17.w),
-            Expanded(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    TranslationKeys.coinStore.tr,
-                    style: TextStyle(
-                      fontSize: 12.sp,
-                      color: Colors.white.withValues(alpha: 0.7),
-                    ),
-                  ),
-                  SizedBox(height: 6.h),
-                  Obx(
-                    () => Text(
-                      UserService.to.goldDisplay,
-                      style: TextStyle(
-                        fontSize: 22.sp,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-                ],
+            Obx(
+              () => Text(
+                UserService.to.goldDisplay,
+                style: TextStyle(
+                  fontSize: 18.sp,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.white,
+                ),
               ),
             ),
           ],
