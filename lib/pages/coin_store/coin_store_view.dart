@@ -11,10 +11,10 @@ import '../../gen/assets.gen.dart';
 import '../../i18n/index.dart';
 import '../../services/user_service.dart';
 import '../../services/goods_service.dart';
-import 'widgets/channel_tile.dart';
-import 'widgets/channel_skeleton.dart';
-import 'widgets/product_tile.dart';
-import 'widgets/product_skeleton.dart';
+import './widgets/channel_tile.dart';
+import './widgets/channel_skeleton.dart';
+import './widgets/product_tile.dart';
+import './widgets/product_skeleton.dart';
 
 class CoinStoreView extends GetView<GoodsService> {
   const CoinStoreView({super.key});
@@ -40,9 +40,11 @@ class CoinStoreView extends GetView<GoodsService> {
           child: SafeArea(
             bottom: false,
             child: Column(
-              spacing: 16.w,
               children: [
-                _NavigationBar(controller: controller),
+                _CustomAppBar(
+                  title: TranslationKeys.coinStoreTitle.tr,
+                  onHistoryTap: controller.openHistory,
+                ),
                 const _WalletCard(),
                 Expanded(
                   child: Stack(
@@ -80,49 +82,34 @@ class CoinStoreView extends GetView<GoodsService> {
   }
 }
 
-class _NavigationBar extends StatelessWidget {
-  const _NavigationBar({required this.controller});
+class _CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
+  const _CustomAppBar({required this.title, this.onHistoryTap});
 
-  final GoodsService controller;
+  final String title;
+  final VoidCallback? onHistoryTap;
 
   @override
   Widget build(BuildContext context) {
-    final bool isRtl = Directionality.of(context) == TextDirection.rtl;
-    return SizedBox(
-      height: 44.w,
-      child: Row(
-        children: [
-          SizedBox(width: 16.w),
-          GestureDetector(
-            onTap: Get.back,
-            behavior: HitTestBehavior.opaque,
-            child: Transform.rotate(
-              angle: isRtl ? math.pi : 0,
-              child: Assets.images.leftArrowIco.image(
-                width: 20.w,
-                height: 20.w,
-                fit: BoxFit.contain,
-                matchTextDirection: true,
-              ),
-            ),
-          ),
-          Expanded(
-            child: Center(
-              child: Text(
-                TranslationKeys.coinStoreTitle.tr,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 18.sp,
-                  fontWeight: FontWeight.w500,
-                  color: AppColor.textColorText10.color,
-                ),
-              ),
-            ),
-          ),
+    return AppBar(
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      systemOverlayStyle: SystemUiOverlayStyle.dark,
+      title: Text(
+        title,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(
+          fontSize: 18.sp,
+          fontWeight: FontWeight.w500,
+          color: AppColor.textColorText10.color,
+        ),
+      ),
+      centerTitle: true,
+      actions: [
+        if (onHistoryTap != null)
           GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onTap: controller.openHistory,
+            onTap: onHistoryTap,
             child: Padding(
               padding: EdgeInsets.symmetric(horizontal: 16.w),
               child: Text(
@@ -134,10 +121,12 @@ class _NavigationBar extends StatelessWidget {
               ),
             ),
           ),
-        ],
-      ),
+      ],
     );
   }
+
+  @override
+  Size get preferredSize => Size.fromHeight(AppBar().preferredSize.height);
 }
 
 class _WalletCard extends StatelessWidget {
