@@ -6,6 +6,7 @@ import '../services/long_link_service.dart';
 import '../services/user_service.dart';
 import '../services/im_service.dart';
 import '../services/event_bus_service.dart';
+import '../services/app_config_service.dart';
 import '../services/goods_service.dart';
 
 class InitialBinding extends Bindings {
@@ -17,6 +18,11 @@ class InitialBinding extends Bindings {
     Get.put<UserService>(UserService(), permanent: true);
     Get.put<LongLinkService>(LongLinkService(), permanent: true);
     Get.put<ImService>(ImService(), permanent: true);
+    final AppConfigService appConfigService = Get.put<AppConfigService>(
+      AppConfigService(),
+      permanent: true,
+    );
+    unawaited(appConfigService.init());
     final GoodsService goodsService = Get.put<GoodsService>(
       GoodsService(),
       permanent: true,

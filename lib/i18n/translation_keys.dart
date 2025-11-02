@@ -113,6 +113,15 @@ class TranslationKeys {
   static const String coinStoreLoading = 'COIN_STORE_LOADING';
   static const String coinStoreRemainTime = 'COIN_STORE_REMAIN_TIME';
   static const String coinStoreIapComingSoon = 'COIN_STORE_IAP_COMING_SOON';
+  static const String coinStorePaymentSuccess = 'COIN_STORE_PAYMENT_SUCCESS';
+  static const String coinStoreFirstChargeBuyNow =
+      'COIN_STORE_FIRST_CHARGE_BUY_NOW';
+  static const String coinStoreFirstChargeBonus =
+      'COIN_STORE_FIRST_CHARGE_BONUS';
+  static const String coinStoreFirstChargeUnavailable =
+      'COIN_STORE_FIRST_CHARGE_UNAVAILABLE';
+  static const String coinStoreFirstChargeFaq =
+      'COIN_STORE_FIRST_CHARGE_FAQ';
 
   // 视频 Tab 页
   static const String trending = 'TRENDING';

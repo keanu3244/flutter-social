@@ -114,6 +114,12 @@ const Map<String, String> ar = {
   TranslationKeys.coinStoreRemainTime: 'الوقت المتبقي',
   TranslationKeys.coinStoreIapComingSoon:
       'قناة الشراء داخل التطبيق قيد الإعداد',
+  TranslationKeys.coinStorePaymentSuccess: 'تم الدفع بنجاح',
+  TranslationKeys.coinStoreFirstChargeBuyNow: 'اشترِ الآن',
+  TranslationKeys.coinStoreFirstChargeBonus: 'مكافأة إضافية',
+  TranslationKeys.coinStoreFirstChargeUnavailable:
+      'عرض الشحن الأول غير متاح حالياً',
+  TranslationKeys.coinStoreFirstChargeFaq: 'قواعد العرض',
 
   // Video tab
   TranslationKeys.trending: 'الشائع',

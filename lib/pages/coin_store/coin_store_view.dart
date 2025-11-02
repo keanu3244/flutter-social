@@ -15,6 +15,7 @@ import './widgets/channel_tile.dart';
 import './widgets/channel_skeleton.dart';
 import './widgets/product_tile.dart';
 import './widgets/product_skeleton.dart';
+import '../../widgets/first_charge_dialog.dart';
 
 class CoinStoreView extends GetView<GoodsService> {
   const CoinStoreView({super.key});
@@ -477,6 +478,7 @@ class _FirstChargeBanner extends StatefulWidget {
 
 class _FirstChargeBannerState extends State<_FirstChargeBanner> {
   late final PageController _pageController;
+  bool _enterShowTracked = false;
 
   @override
   void initState() {
@@ -502,6 +504,10 @@ class _FirstChargeBannerState extends State<_FirstChargeBanner> {
       if (items.isEmpty) {
         return const SizedBox.shrink();
       }
+      if (!_enterShowTracked) {
+        _enterShowTracked = true;
+        widget.controller.trackFirstRechargeEnterShow();
+      }
 
       final bannerImage = isRtl
           ? Assets.images.coinStoreBannerAr
@@ -511,68 +517,75 @@ class _FirstChargeBannerState extends State<_FirstChargeBanner> {
         height: 86.w,
         child: Stack(
           children: [
-            PageView.builder(
-              controller: _pageController,
-              onPageChanged: widget.controller.setFirstChargeIndex,
-              itemCount: items.length,
-              itemBuilder: (context, index) {
-                return Container(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(8.r),
-                    image: DecorationImage(
-                      image: bannerImage.provider(),
-                      fit: BoxFit.cover,
+            GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              onTap: () {
+                widget.controller.trackFirstRechargeEnterClick();
+                FirstChargeDialog.show(widget.controller);
+              },
+              child: PageView.builder(
+                controller: _pageController,
+                onPageChanged: widget.controller.setFirstChargeIndex,
+                itemCount: items.length,
+                itemBuilder: (context, index) {
+                  return Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(8.r),
+                      image: DecorationImage(
+                        image: bannerImage.provider(),
+                        fit: BoxFit.cover,
+                      ),
                     ),
-                  ),
-                  child: Align(
-                    alignment: Alignment.topLeft,
-                    child: Container(
-                      width: 68.w,
-                      height: 18.w,
-                      decoration: ShapeDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment(0.00, 0.00),
-                          end: Alignment(0.94, 1.00),
-                          colors: [
-                            const Color(0xFFFDD017),
-                            const Color(0xFFFB6210),
+                    child: Align(
+                      alignment: Alignment.topLeft,
+                      child: Container(
+                        width: 68.w,
+                        height: 18.w,
+                        decoration: ShapeDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment(0.00, 0.00),
+                            end: Alignment(0.94, 1.00),
+                            colors: [
+                              const Color(0xFFFDD017),
+                              const Color(0xFFFB6210),
+                            ],
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.only(
+                              topLeft: Radius.circular(8.r),
+                              topRight: Radius.circular(1.r),
+                              bottomLeft: Radius.circular(1.r),
+                              bottomRight: Radius.circular(8.r),
+                            ),
+                          ),
+                        ),
+                        padding: EdgeInsets.symmetric(horizontal: 6.w),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          spacing: 2.w,
+                          children: [
+                            Assets.images.coinStoreTime.image(
+                              width: 12.w,
+                              height: 12.w,
+                              fit: BoxFit.contain,
+                            ),
+                            Obx(() {
+                              return Text(
+                                widget.controller.countdownText,
+                                style: TextStyle(
+                                  fontSize: 10.sp,
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              );
+                            }),
                           ],
                         ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.only(
-                            topLeft: Radius.circular(8.r),
-                            topRight: Radius.circular(1.r),
-                            bottomLeft: Radius.circular(1.r),
-                            bottomRight: Radius.circular(8.r),
-                          ),
-                        ),
-                      ),
-                      padding: EdgeInsets.symmetric(horizontal: 6.w),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        spacing: 2.w,
-                        children: [
-                          Assets.images.coinStoreTime.image(
-                            width: 12.w,
-                            height: 12.w,
-                            fit: BoxFit.contain,
-                          ),
-                          Obx(() {
-                            return Text(
-                              widget.controller.countdownText,
-                              style: TextStyle(
-                                fontSize: 10.sp,
-                                color: Colors.white,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            );
-                          }),
-                        ],
                       ),
                     ),
-                  ),
-                );
-              },
+                  );
+                },
+              ),
             ),
             Positioned(
               bottom: 6.w,

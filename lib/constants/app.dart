@@ -3,8 +3,8 @@ import '../data/models/app_options.dart';
 
 class AppConstants {
   static String get cv =>
-      'MOTOMEET${AppInfoUtils.cachedAppInfo?.version}_Iphone';
-  static String get ikAppId => 'aXBhcnR5Ok1PVE9NRUVU';
+      'MOTOMEET${AppInfoUtils.cachedAppInfo?.version}0_Iphone';
+  static String get ikAppId => 'aXBhcnR5OlpFU1RP';
   static String get cc => 'TG000009999';
 
   /// 域名

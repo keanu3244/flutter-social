@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -10,6 +12,9 @@ import '../i18n/translation_keys.dart';
 import '../routes/app_routes.dart';
 import '../pages/coin_store/data/coin_store_repository.dart';
 import '../pages/coin_store/utils/first_charge_timer.dart';
+import 'app_config_service.dart';
+import 'event_bus_service.dart';
+import 'events/order_events.dart';
 import 'user_service.dart';
 
 /// 金币商店服务：统一维护支付渠道、商品档位、首充信息及下单能力
@@ -25,6 +30,8 @@ class GoodsService extends GetxService {
   final UserService _userService = UserService.to;
   final CoinStoreRepository _repository;
   final FirstChargeTimer _timer;
+  final AppConfigService _appConfigService = AppConfigService.to;
+  final EventBusService _eventBus = EventBusService.to;
 
   final RxBool pageLoading = false.obs;
   final RxBool channelLoading = false.obs;
@@ -47,17 +54,36 @@ class GoodsService extends GetxService {
 
   String? _latestProductRequestKey;
 
+  Timer? _orderPollingTimer;
+  String? _pendingOrderId;
+  bool _orderPollingBusy = false;
+  int _orderPollingAttempts = 0;
+  static const int _maxOrderPollingAttempts = 20;
+  static const Duration _orderPollingInterval = Duration(seconds: 3);
+  StreamSubscription<OrderNotificationEvent>? _orderNotificationSub;
+
   FirstChargeTimer get timer => _timer;
 
   /// 启动应用时调用，串行刷新钱包、渠道与商品
   Future<void> bootstrap() async {
     if (pageLoading.value) return;
     await refreshAll();
+    unawaited(_appConfigService.ensureLoaded());
+  }
+
+  @override
+  void onInit() {
+    super.onInit();
+    _orderNotificationSub = _eventBus.on<OrderNotificationEvent>().listen(
+      _onOrderNotification,
+    );
   }
 
   @override
   void onClose() {
     _timer.dispose();
+    _stopOrderPolling();
+    _orderNotificationSub?.cancel();
     super.onClose();
   }
 
@@ -289,39 +315,27 @@ class GoodsService extends GetxService {
   Future<void> confirmRecharge() async {
     final ProductItem? product = selectedProduct.value;
     final MannerItem? manner = selectedChannel.value;
-    if (product == null || manner?.mannerId == null) {
+    if (product == null) {
       SmartDialog.showToast(TranslationKeys.coinStoreNoProducts.tr);
       return;
     }
-
-    if (manner!.mannerId == PaymentManner.apple ||
-        manner.mannerId == PaymentManner.google) {
-      SmartDialog.showToast(TranslationKeys.coinStoreIapComingSoon.tr);
+    if (manner == null || manner.mannerId == null) {
+      SmartDialog.showToast(TranslationKeys.coinStoreNoChannels.tr);
       return;
     }
 
-    confirming.value = true;
-    try {
-      final CreateOrderResponse res = await PayRequest.createOrder(
-        chargeId: product.id,
-        mannerId: manner.mannerId!,
-        subChannel: manner.subChannel,
-        fBackU: 'third_party_payment_jump',
-        fFailU: 'third_party_payment_jump',
-      );
+    trackFirstRechargePopupClick();
+    await _submitOrder(product: product, manner: manner);
+  }
 
-      if ((res.href?.isNotEmpty ?? false)) {
-        final bool external = manner.isOutside ?? false;
-        await _openPaymentUrl(res.href!, external: external);
-      } else {
-        SmartDialog.showToast(TranslationKeys.systemError.tr);
-      }
-    } catch (e, s) {
-      appLogger.e('创建订单失败', e, s);
-      SmartDialog.showToast(TranslationKeys.requestFailed.tr);
-    } finally {
-      confirming.value = false;
+  Future<void> confirmFirstCharge(ProductItem product) async {
+    final MannerItem? manner = selectedChannel.value;
+    if (manner == null || manner.mannerId == null) {
+      SmartDialog.showToast(TranslationKeys.coinStoreNoChannels.tr);
+      return;
     }
+    trackFirstRechargePopupClick();
+    await _submitOrder(product: product, manner: manner);
   }
 
   Future<void> openHistory() async {
@@ -331,6 +345,11 @@ class GoodsService extends GetxService {
 
   Future<void> openCustomerService() async {
     final Uri url = _buildH5Url('/help-and-feedback/index.html#/index');
+    await AppRoute.h5B.toNamed(arguments: url.toString());
+  }
+
+  Future<void> openFirstChargeRule() async {
+    final Uri url = _buildH5Url('/pages/firstDepositRule/index.html');
     await AppRoute.h5B.toNamed(arguments: url.toString());
   }
 
@@ -350,7 +369,7 @@ class GoodsService extends GetxService {
     if (hours > 0) {
       return '${hours.toString().padLeft(2, '0')}:${minutes.toString().padLeft(2, '0')}:${secs.toString().padLeft(2, '0')}';
     }
-    return '${minutes.toString().padLeft(2, '0')}:${secs.toString().padLeft(2, '0')}';
+    return '00:${minutes.toString().padLeft(2, '0')}:${secs.toString().padLeft(2, '0')}';
   }
 
   ProductItem? _pickDefaultProduct(List<ProductItem> list) {
@@ -365,6 +384,148 @@ class GoodsService extends GetxService {
     final int id = channel.mannerId?.code ?? 0;
     final String sub = channel.subChannel ?? '';
     return '$id::$sub';
+  }
+
+  void _onOrderNotification(OrderNotificationEvent event) {
+    if (event.orderId.isEmpty) return;
+    _handleOrderCreated(event.orderId);
+    unawaited(_pollOrderStatus());
+  }
+
+  Future<void> _submitOrder({
+    required ProductItem product,
+    required MannerItem manner,
+  }) async {
+    final PaymentManner? mannerId = manner.mannerId;
+    final int? chargeId = product.id;
+    if (chargeId == null) {
+      SmartDialog.showToast(TranslationKeys.systemError.tr);
+      return;
+    }
+    if (mannerId == null) {
+      SmartDialog.showToast(TranslationKeys.coinStoreNoChannels.tr);
+      return;
+    }
+    if (mannerId == PaymentManner.apple || mannerId == PaymentManner.google) {
+      SmartDialog.showToast(TranslationKeys.coinStoreIapComingSoon.tr);
+      return;
+    }
+
+    confirming.value = true;
+    try {
+      final CreateOrderResponse res = await PayRequest.createOrder(
+        chargeId: chargeId,
+        mannerId: mannerId,
+        subChannel: manner.subChannel,
+        fBackU: 'third_party_payment_jump',
+        fFailU: 'third_party_payment_jump',
+      );
+
+      if ((res.href?.isNotEmpty ?? false)) {
+        _handleOrderCreated(res.orderId);
+        final bool external = manner.isOutside ?? false;
+        await _openPaymentUrl(res.href!, external: external);
+      } else {
+        _handleOrderCreated(res.orderId);
+        if ((res.orderId?.isNotEmpty ?? false)) {
+          // 无跳转链接时仍尝试轮询订单状态
+        } else {
+          SmartDialog.showToast(TranslationKeys.systemError.tr);
+        }
+      }
+    } catch (e, s) {
+      appLogger.e('创建订单失败', e, s);
+      SmartDialog.showToast(TranslationKeys.requestFailed.tr);
+    } finally {
+      confirming.value = false;
+    }
+  }
+
+  void _handleOrderCreated(String? orderId) {
+    if (orderId == null || orderId.isEmpty) return;
+    _pendingOrderId = orderId;
+    _orderPollingAttempts = 0;
+    _orderPollingBusy = false;
+    _orderPollingTimer?.cancel();
+    _orderPollingTimer = Timer.periodic(
+      _orderPollingInterval,
+      (_) => _pollOrderStatus(),
+    );
+  }
+
+  Future<void> _pollOrderStatus() async {
+    if (_orderPollingBusy) return;
+    final String? orderId = _pendingOrderId;
+    if (orderId == null || orderId.isEmpty) {
+      _stopOrderPolling();
+      return;
+    }
+    if (_orderPollingAttempts >= _maxOrderPollingAttempts) {
+      _stopOrderPolling();
+      _trackFirstRechargeResult(success: false);
+      SmartDialog.showToast(TranslationKeys.requestFailed.tr);
+      return;
+    }
+    _orderPollingAttempts++;
+    _orderPollingBusy = true;
+    try {
+      final OrderStatusData data = await PayRequest.getOrderStatus(
+        orderId: orderId,
+      );
+      final OrderStatus? status = data.status;
+      if (status == OrderStatus.paid) {
+        await _handleOrderPaid(data);
+      } else if (status == OrderStatus.failed) {
+        _stopOrderPolling();
+        _trackFirstRechargeResult(success: false);
+        SmartDialog.showToast(TranslationKeys.requestFailed.tr);
+      }
+    } catch (e, s) {
+      appLogger.e('查询订单状态失败', e, s);
+    } finally {
+      _orderPollingBusy = false;
+    }
+  }
+
+  Future<void> _handleOrderPaid(OrderStatusData data) async {
+    _stopOrderPolling();
+    _trackFirstRechargeResult(success: true);
+    try {
+      await _userService.refreshWalletInfo();
+    } catch (_) {}
+    unawaited(refreshAll());
+    try {
+      await SmartDialog.dismiss(tag: 'first-charge-dialog');
+    } catch (_) {}
+    SmartDialog.showToast(TranslationKeys.coinStorePaymentSuccess.tr);
+  }
+
+  void _stopOrderPolling() {
+    _orderPollingTimer?.cancel();
+    _orderPollingTimer = null;
+    _pendingOrderId = null;
+    _orderPollingAttempts = 0;
+    _orderPollingBusy = false;
+  }
+
+  void trackFirstRechargeEnterShow() {
+    appLogger.d('首充入口曝光');
+  }
+
+  void trackFirstRechargeEnterClick() {
+    appLogger.d('首充入口点击');
+  }
+
+  void trackFirstRechargePopupShow() {
+    appLogger.d('首充弹窗曝光');
+  }
+
+  void trackFirstRechargePopupClick() {
+    appLogger.d('首充弹窗点击');
+  }
+
+  void _trackFirstRechargeResult({required bool success}) {
+    appLogger.d('首充支付结果: success=$success');
   }
 
   Uri _buildH5Url(String pathWithFragment) {

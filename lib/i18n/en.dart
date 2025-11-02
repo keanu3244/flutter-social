@@ -113,6 +113,12 @@ const Map<String, String> en = {
   TranslationKeys.coinStoreLoading: 'Loading...',
   TranslationKeys.coinStoreRemainTime: 'Time left',
   TranslationKeys.coinStoreIapComingSoon: 'In-app purchase channel coming soon',
+  TranslationKeys.coinStorePaymentSuccess: 'Payment successful',
+  TranslationKeys.coinStoreFirstChargeBuyNow: 'Buy now',
+  TranslationKeys.coinStoreFirstChargeBonus: 'Bonus',
+  TranslationKeys.coinStoreFirstChargeUnavailable:
+      'First charge offer is currently unavailable',
+  TranslationKeys.coinStoreFirstChargeFaq: 'Rules',
 
   // Video tab
   TranslationKeys.trending: 'Trending',

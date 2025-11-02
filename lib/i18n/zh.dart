@@ -110,6 +110,11 @@ const Map<String, String> zh = {
   TranslationKeys.coinStoreLoading: '加载中...',
   TranslationKeys.coinStoreRemainTime: '剩余时间',
   TranslationKeys.coinStoreIapComingSoon: '内购渠道即将上线',
+  TranslationKeys.coinStorePaymentSuccess: '支付成功',
+  TranslationKeys.coinStoreFirstChargeBuyNow: '立即购买',
+  TranslationKeys.coinStoreFirstChargeBonus: '额外赠送',
+  TranslationKeys.coinStoreFirstChargeUnavailable: '首充活动暂未开启',
+  TranslationKeys.coinStoreFirstChargeFaq: '活动规则',
 
   // 视频 Tab 页
   TranslationKeys.trending: '推荐',
