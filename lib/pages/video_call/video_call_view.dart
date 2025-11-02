@@ -15,7 +15,11 @@ class VideoCallView extends GetView<VideoCallLogic> {
         child: Column(
           children: [
             _buildTopBar(),
-            Expanded(child: Stack(children: [_buildVideoArea(), _buildBottomControls()])),
+            Expanded(
+              child: Stack(
+                children: [_buildVideoArea(), _buildBottomControls()],
+              ),
+            ),
           ],
         ),
       ),
@@ -39,7 +43,11 @@ class VideoCallView extends GetView<VideoCallLogic> {
               children: [
                 Text(
                   TranslationKeys.videoCallTitle.tr,
-                  style: TextStyle(color: Colors.white, fontSize: 16.sp, fontWeight: FontWeight.w600),
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 16.sp,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 Obx(
                   () => Text(
@@ -91,7 +99,10 @@ class VideoCallView extends GetView<VideoCallLogic> {
                 borderRadius: BorderRadius.circular(8.r),
                 border: Border.all(color: Colors.white, width: 2.w),
               ),
-              child: ClipRRect(borderRadius: BorderRadius.circular(6.r), child: _buildLocalVideoView()),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(6.r),
+                child: _buildLocalVideoView(),
+              ),
             ),
           ),
         ],
@@ -159,7 +170,9 @@ class VideoCallView extends GetView<VideoCallLogic> {
           // 摄像头开关
           Obx(
             () => _buildControlButton(
-              icon: controller.isCameraOn.value ? Icons.videocam : Icons.videocam_off,
+              icon: controller.isCameraOn.value
+                  ? Icons.videocam
+                  : Icons.videocam_off,
               onTap: controller.toggleCamera,
               isEnabled: controller.isCameraOn.value,
             ),
@@ -175,15 +188,23 @@ class VideoCallView extends GetView<VideoCallLogic> {
           ),
 
           // 切换摄像头
-          _buildControlButton(icon: Icons.flip_camera_ios, onTap: controller.switchCamera, isEnabled: true),
+          _buildControlButton(
+            icon: Icons.flip_camera_ios,
+            onTap: controller.switchCamera,
+            isEnabled: true,
+          ),
 
           // 加入/离开房间
           Obx(
             () => _buildControlButton(
               icon: controller.isInRoom.value ? Icons.call_end : Icons.call,
-              onTap: controller.isInRoom.value ? controller.leaveRoom : controller.joinRoom,
+              onTap: controller.isInRoom.value
+                  ? controller.leaveRoom
+                  : controller.joinRoom,
               isEnabled: true,
-              backgroundColor: controller.isInRoom.value ? Colors.red : Colors.green,
+              backgroundColor: controller.isInRoom.value
+                  ? Colors.red
+                  : Colors.green,
             ),
           ),
         ],
@@ -205,7 +226,9 @@ class VideoCallView extends GetView<VideoCallLogic> {
         decoration: BoxDecoration(
           color:
               backgroundColor ??
-              (isEnabled ? Colors.white.withValues(alpha: 0.9) : Colors.white.withValues(alpha: 0.3)),
+              (isEnabled
+                  ? Colors.white.withValues(alpha: 0.9)
+                  : Colors.white.withValues(alpha: 0.3)),
           borderRadius: BorderRadius.circular(28.r),
           boxShadow: [
             BoxShadow(
@@ -217,7 +240,9 @@ class VideoCallView extends GetView<VideoCallLogic> {
         ),
         child: Icon(
           icon,
-          color: backgroundColor != null ? Colors.white : (isEnabled ? Colors.black87 : Colors.black45),
+          color: backgroundColor != null
+              ? Colors.white
+              : (isEnabled ? Colors.black87 : Colors.black45),
           size: 24.sp,
         ),
       ),

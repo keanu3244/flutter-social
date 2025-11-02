@@ -6,11 +6,8 @@ import 'socket_listener.dart';
 import 'socket_send_message_result.dart';
 import 'socket_service_config.dart';
 
-typedef SocketLifecycleCallback = void Function(
-  int code,
-  String? message,
-  Map<String, dynamic>? payload,
-);
+typedef SocketLifecycleCallback =
+    void Function(int code, String? message, Map<String, dynamic>? payload);
 
 class SocketService implements SocketManagerDelegate {
   SocketService._internal() {

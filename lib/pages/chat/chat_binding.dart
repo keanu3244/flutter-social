@@ -18,16 +18,9 @@ class ChatBinding extends Bindings {
     final String tag = ChatLogic.buildTag(args);
 
     if (!Get.isRegistered<ChatLogic>(tag: tag)) {
-      Get.lazyPut<ChatLogic>(
-        () => ChatLogic(args),
-        tag: tag,
-        fenix: true,
-      );
+      Get.lazyPut<ChatLogic>(() => ChatLogic(args), tag: tag, fenix: true);
     }
 
-    GiftWallCoordinator.ensureController(
-      tag: tag,
-      fromType: GiftFromType.im,
-    );
+    GiftWallCoordinator.ensureController(tag: tag, fromType: GiftFromType.im);
   }
 }

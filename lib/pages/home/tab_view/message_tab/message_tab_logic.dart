@@ -9,7 +9,9 @@ class MessageTabLogic extends GetxController {
   /// 首次进入时尝试拉取（若已登录且本地为空）
   Future<void> ensureInit() async {
     try {
-      if (Get.find<UserService>().isLoggedIn && _im.conversations.isEmpty && !_im.isFetchingConversations.value) {
+      if (Get.find<UserService>().isLoggedIn &&
+          _im.conversations.isEmpty &&
+          !_im.isFetchingConversations.value) {
         await Future.wait([
           _im.refreshConversations(),
           _im.refreshTotalUnread(),

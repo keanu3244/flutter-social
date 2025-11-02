@@ -5,8 +5,9 @@ import '../service/socket_listener.dart';
 import '../service/socket_send_message_result.dart';
 
 class SocketCallbackManager implements SocketListener {
-  final Set<SocketListener> _listeners =
-      LinkedHashSet<SocketListener>(equals: identical);
+  final Set<SocketListener> _listeners = LinkedHashSet<SocketListener>(
+    equals: identical,
+  );
 
   void addSocketListener(SocketListener listener) {
     _listeners.add(listener);
@@ -72,22 +73,16 @@ class SocketCallbackManager implements SocketListener {
 
   @override
   void connectionDidReceivePayload(Map<String, dynamic> payload) {
-    _safeForEach(
-      (listener) => listener.connectionDidReceivePayload(payload),
-    );
+    _safeForEach((listener) => listener.connectionDidReceivePayload(payload));
   }
 
   @override
   void connectionDidJoinGroupSuccess() {
-    _safeForEach(
-      (listener) => listener.connectionDidJoinGroupSuccess(),
-    );
+    _safeForEach((listener) => listener.connectionDidJoinGroupSuccess());
   }
 
   @override
   void connectionDidLeaveGroupSuccess() {
-    _safeForEach(
-      (listener) => listener.connectionDidLeaveGroupSuccess(),
-    );
+    _safeForEach((listener) => listener.connectionDidLeaveGroupSuccess());
   }
 }

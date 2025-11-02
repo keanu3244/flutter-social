@@ -111,8 +111,7 @@ class _NormalProductCard extends StatelessWidget {
                 height: 20.h,
                 decoration: BoxDecoration(
                   image: DecorationImage(
-                    image:
-                        Assets.images.coinStoreCountDownBg.provider(),
+                    image: Assets.images.coinStoreCountDownBg.provider(),
                     fit: BoxFit.cover,
                   ),
                 ),
@@ -143,8 +142,7 @@ class _NormalProductCard extends StatelessWidget {
                     ),
                     SizedBox(width: 6.w),
                     Text(
-                      totalCoins
-                          .toStringAsFixed(totalCoins % 1 == 0 ? 0 : 2),
+                      totalCoins.toStringAsFixed(totalCoins % 1 == 0 ? 0 : 2),
                       style: TextStyle(
                         fontSize: 20.sp,
                         fontWeight: FontWeight.w600,
@@ -159,8 +157,7 @@ class _NormalProductCard extends StatelessWidget {
           Container(
             height: 34.h,
             decoration: BoxDecoration(
-              color:
-                  AppColor.fillColorFillGrey1.color.withValues(alpha: 0.8),
+              color: AppColor.fillColorFillGrey1.color.withValues(alpha: 0.8),
               borderRadius: BorderRadius.only(
                 bottomLeft: Radius.circular(16.r),
                 bottomRight: Radius.circular(16.r),
@@ -242,8 +239,7 @@ class _ColorProductCard extends StatelessWidget {
                 height: 20.h,
                 decoration: BoxDecoration(
                   image: DecorationImage(
-                    image:
-                        Assets.images.coinStoreCountDownBg.provider(),
+                    image: Assets.images.coinStoreCountDownBg.provider(),
                     fit: BoxFit.cover,
                   ),
                 ),
@@ -274,8 +270,7 @@ class _ColorProductCard extends StatelessWidget {
                     ),
                     SizedBox(width: 4.w),
                     Text(
-                      totalCoins
-                          .toStringAsFixed(totalCoins % 1 == 0 ? 0 : 2),
+                      totalCoins.toStringAsFixed(totalCoins % 1 == 0 ? 0 : 2),
                       style: TextStyle(
                         fontSize: 22.sp,
                         fontWeight: FontWeight.w800,

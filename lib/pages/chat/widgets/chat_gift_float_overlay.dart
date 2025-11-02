@@ -37,7 +37,9 @@ class _ChatGiftFloatCard extends StatelessWidget {
     final String giftImage = data.giftImageUrl.trim();
     final bool isVisible = data.visible;
     final bool isRtl = Directionality.of(context) == TextDirection.rtl;
-    final Offset hiddenOffset = isRtl ? const Offset(1, 0) : const Offset(-1, 0);
+    final Offset hiddenOffset = isRtl
+        ? const Offset(1, 0)
+        : const Offset(-1, 0);
     return AnimatedSlide(
       key: ValueKey<String>(data.id),
       offset: isVisible ? Offset.zero : hiddenOffset,
@@ -197,8 +199,9 @@ class _OutlinedText extends StatelessWidget {
       textScaler: textScaler,
     )..layout();
     final double height = painter.height;
-    final double baseline =
-        painter.computeDistanceToActualBaseline(TextBaseline.alphabetic);
+    final double baseline = painter.computeDistanceToActualBaseline(
+      TextBaseline.alphabetic,
+    );
 
     return Baseline(
       baseline: baseline,

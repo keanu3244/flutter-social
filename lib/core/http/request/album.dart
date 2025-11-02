@@ -12,11 +12,9 @@ class AlbumRequest {
   static Future<um.GetAlbumListResponseData> getAlbum({int? getUid}) async {
     return _httpClient.postDataOrThrow<um.GetAlbumListResponseData>(
       AlbumEndpoints.getAlbum,
-      data: {
-        if (getUid != null) 'get_uid': getUid,
-      },
-      fromJson: (d) => um.GetAlbumListResponseData.fromJson(d as Map<String, dynamic>),
+      data: {if (getUid != null) 'get_uid': getUid},
+      fromJson: (d) =>
+          um.GetAlbumListResponseData.fromJson(d as Map<String, dynamic>),
     );
   }
 }
-

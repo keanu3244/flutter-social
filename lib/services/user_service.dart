@@ -93,11 +93,7 @@ class UserService extends GetxService {
         rethrow;
       }
       final backoff = Duration(milliseconds: 500 * (retry + 1));
-      appLogger.w(
-        '用户服务初始化失败，准备第${retry + 1}次重试: $error',
-        error,
-        stack,
-      );
+      appLogger.w('用户服务初始化失败，准备第${retry + 1}次重试: $error', error, stack);
       await Future.delayed(backoff);
       return init(retry: retry + 1);
     }

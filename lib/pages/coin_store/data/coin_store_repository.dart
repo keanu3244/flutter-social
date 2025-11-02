@@ -10,7 +10,7 @@ import '../../../i18n/translation_service.dart';
 /// 金币商店数据仓库：封装接口访问并在短时间内复用渠道数据
 class CoinStoreRepository {
   CoinStoreRepository({Duration channelCacheTtl = const Duration(minutes: 2)})
-      : _channelCacheTtl = channelCacheTtl;
+    : _channelCacheTtl = channelCacheTtl;
 
   final Duration _channelCacheTtl;
   final Map<int, _CacheEntry<List<MannerItem>>> _channelCache = HashMap();
@@ -30,15 +30,16 @@ class CoinStoreRepository {
       lcaCoun: Get.deviceLocale?.countryCode,
     );
 
-    final List<MannerItem> filtered = response.mannerList
-        .where(
-          (item) =>
-              (item.status ?? 0) == 1 &&
-              item.mannerId != null &&
-              (item.icon?.isNotEmpty ?? false),
-        )
-        .toList()
-      ..sort((a, b) => (b.sort ?? 0).compareTo(a.sort ?? 0));
+    final List<MannerItem> filtered =
+        response.mannerList
+            .where(
+              (item) =>
+                  (item.status ?? 0) == 1 &&
+                  item.mannerId != null &&
+                  (item.icon?.isNotEmpty ?? false),
+            )
+            .toList()
+          ..sort((a, b) => (b.sort ?? 0).compareTo(a.sort ?? 0));
 
     _channelCache[uid] = _CacheEntry<List<MannerItem>>(filtered, now);
     return filtered;

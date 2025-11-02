@@ -8,4 +8,3 @@ class LanguageBinding extends Bindings {
     Get.lazyPut<LanguageLogic>(() => LanguageLogic());
   }
 }
-

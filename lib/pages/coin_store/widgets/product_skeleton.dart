@@ -21,8 +21,7 @@ class ProductGridSkeleton extends StatelessWidget {
         final double itemWidth = availableWidth / columns;
         final double itemHeight = 88.h;
         final double childAspectRatio = itemWidth / itemHeight;
-        final double totalHeight =
-            rows * itemHeight + (rows - 1) * mainSpacing;
+        final double totalHeight = rows * itemHeight + (rows - 1) * mainSpacing;
 
         return SizedBox(
           height: totalHeight,
@@ -54,10 +53,7 @@ class _ProductSkeletonCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(
-          color: AppColor.borderColorBorder1.color,
-          width: 1,
-        ),
+        border: Border.all(color: AppColor.borderColorBorder1.color, width: 1),
       ),
       padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
       child: Column(

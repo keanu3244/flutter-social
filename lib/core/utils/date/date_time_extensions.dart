@@ -29,7 +29,11 @@ extension DateTimeSmartFormatExt on DateTime {
   String toSmartString({DateTime? now}) {
     final DateTime current = now ?? DateTime.now();
 
-    final DateTime todayStart = DateTime(current.year, current.month, current.day);
+    final DateTime todayStart = DateTime(
+      current.year,
+      current.month,
+      current.day,
+    );
     final DateTime targetStart = DateTime(year, month, day);
     final int dayDiff = todayStart.difference(targetStart).inDays;
 
@@ -55,7 +59,8 @@ extension NumTimestampExt on num {
   DateTime toDateTimeAuto() => _fromSecondsOrMilliseconds(this);
 
   /// 直接输出智能格式字符串
-  String toSmartDateString({DateTime? now}) => toDateTimeAuto().toSmartString(now: now);
+  String toSmartDateString({DateTime? now}) =>
+      toDateTimeAuto().toSmartString(now: now);
 }
 
 /// 字符串（数字时间戳）扩展：快速转为 DateTime 与智能字符串
@@ -64,7 +69,8 @@ extension StringTimestampExt on String {
   DateTime toDateTimeAuto() => _fromStringToDateTime(this);
 
   /// 直接输出智能格式字符串
-  String toSmartDateString({DateTime? now}) => toDateTimeAuto().toSmartString(now: now);
+  String toSmartDateString({DateTime? now}) =>
+      toDateTimeAuto().toSmartString(now: now);
 }
 
 // ---------------------- 私有工具方法 ----------------------
@@ -99,5 +105,5 @@ String _two(int v) => v.toString().padLeft(2, '0');
 
 String _formatHm(DateTime dt) => '${_two(dt.hour)}:${_two(dt.minute)}';
 String _formatMd(DateTime dt) => '${_two(dt.month)}/${_two(dt.day)}';
-String _formatYmd(DateTime dt) => '${dt.year.toString().padLeft(4, '0')}/${_two(dt.month)}/${_two(dt.day)}';
-
+String _formatYmd(DateTime dt) =>
+    '${dt.year.toString().padLeft(4, '0')}/${_two(dt.month)}/${_two(dt.day)}';

@@ -17,8 +17,10 @@ class InitialBinding extends Bindings {
     Get.put<UserService>(UserService(), permanent: true);
     Get.put<LongLinkService>(LongLinkService(), permanent: true);
     Get.put<ImService>(ImService(), permanent: true);
-    final GoodsService goodsService =
-        Get.put<GoodsService>(GoodsService(), permanent: true);
+    final GoodsService goodsService = Get.put<GoodsService>(
+      GoodsService(),
+      permanent: true,
+    );
     // 启动阶段拉取金币商店相关数据
     unawaited(goodsService.bootstrap());
   }

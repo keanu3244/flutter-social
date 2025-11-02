@@ -83,7 +83,6 @@ class ImageMessageContent extends StatelessWidget {
       ),
       child: child,
     );
-    
 
     return GestureDetector(
       onTap: onPreview,

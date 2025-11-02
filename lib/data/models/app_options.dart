@@ -17,4 +17,3 @@ class AgwEnvironmentOptions {
     required this.host,
   });
 }
-

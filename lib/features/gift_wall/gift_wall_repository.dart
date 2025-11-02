@@ -79,7 +79,6 @@ class GiftWallRepository {
     return null;
   }
 
-
   bool _isExpired(DateTime timestamp) {
     return DateTime.now().difference(timestamp) > cacheTtl;
   }

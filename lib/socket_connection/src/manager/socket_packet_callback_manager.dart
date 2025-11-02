@@ -91,9 +91,7 @@ class SocketPacketCallbackManager implements TimerSchedulerListener {
       if (info == null) {
         continue;
       }
-      info.callback(
-        SocketPacketTimeout(sequence: seq),
-      );
+      info.callback(SocketPacketTimeout(sequence: seq));
     }
   }
 }

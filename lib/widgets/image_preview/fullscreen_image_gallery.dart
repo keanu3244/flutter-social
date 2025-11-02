@@ -138,10 +138,10 @@ class _FullscreenImageGalleryState extends State<_FullscreenImageGallery> {
                         case LoadState.failed:
                           return Center(
                             child: Container(
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: 16.w,
-                                    vertical: 8.h,
-                                  ),
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 16.w,
+                                vertical: 8.h,
+                              ),
                               decoration: BoxDecoration(
                                 color: const Color(0xAA000000),
                                 borderRadius: BorderRadius.circular(8.r),

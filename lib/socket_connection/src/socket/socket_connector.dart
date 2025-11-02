@@ -16,7 +16,8 @@ abstract class SocketConnectorDelegate {
 }
 
 class SocketConnector {
-  SocketConnector({required int timeoutSeconds}) : _timeoutSeconds = timeoutSeconds {
+  SocketConnector({required int timeoutSeconds})
+    : _timeoutSeconds = timeoutSeconds {
     _reader = SocketPacketReader(onPacket: _handlePacket);
   }
 
@@ -100,10 +101,7 @@ class SocketConnector {
     delegate?.socketDidDisconnect(this, error);
   }
 
-  void sendPacket(
-    SocketPacket packet, {
-    SocketPacketCallback? callback,
-  }) {
+  void sendPacket(SocketPacket packet, {SocketPacketCallback? callback}) {
     final socket = _socket;
     if (socket == null) {
       throw StateError('Socket is not connected');

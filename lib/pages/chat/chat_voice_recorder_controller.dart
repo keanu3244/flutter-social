@@ -35,7 +35,10 @@ class VoiceRecorderCallbacks {
 /// 语音录制控制的最小接口，便于注入测试实现。
 abstract class ChatVoiceRecorder {
   Future<bool> ensureReady();
-  Future<void> start({required String filePath, VoiceRecorderCallbacks? callbacks});
+  Future<void> start({
+    required String filePath,
+    VoiceRecorderCallbacks? callbacks,
+  });
   Future<VoiceRecordingResult?> stop({bool discard = false});
   Future<void> dispose();
 }

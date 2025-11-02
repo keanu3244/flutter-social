@@ -86,7 +86,10 @@ JQIDAQAB
     return _rsaEncrypt(plain);
   }
 
-  Uint8List _generateHandshakeData({required String rc4Key, required String token}) {
+  Uint8List _generateHandshakeData({
+    required String rc4Key,
+    required String token,
+  }) {
     final tokenHashString = _md5Hex(token);
     final tokenHashBytes = utf8.encode(tokenHashString);
     final keyBytes = utf8.encode(rc4Key);
@@ -99,13 +102,11 @@ JQIDAQAB
   }
 
   Uint8List _rsaEncrypt(Uint8List data) {
-    final RSAPublicKey publicKey =
-        CryptoUtils.rsaPublicKeyFromPem(_defaultPublicKeyPem);
+    final RSAPublicKey publicKey = CryptoUtils.rsaPublicKeyFromPem(
+      _defaultPublicKeyPem,
+    );
     final cipher = PKCS1Encoding(RSAEngine())
-      ..init(
-        true,
-        PublicKeyParameter<RSAPublicKey>(publicKey),
-      );
+      ..init(true, PublicKeyParameter<RSAPublicKey>(publicKey));
 
     final output = <int>[];
     final blockSize = cipher.inputBlockSize;
@@ -270,12 +271,21 @@ class _Md5 {
     final originalLengthInBits = input.length * 8;
     final paddingLength = _calculatePadding(input.length);
 
-    final padded = Uint8List(input.length + paddingLength + 8)..setAll(0, input);
+    final padded = Uint8List(input.length + paddingLength + 8)
+      ..setAll(0, input);
     padded[input.length] = 0x80;
 
     final byteData = ByteData.view(padded.buffer);
-    byteData.setUint32(padded.lengthInBytes - 8, originalLengthInBits & 0xFFFFFFFF, Endian.little);
-    byteData.setUint32(padded.lengthInBytes - 4, (originalLengthInBits >> 32) & 0xFFFFFFFF, Endian.little);
+    byteData.setUint32(
+      padded.lengthInBytes - 8,
+      originalLengthInBits & 0xFFFFFFFF,
+      Endian.little,
+    );
+    byteData.setUint32(
+      padded.lengthInBytes - 4,
+      (originalLengthInBits >> 32) & 0xFFFFFFFF,
+      Endian.little,
+    );
 
     var a = 0x67452301;
     var b = 0xefcdab89;

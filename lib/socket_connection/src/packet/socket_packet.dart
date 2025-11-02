@@ -17,12 +17,8 @@ abstract class SocketPacket {
 }
 
 class SocketPacketTimeout extends SocketPacket {
-  SocketPacketTimeout({
-    required super.sequence,
-  }) : super(
-          responseCode: -1,
-          isTimeout: true,
-        );
+  SocketPacketTimeout({required super.sequence})
+    : super(responseCode: -1, isTimeout: true);
 
   @override
   List<int> toBytes() => <int>[];

@@ -49,7 +49,9 @@ class VideoTabLogic extends GetxController {
       _cleanVisibleUids(); // 列表内容更新后剔除已不存在的可见 UID
     } catch (e, s) {
       _page = originPage;
-      final action = reset ? 'Refresh recommend list' : 'Load more recommend list';
+      final action = reset
+          ? 'Refresh recommend list'
+          : 'Load more recommend list';
       appLogger.e('$action failed: $e', e, s);
     } finally {
       _loading = false;

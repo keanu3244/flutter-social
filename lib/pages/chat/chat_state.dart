@@ -93,8 +93,7 @@ class ChatState {
   final RxBool quickMessagesLoading = false.obs;
 
   /// 礼物浮窗队列
-  final RxList<ChatGiftFloatData> giftFloatBubbles =
-      <ChatGiftFloatData>[].obs;
+  final RxList<ChatGiftFloatData> giftFloatBubbles = <ChatGiftFloatData>[].obs;
 }
 
 /// 礼物浮窗展示数据

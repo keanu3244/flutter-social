@@ -18,10 +18,8 @@ class ChannelGridSkeleton extends StatelessWidget {
         final double mainSpacing = 8.h;
         final double itemHeight = 38.h;
         final double availableWidth = constraints.maxWidth - crossSpacing;
-        final double childAspectRatio =
-            (availableWidth / columns) / itemHeight;
-        final double totalHeight =
-            rows * itemHeight + (rows - 1) * mainSpacing;
+        final double childAspectRatio = (availableWidth / columns) / itemHeight;
+        final double totalHeight = rows * itemHeight + (rows - 1) * mainSpacing;
 
         return SizedBox(
           height: totalHeight,
@@ -53,10 +51,7 @@ class _ChannelSkeletonCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(
-          color: AppColor.borderColorBorder1.color,
-          width: 1,
-        ),
+        border: Border.all(color: AppColor.borderColorBorder1.color, width: 1),
       ),
       alignment: Alignment.center,
       child: SkeletonBox(width: 94.w, height: 18.h),

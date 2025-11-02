@@ -5,9 +5,9 @@ import 'package:get/get.dart';
 /// 首充倒计时工具，暴露剩余秒数的响应式值供 UI 使用
 class FirstChargeTimer {
   FirstChargeTimer({required int cycleSeconds})
-      : assert(cycleSeconds > 0),
-        _cycleSeconds = cycleSeconds,
-        remainingSeconds = 0.obs;
+    : assert(cycleSeconds > 0),
+      _cycleSeconds = cycleSeconds,
+      remainingSeconds = 0.obs;
 
   final int _cycleSeconds;
   final RxInt remainingSeconds;

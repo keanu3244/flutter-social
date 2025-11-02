@@ -32,28 +32,16 @@ int readUint8(Uint8List data, int offset) {
 }
 
 int readUint16(Uint8List data, int offset) {
-  final byteData = ByteData.sublistView(
-    data,
-    offset,
-    offset + 2,
-  );
+  final byteData = ByteData.sublistView(data, offset, offset + 2);
   return byteData.getUint16(0, Endian.big);
 }
 
 int readUint32(Uint8List data, int offset) {
-  final byteData = ByteData.sublistView(
-    data,
-    offset,
-    offset + 4,
-  );
+  final byteData = ByteData.sublistView(data, offset, offset + 4);
   return byteData.getUint32(0, Endian.big);
 }
 
 int readUint64(Uint8List data, int offset) {
-  final byteData = ByteData.sublistView(
-    data,
-    offset,
-    offset + 8,
-  );
+  final byteData = ByteData.sublistView(data, offset, offset + 8);
   return byteData.getUint64(0, Endian.big);
 }

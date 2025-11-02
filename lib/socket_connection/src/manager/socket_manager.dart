@@ -20,8 +20,8 @@ class SocketManager
     with WidgetsBindingObserver
     implements PacketManagerDelegate, SocketListener, TimerSchedulerListener {
   SocketManager()
-      : _callbackManager = SocketCallbackManager(),
-        _networkMonitor = NetworkMonitor() {
+    : _callbackManager = SocketCallbackManager(),
+      _networkMonitor = NetworkMonitor() {
     WidgetsBinding.instance.addObserver(this);
     _networkMonitor.onAvailabilityChanged = _handleNetworkAvailability;
     unawaited(_networkMonitor.startMonitoring());
@@ -96,7 +96,9 @@ class SocketManager
     WidgetsBinding.instance.removeObserver(this);
     await _networkMonitor.stopMonitoring();
     await stop(notifyDelegate: false);
-    for (final listener in List<SocketListener>.from(_callbackManager.listeners)) {
+    for (final listener in List<SocketListener>.from(
+      _callbackManager.listeners,
+    )) {
       _callbackManager.removeSocketListener(listener);
     }
   }
@@ -108,7 +110,9 @@ class SocketManager
   }) {
     if (!isConnectionAvailable) {
       completion?.call(
-        const SocketSendMessageResult(respCode: SocketError.sendFailedBeforeLogin),
+        const SocketSendMessageResult(
+          respCode: SocketError.sendFailedBeforeLogin,
+        ),
       );
       return;
     }
@@ -307,7 +311,10 @@ class SocketManager
   }
 
   @override
-  void connectionDidReceiveMessage(int msgType, SocketSendMessageResult result) {
+  void connectionDidReceiveMessage(
+    int msgType,
+    SocketSendMessageResult result,
+  ) {
     _callbackManager.connectionDidReceiveMessage(msgType, result);
   }
 

@@ -21,9 +21,9 @@ class SocketPacketJson extends SocketPacket {
     List<int>? bodyBytes,
     Map<String, dynamic>? header,
     this.headerLength = 0,
-  })  : bodyLength = bodyBytes?.length ?? 0,
-        header = header ?? <String, dynamic>{},
-        body = bodyBytes == null ? null : Uint8List.fromList(bodyBytes);
+  }) : bodyLength = bodyBytes?.length ?? 0,
+       header = header ?? <String, dynamic>{},
+       body = bodyBytes == null ? null : Uint8List.fromList(bodyBytes);
 
   static const int headerSize = 20;
 

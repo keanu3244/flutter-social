@@ -1,6 +1,1 @@
-enum SocketError {
-  success,
-  unknown,
-  timeout,
-  sendFailedBeforeLogin,
-}
+enum SocketError { success, unknown, timeout, sendFailedBeforeLogin }

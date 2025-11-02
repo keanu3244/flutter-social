@@ -224,46 +224,51 @@ class _WalletCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 16.w),
-      child: Container(
-        width: double.infinity,
-        height: 68.w,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16.r),
-          image: DecorationImage(
-            image: Assets.images.coinCardBg.provider(),
-            fit: BoxFit.contain,
-            matchTextDirection: true,
-          ),
-        ),
+    return GestureDetector(
+      onTap: () {
+        AppRoute.coinStore.toNamed();
+      },
+      child: Padding(
         padding: EdgeInsets.symmetric(horizontal: 16.w),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.center,
-          spacing: 5.w,
-          children: [
-            Text(
-              '${TranslationKeys.wallet.tr}:',
-              style: TextStyle(
-                fontSize: 12.sp,
-                color: Color(0xFF8A6600),
-                fontWeight: FontWeight.w600,
-              ),
+        child: Container(
+          width: double.infinity,
+          height: 68.w,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16.r),
+            image: DecorationImage(
+              image: Assets.images.coinCardBg.provider(),
+              fit: BoxFit.contain,
+              matchTextDirection: true,
             ),
-            Obx(
-              () => Text(
-                UserService.to.goldDisplay,
+          ),
+          padding: EdgeInsets.symmetric(horizontal: 16.w),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.center,
+            spacing: 5.w,
+            children: [
+              Text(
+                '${TranslationKeys.wallet.tr}:',
                 style: TextStyle(
-                  fontSize: 16.sp,
+                  fontSize: 12.sp,
+                  color: Color(0xFF8A6600),
                   fontWeight: FontWeight.w600,
-                  color: AppColor.textColorText9.color,
                 ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
               ),
-            ),
-          ],
+              Obx(
+                () => Text(
+                  UserService.to.goldDisplay,
+                  style: TextStyle(
+                    fontSize: 16.sp,
+                    fontWeight: FontWeight.w600,
+                    color: AppColor.textColorText9.color,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -285,13 +290,6 @@ class _EntryList extends StatelessWidget {
         ),
         child: Column(
           children: [
-            _entry(
-              iconPath: Assets.images.coinsIco.path,
-              title: TranslationKeys.coinStore.tr,
-              onTap: () {
-                AppRoute.coinStore.toNamed();
-              },
-            ),
             _entry(
               iconPath: Assets.images.helpIco.path,
               title: TranslationKeys.helpAndFeedback.tr,

@@ -16,9 +16,9 @@ class TimerScheduler {
 
   final Map<Duration, Set<TimerSchedulerListener>> _tasks =
       LinkedHashMap<Duration, Set<TimerSchedulerListener>>(
-    equals: (a, b) => a == b,
-    hashCode: (duration) => duration.inMilliseconds,
-  );
+        equals: (a, b) => a == b,
+        hashCode: (duration) => duration.inMilliseconds,
+      );
 
   Timer? _timer;
   int _tick = 0;
@@ -70,10 +70,8 @@ class TimerScheduler {
     }
     final snapshot = Map<Duration, List<TimerSchedulerListener>>.fromEntries(
       _tasks.entries.map(
-        (entry) => MapEntry(
-          entry.key,
-          List<TimerSchedulerListener>.from(entry.value),
-        ),
+        (entry) =>
+            MapEntry(entry.key, List<TimerSchedulerListener>.from(entry.value)),
       ),
     );
     snapshot.forEach((interval, listeners) {

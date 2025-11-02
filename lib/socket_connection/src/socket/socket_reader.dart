@@ -74,7 +74,9 @@ class SocketPacketReader {
         case _ReadStep.tailHeaderLength:
           final headerLengthBytes = Uint8List.fromList(_buffer.sublist(0, 4));
           _buffer.removeRange(0, 4);
-          final headerLength = ByteData.sublistView(headerLengthBytes).getUint32(0, Endian.big);
+          final headerLength = ByteData.sublistView(
+            headerLengthBytes,
+          ).getUint32(0, Endian.big);
           if (headerLength > 0) {
             _step = _ReadStep.tailHeader;
             _expected = headerLength;

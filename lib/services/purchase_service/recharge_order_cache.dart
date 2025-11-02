@@ -10,9 +10,7 @@ mixin RechargeOrderCache {
   void addCacheOrder(CreateOrderResponse value) {
     // 同一订单号只保留最新的一份，避免重复记录
     if (value.orderId != null) {
-      orderCacheList.removeWhere(
-        (element) => element.orderId == value.orderId,
-      );
+      orderCacheList.removeWhere((element) => element.orderId == value.orderId);
     }
     orderCacheList.add(value);
     _storage.write(
@@ -46,7 +44,9 @@ mixin RechargeOrderCache {
   /// 初始化订单缓存
   void orderCacheInit() {
     // 读取本地存储的支付订单
-    List<dynamic>? orderCacheListLocal = _storage.read(StorageKey.orderCreateList);
+    List<dynamic>? orderCacheListLocal = _storage.read(
+      StorageKey.orderCreateList,
+    );
     if (orderCacheListLocal != null) {
       setOrderCreateList(
         orderCacheListLocal

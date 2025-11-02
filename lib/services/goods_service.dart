@@ -15,8 +15,8 @@ import 'user_service.dart';
 /// 金币商店服务：统一维护支付渠道、商品档位、首充信息及下单能力
 class GoodsService extends GetxService {
   GoodsService({CoinStoreRepository? repository, FirstChargeTimer? timer})
-      : _repository = repository ?? CoinStoreRepository(),
-        _timer = timer ?? FirstChargeTimer(cycleSeconds: _countdownCycleSeconds);
+    : _repository = repository ?? CoinStoreRepository(),
+      _timer = timer ?? FirstChargeTimer(cycleSeconds: _countdownCycleSeconds);
 
   static GoodsService get to => Get.find<GoodsService>();
 
@@ -103,7 +103,9 @@ class GoodsService extends GetxService {
 
     channelLoading.value = true;
     try {
-      final List<MannerItem> fetched = await _repository.fetchChannels(uid: uid);
+      final List<MannerItem> fetched = await _repository.fetchChannels(
+        uid: uid,
+      );
       channels.assignAll(fetched);
       if (fetched.isNotEmpty) {
         error.value = null;
@@ -122,9 +124,11 @@ class GoodsService extends GetxService {
         return;
       }
 
-      final int nextIndex = fetched.indexWhere((e) =>
-          e.mannerId == selectedChannel.value?.mannerId &&
-          e.subChannel == selectedChannel.value?.subChannel);
+      final int nextIndex = fetched.indexWhere(
+        (e) =>
+            e.mannerId == selectedChannel.value?.mannerId &&
+            e.subChannel == selectedChannel.value?.subChannel,
+      );
       if (nextIndex >= 0) {
         selectedChannelIndex.value = nextIndex;
         selectedChannel.value = fetched[nextIndex];
@@ -175,12 +179,12 @@ class GoodsService extends GetxService {
     _latestProductRequestKey = requestKey;
     productLoading.value = true;
     try {
-      final GetProductsListResponse productResponse =
-          await _repository.fetchProducts(
-        uid: uid,
-        manner: manner,
-        subChannel: channel.subChannel,
-      );
+      final GetProductsListResponse productResponse = await _repository
+          .fetchProducts(
+            uid: uid,
+            manner: manner,
+            subChannel: channel.subChannel,
+          );
       if (_latestProductRequestKey != requestKey) {
         return;
       }
@@ -197,7 +201,11 @@ class GoodsService extends GetxService {
             : 0;
       }
 
-      await _loadFirstCharge(uid: uid, channel: channel, requestKey: requestKey);
+      await _loadFirstCharge(
+        uid: uid,
+        channel: channel,
+        requestKey: requestKey,
+      );
       error.value = null;
     } catch (e, s) {
       if (_latestProductRequestKey != requestKey) {
@@ -236,12 +244,12 @@ class GoodsService extends GetxService {
     }
 
     try {
-      final GetProductsListResponse response =
-          await _repository.fetchFirstChargeProducts(
-        uid: uid,
-        manner: manner,
-        subChannel: channel.subChannel,
-      );
+      final GetProductsListResponse response = await _repository
+          .fetchFirstChargeProducts(
+            uid: uid,
+            manner: manner,
+            subChannel: channel.subChannel,
+          );
       if (_latestProductRequestKey != requestKey) {
         return;
       }
@@ -361,8 +369,9 @@ class GoodsService extends GetxService {
 
   Uri _buildH5Url(String pathWithFragment) {
     final String base = AppConstants.h5Url.toString();
-    final String replaced =
-        base.contains('app5') ? base.replaceFirst('app5', 'h5') : base;
+    final String replaced = base.contains('app5')
+        ? base.replaceFirst('app5', 'h5')
+        : base;
     return Uri.parse('$replaced$pathWithFragment');
   }
 
@@ -392,8 +401,4 @@ class GoodsError {
   final String message;
 }
 
-enum GoodsErrorType {
-  notLoggedIn,
-  network,
-  unknown,
-}
+enum GoodsErrorType { notLoggedIn, network, unknown }

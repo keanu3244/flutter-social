@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 
 class KeepAliveWrapper extends StatefulWidget {
-  const KeepAliveWrapper({super.key, required this.child, this.keepAlive = true});
+  const KeepAliveWrapper({
+    super.key,
+    required this.child,
+    this.keepAlive = true,
+  });
 
   final Widget child;
   final bool keepAlive;
@@ -10,7 +14,8 @@ class KeepAliveWrapper extends StatefulWidget {
   State<KeepAliveWrapper> createState() => _KeepAliveWrapperState();
 }
 
-class _KeepAliveWrapperState extends State<KeepAliveWrapper> with AutomaticKeepAliveClientMixin {
+class _KeepAliveWrapperState extends State<KeepAliveWrapper>
+    with AutomaticKeepAliveClientMixin {
   @override
   bool get wantKeepAlive => widget.keepAlive;
 

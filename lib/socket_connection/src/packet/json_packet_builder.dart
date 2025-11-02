@@ -18,8 +18,10 @@ class JsonPacketBuilder {
     builder.add(writeUint16(1));
     builder.add(writeUint8(0));
     try {
-      final rsaData = SocketEncryptTool.instance
-          .enb(uid: service.uid, rc4Key: SocketEncryptTool.sharedRc4Key);
+      final rsaData = SocketEncryptTool.instance.enb(
+        uid: service.uid,
+        rc4Key: SocketEncryptTool.sharedRc4Key,
+      );
       if (rsaData.isNotEmpty) {
         builder.add(rsaData);
       }
@@ -72,10 +74,7 @@ class JsonPacketBuilder {
       'bus_buf': busObject,
     };
 
-    final data = SocketEncryptTool.instance.encryptJson(
-      payload,
-      userRc4Key,
-    );
+    final data = SocketEncryptTool.instance.encryptJson(payload, userRc4Key);
 
     final packet = _basePacket(cmd: cmdType)
       ..fillBody(Uint8List.fromList(data));
@@ -85,8 +84,9 @@ class JsonPacketBuilder {
   SocketPacketJson _basePacket({required int cmd}) {
     final service = SocketService.shared;
     final uid = service.uid;
-    final mark =
-        cmd == CmdType.heartbeat.rawValue ? MarkType.extend.rawValue : MarkType.extend.rawValue;
+    final mark = cmd == CmdType.heartbeat.rawValue
+        ? MarkType.extend.rawValue
+        : MarkType.extend.rawValue;
     return SocketPacketJson(
       mark: mark,
       version: 0,

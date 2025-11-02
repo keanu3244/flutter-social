@@ -8,11 +8,16 @@ class ApiResponse<T> {
   bool get isSuccess => dmError == 0;
   bool get isError => dmError != 0;
 
-  factory ApiResponse.fromJson(Map<String, dynamic> json, T Function(dynamic)? fromJsonT) {
+  factory ApiResponse.fromJson(
+    Map<String, dynamic> json,
+    T Function(dynamic)? fromJsonT,
+  ) {
     return ApiResponse<T>(
       dmError: json['dm_error'] ?? 0,
       errorMsg: json['error_msg'] ?? '',
-      data: json['data'] != null && fromJsonT != null ? fromJsonT(json['data']) : json['data'] as T?,
+      data: json['data'] != null && fromJsonT != null
+          ? fromJsonT(json['data'])
+          : json['data'] as T?,
     );
   }
 

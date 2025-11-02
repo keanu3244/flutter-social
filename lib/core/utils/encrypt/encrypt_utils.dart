@@ -30,11 +30,15 @@ class EncryptUtils {
 
     // 初始化RSA加密器（与JS保持一致，使用PKCS1）
     final rsaKey = RSAKeyParser().parse(RSAKeys.rsaPublicKey);
-    _rsaEncrypter = Encrypter(RSA(publicKey: rsaKey as dynamic, encoding: RSAEncoding.PKCS1));
+    _rsaEncrypter = Encrypter(
+      RSA(publicKey: rsaKey as dynamic, encoding: RSAEncoding.PKCS1),
+    );
 
     // 初始化金融RSA加密器（与JS保持一致，使用PKCS1）
     final yeeRsaKey = RSAKeyParser().parse(RSAKeys.yeeRsaPublicKeyFiance);
-    _yeeRsaEncrypter = Encrypter(RSA(publicKey: yeeRsaKey as dynamic, encoding: RSAEncoding.PKCS1));
+    _yeeRsaEncrypter = Encrypter(
+      RSA(publicKey: yeeRsaKey as dynamic, encoding: RSAEncoding.PKCS1),
+    );
     _initialized = true;
   }
 
@@ -84,7 +88,9 @@ class EncryptUtils {
   String rsaUuid(String uuid) {
     try {
       final publicKey = RSAKeyParser().parse(RSAKeys.uuidRsaPublicKey);
-      final encrypter = Encrypter(RSA(publicKey: publicKey as dynamic, encoding: RSAEncoding.PKCS1));
+      final encrypter = Encrypter(
+        RSA(publicKey: publicKey as dynamic, encoding: RSAEncoding.PKCS1),
+      );
       final encrypted = encrypter.encrypt(uuid); // UTF-8
       return encrypted.base16;
     } catch (_) {
@@ -105,7 +111,9 @@ class EncryptUtils {
       // 按CryptoJS一致：使用UTF8字节作为Key/IV，CBC + PKCS7
       final keyBytes = Key.fromUtf8(encryptKey);
       final iv = IV.fromUtf8(encryptIv);
-      final encrypter = Encrypter(AES(keyBytes, mode: AESMode.cbc, padding: 'PKCS7'));
+      final encrypter = Encrypter(
+        AES(keyBytes, mode: AESMode.cbc, padding: 'PKCS7'),
+      );
 
       final encrypted = encrypter.encrypt(json.encode(message), iv: iv);
       return encrypted.base64;
@@ -127,7 +135,9 @@ class EncryptUtils {
     try {
       final keyBytes = Key.fromUtf8(decryptKey);
       final iv = IV.fromUtf8(decryptIv);
-      final encrypter = Encrypter(AES(keyBytes, mode: AESMode.cbc, padding: 'PKCS7'));
+      final encrypter = Encrypter(
+        AES(keyBytes, mode: AESMode.cbc, padding: 'PKCS7'),
+      );
 
       final encrypted = Encrypted.fromBase64(ciphertext);
       final decrypted = encrypter.decrypt(encrypted, iv: iv);

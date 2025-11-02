@@ -25,21 +25,24 @@ class OnlineStatusData {
     this.clientShow,
   });
 
-  factory OnlineStatusData.fromJson(Map<String, dynamic> json) => OnlineStatusData(
+  factory OnlineStatusData.fromJson(Map<String, dynamic> json) =>
+      OnlineStatusData(
         uid: (json['uid'] as num? ?? 0).toInt(),
         online: (json['online'] ?? false) as bool,
         call: (json['call'] ?? false) as bool,
         onlineTs: (json['online_ts'] as num? ?? 0).toInt(),
         clientShow: json['client_show'] == null
             ? null
-            : StatusClientShow.fromJson(json['client_show'] as Map<String, dynamic>),
+            : StatusClientShow.fromJson(
+                json['client_show'] as Map<String, dynamic>,
+              ),
       );
 
   Map<String, dynamic> toJson() => {
-        'uid': uid,
-        'online': online,
-        'call': call,
-        'online_ts': onlineTs,
-        'client_show': clientShow?.toJson(),
-      };
+    'uid': uid,
+    'online': online,
+    'call': call,
+    'online_ts': onlineTs,
+    'client_show': clientShow?.toJson(),
+  };
 }

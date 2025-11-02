@@ -13,8 +13,7 @@ class NetworkMonitor {
   bool get isAvailable => _isAvailable;
 
   Future<void> startMonitoring() async {
-    _subscription ??=
-        Connectivity().onConnectivityChanged.listen((results) {
+    _subscription ??= Connectivity().onConnectivityChanged.listen((results) {
       final available = results.any(
         (element) => element != ConnectivityResult.none,
       );

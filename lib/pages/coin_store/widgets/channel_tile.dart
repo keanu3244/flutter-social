@@ -76,10 +76,7 @@ class ChannelTile extends StatelessWidget {
   Widget _buildFallback() {
     return Text(
       channel.mannerName ?? '',
-      style: TextStyle(
-        fontSize: 14.sp,
-        color: AppColor.textColorText7.color,
-      ),
+      style: TextStyle(fontSize: 14.sp, color: AppColor.textColorText7.color),
       textAlign: TextAlign.center,
     );
   }

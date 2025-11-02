@@ -15,8 +15,8 @@ class FinanceRequest {
     return _httpClient.getDataOrThrow<um.GetUserWalletInfoResponseData>(
       FinanceEndpoints.swapBalance,
       queryParameters: extraQuery,
-      fromJson: (d) => um.GetUserWalletInfoResponseData.fromJson(d as Map<String, dynamic>),
+      fromJson: (d) =>
+          um.GetUserWalletInfoResponseData.fromJson(d as Map<String, dynamic>),
     );
   }
 }
-

@@ -11,10 +11,7 @@ abstract class SocketListener {
 
   void connectionDidReceiveHeartbeat() {}
 
-  void connectionDidReceiveMessage(
-    int cmd,
-    SocketSendMessageResult result,
-  ) {}
+  void connectionDidReceiveMessage(int cmd, SocketSendMessageResult result) {}
 
   void connectionDidReceivePayload(Map<String, dynamic> payload) {}
 
