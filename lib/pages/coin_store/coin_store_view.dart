@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:flutter/widgets.dart' show WidgetState, WidgetStateProperty;
 
 import '../../constants/app_colors.dart';
 import '../../data/models/pay_models.dart';

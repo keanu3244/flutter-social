@@ -71,6 +71,10 @@ class PermissionManager {
     final Map<Permission, PermissionStatus> requestResult = await needRequest
         .request();
 
+    if (context != null && !context.mounted) {
+      return false;
+    }
+
     bool allGranted = true;
     bool hasPermanentlyDenied = false;
     for (final Permission permission in permissions) {

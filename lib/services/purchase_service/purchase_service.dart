@@ -625,6 +625,7 @@ class PurchaseService extends GetxService with RechargeOrderCache {
       "goodsCode": _goodsCode,
       "rechargeCacheOrder": _rechargeCacheOrder,
       "_uuid": _uuid,
+      "durationMs": _createOrderDurationTime,
     });
   }
 
@@ -739,7 +740,7 @@ class PurchaseService extends GetxService with RechargeOrderCache {
 
   Future<void> _reviewOrderRespLog() async {
     _reviewStartTime ??= DateTime.now().millisecondsSinceEpoch;
-    int reviewDuration =
+    final int reviewDuration =
         DateTime.now().millisecondsSinceEpoch - _reviewStartTime!;
     ClientRequest.sendLog({
       "title": "恢复订单结果回调打点",
@@ -747,6 +748,7 @@ class PurchaseService extends GetxService with RechargeOrderCache {
       "goodsCode": _goodsCode,
       "rechargeCacheOrder": _rechargeCacheOrder,
       "_uuid": _uuid,
+      "durationMs": reviewDuration,
     });
   }
 
@@ -754,6 +756,7 @@ class PurchaseService extends GetxService with RechargeOrderCache {
 
   Future<void> _init() async {
     if (Platform.isIOS) {
+      // ignore: deprecated_member_use
       await InAppPurchaseStoreKitPlatform.enableStoreKit1();
     }
     _subscription = InAppPurchase.instance.purchaseStream.listen(
@@ -771,6 +774,10 @@ class PurchaseService extends GetxService with RechargeOrderCache {
 
     // 连接商店
     final bool available = await InAppPurchase.instance.isAvailable();
+    if (!available) {
+      appLogger.logger.w('[IAP] 商店不可用，终止初始化');
+      return;
+    }
     if (orderCacheList.isNotEmpty) {
       isRestore = true;
       _uuid = const Uuid().v4();

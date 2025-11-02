@@ -106,7 +106,7 @@ class _ActionSheetBody extends StatelessWidget {
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       itemCount: items.length,
-      separatorBuilder: (_, __) =>
+      separatorBuilder: (_, index) =>
           Container(height: 1, color: AppColor.borderColorBorder1.color),
       itemBuilder: (context, index) {
         final String text = items[index];

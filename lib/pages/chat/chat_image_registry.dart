@@ -36,7 +36,7 @@ class ChatImageRegistry {
     _ordered
       ..clear()
       ..addAll(_buffer.values);
-    _indexByMessageKey..clear();
+    _indexByMessageKey.clear();
     for (int index = 0; index < _ordered.length; index++) {
       _indexByMessageKey[_ordered[index].messageKey] = index;
     }
@@ -56,8 +56,8 @@ class ChatImageRegistry {
   /// 按索引获取 Hero tag，若原始 tag 缺失则 fallback 到 contactId + messageKey 组合。
   String? heroTagByIndex(int index) {
     if (index < 0 || index >= _ordered.length) return null;
-    final String? hero = _ordered[index].heroTag;
-    if (hero != null && hero.isNotEmpty) {
+    final String hero = _ordered[index].heroTag;
+    if (hero.isNotEmpty) {
       return hero;
     }
     return 'chat-image-$contactId-${_ordered[index].messageKey}';

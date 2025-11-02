@@ -10,32 +10,20 @@ import 'socket_packet.dart';
 
 class SocketPacketJson extends SocketPacket {
   SocketPacketJson({
-    required int mark,
-    required int version,
-    required int basic,
-    required int cmd,
-    required int sequence,
-    required int uid,
-    required int session,
-    required int responseCode,
+    required this.mark,
+    required this.version,
+    required this.basic,
+    required this.cmd,
+    required super.sequence,
+    required this.uid,
+    required this.session,
+    required super.responseCode,
     List<int>? bodyBytes,
     Map<String, dynamic>? header,
-    int headerLength = 0,
-  })  : mark = mark,
-        version = version,
-        basic = basic,
-        cmd = cmd,
-        uid = uid,
-        session = session,
-        bodyLength = bodyBytes?.length ?? 0,
-        headerLength = headerLength,
+    this.headerLength = 0,
+  })  : bodyLength = bodyBytes?.length ?? 0,
         header = header ?? <String, dynamic>{},
-        body = bodyBytes == null ? null : Uint8List.fromList(bodyBytes),
-        super(
-          sequence: sequence,
-          responseCode: responseCode,
-          responseDict: null,
-        );
+        body = bodyBytes == null ? null : Uint8List.fromList(bodyBytes);
 
   static const int headerSize = 20;
 

@@ -54,7 +54,7 @@ class UserProfileHeader extends StatelessWidget {
                   onPageChanged: onPageChanged,
                   itemBuilder: (context, index) {
                     final String url = albumUrls[index];
-                    final Object? heroTag = HeroTagFactory.album(uid, index);
+                    final String heroTag = HeroTagFactory.album(uid, index);
                     return GestureDetector(
                       behavior: HitTestBehavior.opaque,
                       onTap: () => showFullscreenImageGallery(
@@ -66,7 +66,7 @@ class UserProfileHeader extends StatelessWidget {
                         ),
                       ),
                       child: Hero(
-                        tag: heroTag ?? '${uid}_album_$index',
+                        tag: heroTag,
                         child: ExtendedImage.network(
                           url,
                           fit: BoxFit.cover,

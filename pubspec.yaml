@@ -56,6 +56,9 @@ dependencies:
   audio_session: 0.2.2 # 录音
   just_audio: 0.10.5 # 音频播放器
   in_app_purchase: 3.2.3 #应用内购买
+  in_app_purchase_android: 0.4.0+6
+  in_app_purchase_storekit: 0.4.6
+  uuid: 4.5.1
   keyboard_height_plugin: 0.1.5 # 键盘高度
   flutter_keyboard_visibility: 6.0.0 #监听键盘弹起
   wakelock_plus: 1.4.0 # 屏幕常亮

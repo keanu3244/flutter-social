@@ -18,9 +18,8 @@ abstract class SocketPacket {
 
 class SocketPacketTimeout extends SocketPacket {
   SocketPacketTimeout({
-    required int sequence,
+    required super.sequence,
   }) : super(
-          sequence: sequence,
           responseCode: -1,
           isTimeout: true,
         );

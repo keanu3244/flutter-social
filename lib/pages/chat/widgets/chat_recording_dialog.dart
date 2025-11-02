@@ -4,7 +4,6 @@ import 'package:get/get.dart';
 import 'package:svgaplayer_flutter_rhr/svgaplayer_flutter.dart';
 
 import '../../../gen/assets.gen.dart';
-import '../../../gen/fonts.gen.dart';
 import '../../../i18n/index.dart';
 import '../chat_state.dart';
 

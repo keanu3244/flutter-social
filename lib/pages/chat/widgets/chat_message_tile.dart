@@ -73,7 +73,6 @@ class ChatMessageTile extends StatelessWidget {
             padding: bubbleStyle.padding,
             textStyle: bubbleStyle.textStyle,
             applyDefaultTextStyle: bubbleStyle.applyDefaultTextStyle,
-            decoration: bubbleStyle.decoration,
             child: content,
           )
         : content;
@@ -255,11 +254,9 @@ class _BubbleStyle {
     this.padding,
     this.textStyle,
     this.applyDefaultTextStyle = true,
-    this.decoration,
   });
 
   final EdgeInsetsGeometry? padding;
   final TextStyle? textStyle;
   final bool applyDefaultTextStyle;
-  final BoxDecoration? decoration;
 }

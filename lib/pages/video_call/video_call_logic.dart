@@ -83,7 +83,7 @@ class VideoCallLogic extends GetxController {
       // 创建引擎
       ZegoEngineProfile profile = ZegoEngineProfile(
         appID,
-        ZegoScenario.General,
+        ZegoScenario.StandardVideoCall,
         appSign: appSign,
         enablePlatformView: true,
       );

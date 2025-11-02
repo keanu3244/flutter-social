@@ -102,8 +102,6 @@ class _UserHeaderCard extends StatelessWidget {
       final nick = info?.nick ?? TranslationKeys.notLoggedIn.tr;
       final uid =
           info?.uid.toString() ?? (UserService.to.uid?.toString() ?? '-');
-      final isFemale = info?.gender?.code == 1;
-
       return GestureDetector(
         onTap: () => _goSelfCenter(),
         child: Padding(

@@ -53,6 +53,7 @@ class VoiceRecorderController implements ChatVoiceRecorder {
   VoiceRecorderCallbacks? _callbacks;
 
   /// 确保录音设备已初始化并可用。
+  @override
   Future<bool> ensureReady() async {
     if (_ready) return true;
     try {
@@ -80,6 +81,7 @@ class VoiceRecorderController implements ChatVoiceRecorder {
   }
 
   /// 开始录制，将录音写入 [filePath]，并触发对应回调。
+  @override
   Future<void> start({
     required String filePath,
     VoiceRecorderCallbacks? callbacks,
@@ -107,6 +109,7 @@ class VoiceRecorderController implements ChatVoiceRecorder {
   }
 
   /// 停止录制，返回录音结果；当 [discard] 为 true 时丢弃文件。
+  @override
   Future<VoiceRecordingResult?> stop({bool discard = false}) async {
     if (!_ready) return null;
     if (_recorder.isStopped) return null;
@@ -148,6 +151,7 @@ class VoiceRecorderController implements ChatVoiceRecorder {
   }
 
   /// 释放资源，需在控制器销毁时调用。
+  @override
   Future<void> dispose() async {
     _timer?.cancel();
     _timer = null;

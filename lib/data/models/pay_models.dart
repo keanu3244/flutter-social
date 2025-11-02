@@ -1,5 +1,3 @@
-import 'package:flutter/widgets.dart';
-
 /// 订单状态枚举
 enum OrderStatus {
   /// 待支付

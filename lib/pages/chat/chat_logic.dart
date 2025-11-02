@@ -407,15 +407,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
   }
 
   void _scheduleGiftFloatEntrance(String id) {
-    final WidgetsBinding? binding = WidgetsBinding.instance;
-    if (binding != null) {
-      binding.addPostFrameCallback((Duration _) {
-        if (isClosed) return;
-        _setGiftFloatVisibility(id, true);
-      });
-      return;
-    }
-    Future.microtask(() {
+    WidgetsBinding.instance.addPostFrameCallback((Duration _) {
       if (isClosed) return;
       _setGiftFloatVisibility(id, true);
     });
@@ -746,7 +738,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
       useAnimation: false,
       maskColor: Colors.transparent,
       clickMaskDismiss: false,
-      backDismiss: false,
+      backType: SmartBackType.block,
       keepSingle: true,
       builder: (_) => ChatRecordingDialog(state: state),
     );
