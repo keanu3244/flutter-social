@@ -37,40 +37,42 @@ class CoinStoreView extends GetView<GoodsService> {
               stops: const [0, 0.45],
             ),
           ),
-          child: Column(
-            spacing: 16.w,
-            children: [
-              SizedBox(height: padding.top),
-              _NavigationBar(controller: controller),
-              const _WalletCard(),
-              Expanded(
-                child: Stack(
-                  children: [
-                    ListView(
-                      padding: EdgeInsets.fromLTRB(
-                        16.w,
-                        12.w,
-                        16.w,
-                        bottomReserved,
-                      ),
-                      children: [
-                        _SectionHeader(
-                          title: TranslationKeys.coinStoreChannels.tr,
+          child: SafeArea(
+            bottom: false,
+            child: Column(
+              spacing: 16.w,
+              children: [
+                _NavigationBar(controller: controller),
+                const _WalletCard(),
+                Expanded(
+                  child: Stack(
+                    children: [
+                      ListView(
+                        padding: EdgeInsets.fromLTRB(
+                          16.w,
+                          12.w,
+                          16.w,
+                          bottomReserved,
                         ),
-                        SizedBox(height: 6.w),
-                        _ChannelGrid(controller: controller),
-                        SizedBox(height: 12.w),
-                        _FirstChargeBanner(controller: controller),
-                        SizedBox(height: 18.w),
-                        SizedBox(height: 6.w),
-                        _ProductGrid(controller: controller),
-                      ],
-                    ),
-                    _BottomActionBar(controller: controller),
-                  ],
+                        children: [
+                          _SectionHeader(
+                            title: TranslationKeys.coinStoreChannels.tr,
+                          ),
+                          SizedBox(height: 6.w),
+                          _ChannelGrid(controller: controller),
+                          SizedBox(height: 12.w),
+                          _FirstChargeBanner(controller: controller),
+                          SizedBox(height: 18.w),
+                          SizedBox(height: 6.w),
+                          _ProductGrid(controller: controller),
+                        ],
+                      ),
+                      _BottomActionBar(controller: controller),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -87,7 +89,7 @@ class _NavigationBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final bool isRtl = Directionality.of(context) == TextDirection.rtl;
     return SizedBox(
-      height: 44.h,
+      height: 44.w,
       child: Row(
         children: [
           SizedBox(width: 16.w),
