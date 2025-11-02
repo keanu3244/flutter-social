@@ -661,7 +661,6 @@ class _VideoDialogBodyState extends State<_VideoDialogBody> {
     final double buttonHeight = _kH5ButtonHeight * scale;
     final double buttonLeft = _kH5ButtonLeft * scale;
     final double buttonBottom = _kH5ButtonBottom * scale;
-    final double questionSize = _kH5CloseSize * scale;
     final double questionSpacing = 12.w;
     final double actIconTop = 90.w;
     final double actIconHorizontal = 6.w;
