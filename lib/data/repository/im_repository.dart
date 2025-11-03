@@ -1,0 +1,569 @@
+import 'dart:convert';
+
+import 'package:drift/drift.dart';
+
+import '../../core/http/request/im.dart' as req;
+import '../../services/user_service.dart';
+import '../local/database/app_database.dart';
+import '../local/database/im_local_data_source.dart';
+import '../models/im_local_models.dart';
+import '../models/im_models.dart' as remote;
+import '../remote/im_remote_data_source.dart';
+
+class ConversationSyncResult {
+  const ConversationSyncResult({
+    required this.hasMore,
+    required this.nextVersionId,
+    this.nextBusType,
+  });
+
+  final bool hasMore;
+  final int nextVersionId;
+  final int? nextBusType;
+}
+
+/// IM 仓储层：统一封装本地数据库与远端接口，供 Facade 及业务模块调用。
+class ImRepository {
+  ImRepository({
+    required AppDatabase database,
+    required ImLocalDataSource local,
+    required ImRemoteDataSource remote,
+    UserService? userService,
+  }) : _db = database,
+       _local = local,
+       _remote = remote,
+       _userService = userService ?? UserService.to;
+
+  final AppDatabase _db;
+  final ImLocalDataSource _local;
+  final ImRemoteDataSource _remote;
+  final UserService _userService;
+
+  int? get _selfUid => _userService.uid;
+
+  static String contactKeyFor({int? peerUid, num? remoteContactId}) {
+    if (peerUid != null && peerUid > 0) {
+      return 'peer_$peerUid';
+    }
+    if (remoteContactId != null) {
+      return remoteContactId.toString();
+    }
+    return 'unknown';
+  }
+
+  Stream<List<LocalConversation>> watchConversations() {
+    return _local.watchConversations().map(
+      (rows) => rows.map(_mapConversation).toList(growable: false),
+    );
+  }
+
+  Future<List<LocalConversation>> getConversations() async {
+    final rows = await _local.getConversations();
+    return rows.map(_mapConversation).toList(growable: false);
+  }
+
+  Stream<List<LocalMessage>> watchMessages(String contactId) {
+    return _local
+        .watchMessages(contactId)
+        .map((rows) => rows.map(_mapMessage).toList(growable: false));
+  }
+
+  Future<List<LocalMessage>> fetchMessages(
+    String contactId, {
+    int limit = 30,
+    int? beforeRowId,
+  }) async {
+    final rows = await _local.fetchMessages(
+      contactId,
+      limit: limit,
+      beforeRowId: beforeRowId,
+    );
+    return rows.map(_mapMessage).toList(growable: false);
+  }
+
+  Future<LocalMessage> insertLocalPendingMessage({
+    required String contactId,
+    required int peerUid,
+    required remote.ContactsMessageType msgType,
+    required Map<String, dynamic> payload,
+  }) async {
+    final int now = DateTime.now().millisecondsSinceEpoch;
+    final int? selfUid = _selfUid;
+    final String localId = _db.generateLocalMessageId();
+
+    final MessageTableCompanion companion = MessageTableCompanion(
+      contactId: Value(contactId),
+      localId: Value(localId),
+      msgId: const Value.absent(),
+      senderUid: Value(selfUid),
+      receiverUid: Value(peerUid),
+      msgType: Value(msgType.value),
+      status: Value(MessageStatus.pending.value),
+      sequence: const Value.absent(),
+      createTimeMs: Value(now),
+      updateTimeMs: Value(now),
+      isRead: const Value(true),
+      richContentJson: Value(jsonEncode(payload)),
+      attachmentLocalPath: const Value.absent(),
+      thumbLocalPath: const Value.absent(),
+      extraJson: const Value.absent(),
+      isDeleted: const Value(false),
+      isSynced: const Value(false),
+    );
+
+    final MessageTableData inserted = await _local.insertMessage(companion);
+
+    final ConversationTableCompanion conversation = ConversationTableCompanion(
+      contactId: Value(contactId),
+      peerUid: Value(peerUid),
+      lastMsgLocalId: Value(localId),
+      lastMsgRemoteId: const Value.absent(),
+      lastMsgType: Value(msgType.value),
+      lastMsgPreview: Value(_buildPreviewFromPayload(msgType, payload)),
+      lastMsgTimeMs: Value(now),
+      lastMsgSenderUid: Value(selfUid),
+      unreadCount: const Value(0),
+      localUpdatedAt: Value(now),
+      remoteContactId: const Value.absent(),
+      extraJson: Value(
+        _encodeLastMessageExtra(
+          localId: localId,
+          msgId: null,
+          msgType: msgType,
+          senderUid: selfUid,
+          receiverUid: peerUid,
+          createTimeMs: now,
+          updateTimeMs: now,
+          payload: payload,
+        ),
+      ),
+    );
+    await _local.upsertConversations([conversation]);
+
+    return _mapMessage(inserted);
+  }
+
+  Future<void> cacheRemoteConversations(
+    List<remote.ContactsData> remotes,
+  ) async {
+    if (remotes.isEmpty) return;
+    final int now = DateTime.now().millisecondsSinceEpoch;
+    final companions = remotes
+        .map((e) => _mapConversationCompanion(e, now: now))
+        .whereType<ConversationTableCompanion>()
+        .toList(growable: false);
+    if (companions.isEmpty) return;
+    await _local.upsertConversations(companions);
+  }
+
+  Future<void> cacheRemoteMessages(
+    String contactId,
+    List<remote.ContactsMessageData> messages,
+  ) async {
+    if (messages.isEmpty) return;
+    final companions = messages
+        .map((e) => _mapRemoteMessageToCompanion(contactId, e))
+        .toList(growable: false);
+    await _local.insertMessages(companions);
+
+    final remote.ContactsMessageData latest = messages.last;
+    final Map<String, dynamic> remotePayload =
+        latest.content?.toJson() ?? const <String, dynamic>{};
+    final int latestTime =
+        latest.updateTimeMs ??
+        latest.createTimeMs ??
+        DateTime.now().millisecondsSinceEpoch;
+    final ConversationTableCompanion conversation = ConversationTableCompanion(
+      contactId: Value(contactId),
+      peerUid: Value(latest.peerUid ?? latest.senderUid ?? latest.receiverUid),
+      lastMsgRemoteId: Value(latest.msgId),
+      lastMsgType: latest.msgType != null
+          ? Value(latest.msgType!.value)
+          : const Value.absent(),
+      lastMsgPreview: Value(
+        _buildPreviewFromPayload(latest.msgType, remotePayload),
+      ),
+      lastMsgTimeMs: Value(latestTime),
+      lastMsgSenderUid: Value(latest.senderUid),
+      localUpdatedAt: Value(latestTime),
+      remoteContactId: latest.contactId != null
+          ? Value(latest.contactId!.toInt())
+          : const Value.absent(),
+      extraJson: Value(
+        _encodeLastMessageExtra(
+          localId: null,
+          msgId: latest.msgId,
+          msgType: latest.msgType,
+          senderUid: latest.senderUid,
+          receiverUid: latest.receiverUid,
+          createTimeMs: latest.createTimeMs ?? latestTime,
+          updateTimeMs: latestTime,
+          payload: remotePayload,
+        ),
+      ),
+    );
+    await _local.upsertConversations([conversation]);
+  }
+
+  Future<LocalMessage> sendPeerMessage({
+    required String contactId,
+    num? remoteContactId,
+    required int peerUid,
+    required remote.ContactsMessageType msgType,
+    required Map<String, dynamic> payload,
+    bool isOfficial = false,
+    remote.IMSendMessageFrom from = remote.IMSendMessageFrom.imChatList,
+    String? roomId,
+  }) async {
+    final LocalMessage pending = await insertLocalPendingMessage(
+      contactId: contactId,
+      peerUid: peerUid,
+      msgType: msgType,
+      payload: payload,
+    );
+
+    final num? serverContactId =
+        remoteContactId ?? _tryParseContactId(contactId);
+    try {
+      final remote.ContactsMessageData response;
+      if (isOfficial) {
+        response = await _remote.sendPeerMessage(
+          contactId: serverContactId,
+          content: payload,
+          msgType: msgType,
+          receiverUid: peerUid,
+          from: from,
+          roomId: roomId,
+        );
+      } else {
+        response = await _remote.send1v1Message(
+          contactId: serverContactId,
+          content: payload,
+          msgType: msgType.value,
+          receiverUid: peerUid,
+          from: from.value,
+        );
+      }
+
+      final Map<String, dynamic> remotePayload =
+          response.content?.toJson() ?? const <String, dynamic>{};
+      final int updatedTime =
+          response.updateTimeMs ??
+          response.createTimeMs ??
+          DateTime.now().millisecondsSinceEpoch;
+
+      await _local.updateMessageByRowId(
+        pending.rowId,
+        MessageTableCompanion(
+          msgId: response.msgId != null
+              ? Value(response.msgId)
+              : const Value.absent(),
+          status: Value(MessageStatus.sent.value),
+          sequence: response.msgId != null
+              ? Value(response.msgId)
+              : const Value.absent(),
+          updateTimeMs: Value(updatedTime),
+          isSynced: const Value(true),
+          richContentJson: Value(jsonEncode(remotePayload)),
+        ),
+      );
+
+      final ConversationTableCompanion conversation =
+          ConversationTableCompanion(
+            contactId: Value(contactId),
+            peerUid: Value(peerUid),
+            lastMsgRemoteId: response.msgId != null
+                ? Value(response.msgId)
+                : const Value.absent(),
+            lastMsgType: Value(msgType.value),
+            lastMsgPreview: Value(
+              _buildPreviewFromPayload(msgType, remotePayload),
+            ),
+            lastMsgTimeMs: Value(updatedTime),
+            lastMsgSenderUid: Value(_selfUid),
+            localUpdatedAt: Value(updatedTime),
+            remoteContactId: response.contactId != null
+                ? Value(response.contactId!.toInt())
+                : const Value.absent(),
+            extraJson: Value(
+              _encodeLastMessageExtra(
+                localId: null,
+                msgId: response.msgId,
+                msgType: msgType,
+                senderUid: _selfUid,
+                receiverUid: peerUid,
+                createTimeMs: response.createTimeMs ?? updatedTime,
+                updateTimeMs: updatedTime,
+                payload: remotePayload,
+              ),
+            ),
+          );
+      await _local.upsertConversations([conversation]);
+
+      final refreshed = await _local.getMessageByRowId(pending.rowId);
+      return refreshed != null ? _mapMessage(refreshed) : pending;
+    } catch (error) {
+      await _local.updateMessageByRowId(
+        pending.rowId,
+        MessageTableCompanion(
+          status: Value(MessageStatus.failed.value),
+          isSynced: const Value(false),
+        ),
+      );
+      rethrow;
+    }
+  }
+
+  Future<void> markConversationRead(String contactId) {
+    return _local.markConversationRead(contactId);
+  }
+
+  Future<void> deleteConversationCascade(String contactId) {
+    return _local.deleteConversationCascade(contactId);
+  }
+
+  Future<ConversationSyncResult> syncConversationsFromRemote({
+    required int pageSize,
+    required int versionId,
+    req.Direction direction = req.Direction.forward,
+    int? lastBusType,
+  }) async {
+    final res = await _remote.fetchConversations(
+      size: pageSize,
+      versionId: versionId,
+      direction: direction,
+      lastBusType: lastBusType,
+    );
+    await cacheRemoteConversations(res.contacts ?? const []);
+    return ConversationSyncResult(
+      hasMore: res.hasMore == remote.ContactsHasMore.yes,
+      nextVersionId: res.nextVersionId ?? versionId,
+      nextBusType: res.nextBusType,
+    );
+  }
+
+  LocalConversation _mapConversation(ConversationTableData data) {
+    return LocalConversation(
+      contactId: data.contactId,
+      peerUid: data.peerUid,
+      peerName: data.peerName,
+      peerAvatar: data.peerAvatar,
+      contactType: data.contactType,
+      remoteContactId: data.remoteContactId,
+      lastMsgLocalId: data.lastMsgLocalId,
+      lastMsgRemoteId: data.lastMsgRemoteId,
+      lastMsgType: remote.ContactsMessageType.fromJson(data.lastMsgType),
+      lastMsgPreview: data.lastMsgPreview,
+      lastMsgTimeMs: data.lastMsgTimeMs,
+      lastMsgSenderUid: data.lastMsgSenderUid,
+      unreadCount: data.unreadCount,
+      unreadGiftCount: data.unreadGiftCount,
+      isOfficial: data.isOfficial,
+      versionId: data.versionId,
+      remoteSyncAt: data.remoteSyncAt,
+      localUpdatedAt: data.localUpdatedAt,
+      draftText: data.draftText,
+      extraJson: data.extraJson,
+      muteFlag: data.muteFlag,
+    );
+  }
+
+  LocalMessage _mapMessage(MessageTableData data) {
+    Map<String, dynamic> payload;
+    try {
+      final decoded = jsonDecode(data.richContentJson);
+      payload = decoded is Map<String, dynamic> ? decoded : <String, dynamic>{};
+    } catch (_) {
+      payload = <String, dynamic>{};
+    }
+    return LocalMessage(
+      rowId: data.id,
+      contactId: data.contactId,
+      localId: data.localId,
+      msgId: data.msgId,
+      senderUid: data.senderUid,
+      receiverUid: data.receiverUid,
+      msgType: remote.ContactsMessageType.fromJson(data.msgType),
+      status: MessageStatus.fromValue(data.status),
+      sequence: data.sequence,
+      createTimeMs: data.createTimeMs,
+      updateTimeMs: data.updateTimeMs,
+      isRead: data.isRead,
+      rawPayload: payload,
+      attachmentLocalPath: data.attachmentLocalPath,
+      thumbLocalPath: data.thumbLocalPath,
+      extraJson: data.extraJson,
+      isDeleted: data.isDeleted,
+      isSynced: data.isSynced,
+    );
+  }
+
+  ConversationTableCompanion? _mapConversationCompanion(
+    remote.ContactsData data, {
+    required int now,
+  }) {
+    final num? contactId = data.contactId;
+    final remote.ContactsPeerUserData? peer = data.peerUser;
+    final int? peerUid = peer?.uid;
+    if (contactId == null && peerUid == null) {
+      return null;
+    }
+    final String normalizedContactId = ImRepository.contactKeyFor(
+      peerUid: peerUid,
+      remoteContactId: contactId,
+    );
+    final remote.ContactsMessageData? lastMsg = data.lastMsg;
+    final Map<String, dynamic> jsonPayload = lastMsg?.content?.toJson() ?? {};
+    final remote.ContactsMessageType? msgType = lastMsg?.msgType;
+    final int? lastTime =
+        lastMsg?.updateTimeMs ?? lastMsg?.createTimeMs ?? data.updateTimeMs;
+
+    return ConversationTableCompanion(
+      contactId: Value(normalizedContactId),
+      peerUid: peerUid != null ? Value(peerUid) : const Value.absent(),
+      peerName: peer?.nick != null ? Value(peer!.nick) : const Value.absent(),
+      peerAvatar: peer?.portrait != null
+          ? Value(peer!.portrait)
+          : const Value.absent(),
+      contactType: data.contactType != null
+          ? Value(data.contactType!.value)
+          : const Value.absent(),
+      lastMsgLocalId: const Value.absent(),
+      lastMsgRemoteId: lastMsg?.msgId != null
+          ? Value(lastMsg!.msgId)
+          : const Value.absent(),
+      lastMsgType: msgType != null
+          ? Value(msgType.value)
+          : const Value.absent(),
+      lastMsgPreview: Value(_buildPreviewFromPayload(msgType, jsonPayload)),
+      lastMsgTimeMs: lastTime != null ? Value(lastTime) : const Value.absent(),
+      lastMsgSenderUid: lastMsg?.senderUid != null
+          ? Value(lastMsg!.senderUid)
+          : const Value.absent(),
+      unreadCount: Value(data.unreadCount ?? 0),
+      unreadGiftCount: Value(data.unreadGiftCount ?? 0),
+      isOfficial: Value(data.isOfficial ?? false),
+      versionId: Value(data.versionId),
+      remoteSyncAt: Value(data.updateTimeMs),
+      localUpdatedAt: Value(now),
+      draftText: const Value.absent(),
+      remoteContactId: contactId != null
+          ? Value(contactId.toInt())
+          : const Value.absent(),
+      extraJson: lastMsg != null
+          ? Value(
+              _encodeLastMessageExtra(
+                localId: null,
+                msgId: lastMsg.msgId,
+                msgType: lastMsg.msgType,
+                senderUid: lastMsg.senderUid,
+                receiverUid: lastMsg.receiverUid,
+                createTimeMs:
+                    lastMsg.createTimeMs ?? lastMsg.updateTimeMs ?? now,
+                updateTimeMs: lastMsg.updateTimeMs ?? now,
+                payload: jsonPayload,
+              ),
+            )
+          : const Value.absent(),
+      muteFlag: const Value(false),
+    );
+  }
+
+  MessageTableCompanion _mapRemoteMessageToCompanion(
+    String contactId,
+    remote.ContactsMessageData message,
+  ) {
+    final int now = DateTime.now().millisecondsSinceEpoch;
+    final Map<String, dynamic> payload = message.content?.toJson() ?? {};
+    final int? selfUid = _selfUid;
+    final bool isSelfMessage =
+        selfUid != null &&
+        message.senderUid != null &&
+        message.senderUid == selfUid;
+    final MessageStatus status = isSelfMessage
+        ? MessageStatus.sent
+        : MessageStatus.delivered;
+    final int timestamp = message.updateTimeMs ?? message.createTimeMs ?? now;
+    return MessageTableCompanion(
+      contactId: Value(contactId),
+      localId: const Value.absent(),
+      msgId: message.msgId != null
+          ? Value(message.msgId)
+          : const Value.absent(),
+      senderUid: Value(message.senderUid),
+      receiverUid: Value(message.receiverUid),
+      msgType: message.msgType != null
+          ? Value(message.msgType!.value)
+          : const Value.absent(),
+      status: Value(status.value),
+      sequence: message.msgId != null
+          ? Value(message.msgId)
+          : const Value.absent(),
+      createTimeMs: Value(message.createTimeMs ?? timestamp),
+      updateTimeMs: Value(timestamp),
+      isRead: Value(isSelfMessage),
+      richContentJson: Value(jsonEncode(payload)),
+      attachmentLocalPath: const Value.absent(),
+      thumbLocalPath: const Value.absent(),
+      extraJson: const Value.absent(),
+      isDeleted: const Value(false),
+      isSynced: const Value(true),
+    );
+  }
+
+  String? _buildPreviewFromPayload(
+    remote.ContactsMessageType? type,
+    Map<String, dynamic> payload,
+  ) {
+    if (type == null) return null;
+    switch (type) {
+      case remote.ContactsMessageType.text:
+        final Object? textContent = payload['text_content'];
+        if (textContent is Map) {
+          final Object? content = textContent['content'];
+          if (content is String && content.isNotEmpty) {
+            return content;
+          }
+        }
+        return null;
+      case remote.ContactsMessageType.tips:
+        final Object? tipsContent = payload['tips_content'];
+        if (tipsContent is Map) {
+          final Object? tips = tipsContent['tips'];
+          if (tips is String && tips.isNotEmpty) {
+            return tips;
+          }
+        }
+        return null;
+      default:
+        return null;
+    }
+  }
+
+  String _encodeLastMessageExtra({
+    String? localId,
+    int? msgId,
+    remote.ContactsMessageType? msgType,
+    int? senderUid,
+    int? receiverUid,
+    required int createTimeMs,
+    required int updateTimeMs,
+    required Map<String, dynamic> payload,
+  }) {
+    final Map<String, dynamic> data = <String, dynamic>{
+      if (localId != null) 'localId': localId,
+      if (msgId != null) 'msgId': msgId,
+      'msgType': msgType?.value,
+      if (senderUid != null) 'senderUid': senderUid,
+      if (receiverUid != null) 'receiverUid': receiverUid,
+      'createTimeMs': createTimeMs,
+      'updateTimeMs': updateTimeMs,
+      'payload': payload,
+    };
+    return jsonEncode({'lastMsg': data});
+  }
+
+  num? _tryParseContactId(String raw) {
+    return num.tryParse(raw);
+  }
+}

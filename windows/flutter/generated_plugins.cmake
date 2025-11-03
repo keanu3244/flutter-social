@@ -9,6 +9,7 @@ list(APPEND FLUTTER_PLUGIN_LIST
   flutter_inappwebview_windows
   flutter_udid
   permission_handler_windows
+  sqlite3_flutter_libs
   url_launcher_windows
   zego_express_engine
 )

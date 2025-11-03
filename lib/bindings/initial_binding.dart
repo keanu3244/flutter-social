@@ -4,8 +4,13 @@ import 'package:get/get.dart';
 import '../i18n/translation_service.dart';
 import '../services/long_link_service.dart';
 import '../services/user_service.dart';
-import '../services/im_service.dart';
+import '../data/local/database/app_database.dart';
+import '../data/local/database/im_local_data_source.dart';
+import '../data/remote/im_remote_data_source.dart';
+import '../data/repository/im_repository.dart';
 import '../services/event_bus_service.dart';
+import '../services/im_facade.dart';
+import '../services/im_service.dart';
 import '../services/app_config_service.dart';
 import '../services/goods_service.dart';
 import '../services/first_charge_video_service.dart';
@@ -20,6 +25,22 @@ class InitialBinding extends Bindings {
     Get.put<EventBusService>(EventBusService(), permanent: true);
     Get.put<UserService>(UserService(), permanent: true);
     Get.put<LongLinkService>(LongLinkService(), permanent: true);
+
+    final AppDatabase appDatabase = AppDatabase();
+    final ImLocalDataSource imLocal = ImLocalDataSource(appDatabase);
+    const ImRemoteDataSource imRemote = ImRemoteDataSource();
+    final ImRepository imRepository = ImRepository(
+      database: appDatabase,
+      local: imLocal,
+      remote: imRemote,
+      userService: UserService.to,
+    );
+
+    Get.put<AppDatabase>(appDatabase, permanent: true);
+    Get.put<ImLocalDataSource>(imLocal, permanent: true);
+    Get.put<ImRemoteDataSource>(imRemote, permanent: true);
+    Get.put<ImRepository>(imRepository, permanent: true);
+    Get.put<ImFacade>(ImFacade(repository: imRepository), permanent: true);
     Get.put<ImService>(ImService(), permanent: true);
     final AppConfigService appConfigService = Get.put<AppConfigService>(
       AppConfigService(),

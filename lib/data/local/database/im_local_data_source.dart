@@ -1,0 +1,253 @@
+import 'dart:async';
+
+import 'package:drift/drift.dart';
+
+import 'app_database.dart';
+
+/// 提供本地数据库的读写封装，统一处理事务与批量操作。
+class ImLocalDataSource {
+  ImLocalDataSource(this._db);
+
+  final AppDatabase _db;
+
+  /// 监听全部会话，按最后消息时间排序并实时更新。
+  Stream<List<ConversationTableData>> watchConversations() {
+    final query = (_db.select(_db.conversationTable)
+      ..orderBy([
+        (tbl) => OrderingTerm(
+              expression: tbl.lastMsgTimeMs,
+              mode: OrderingMode.desc,
+            ),
+        (tbl) => OrderingTerm(
+              expression: tbl.localUpdatedAt,
+              mode: OrderingMode.desc,
+            ),
+      ]));
+    return query.watch();
+  }
+
+  /// 读取当前全部会话快照。
+  Future<List<ConversationTableData>> getConversations() {
+    final query = (_db.select(_db.conversationTable)
+      ..orderBy([
+        (tbl) => OrderingTerm(
+              expression: tbl.lastMsgTimeMs,
+              mode: OrderingMode.desc,
+            ),
+        (tbl) => OrderingTerm(
+              expression: tbl.localUpdatedAt,
+              mode: OrderingMode.desc,
+            ),
+      ]));
+    return query.get();
+  }
+
+  /// 批量插入或更新会话信息。
+  Future<void> upsertConversations(
+    List<ConversationTableCompanion> companions,
+  ) async {
+    if (companions.isEmpty) return;
+    await _db.batch((batch) {
+      batch.insertAllOnConflictUpdate(
+        _db.conversationTable,
+        companions,
+      );
+    });
+  }
+
+  /// 监听指定会话的消息列表（按时间升序）。
+  Stream<List<MessageTableData>> watchMessages(String contactId) {
+    final query = (_db.select(_db.messageTable)
+      ..where((tbl) => tbl.contactId.equals(contactId))
+      ..orderBy([
+        (tbl) => OrderingTerm(
+              expression: tbl.createTimeMs,
+              mode: OrderingMode.asc,
+            ),
+        (tbl) => OrderingTerm(
+              expression: tbl.id,
+              mode: OrderingMode.asc,
+            ),
+      ]));
+    return query.watch();
+  }
+
+  /// 分页读取消息，默认按照时间倒序。
+  Future<List<MessageTableData>> fetchMessages(
+    String contactId, {
+    int limit = 30,
+    int? beforeRowId,
+  }) {
+    final query = (_db.select(_db.messageTable)
+      ..where((tbl) => tbl.contactId.equals(contactId))
+      ..orderBy([
+        (tbl) => OrderingTerm(
+              expression: tbl.createTimeMs,
+              mode: OrderingMode.desc,
+            ),
+        (tbl) => OrderingTerm(
+              expression: tbl.id,
+              mode: OrderingMode.desc,
+            ),
+      ])
+      ..limit(limit));
+
+    if (beforeRowId != null) {
+      query.where((tbl) => tbl.id.isSmallerThanValue(beforeRowId));
+    }
+    return query.get();
+  }
+
+  /// 写入单条消息并返回完整数据。
+  Future<MessageTableData> insertMessage(MessageTableCompanion data) async {
+    return _db.into(_db.messageTable).insertReturning(data);
+  }
+
+  /// 根据自增主键获取消息。
+  Future<MessageTableData?> getMessageByRowId(int rowId) {
+    return (_db.select(_db.messageTable)
+          ..where((tbl) => tbl.id.equals(rowId))
+          ..limit(1))
+        .getSingleOrNull();
+  }
+
+  /// 批量写入消息，带冲突更新能力。
+  Future<void> insertMessages(List<MessageTableCompanion> messages) async {
+    if (messages.isEmpty) return;
+    await _db.batch((batch) {
+      batch.insertAll(
+        _db.messageTable,
+        messages,
+        mode: InsertMode.insertOrReplace,
+      );
+    });
+  }
+
+  /// 通过自增主键更新消息。
+  Future<int> updateMessageByRowId(
+    int rowId,
+    MessageTableCompanion updated,
+  ) {
+    return (_db.update(_db.messageTable)
+          ..where((tbl) => tbl.id.equals(rowId)))
+        .write(updated);
+  }
+
+  /// 通过本地临时 ID 更新消息（用于发送流程回填状态）。
+  Future<int> updateMessageByLocalId(
+    String localId,
+    MessageTableCompanion updated,
+  ) {
+    return (_db.update(_db.messageTable)
+          ..where((tbl) => tbl.localId.equals(localId)))
+        .write(updated);
+  }
+
+  /// 通过远端消息 ID 更新。
+  Future<int> updateMessageByRemoteId(
+    String contactId,
+    int msgId,
+    MessageTableCompanion updated,
+  ) {
+    return (_db.update(_db.messageTable)
+          ..where(
+            (tbl) => tbl.contactId.equals(contactId) & tbl.msgId.equals(msgId),
+          ))
+        .write(updated);
+  }
+
+  /// 删除指定会话，关联的消息与同步记录一并清理。
+  Future<void> deleteConversationCascade(String contactId) async {
+    await _db.transaction(() async {
+      await (_db.delete(_db.messageTable)
+            ..where((tbl) => tbl.contactId.equals(contactId)))
+          .go();
+      await (_db.delete(_db.syncStateTable)
+            ..where((tbl) => tbl.contactId.equals(contactId)))
+          .go();
+      await (_db.delete(_db.conversationTable)
+            ..where((tbl) => tbl.contactId.equals(contactId)))
+          .go();
+    });
+  }
+
+  /// 将会话所有消息标记为已读，并清零未读数。
+  Future<void> markConversationRead(String contactId) async {
+    await _db.transaction(() async {
+      await (_db.update(_db.messageTable)
+            ..where(
+              (tbl) => tbl.contactId.equals(contactId) & tbl.isRead.equals(false),
+            ))
+          .write(
+        const MessageTableCompanion(
+          isRead: Value(true),
+          status: Value(4),
+        ),
+      );
+      await (_db.update(_db.conversationTable)
+            ..where((tbl) => tbl.contactId.equals(contactId)))
+          .write(
+        const ConversationTableCompanion(
+          unreadCount: Value(0),
+        ),
+      );
+    });
+  }
+
+  /// 读取指定会话的同步状态。
+  Future<SyncStateTableData?> getSyncState(String contactId) {
+    return (_db.select(_db.syncStateTable)
+          ..where((tbl) => tbl.contactId.equals(contactId))
+          ..limit(1))
+        .getSingleOrNull();
+  }
+
+  /// 更新或写入同步状态。
+  Future<void> upsertSyncState(SyncStateTableCompanion state) {
+    return _db.into(_db.syncStateTable).insertOnConflictUpdate(state);
+  }
+
+  /// 删除同步状态。
+  Future<int> deleteSyncState(String contactId) {
+    return (_db.delete(_db.syncStateTable)
+          ..where((tbl) => tbl.contactId.equals(contactId)))
+        .go();
+  }
+
+  /// 新增补偿任务。
+  Future<int> insertPendingOperation(PendingOperationTableCompanion op) {
+    return _db.into(_db.pendingOperationTable).insert(op);
+  }
+
+  /// 获取到期需要执行的补偿任务。
+  Future<List<PendingOperationTableData>> loadDuePendingOperations(
+    int now,
+  ) {
+    final query = (_db.select(_db.pendingOperationTable)
+      ..where(
+        (tbl) => tbl.nextRetryAt.isNull() | tbl.nextRetryAt.isSmallerOrEqualValue(now),
+      )
+      ..orderBy([
+        (tbl) => OrderingTerm(expression: tbl.nextRetryAt, mode: OrderingMode.asc),
+        (tbl) => OrderingTerm(expression: tbl.id, mode: OrderingMode.asc),
+      ]));
+    return query.get();
+  }
+
+  /// 更新补偿任务状态。
+  Future<int> updatePendingOperation(
+    int id,
+    PendingOperationTableCompanion changes,
+  ) {
+    return (_db.update(_db.pendingOperationTable)
+          ..where((tbl) => tbl.id.equals(id)))
+        .write(changes);
+  }
+
+  /// 删除补偿任务。
+  Future<int> deletePendingOperation(int id) {
+    return (_db.delete(_db.pendingOperationTable)
+          ..where((tbl) => tbl.id.equals(id)))
+        .go();
+  }
+}

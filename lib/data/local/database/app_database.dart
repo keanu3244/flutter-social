@@ -1,0 +1,187 @@
+import 'dart:io';
+
+import 'package:drift/drift.dart';
+import 'package:drift/native.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+import 'package:uuid/uuid.dart';
+
+// ignore_for_file: use_super_parameters
+
+part 'app_database.g.dart';
+
+/// 对话表，负责缓存服务器下发的会话摘要与本地扩展字段。
+class ConversationTable extends Table {
+  TextColumn get contactId => text()();
+
+  IntColumn get peerUid => integer().nullable()();
+
+  TextColumn get peerName => text().nullable()();
+
+  TextColumn get peerAvatar => text().nullable()();
+
+  IntColumn get contactType => integer().nullable()();
+
+  IntColumn get remoteContactId => integer().nullable()();
+
+  TextColumn get lastMsgLocalId => text().nullable()();
+
+  IntColumn get lastMsgRemoteId => integer().nullable()();
+
+  IntColumn get lastMsgType => integer().nullable()();
+
+  TextColumn get lastMsgPreview => text().nullable()();
+
+  IntColumn get lastMsgTimeMs => integer().nullable()();
+
+  IntColumn get lastMsgSenderUid => integer().nullable()();
+
+  IntColumn get unreadCount => integer().withDefault(const Constant(0))();
+
+  IntColumn get unreadGiftCount => integer().withDefault(const Constant(0))();
+
+  BoolColumn get isOfficial => boolean().withDefault(const Constant(false))();
+
+  IntColumn get versionId => integer().nullable()();
+
+  IntColumn get remoteSyncAt => integer().nullable()();
+
+  IntColumn get localUpdatedAt => integer().withDefault(const Constant(0))();
+
+  TextColumn get draftText => text().nullable()();
+
+  TextColumn get extraJson => text().nullable()();
+
+  BoolColumn get muteFlag => boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {contactId};
+}
+
+/// 消息表：以自增主键存储所有历史消息，并维护本地状态。
+class MessageTable extends Table {
+  IntColumn get id => integer().autoIncrement()();
+
+  TextColumn get contactId => text()();
+
+  TextColumn get localId => text().nullable()();
+
+  IntColumn get msgId => integer().nullable()();
+
+  IntColumn get senderUid => integer().nullable()();
+
+  IntColumn get receiverUid => integer().nullable()();
+
+  IntColumn get msgType => integer().nullable()();
+
+  IntColumn get status => integer().withDefault(const Constant(0))();
+
+  IntColumn get sequence => integer().nullable()();
+
+  IntColumn get createTimeMs => integer().withDefault(const Constant(0))();
+
+  IntColumn get updateTimeMs => integer().nullable()();
+
+  BoolColumn get isRead => boolean().withDefault(const Constant(false))();
+
+  TextColumn get richContentJson => text().withDefault(const Constant('{}'))();
+
+  TextColumn get attachmentLocalPath => text().nullable()();
+
+  TextColumn get thumbLocalPath => text().nullable()();
+
+  TextColumn get extraJson => text().nullable()();
+
+  BoolColumn get isDeleted => boolean().withDefault(const Constant(false))();
+
+  BoolColumn get isSynced => boolean().withDefault(const Constant(false))();
+
+  @override
+  List<Set<Column<Object>>> get uniqueKeys => [
+    {contactId, msgId},
+    {contactId, localId},
+  ];
+}
+
+/// 同步状态表：记录每个会话的游标与增量信息。
+class SyncStateTable extends Table {
+  TextColumn get contactId => text()();
+
+  IntColumn get lastPullMsgSeq => integer().nullable()();
+
+  IntColumn get lastPullTimeMs => integer().nullable()();
+
+  BoolColumn get hasMoreRemote => boolean().withDefault(const Constant(true))();
+
+  IntColumn get syncVersionId => integer().nullable()();
+
+  IntColumn get lastAckMsgId => integer().nullable()();
+
+  IntColumn get lastAckTimeMs => integer().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {contactId};
+}
+
+/// 补偿任务表：缓存需要重试的远端操作。
+class PendingOperationTable extends Table {
+  IntColumn get id => integer().autoIncrement()();
+
+  TextColumn get opType => text()();
+
+  TextColumn get contactId => text().nullable()();
+
+  TextColumn get payloadJson => text().nullable()();
+
+  IntColumn get retryCount => integer().withDefault(const Constant(0))();
+
+  IntColumn get nextRetryAt => integer().nullable()();
+
+  IntColumn get createdAt => integer().withDefault(const Constant(0))();
+
+  TextColumn get lastError => text().nullable()();
+}
+
+LazyDatabase _openConnection() {
+  return LazyDatabase(() async {
+    final Directory appDir = await getApplicationDocumentsDirectory();
+    final String dbDirPath = p.join(appDir.path, 'im');
+    final Directory dbDir = Directory(dbDirPath);
+    if (!await dbDir.exists()) {
+      await dbDir.create(recursive: true);
+    }
+    final File dbFile = File(p.join(dbDir.path, 'im_cache.sqlite'));
+    return NativeDatabase.createInBackground(dbFile);
+  });
+}
+
+@DriftDatabase(
+  tables: [
+    ConversationTable,
+    MessageTable,
+    SyncStateTable,
+    PendingOperationTable,
+  ],
+)
+class AppDatabase extends _$AppDatabase {
+  AppDatabase({QueryExecutor? executor}) : super(executor ?? _openConnection());
+
+  /// 方便测试时传入内存数据库。
+  AppDatabase.forTesting(QueryExecutor executor) : super(executor);
+
+  @override
+  int get schemaVersion => 1;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (Migrator m) async {
+      await m.createAll();
+    },
+    onUpgrade: (Migrator m, int from, int to) async {
+      // 预留未来 schema 迁移钩子
+    },
+  );
+
+  /// 生成本地消息 UUID，统一放在数据库层避免 UI 依赖。
+  String generateLocalMessageId() => const Uuid().v4();
+}
