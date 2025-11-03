@@ -582,24 +582,27 @@ class _FirstChargeBannerState extends State<_FirstChargeBanner> {
                           ),
                         ),
                         padding: EdgeInsets.symmetric(horizontal: 6.w),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          spacing: 2.w,
-                          children: [
-                            Assets.images.coinStoreTime.image(
-                              width: 12.w,
-                              height: 12.w,
-                              fit: BoxFit.contain,
-                            ),
-                            Text(
-                              countdownText,
-                              style: TextStyle(
-                                fontSize: 10.sp,
-                                color: Colors.white,
-                                fontWeight: FontWeight.w600,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            spacing: 2.w,
+                            children: [
+                              Assets.images.coinStoreTime.image(
+                                width: 12.w,
+                                height: 12.w,
+                                fit: BoxFit.contain,
                               ),
-                            ),
-                          ],
+                              Text(
+                                countdownText,
+                                style: TextStyle(
+                                  fontSize: 10.sp,
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
