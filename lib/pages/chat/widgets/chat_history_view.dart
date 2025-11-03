@@ -58,11 +58,6 @@ class ChatHistoryView extends StatelessWidget {
         return const Center(child: CircularProgressIndicator());
       }
 
-      // 空列表：直接返回空容器
-      if (messages.isEmpty) {
-        return const SizedBox.shrink();
-      }
-
       final List<String> imageUrls = registry.urls;
 
       return GestureDetector(

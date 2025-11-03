@@ -102,6 +102,7 @@ class _ChatViewState extends State<ChatView> {
                     .giftFloatBubbles
                     .toList(growable: false);
                 return Stack(
+                  fit: StackFit.expand,
                   children: [
                     ChatHistoryView(
                       controller: logic,
