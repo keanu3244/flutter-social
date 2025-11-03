@@ -322,6 +322,10 @@ class ImRepository {
     return _local.deleteConversationCascade(contactId);
   }
 
+  Future<void> clearConversationMessages(String contactId) {
+    return _local.clearMessagesForContact(contactId);
+  }
+
   Future<ConversationSyncResult> syncConversationsFromRemote({
     required int pageSize,
     required int versionId,

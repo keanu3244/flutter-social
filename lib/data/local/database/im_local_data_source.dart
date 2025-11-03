@@ -15,13 +15,13 @@ class ImLocalDataSource {
     final query = (_db.select(_db.conversationTable)
       ..orderBy([
         (tbl) => OrderingTerm(
-              expression: tbl.lastMsgTimeMs,
-              mode: OrderingMode.desc,
-            ),
+          expression: tbl.lastMsgTimeMs,
+          mode: OrderingMode.desc,
+        ),
         (tbl) => OrderingTerm(
-              expression: tbl.localUpdatedAt,
-              mode: OrderingMode.desc,
-            ),
+          expression: tbl.localUpdatedAt,
+          mode: OrderingMode.desc,
+        ),
       ]));
     return query.watch();
   }
@@ -31,13 +31,13 @@ class ImLocalDataSource {
     final query = (_db.select(_db.conversationTable)
       ..orderBy([
         (tbl) => OrderingTerm(
-              expression: tbl.lastMsgTimeMs,
-              mode: OrderingMode.desc,
-            ),
+          expression: tbl.lastMsgTimeMs,
+          mode: OrderingMode.desc,
+        ),
         (tbl) => OrderingTerm(
-              expression: tbl.localUpdatedAt,
-              mode: OrderingMode.desc,
-            ),
+          expression: tbl.localUpdatedAt,
+          mode: OrderingMode.desc,
+        ),
       ]));
     return query.get();
   }
@@ -48,10 +48,7 @@ class ImLocalDataSource {
   ) async {
     if (companions.isEmpty) return;
     await _db.batch((batch) {
-      batch.insertAllOnConflictUpdate(
-        _db.conversationTable,
-        companions,
-      );
+      batch.insertAllOnConflictUpdate(_db.conversationTable, companions);
     });
   }
 
@@ -60,14 +57,9 @@ class ImLocalDataSource {
     final query = (_db.select(_db.messageTable)
       ..where((tbl) => tbl.contactId.equals(contactId))
       ..orderBy([
-        (tbl) => OrderingTerm(
-              expression: tbl.createTimeMs,
-              mode: OrderingMode.asc,
-            ),
-        (tbl) => OrderingTerm(
-              expression: tbl.id,
-              mode: OrderingMode.asc,
-            ),
+        (tbl) =>
+            OrderingTerm(expression: tbl.createTimeMs, mode: OrderingMode.asc),
+        (tbl) => OrderingTerm(expression: tbl.id, mode: OrderingMode.asc),
       ]));
     return query.watch();
   }
@@ -81,14 +73,9 @@ class ImLocalDataSource {
     final query = (_db.select(_db.messageTable)
       ..where((tbl) => tbl.contactId.equals(contactId))
       ..orderBy([
-        (tbl) => OrderingTerm(
-              expression: tbl.createTimeMs,
-              mode: OrderingMode.desc,
-            ),
-        (tbl) => OrderingTerm(
-              expression: tbl.id,
-              mode: OrderingMode.desc,
-            ),
+        (tbl) =>
+            OrderingTerm(expression: tbl.createTimeMs, mode: OrderingMode.desc),
+        (tbl) => OrderingTerm(expression: tbl.id, mode: OrderingMode.desc),
       ])
       ..limit(limit));
 
@@ -124,13 +111,10 @@ class ImLocalDataSource {
   }
 
   /// 通过自增主键更新消息。
-  Future<int> updateMessageByRowId(
-    int rowId,
-    MessageTableCompanion updated,
-  ) {
-    return (_db.update(_db.messageTable)
-          ..where((tbl) => tbl.id.equals(rowId)))
-        .write(updated);
+  Future<int> updateMessageByRowId(int rowId, MessageTableCompanion updated) {
+    return (_db.update(
+      _db.messageTable,
+    )..where((tbl) => tbl.id.equals(rowId))).write(updated);
   }
 
   /// 通过本地临时 ID 更新消息（用于发送流程回填状态）。
@@ -138,9 +122,9 @@ class ImLocalDataSource {
     String localId,
     MessageTableCompanion updated,
   ) {
-    return (_db.update(_db.messageTable)
-          ..where((tbl) => tbl.localId.equals(localId)))
-        .write(updated);
+    return (_db.update(
+      _db.messageTable,
+    )..where((tbl) => tbl.localId.equals(localId))).write(updated);
   }
 
   /// 通过远端消息 ID 更新。
@@ -149,46 +133,61 @@ class ImLocalDataSource {
     int msgId,
     MessageTableCompanion updated,
   ) {
-    return (_db.update(_db.messageTable)
-          ..where(
-            (tbl) => tbl.contactId.equals(contactId) & tbl.msgId.equals(msgId),
-          ))
+    return (_db.update(_db.messageTable)..where(
+          (tbl) => tbl.contactId.equals(contactId) & tbl.msgId.equals(msgId),
+        ))
         .write(updated);
   }
 
   /// 删除指定会话，关联的消息与同步记录一并清理。
   Future<void> deleteConversationCascade(String contactId) async {
     await _db.transaction(() async {
-      await (_db.delete(_db.messageTable)
-            ..where((tbl) => tbl.contactId.equals(contactId)))
-          .go();
-      await (_db.delete(_db.syncStateTable)
-            ..where((tbl) => tbl.contactId.equals(contactId)))
-          .go();
-      await (_db.delete(_db.conversationTable)
-            ..where((tbl) => tbl.contactId.equals(contactId)))
-          .go();
+      await (_db.delete(
+        _db.messageTable,
+      )..where((tbl) => tbl.contactId.equals(contactId))).go();
+      await (_db.delete(
+        _db.syncStateTable,
+      )..where((tbl) => tbl.contactId.equals(contactId))).go();
+      await (_db.delete(
+        _db.conversationTable,
+      )..where((tbl) => tbl.contactId.equals(contactId))).go();
     });
   }
 
   /// 将会话所有消息标记为已读，并清零未读数。
   Future<void> markConversationRead(String contactId) async {
     await _db.transaction(() async {
-      await (_db.update(_db.messageTable)
-            ..where(
-              (tbl) => tbl.contactId.equals(contactId) & tbl.isRead.equals(false),
-            ))
+      await (_db.update(_db.messageTable)..where(
+            (tbl) => tbl.contactId.equals(contactId) & tbl.isRead.equals(false),
+          ))
           .write(
-        const MessageTableCompanion(
-          isRead: Value(true),
-          status: Value(4),
-        ),
-      );
+            const MessageTableCompanion(isRead: Value(true), status: Value(4)),
+          );
       await (_db.update(_db.conversationTable)
             ..where((tbl) => tbl.contactId.equals(contactId)))
-          .write(
+          .write(const ConversationTableCompanion(unreadCount: Value(0)));
+    });
+  }
+
+  /// 清空指定会话的全部消息，并重置摘要字段。
+  Future<void> clearMessagesForContact(String contactId) async {
+    await _db.transaction(() async {
+      await (_db.delete(
+        _db.messageTable,
+      )..where((tbl) => tbl.contactId.equals(contactId))).go();
+      await (_db.update(
+        _db.conversationTable,
+      )..where((tbl) => tbl.contactId.equals(contactId))).write(
         const ConversationTableCompanion(
+          lastMsgLocalId: Value(null),
+          lastMsgRemoteId: Value(null),
+          lastMsgType: Value(null),
+          lastMsgPreview: Value(null),
+          lastMsgTimeMs: Value(null),
+          lastMsgSenderUid: Value(null),
           unreadCount: Value(0),
+          unreadGiftCount: Value(0),
+          extraJson: Value(null),
         ),
       );
     });
@@ -209,9 +208,9 @@ class ImLocalDataSource {
 
   /// 删除同步状态。
   Future<int> deleteSyncState(String contactId) {
-    return (_db.delete(_db.syncStateTable)
-          ..where((tbl) => tbl.contactId.equals(contactId)))
-        .go();
+    return (_db.delete(
+      _db.syncStateTable,
+    )..where((tbl) => tbl.contactId.equals(contactId))).go();
   }
 
   /// 新增补偿任务。
@@ -220,15 +219,16 @@ class ImLocalDataSource {
   }
 
   /// 获取到期需要执行的补偿任务。
-  Future<List<PendingOperationTableData>> loadDuePendingOperations(
-    int now,
-  ) {
+  Future<List<PendingOperationTableData>> loadDuePendingOperations(int now) {
     final query = (_db.select(_db.pendingOperationTable)
       ..where(
-        (tbl) => tbl.nextRetryAt.isNull() | tbl.nextRetryAt.isSmallerOrEqualValue(now),
+        (tbl) =>
+            tbl.nextRetryAt.isNull() |
+            tbl.nextRetryAt.isSmallerOrEqualValue(now),
       )
       ..orderBy([
-        (tbl) => OrderingTerm(expression: tbl.nextRetryAt, mode: OrderingMode.asc),
+        (tbl) =>
+            OrderingTerm(expression: tbl.nextRetryAt, mode: OrderingMode.asc),
         (tbl) => OrderingTerm(expression: tbl.id, mode: OrderingMode.asc),
       ]));
     return query.get();
@@ -239,15 +239,15 @@ class ImLocalDataSource {
     int id,
     PendingOperationTableCompanion changes,
   ) {
-    return (_db.update(_db.pendingOperationTable)
-          ..where((tbl) => tbl.id.equals(id)))
-        .write(changes);
+    return (_db.update(
+      _db.pendingOperationTable,
+    )..where((tbl) => tbl.id.equals(id))).write(changes);
   }
 
   /// 删除补偿任务。
   Future<int> deletePendingOperation(int id) {
-    return (_db.delete(_db.pendingOperationTable)
-          ..where((tbl) => tbl.id.equals(id)))
-        .go();
+    return (_db.delete(
+      _db.pendingOperationTable,
+    )..where((tbl) => tbl.id.equals(id))).go();
   }
 }

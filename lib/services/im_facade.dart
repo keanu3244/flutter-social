@@ -128,6 +128,10 @@ class ImFacade extends GetxService {
     return _repository.deleteConversationCascade(contactId);
   }
 
+  Future<void> clearLocalMessages(String contactId) {
+    return _repository.clearConversationMessages(contactId);
+  }
+
   Future<ConversationSyncResult> syncConversations({
     required int pageSize,
     required int versionId,

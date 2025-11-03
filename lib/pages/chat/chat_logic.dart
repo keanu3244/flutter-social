@@ -1450,36 +1450,16 @@ class ChatLogic extends GetxController implements ChatHistoryController {
 
   /// 调用接口清空当前会话消息，并同步本地会话列表。
   Future<void> _clearConversationMessages() async {
-    if ((_contactId ?? 0) <= 0) return;
     try {
       feedback.showLoading();
-      await req.ImRequest.clearConversationMessage(contactId: _contactId!);
+      if ((_contactId ?? 0) > 0) {
+        await req.ImRequest.clearConversationMessage(contactId: _contactId!);
+      }
+      await _imFacade.clearLocalMessages(_contactKey);
       state.messages.clear();
       state.hasMore.value = false;
       state.loadingMore.value = false;
       _oldestRemoteMsgId = null;
-
-      final int index = _imService.conversations.indexWhere(
-        (e) => e.contactId == _contactId,
-      );
-      if (index >= 0) {
-        final im.ContactsData existing = _imService.conversations[index];
-        _imService.conversations[index] = im.ContactsData(
-          contactId: existing.contactId,
-          contactType: existing.contactType,
-          contactBusType: existing.contactBusType,
-          peerUser: existing.peerUser,
-          versionId: existing.versionId,
-          updateTime: existing.updateTime,
-          updateTimeMs: existing.updateTimeMs,
-          lastMsg: null,
-          unreadGiftCount: existing.unreadGiftCount,
-          unreadCount: 0,
-          unreadContent: existing.unreadContent,
-          isOfficial: existing.isOfficial,
-        );
-      }
-
       _imageRegistry.syncMessages(state.messages);
       feedback.showToast(TranslationKeys.commonClearChat.tr);
     } catch (e, s) {
