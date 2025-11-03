@@ -1148,11 +1148,18 @@ class ChatLogic extends GetxController implements ChatHistoryController {
         .watchMessages(_contactKey)
         .listen(
           (List<LocalMessage> locals) {
+            final Map<String, MessageStatus> statusMap =
+                <String, MessageStatus>{};
             final List<im.ContactsMessageData> mapped = locals
-                .map(_mapLocalMessage)
+                .map((LocalMessage local) {
+                  final im.ContactsMessageData msg = _mapLocalMessage(local);
+                  statusMap[_messageKey(msg)] = local.status;
+                  return msg;
+                })
                 .toList(growable: false);
             state.initialLoading.value = false;
             state.messages.assignAll(mapped);
+            state.messageStatuses.assignAll(statusMap);
             _imageRegistry.syncMessages(mapped);
             _refreshMessagePointers(mapped);
             state.hasMore.value = _hasMoreRemote;
@@ -1457,6 +1464,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
       }
       await _imFacade.clearLocalMessages(_contactKey);
       state.messages.clear();
+      state.messageStatuses.clear();
       state.hasMore.value = false;
       state.loadingMore.value = false;
       _oldestRemoteMsgId = null;

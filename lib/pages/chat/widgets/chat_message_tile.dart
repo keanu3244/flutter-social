@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
+import '../../../data/models/im_local_models.dart';
 import '../../../data/models/im_models.dart' as im;
 import '../../../i18n/index.dart';
 import '../chat_layout_config.dart';
@@ -65,6 +66,11 @@ class ChatMessageTile extends StatelessWidget {
         message.msgType ?? im.ContactsMessageType.text;
     final Widget content = _buildMessageContent(msgType, isMine);
     final _BubbleStyle bubbleStyle = _bubbleStyleFor(msgType, isMine);
+    final String messageKey = ChatImageRegistry.buildMessageKey(message);
+    final MessageStatus? status = state.messageStatuses[messageKey];
+    final Widget? statusWidget = isMine
+        ? _buildStatusIndicator(status, alignRight)
+        : null;
 
     final Widget bubble = _shouldWrapWithBubble(msgType)
         ? ChatMessageBubble(
@@ -84,6 +90,36 @@ class ChatMessageTile extends StatelessWidget {
         child: bubble,
       );
     } else {
+      final List<Widget> rowChildren = <Widget>[];
+      if (!alignRight) {
+        rowChildren.add(
+          isMine ? _buildSelfAvatar(avatar) : _buildPeerAvatar(avatar),
+        );
+      }
+      if (statusWidget != null && alignRight) {
+        rowChildren.add(statusWidget);
+      }
+      rowChildren.add(
+        Flexible(
+          child: Align(
+            alignment: alignRight
+                ? Alignment.centerRight
+                : Alignment.centerLeft,
+            widthFactor: 1,
+            heightFactor: 1,
+            child: bubble,
+          ),
+        ),
+      );
+      if (statusWidget != null && !alignRight) {
+        rowChildren.add(statusWidget);
+      }
+      if (alignRight) {
+        rowChildren.add(
+          isMine ? _buildSelfAvatar(avatar) : _buildPeerAvatar(avatar),
+        );
+      }
+
       messageBody = Padding(
         padding: EdgeInsets.symmetric(vertical: 4.w),
         child: Row(
@@ -93,23 +129,7 @@ class ChatMessageTile extends StatelessWidget {
               : MainAxisAlignment.start,
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: 8.w,
-          children: [
-            if (!alignRight)
-              (isMine ? _buildSelfAvatar(avatar) : _buildPeerAvatar(avatar)),
-            // 气泡主体使用 Flexible 占据剩余宽度，适配文本/图片长短
-            Flexible(
-              child: Align(
-                alignment: alignRight
-                    ? Alignment.centerRight
-                    : Alignment.centerLeft,
-                widthFactor: 1,
-                heightFactor: 1,
-                child: bubble,
-              ),
-            ),
-            if (alignRight)
-              (isMine ? _buildSelfAvatar(avatar) : _buildPeerAvatar(avatar)),
-          ],
+          children: rowChildren,
         ),
       );
     }
@@ -154,6 +174,32 @@ class ChatMessageTile extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       child: avatar,
     );
+  }
+
+  Widget? _buildStatusIndicator(MessageStatus? status, bool alignRight) {
+    if (status == null) return null;
+    final EdgeInsets padding = alignRight
+        ? EdgeInsets.only(right: 4.w, top: 12.w)
+        : EdgeInsets.only(left: 4.w, top: 12.w);
+    switch (status) {
+      case MessageStatus.pending:
+      case MessageStatus.sending:
+        return Padding(
+          padding: padding,
+          child: SizedBox(
+            width: 16.w,
+            height: 16.w,
+            child: CircularProgressIndicator(strokeWidth: 2.w),
+          ),
+        );
+      case MessageStatus.failed:
+        return Padding(
+          padding: padding,
+          child: Icon(Icons.error, color: Colors.redAccent, size: 16.w),
+        );
+      default:
+        return null;
+    }
   }
 
   bool _shouldWrapWithBubble(im.ContactsMessageType type) {
