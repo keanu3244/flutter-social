@@ -118,7 +118,7 @@ class _NormalProductCard extends StatelessWidget {
                 alignment: Alignment.center,
                 child: Obx(() {
                   return Text(
-                    controller.countdownText,
+                    controller.firstChargeFeature.countdownText,
                     style: TextStyle(
                       fontSize: 10.sp,
                       color: AppColor.textColorText9.color,
@@ -246,7 +246,7 @@ class _ColorProductCard extends StatelessWidget {
                 alignment: Alignment.center,
                 child: Obx(() {
                   return Text(
-                    controller.countdownText,
+                    controller.firstChargeFeature.countdownText,
                     style: TextStyle(
                       fontSize: 10.sp,
                       color: AppColor.textColorText9.color,

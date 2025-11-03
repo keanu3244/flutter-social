@@ -11,6 +11,8 @@ import '../../gen/assets.gen.dart';
 import '../../i18n/index.dart';
 import '../../services/user_service.dart';
 import '../../services/goods_service.dart';
+import 'first_charge/first_charge_feature.dart';
+import 'first_charge/first_charge_state.dart';
 import './widgets/channel_tile.dart';
 import './widgets/channel_skeleton.dart';
 import './widgets/product_tile.dart';
@@ -24,6 +26,7 @@ class CoinStoreView extends GetView<GoodsService> {
   Widget build(BuildContext context) {
     final EdgeInsets padding = MediaQuery.of(context).padding;
     final double bottomReserved = 44.w + 36.w + padding.bottom + 16.w;
+    final FirstChargeFeature firstCharge = FirstChargeFeature.to;
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -64,7 +67,10 @@ class CoinStoreView extends GetView<GoodsService> {
                           SizedBox(height: 6.w),
                           _ChannelGrid(controller: controller),
                           SizedBox(height: 12.w),
-                          _FirstChargeBanner(controller: controller),
+                          _FirstChargeBanner(
+                            goods: controller,
+                            feature: firstCharge,
+                          ),
                           SizedBox(height: 18.w),
                           SizedBox(height: 6.w),
                           _ProductGrid(controller: controller),
@@ -468,9 +474,13 @@ class _BottomActionBar extends StatelessWidget {
 
 /// 首充横幅，展示倒计时与轮播
 class _FirstChargeBanner extends StatefulWidget {
-  const _FirstChargeBanner({required this.controller});
+  const _FirstChargeBanner({
+    required this.goods,
+    required this.feature,
+  });
 
-  final GoodsService controller;
+  final GoodsService goods;
+  final FirstChargeFeature feature;
 
   @override
   State<_FirstChargeBanner> createState() => _FirstChargeBannerState();
@@ -483,7 +493,14 @@ class _FirstChargeBannerState extends State<_FirstChargeBanner> {
   @override
   void initState() {
     super.initState();
-    _pageController = PageController();
+    final FirstChargeState state = widget.feature.state.value;
+    final int initialIndex =
+        state.products.isNotEmpty
+            ? state.selectedIndex
+                .clamp(0, state.products.length - 1)
+                .toInt()
+            : 0;
+    _pageController = PageController(initialPage: initialIndex);
   }
 
   @override
@@ -497,21 +514,26 @@ class _FirstChargeBannerState extends State<_FirstChargeBanner> {
     final bool isRtl = Directionality.of(context) == TextDirection.rtl;
 
     return Obx(() {
-      if (!widget.controller.firstChargeAvailable.value) {
-        return const SizedBox.shrink();
-      }
-      final items = widget.controller.firstChargeProducts;
-      if (items.isEmpty) {
+      final FirstChargeState firstChargeState = widget.feature.state.value;
+      final List<ProductItem> items = firstChargeState.products;
+      if (!firstChargeState.available || items.isEmpty) {
         return const SizedBox.shrink();
       }
       if (!_enterShowTracked) {
         _enterShowTracked = true;
-        widget.controller.trackFirstRechargeEnterShow();
+        widget.goods.trackFirstRechargeEnterShow();
       }
 
       final bannerImage = isRtl
           ? Assets.images.coinStoreBannerAr
           : Assets.images.coinStoreBanner;
+      final int currentIndex =
+          items.isEmpty
+              ? 0
+              : firstChargeState.selectedIndex
+                  .clamp(0, items.length - 1)
+                  .toInt();
+      final String countdownText = firstChargeState.countdownText;
 
       return SizedBox(
         height: 86.w,
@@ -520,12 +542,12 @@ class _FirstChargeBannerState extends State<_FirstChargeBanner> {
             GestureDetector(
               behavior: HitTestBehavior.translucent,
               onTap: () {
-                widget.controller.trackFirstRechargeEnterClick();
-                FirstChargeDialog.show(widget.controller);
+                widget.goods.trackFirstRechargeEnterClick();
+                FirstChargeDialog.show(widget.goods, widget.feature);
               },
               child: PageView.builder(
                 controller: _pageController,
-                onPageChanged: widget.controller.setFirstChargeIndex,
+                onPageChanged: widget.feature.selectIndex,
                 itemCount: items.length,
                 itemBuilder: (context, index) {
                   return Container(
@@ -569,16 +591,14 @@ class _FirstChargeBannerState extends State<_FirstChargeBanner> {
                               height: 12.w,
                               fit: BoxFit.contain,
                             ),
-                            Obx(() {
-                              return Text(
-                                widget.controller.countdownText,
-                                style: TextStyle(
-                                  fontSize: 10.sp,
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              );
-                            }),
+                            Text(
+                              countdownText,
+                              style: TextStyle(
+                                fontSize: 10.sp,
+                                color: Colors.white,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
                           ],
                         ),
                       ),
@@ -591,28 +611,24 @@ class _FirstChargeBannerState extends State<_FirstChargeBanner> {
               bottom: 6.w,
               left: 0,
               right: 0,
-              child: Obx(() {
-                final int currentIndex =
-                    widget.controller.firstChargeIndex.value;
-                return Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: List.generate(items.length, (index) {
-                    final bool active = index == currentIndex;
-                    return AnimatedContainer(
-                      duration: const Duration(milliseconds: 200),
-                      width: active ? 8.w : 6.w,
-                      height: 6.w,
-                      margin: EdgeInsets.symmetric(horizontal: 3.w),
-                      decoration: BoxDecoration(
-                        color: active
-                            ? Colors.white
-                            : Colors.white.withValues(alpha: 0.5),
-                        borderRadius: BorderRadius.circular(3.w),
-                      ),
-                    );
-                  }),
-                );
-              }),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: List.generate(items.length, (index) {
+                  final bool active = index == currentIndex;
+                  return AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    width: active ? 8.w : 6.w,
+                    height: 6.w,
+                    margin: EdgeInsets.symmetric(horizontal: 3.w),
+                    decoration: BoxDecoration(
+                      color: active
+                          ? Colors.white
+                          : Colors.white.withValues(alpha: 0.5),
+                      borderRadius: BorderRadius.circular(3.w),
+                    ),
+                  );
+                }),
+              ),
             ),
           ],
         ),

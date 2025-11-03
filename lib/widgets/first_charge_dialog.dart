@@ -18,6 +18,8 @@ import '../i18n/translation_keys.dart';
 import '../services/app_config_service.dart';
 import '../services/goods_service.dart';
 import '../services/first_charge_video_service.dart';
+import '../pages/coin_store/first_charge/first_charge_feature.dart';
+import '../pages/coin_store/first_charge/first_charge_state.dart';
 
 // 以下常量来自 H5 首充弹窗设计稿，用于按比例缩放各类 UI 元素
 const double _kH5BgWidth = 709;
@@ -174,27 +176,34 @@ class _PurchaseButton extends StatelessWidget {
 
 /// 首充弹窗：与 H5 `first-payment-switch` 保持一致的 UI、交互与逻辑。
 class FirstChargeDialog extends StatefulWidget {
-  const FirstChargeDialog({super.key, required this.controller});
+  const FirstChargeDialog({
+    super.key,
+    required this.goods,
+    required this.feature,
+  });
 
-  final GoodsService controller;
+  final GoodsService goods;
+  final FirstChargeFeature feature;
 
   static const String _dialogTag = 'first-charge-dialog';
 
   /// 展示弹窗：提前拉取 App 配置，确保样式/资源完整。
-  static Future<void> show(GoodsService controller) async {
-    if (!controller.firstChargeAvailable.value ||
-        controller.firstChargeProducts.isEmpty) {
+  static Future<void> show(
+    GoodsService goods,
+    FirstChargeFeature feature,
+  ) async {
+    if (!feature.isAvailable) {
       return;
     }
     await AppConfigService.to.ensureLoaded();
-    controller.trackFirstRechargePopupShow();
+    goods.trackFirstRechargePopupShow();
     await SmartDialog.show(
       tag: _dialogTag,
       alignment: Alignment.center,
       keepSingle: true,
       maskColor: Colors.black.withValues(alpha: 0.6),
       clickMaskDismiss: true,
-      builder: (_) => FirstChargeDialog(controller: controller),
+      builder: (_) => FirstChargeDialog(goods: goods, feature: feature),
     );
   }
 
@@ -212,15 +221,17 @@ class _FirstChargeDialogState extends State<FirstChargeDialog> {
 
   int _currentIndex = 0;
 
-  GoodsService get _controller => widget.controller;
+  GoodsService get _goods => widget.goods;
+  FirstChargeFeature get _feature => widget.feature;
 
   @override
   void initState() {
     super.initState();
-    final List<ProductItem> items = _controller.firstChargeProducts;
+    final FirstChargeState state = _feature.state.value;
+    final List<ProductItem> items = state.products;
     if (items.isNotEmpty) {
-      final int serviceIndex = _controller.firstChargeIndex.value;
-      _currentIndex = serviceIndex.clamp(0, items.length - 1);
+      _currentIndex =
+          state.selectedIndex.clamp(0, items.length - 1).toInt();
     }
     _pageController = PageController(initialPage: _currentIndex);
   }
@@ -237,12 +248,19 @@ class _FirstChargeDialogState extends State<FirstChargeDialog> {
       color: Colors.transparent,
       child: Center(
         child: Obx(() {
-          final List<ProductItem> items = _controller.firstChargeProducts;
-          if (items.isEmpty) {
+          final FirstChargeState state = _feature.state.value;
+          final List<ProductItem> items = state.products;
+          if (!state.available || items.isEmpty) {
             return const SizedBox.shrink();
           }
-          if (_currentIndex >= items.length) {
-            _currentIndex = items.length - 1;
+          final int serviceIndex =
+              state.selectedIndex.clamp(0, items.length - 1).toInt();
+          if (_currentIndex != serviceIndex) {
+            _currentIndex = serviceIndex;
+            if (_pageController.hasClients &&
+                _pageController.page?.round() != serviceIndex) {
+              _pageController.jumpToPage(serviceIndex);
+            }
           }
           final int style = _appConfigService.firstChargePopupStyle;
           if (style == 1) {
@@ -282,7 +300,7 @@ class _FirstChargeDialogState extends State<FirstChargeDialog> {
             children: [
               _IconCircleButton(
                 icon: Icons.help_outline,
-                onTap: _controller.openFirstChargeRule,
+                onTap: _goods.openFirstChargeRule,
                 tooltip: TranslationKeys.coinStoreFirstChargeFaq.tr,
               ),
               SizedBox(width: 12.w),
@@ -299,13 +317,14 @@ class _FirstChargeDialogState extends State<FirstChargeDialog> {
               controller: _pageController,
               onPageChanged: (index) {
                 _currentIndex = index;
-                _controller.setFirstChargeIndex(index);
+                _feature.selectIndex(index);
                 setState(() {});
               },
               itemCount: items.length,
               itemBuilder: (context, index) => _GraphicCard(
                 product: items[index],
-                controller: _controller,
+                goods: _goods,
+                feature: _feature,
                 background: background,
                 isRtl: isRtl,
               ),
@@ -356,7 +375,7 @@ class _FirstChargeDialogState extends State<FirstChargeDialog> {
               controller: _pageController,
               onPageChanged: (index) {
                 _currentIndex = index;
-                _controller.setFirstChargeIndex(index);
+                _feature.selectIndex(index);
                 setState(() {});
               },
               itemCount: items.length,
@@ -364,7 +383,8 @@ class _FirstChargeDialogState extends State<FirstChargeDialog> {
                 final ProductItem product = items[index];
                 return _VideoDialogBody(
                   key: ValueKey(product.id ?? index),
-                  controller: _controller,
+                  goods: _goods,
+                  feature: _feature,
                   background: background,
                   videos: videos,
                   product: product,
@@ -415,13 +435,15 @@ class _FirstChargeDialogState extends State<FirstChargeDialog> {
 class _GraphicCard extends StatelessWidget {
   const _GraphicCard({
     required this.product,
-    required this.controller,
+    required this.goods,
+    required this.feature,
     required this.background,
     required this.isRtl,
   });
 
   final ProductItem product;
-  final GoodsService controller;
+  final GoodsService goods;
+  final FirstChargeFeature feature;
   final AssetGenImage background;
   final bool isRtl;
 
@@ -445,7 +467,7 @@ class _GraphicCard extends StatelessWidget {
                 top: 4.w,
                 left: isRtl ? null : 0,
                 right: isRtl ? 0 : null,
-                child: _GraphicTimer(controller: controller),
+                child: _GraphicTimer(feature: feature),
               ),
               // 问号图标（装饰性，不可点击）
               Positioned(
@@ -471,8 +493,8 @@ class _GraphicCard extends StatelessWidget {
                 bottom: 0,
                 child: _PurchaseButton(
                   product: product,
-                  controller: controller,
-                  onTap: () => controller.confirmFirstCharge(product),
+                  controller: goods,
+                  onTap: () => goods.confirmFirstCharge(product),
                 ),
               ),
             ],
@@ -546,9 +568,9 @@ class _GraphicCard extends StatelessWidget {
 
 /// 倒计时徽标：展示剩余时间
 class _GraphicTimer extends StatelessWidget {
-  const _GraphicTimer({required this.controller, this.scale = 1});
+  const _GraphicTimer({required this.feature, this.scale = 1});
 
-  final GoodsService controller;
+  final FirstChargeFeature feature;
   final double scale;
 
   @override
@@ -556,7 +578,7 @@ class _GraphicTimer extends StatelessWidget {
     // 纯文本样式（图文弹窗、视频弹窗徽章使用）
     return Obx(
       () => Text(
-        controller.countdownText,
+        feature.countdownText,
         style: TextStyle(
           color: _DialogStyles.timerTextColor,
           fontSize: 12.sp,
@@ -639,7 +661,8 @@ class _VideoLayout {
 class _VideoDialogBody extends StatefulWidget {
   const _VideoDialogBody({
     super.key,
-    required this.controller,
+    required this.goods,
+    required this.feature,
     required this.background,
     required this.videos,
     required this.product,
@@ -647,7 +670,8 @@ class _VideoDialogBody extends StatefulWidget {
     required this.maxWidth,
   });
 
-  final GoodsService controller;
+  final GoodsService goods;
+  final FirstChargeFeature feature;
   final AssetGenImage background;
   final List<String> videos;
   final ProductItem product;
@@ -813,12 +837,12 @@ class _VideoDialogBodyState extends State<_VideoDialogBody> {
               textDirection: isRtl ? TextDirection.rtl : TextDirection.ltr,
               children: [
                 _GraphicTimer(
-                  controller: widget.controller,
+                  feature: widget.feature,
                   scale: layout.scale,
                 ),
                 SizedBox(width: questionSpacing),
                 GestureDetector(
-                  onTap: widget.controller.openFirstChargeRule,
+                  onTap: widget.goods.openFirstChargeRule,
                   child: SvgPicture.asset(
                     Assets.images.firstCharge.question,
                     width: 18.w,
@@ -842,8 +866,8 @@ class _VideoDialogBodyState extends State<_VideoDialogBody> {
             height: layout.buttonHeight,
             child: _PurchaseButton(
               product: widget.product,
-              controller: widget.controller,
-              onTap: () => widget.controller.confirmFirstCharge(widget.product),
+              controller: widget.goods,
+              onTap: () => widget.goods.confirmFirstCharge(widget.product),
               showBuyNowText: false,
               height: layout.buttonHeight,
               priceColor: AppColor.textColorText0.color,

@@ -11,26 +11,26 @@ import '../data/models/pay_models.dart';
 import '../i18n/translation_keys.dart';
 import '../routes/app_routes.dart';
 import '../pages/coin_store/data/coin_store_repository.dart';
-import '../pages/coin_store/utils/first_charge_timer.dart';
+import '../pages/coin_store/first_charge/first_charge_feature.dart';
 import 'app_config_service.dart';
 import 'event_bus_service.dart';
 import 'events/order_events.dart';
 import 'purchase_service/purchase_service.dart';
 import 'user_service.dart';
 
-/// 金币商店服务：统一维护支付渠道、商品档位、首充信息及下单能力
+/// 金币商店服务：统一维护支付渠道、商品档位与下单能力
 class GoodsService extends GetxService {
-  GoodsService({CoinStoreRepository? repository, FirstChargeTimer? timer})
-    : _repository = repository ?? CoinStoreRepository(),
-      _timer = timer ?? FirstChargeTimer(cycleSeconds: _countdownCycleSeconds);
+  GoodsService({
+    required CoinStoreRepository repository,
+    required FirstChargeFeature firstChargeFeature,
+  })  : _repository = repository,
+        _firstChargeFeature = firstChargeFeature;
 
   static GoodsService get to => Get.find<GoodsService>();
 
-  static const int _countdownCycleSeconds = 15 * 60;
-
   final UserService _userService = UserService.to;
   final CoinStoreRepository _repository;
-  final FirstChargeTimer _timer;
+  final FirstChargeFeature _firstChargeFeature;
   final AppConfigService _appConfigService = AppConfigService.to;
   final EventBusService _eventBus = EventBusService.to;
 
@@ -47,10 +47,6 @@ class GoodsService extends GetxService {
   final Rxn<ProductItem> selectedProduct = Rxn<ProductItem>();
   final RxInt selectedProductIndex = (-1).obs;
 
-  final RxList<ProductItem> firstChargeProducts = <ProductItem>[].obs;
-  final RxBool firstChargeAvailable = false.obs;
-  final RxInt firstChargeIndex = 0.obs;
-
   final Rxn<GoodsError> error = Rxn<GoodsError>();
 
   String? _latestProductRequestKey;
@@ -63,7 +59,7 @@ class GoodsService extends GetxService {
   static const Duration _orderPollingInterval = Duration(seconds: 3);
   StreamSubscription<OrderNotificationEvent>? _orderNotificationSub;
 
-  FirstChargeTimer get timer => _timer;
+  FirstChargeFeature get firstChargeFeature => _firstChargeFeature;
 
   /// 启动应用时调用，串行刷新钱包、渠道与商品
   Future<void> bootstrap() async {
@@ -82,7 +78,6 @@ class GoodsService extends GetxService {
 
   @override
   void onClose() {
-    _timer.dispose();
     _stopOrderPolling();
     _orderNotificationSub?.cancel();
     super.onClose();
@@ -119,10 +114,7 @@ class GoodsService extends GetxService {
       selectedProduct.value = null;
       selectedChannelIndex.value = -1;
       selectedProductIndex.value = -1;
-      firstChargeProducts.clear();
-      firstChargeAvailable.value = false;
-      firstChargeIndex.value = 0;
-      _timer.stop();
+      _firstChargeFeature.reset();
       _latestProductRequestKey = null;
       SmartDialog.showToast(err.message);
       return;
@@ -143,10 +135,7 @@ class GoodsService extends GetxService {
         products.clear();
         selectedProduct.value = null;
         selectedProductIndex.value = -1;
-        firstChargeProducts.clear();
-        firstChargeAvailable.value = false;
-        firstChargeIndex.value = 0;
-        _timer.stop();
+        _firstChargeFeature.reset();
         _latestProductRequestKey = null;
         return;
       }
@@ -194,10 +183,7 @@ class GoodsService extends GetxService {
       products.clear();
       selectedProduct.value = null;
       selectedProductIndex.value = -1;
-      firstChargeProducts.clear();
-      firstChargeAvailable.value = false;
-      firstChargeIndex.value = 0;
-      _timer.stop();
+      _firstChargeFeature.reset();
       _latestProductRequestKey = null;
       return;
     }
@@ -228,7 +214,7 @@ class GoodsService extends GetxService {
             : 0;
       }
 
-      await _loadFirstCharge(
+      await _firstChargeFeature.load(
         uid: uid,
         channel: channel,
         requestKey: requestKey,
@@ -244,63 +230,12 @@ class GoodsService extends GetxService {
       products.clear();
       selectedProduct.value = null;
       selectedProductIndex.value = -1;
-      firstChargeProducts.clear();
-      firstChargeAvailable.value = false;
-      firstChargeIndex.value = 0;
-      _timer.stop();
+      _firstChargeFeature.reset();
       _latestProductRequestKey = null;
     } finally {
       if (_latestProductRequestKey == requestKey) {
         productLoading.value = false;
       }
-    }
-  }
-
-  /// 刷新首充商品并驱动倒计时
-  Future<void> _loadFirstCharge({
-    required int uid,
-    required MannerItem channel,
-    required String requestKey,
-  }) async {
-    final PaymentManner? manner = channel.mannerId;
-    if (manner == null) {
-      firstChargeProducts.clear();
-      firstChargeAvailable.value = false;
-      _timer.stop();
-      return;
-    }
-
-    try {
-      final GetProductsListResponse response = await _repository
-          .fetchFirstChargeProducts(
-            uid: uid,
-            manner: manner,
-            subChannel: channel.subChannel,
-          );
-      if (_latestProductRequestKey != requestKey) {
-        return;
-      }
-
-      firstChargeProducts.assignAll(response.payments);
-      firstChargeAvailable.value =
-          response.isFirstCharge && firstChargeProducts.isNotEmpty;
-      firstChargeIndex.value = 0;
-      if (firstChargeAvailable.value &&
-          firstChargeProducts.any((item) => item.isCountDown == true)) {
-        _timer.resetCycle();
-        _timer.start();
-      } else {
-        _timer.stop();
-      }
-    } catch (e, s) {
-      if (_latestProductRequestKey != requestKey) {
-        return;
-      }
-      appLogger.e('获取首充信息失败', e, s);
-      firstChargeProducts.clear();
-      firstChargeAvailable.value = false;
-      firstChargeIndex.value = 0;
-      _timer.stop();
     }
   }
 
@@ -355,22 +290,7 @@ class GoodsService extends GetxService {
   }
 
   void setFirstChargeIndex(int index) {
-    firstChargeIndex.value = index;
-  }
-
-  RxInt get countdownSeconds => _timer.remainingSeconds;
-
-  String get countdownText {
-    final int seconds = _timer.remainingSeconds.value;
-    if (seconds <= 0) return '00:00';
-    final Duration duration = Duration(seconds: seconds);
-    final int hours = duration.inHours;
-    final int minutes = duration.inMinutes.remainder(60);
-    final int secs = duration.inSeconds.remainder(60);
-    if (hours > 0) {
-      return '${hours.toString().padLeft(2, '0')}:${minutes.toString().padLeft(2, '0')}:${secs.toString().padLeft(2, '0')}';
-    }
-    return '00:${minutes.toString().padLeft(2, '0')}:${secs.toString().padLeft(2, '0')}';
+    _firstChargeFeature.selectIndex(index);
   }
 
   ProductItem? _pickDefaultProduct(List<ProductItem> list) {
