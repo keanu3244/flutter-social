@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:extended_image/extended_image.dart';
@@ -11,10 +12,12 @@ import 'package:video_player/video_player.dart';
 
 import '../constants/app_colors.dart';
 import '../data/models/pay_models.dart';
+import '../data/models/product_item_ext.dart';
 import '../gen/assets.gen.dart';
 import '../i18n/translation_keys.dart';
 import '../services/app_config_service.dart';
 import '../services/goods_service.dart';
+import '../services/first_charge_video_service.dart';
 
 // 以下常量来自 H5 首充弹窗设计稿，用于按比例缩放各类 UI 元素
 const double _kH5BgWidth = 709;
@@ -36,31 +39,20 @@ const double _kH5ButtonLeft = 134;
 const double _kH5ButtonBottom = 0;
 
 // ============================================================================
-// 工具类：格式化辅助函数
-// ============================================================================
-
-/// 格式化辅助类：统一处理金币和价格的格式化逻辑
-class _FormatHelper {
-  /// 格式化金币数量：整数去除小数点，小数保留两位
-  static String formatCoins(num value) {
-    return value % 1 == 0 ? value.toStringAsFixed(0) : value.toStringAsFixed(2);
-  }
-
-  /// 格式化价格：分转元，保留两位小数
-  static String formatPrice(num cents) {
-    return (cents / 100).toStringAsFixed(2);
-  }
-}
-
-// ============================================================================
 // 样式常量类
 // ============================================================================
 
 /// 对话框样式常量：集中管理颜色、渐变等样式定义
 class _DialogStyles {
   // 渐变色
-  static const List<Color> buttonGradient = [Color(0xFFFF9126), Color(0xFFFF5D1C)];
-  static const List<Color> coinBadgeGradient = [Color(0xFF7F5DFF), Color(0xFFE35BFF)];
+  static const List<Color> buttonGradient = [
+    Color(0xFFFF9126),
+    Color(0xFFFF5D1C),
+  ];
+  static const List<Color> coinBadgeGradient = [
+    Color(0xFF7F5DFF),
+    Color(0xFFE35BFF),
+  ];
 
   // 文字颜色
   static const Color timerTextColor = Color(0xFF3D491E);
@@ -68,11 +60,11 @@ class _DialogStyles {
 
   // 通用样式
   static TextStyle priceTextStyle(double fontSize) => TextStyle(
-        fontSize: fontSize,
-        fontWeight: FontWeight.w700,
-        fontFamily: FontFamily.avenirNext,
-        height: 1,
-      );
+    fontSize: fontSize,
+    fontWeight: FontWeight.w700,
+    fontFamily: FontFamily.avenirNext,
+    height: 1,
+  );
 }
 
 // ============================================================================
@@ -99,9 +91,7 @@ class _PurchaseButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final num payMoney = product.payMoney ?? 0;
-    final num originMoney = product.originMoney ?? 0;
-    final bool showOrigin = product.isUseOriginMoney == true && originMoney > 0;
+    final bool showOrigin = product.shouldShowOriginPrice;
     final String currency = product.currencySymbol ?? '';
 
     return Obx(() {
@@ -148,20 +138,22 @@ class _PurchaseButton extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            '$currency${_FormatHelper.formatPrice(payMoney)}',
-                            style: _DialogStyles.priceTextStyle(18.sp)
-                                .copyWith(color: priceColor),
+                            product.formattedPayPrice(currency),
+                            style: _DialogStyles.priceTextStyle(
+                              18.sp,
+                            ).copyWith(color: priceColor),
                           ),
                           if (showOrigin) ...[
                             SizedBox(width: 6.w),
                             Text(
-                              '$currency${_FormatHelper.formatPrice(originMoney)}',
+                              product.formattedOriginPrice(currency),
                               style: TextStyle(
                                 fontSize: 12.sp,
                                 color: Colors.white.withValues(alpha: 0.72),
                                 fontWeight: FontWeight.w600,
                                 decoration: TextDecoration.lineThrough,
-                                decorationColor: AppColor.opacityColorWhite70.color,
+                                decorationColor:
+                                    AppColor.opacityColorWhite70.color,
                               ),
                             ),
                           ],
@@ -256,8 +248,7 @@ class _FirstChargeDialogState extends State<FirstChargeDialog> {
           if (style == 1) {
             return _buildVideoDialog(
               context,
-              items[_currentIndex],
-              items.length,
+              items,
               _appConfigService.firstChargeVideos,
             );
           }
@@ -345,40 +336,56 @@ class _FirstChargeDialogState extends State<FirstChargeDialog> {
   /// 视频弹窗样式：按设计稿比例渲染视频容器及装饰元素
   Widget _buildVideoDialog(
     BuildContext context,
-    ProductItem product,
-    int total,
+    List<ProductItem> items,
     List<String> videos,
   ) {
     final Locale locale = Localizations.localeOf(context);
-    // 按容器宽度对 H5 基准进行缩放，确保 UI 与 Web 版一致
     final AssetGenImage background = _resolveVideoBackground(locale);
-    final bool showIndicator = total > 1;
+    final bool showIndicator = items.length > 1;
     final double bodyWidth = 340.w;
+    final _VideoLayout layout = _VideoLayout(bodyWidth);
 
     return SizedBox(
       width: bodyWidth,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          _VideoDialogBody(
-            controller: _controller,
-            background: background,
-            videos: videos,
-            product: product,
-            locale: locale,
-            maxWidth: bodyWidth,
+          SizedBox(
+            height: layout.bgHeight,
+            child: PageView.builder(
+              controller: _pageController,
+              onPageChanged: (index) {
+                _currentIndex = index;
+                _controller.setFirstChargeIndex(index);
+                setState(() {});
+              },
+              itemCount: items.length,
+              itemBuilder: (context, index) {
+                final ProductItem product = items[index];
+                return _VideoDialogBody(
+                  key: ValueKey(product.id ?? index),
+                  controller: _controller,
+                  background: background,
+                  videos: videos,
+                  product: product,
+                  locale: locale,
+                  maxWidth: bodyWidth,
+                );
+              },
+            ),
           ),
           if (showIndicator) ...[
             SizedBox(height: 16.w),
             _PageIndicator(
-              length: total,
+              length: items.length,
               currentIndex: _currentIndex,
               onTap: (index) {
                 if (index == _currentIndex) return;
-                setState(() {
-                  _currentIndex = index;
-                  _controller.setFirstChargeIndex(index);
-                });
+                _pageController.animateToPage(
+                  index,
+                  duration: const Duration(milliseconds: 250),
+                  curve: Curves.easeOut,
+                );
               },
             ),
           ],
@@ -456,10 +463,7 @@ class _GraphicCard extends StatelessWidget {
                 ),
               ),
               // 中间金币展示区
-              Align(
-                alignment: Alignment.center,
-                child: _buildCoinDisplay(),
-              ),
+              Align(alignment: Alignment.center, child: _buildCoinDisplay()),
               // 底部购买按钮
               Positioned(
                 left: 0,
@@ -480,9 +484,6 @@ class _GraphicCard extends StatelessWidget {
 
   /// 构建金币展示区域（图标、数量、奖励标签）
   Widget _buildCoinDisplay() {
-    final num bonusCoins = product.totalSysNum ?? 0;
-    final num totalCoins = (product.numValue ?? 0) + bonusCoins;
-
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -504,7 +505,7 @@ class _GraphicCard extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                _FormatHelper.formatCoins(totalCoins),
+                product.formattedTotalCoins,
                 style: TextStyle(
                   fontSize: 22.sp,
                   fontWeight: FontWeight.w700,
@@ -522,7 +523,7 @@ class _GraphicCard extends StatelessWidget {
         ),
         SizedBox(height: 8.w),
         // 奖励标签（仅在有奖励时显示）
-        if (bonusCoins > 0)
+        if (product.hasBonus)
           Container(
             padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.w),
             decoration: BoxDecoration(
@@ -530,7 +531,7 @@ class _GraphicCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(14.r),
             ),
             child: Text(
-              '${TranslationKeys.coinStoreFirstChargeBonus.tr} +${_FormatHelper.formatCoins(bonusCoins)}',
+              '${TranslationKeys.coinStoreFirstChargeBonus.tr} +${product.formattedBonusCoins}',
               style: TextStyle(
                 fontSize: 12.sp,
                 color: Colors.white,
@@ -545,10 +546,7 @@ class _GraphicCard extends StatelessWidget {
 
 /// 倒计时徽标：展示剩余时间
 class _GraphicTimer extends StatelessWidget {
-  const _GraphicTimer({
-    required this.controller,
-    this.scale = 1,
-  });
+  const _GraphicTimer({required this.controller, this.scale = 1});
 
   final GoodsService controller;
   final double scale;
@@ -602,22 +600,22 @@ class _GraphicDescription extends StatelessWidget {
 /// 视频布局计算辅助类：按 H5 设计稿比例计算各元素位置
 class _VideoLayout {
   _VideoLayout(double maxWidth)
-      : scale = maxWidth / _kH5BgWidth,
-        bgHeight = _kH5BgHeight * (maxWidth / _kH5BgWidth),
-        videoWidth = _kH5VideoWidth * (maxWidth / _kH5BgWidth),
-        videoHeight = _kH5VideoHeight * (maxWidth / _kH5BgWidth),
-        videoLeft = _kH5VideoLeft * (maxWidth / _kH5BgWidth),
-        videoTop = _kH5VideoTop * (maxWidth / _kH5BgWidth),
-        countdownOffset = _kH5CountdownLeft * (maxWidth / _kH5BgWidth),
-        countdownTop = _kH5CountdownTop * (maxWidth / _kH5BgWidth),
-        closeSize = _kH5CloseSize * (maxWidth / _kH5BgWidth),
-        closeRight = _kH5CloseRight * (maxWidth / _kH5BgWidth),
-        coinBadgeLeft = _kH5CoinBadgeLeft * (maxWidth / _kH5BgWidth),
-        coinBadgeBottom = _kH5CoinBadgeBottom * (maxWidth / _kH5BgWidth),
-        buttonWidth = _kH5ButtonWidth * (maxWidth / _kH5BgWidth),
-        buttonHeight = _kH5ButtonHeight * (maxWidth / _kH5BgWidth),
-        buttonLeft = _kH5ButtonLeft * (maxWidth / _kH5BgWidth),
-        buttonBottom = _kH5ButtonBottom * (maxWidth / _kH5BgWidth);
+    : scale = maxWidth / _kH5BgWidth,
+      bgHeight = _kH5BgHeight * (maxWidth / _kH5BgWidth),
+      videoWidth = _kH5VideoWidth * (maxWidth / _kH5BgWidth),
+      videoHeight = _kH5VideoHeight * (maxWidth / _kH5BgWidth),
+      videoLeft = _kH5VideoLeft * (maxWidth / _kH5BgWidth),
+      videoTop = _kH5VideoTop * (maxWidth / _kH5BgWidth),
+      countdownOffset = _kH5CountdownLeft * (maxWidth / _kH5BgWidth),
+      countdownTop = _kH5CountdownTop * (maxWidth / _kH5BgWidth),
+      closeSize = _kH5CloseSize * (maxWidth / _kH5BgWidth),
+      closeRight = _kH5CloseRight * (maxWidth / _kH5BgWidth),
+      coinBadgeLeft = _kH5CoinBadgeLeft * (maxWidth / _kH5BgWidth),
+      coinBadgeBottom = _kH5CoinBadgeBottom * (maxWidth / _kH5BgWidth),
+      buttonWidth = _kH5ButtonWidth * (maxWidth / _kH5BgWidth),
+      buttonHeight = _kH5ButtonHeight * (maxWidth / _kH5BgWidth),
+      buttonLeft = _kH5ButtonLeft * (maxWidth / _kH5BgWidth),
+      buttonBottom = _kH5ButtonBottom * (maxWidth / _kH5BgWidth);
 
   final double scale;
   final double bgHeight;
@@ -640,6 +638,7 @@ class _VideoLayout {
 /// 首充视频样式弹窗主体：负责按 H5 设计等比渲染
 class _VideoDialogBody extends StatefulWidget {
   const _VideoDialogBody({
+    super.key,
     required this.controller,
     required this.background,
     required this.videos,
@@ -660,63 +659,94 @@ class _VideoDialogBody extends StatefulWidget {
 }
 
 class _VideoDialogBodyState extends State<_VideoDialogBody> {
-  VideoPlayerController? _videoController;
+  FirstChargeVideoHandle? _videoHandle;
   Future<void>? _initFuture;
+  int _loadToken = 0;
 
   @override
   void initState() {
     super.initState();
-    _initVideo();
+    unawaited(_initVideo());
   }
 
   @override
   void didUpdateWidget(covariant _VideoDialogBody oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.videos != widget.videos) {
-      _initVideo();
+    if (!_listEquals(oldWidget.videos, widget.videos)) {
+      unawaited(_initVideo());
     }
   }
 
   @override
   void dispose() {
-    _videoController?.dispose();
+    _releaseVideo();
     super.dispose();
   }
 
-  void _initVideo() {
-    _videoController?.dispose();
-    _videoController = null;
+  Future<void> _initVideo() async {
+    _loadToken++;
+    final int token = _loadToken;
+    _releaseVideo();
     final List<String> videos = widget.videos;
     if (videos.isEmpty) {
-      setState(() {});
+      if (mounted) {
+        setState(() {
+          _initFuture = null;
+        });
+      }
       return;
     }
-    final Random random = Random();
-    final String url = videos[random.nextInt(videos.length)];
-    final VideoPlayerController controller = VideoPlayerController.networkUrl(
-      Uri.parse(url),
-    );
-    controller
-      ..setLooping(true)
-      ..setVolume(0);
-    // 预加载完成后再播放，避免出现黑屏闪烁
-    _videoController = controller;
-    _initFuture = controller
-        .initialize()
-        .then((_) {
-          if (!mounted) return;
-          setState(() {});
-          controller.play();
-        })
-        .catchError((_) {
-          if (mounted) setState(() {});
-        });
+    FirstChargeVideoHandle? handle;
+    if (Get.isRegistered<FirstChargeVideoService>()) {
+      final FirstChargeVideoService service = FirstChargeVideoService.to;
+      handle = await service.acquire(videos);
+    }
+    if (!mounted || token != _loadToken) {
+      handle?.release();
+      return;
+    }
+    setState(() {
+      _videoHandle = handle;
+      _initFuture = handle?.ready;
+    });
+    if (handle == null) return;
+    try {
+      await handle.ready;
+      if (!mounted || token != _loadToken) return;
+      handle.controller
+        ..setLooping(true)
+        ..setVolume(0);
+      unawaited(handle.controller.seekTo(Duration.zero));
+      unawaited(handle.controller.play());
+      if (mounted) {
+        setState(() {});
+      }
+    } catch (_) {
+      if (mounted && token == _loadToken) {
+        setState(() {});
+      }
+    }
+  }
+
+  void _releaseVideo() {
+    _videoHandle?.release();
+    _videoHandle = null;
+    _initFuture = null;
+  }
+
+  bool _listEquals(List<String> a, List<String> b) {
+    if (identical(a, b)) return true;
+    if (a.length != b.length) return false;
+    for (int i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
   }
 
   @override
   Widget build(BuildContext context) {
     final bool isRtl = Directionality.of(context) == TextDirection.rtl;
-    final VideoPlayerController? video = _videoController;
+    final VideoPlayerController? video = _videoHandle?.controller;
     final layout = _VideoLayout(widget.maxWidth);
     final double questionSpacing = 12.w;
     final double actIconTop = 90.w;
@@ -758,14 +788,20 @@ class _VideoDialogBodyState extends State<_VideoDialogBody> {
             top: actIconTop,
             right: isRtl ? null : actIconHorizontal,
             left: isRtl ? actIconHorizontal : null,
-            child: _ActIcon(actIcon: widget.product.actIcon, scale: layout.scale),
+            child: _ActIcon(
+              actIcon: widget.product.actIcon,
+              scale: layout.scale,
+            ),
           ),
           // 底部金币徽章，展示奖励总额
           Positioned(
             bottom: layout.coinBadgeBottom,
             left: isRtl ? null : layout.coinBadgeLeft,
             right: isRtl ? layout.coinBadgeLeft : null,
-            child: _VideoCoinBadge(product: widget.product, scale: layout.scale),
+            child: _VideoCoinBadge(
+              product: widget.product,
+              scale: layout.scale,
+            ),
           ),
           // 顶部倒计时与规则入口
           Positioned(
@@ -834,7 +870,8 @@ class _VideoDialogBodyState extends State<_VideoDialogBody> {
     return FutureBuilder<void>(
       future: _initFuture,
       builder: (context, snapshot) {
-        if (snapshot.connectionState != ConnectionState.done) {
+        if (snapshot.connectionState != ConnectionState.done ||
+            snapshot.hasError) {
           return Container(
             color: Colors.black.withValues(alpha: 0.15),
             alignment: Alignment.center,
@@ -895,8 +932,6 @@ class _VideoCoinBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final num total = (product.numValue ?? 0) + (product.totalSysNum ?? 0);
-
     return Align(
       alignment: Alignment.center,
       child: Container(
@@ -917,7 +952,7 @@ class _VideoCoinBadge extends StatelessWidget {
               height: 22.w * scale,
             ),
             Text(
-              _FormatHelper.formatCoins(total),
+              product.formattedTotalCoins,
               style: TextStyle(
                 fontSize: 18.sp * scale,
                 color: Colors.white,

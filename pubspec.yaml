@@ -63,6 +63,7 @@ dependencies:
   flutter_keyboard_visibility: 6.0.0 #监听键盘弹起
   wakelock_plus: 1.4.0 # 屏幕常亮
   video_player: 2.10.0 # 视频播放
+  flutter_cache_manager: 3.4.1 # 视频缓存管理
   svgaplayer_flutter_rhr: 2.2.1 #  svg动画
   flutter_svg: 2.0.9
   encrypt: 5.0.3 # 加密

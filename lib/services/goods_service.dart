@@ -15,6 +15,7 @@ import '../pages/coin_store/utils/first_charge_timer.dart';
 import 'app_config_service.dart';
 import 'event_bus_service.dart';
 import 'events/order_events.dart';
+import 'purchase_service/purchase_service.dart';
 import 'user_service.dart';
 
 /// 金币商店服务：统一维护支付渠道、商品档位、首充信息及下单能力
@@ -25,7 +26,7 @@ class GoodsService extends GetxService {
 
   static GoodsService get to => Get.find<GoodsService>();
 
-  static const int _countdownCycleSeconds = 10 * 60;
+  static const int _countdownCycleSeconds = 15 * 60;
 
   final UserService _userService = UserService.to;
   final CoinStoreRepository _repository;
@@ -407,7 +408,7 @@ class GoodsService extends GetxService {
       return;
     }
     if (mannerId == PaymentManner.apple || mannerId == PaymentManner.google) {
-      SmartDialog.showToast(TranslationKeys.coinStoreIapComingSoon.tr);
+      await _handleIapPurchase(product: product);
       return;
     }
 
@@ -489,6 +490,10 @@ class GoodsService extends GetxService {
 
   Future<void> _handleOrderPaid(OrderStatusData data) async {
     _stopOrderPolling();
+    await _onRechargePaid();
+  }
+
+  Future<void> _onRechargePaid() async {
     _trackFirstRechargeResult(success: true);
     try {
       await _userService.refreshWalletInfo();
@@ -498,6 +503,35 @@ class GoodsService extends GetxService {
       await SmartDialog.dismiss(tag: 'first-charge-dialog');
     } catch (_) {}
     SmartDialog.showToast(TranslationKeys.coinStorePaymentSuccess.tr);
+  }
+
+  Future<void> _handleIapPurchase({
+    required ProductItem product,
+  }) async {
+    final int? chargeId = product.id;
+    if (chargeId == null) {
+      SmartDialog.showToast(TranslationKeys.systemError.tr);
+      return;
+    }
+
+    confirming.value = true;
+    try {
+      final PurchaseResult result = await PurchaseService.to.launchPay(
+        chargeId,
+        'first_charge_popup',
+      );
+      if (result.status == RechargeStatus.paySuccess) {
+        await _onRechargePaid();
+      } else {
+        _trackFirstRechargeResult(success: false);
+      }
+    } catch (e, s) {
+      appLogger.e('首充内购流程异常', e, s);
+      _trackFirstRechargeResult(success: false);
+      SmartDialog.showToast(TranslationKeys.requestFailed.tr);
+    } finally {
+      confirming.value = false;
+    }
   }
 
   void _stopOrderPolling() {

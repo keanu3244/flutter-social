@@ -8,6 +8,7 @@ import '../services/im_service.dart';
 import '../services/event_bus_service.dart';
 import '../services/app_config_service.dart';
 import '../services/goods_service.dart';
+import '../services/first_charge_video_service.dart';
 
 class InitialBinding extends Bindings {
   @override
@@ -23,6 +24,10 @@ class InitialBinding extends Bindings {
       permanent: true,
     );
     unawaited(appConfigService.init());
+    Get.put<FirstChargeVideoService>(
+      FirstChargeVideoService(),
+      permanent: true,
+    );
     final GoodsService goodsService = Get.put<GoodsService>(
       GoodsService(),
       permanent: true,
