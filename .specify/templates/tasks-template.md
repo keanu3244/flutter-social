@@ -8,7 +8,7 @@ description: "Task list template for feature implementation"
 **Input**: Design documents from `/specs/[###-feature-name]/`
 **Prerequisites**: plan.md (required), spec.md (required for user stories), research.md, data-model.md, contracts/
 
-**Tests**: The examples below include test tasks. Tests are OPTIONAL - only include them if explicitly requested in the feature specification.
+**Tests**: 示例任务包含测试项，是否纳入由规范决定；若宪章或规范要求，必须创建并先行执行 `flutter test`。
 
 **Organization**: Tasks are grouped by user story to enable independent implementation and testing of each story.
 
@@ -20,10 +20,10 @@ description: "Task list template for feature implementation"
 
 ## Path Conventions
 
-- **Single project**: `src/`, `tests/` at repository root
-- **Web app**: `backend/src/`, `frontend/src/`
-- **Mobile**: `api/src/`, `ios/src/` or `android/src/`
-- Paths shown below assume single project - adjust based on plan.md structure
+- Flutter 主工程代码位于 `lib/`，按“核心能力 → 业务领域 → UI”划分：`core/`、`data/`、`features/`、`pages/` 等。
+- 通用资源位于 `assets/images/`、`assets/fonts/`，更新后需同步 `pubspec.yaml` 并生成 `lib/gen/assets.gen.dart`。
+- 测试结构镜像 `lib/`：如 `test/data/...`、`test/pages/...`。
+- 所有示例路径请替换为真实 Flutter 文件路径（`.dart`），并在任务中给出完整相对路径。
 
 <!-- 
   ============================================================================
@@ -48,9 +48,9 @@ description: "Task list template for feature implementation"
 
 **Purpose**: Project initialization and basic structure
 
-- [ ] T001 Create project structure per implementation plan
-- [ ] T002 Initialize [language] project with [framework] dependencies
-- [ ] T003 [P] Configure linting and formatting tools
+- [ ] T001 按计划创建 `lib/` 子目录与占位文件
+- [ ] T002 更新 `pubspec.yaml` 并运行 `flutter pub get`
+- [ ] T003 [P] 配置 `analysis_options.yaml`、`dart format`、`flutter analyze`
 
 ---
 
@@ -62,12 +62,12 @@ description: "Task list template for feature implementation"
 
 Examples of foundational tasks (adjust based on your project):
 
-- [ ] T004 Setup database schema and migrations framework
-- [ ] T005 [P] Implement authentication/authorization framework
-- [ ] T006 [P] Setup API routing and middleware structure
-- [ ] T007 Create base models/entities that all stories depend on
-- [ ] T008 Configure error handling and logging infrastructure
-- [ ] T009 Setup environment configuration management
+- [ ] T004 定义 `lib/data/models/` 所需模型并补充 `translation_keys.dart` 占位键
+- [ ] T005 [P] 在 `lib/core/http/request/` 中追加接口定义并复用 `HttpClient`
+- [ ] T006 [P] 更新 `lib/data/repository/` 聚合逻辑，复用本地缓存或 Drift DAO
+- [ ] T007 在 `bindings/initial_binding.dart` 注册或调整全局服务初始化
+- [ ] T008 规划 UI 结构与 `AppRoute` 路由映射，确保导航参数类型安全
+- [ ] T009 配置 `appLogger` 使用场景与必要的调试开关
 
 **Checkpoint**: Foundation ready - user story implementation can now begin in parallel
 
@@ -79,21 +79,21 @@ Examples of foundational tasks (adjust based on your project):
 
 **Independent Test**: [How to verify this story works on its own]
 
-### Tests for User Story 1 (OPTIONAL - only if tests requested) ⚠️
+### Tests for User Story 1 (若规范要求) ⚠️
 
-> **NOTE: Write these tests FIRST, ensure they FAIL before implementation**
+> **NOTE: 先编写 `flutter test` 用例并观察失败，再进入实现**
 
-- [ ] T010 [P] [US1] Contract test for [endpoint] in tests/contract/test_[name].py
-- [ ] T011 [P] [US1] Integration test for [user journey] in tests/integration/test_[name].py
+- [ ] T010 [P] [US1] 在 `test/data/...` 编写仓储单测覆盖接口成功/失败分支
+- [ ] T011 [P] [US1] 在 `test/pages/...` 编写页面交互测试验证状态流
 
 ### Implementation for User Story 1
 
-- [ ] T012 [P] [US1] Create [Entity1] model in src/models/[entity1].py
-- [ ] T013 [P] [US1] Create [Entity2] model in src/models/[entity2].py
-- [ ] T014 [US1] Implement [Service] in src/services/[service].py (depends on T012, T013)
-- [ ] T015 [US1] Implement [endpoint/feature] in src/[location]/[file].py
-- [ ] T016 [US1] Add validation and error handling
-- [ ] T017 [US1] Add logging for user story 1 operations
+- [ ] T012 [P] [US1] 在 `lib/data/models/[entity1]_model.dart` 定义模型并编写 `fromJson`
+- [ ] T013 [P] [US1] 在 `lib/data/repository/[feature]_repository.dart` 聚合远端与本地数据
+- [ ] T014 [US1] 在 `lib/pages/[feature]/[feature]_logic.dart` 编写业务逻辑与细粒度 `Rx`
+- [ ] T015 [US1] 在 `lib/pages/[feature]/[feature]_view.dart` 构建 UI 并使用 ScreenUtil 与翻译键
+- [ ] T016 [US1] 在 `lib/pages/[feature]/widgets/` 拆分复用组件并复用 `AppColor`
+- [ ] T017 [US1] 使用 `appLogger` 记录关键流程与错误
 
 **Checkpoint**: At this point, User Story 1 should be fully functional and testable independently
 
@@ -105,17 +105,17 @@ Examples of foundational tasks (adjust based on your project):
 
 **Independent Test**: [How to verify this story works on its own]
 
-### Tests for User Story 2 (OPTIONAL - only if tests requested) ⚠️
+### Tests for User Story 2 (若规范要求) ⚠️
 
-- [ ] T018 [P] [US2] Contract test for [endpoint] in tests/contract/test_[name].py
-- [ ] T019 [P] [US2] Integration test for [user journey] in tests/integration/test_[name].py
+- [ ] T018 [P] [US2] 在 `test/core/http/...` 编写接口错误处理测试
+- [ ] T019 [P] [US2] 在 `test/features/...` 编写跨模块协调测试
 
 ### Implementation for User Story 2
 
-- [ ] T020 [P] [US2] Create [Entity] model in src/models/[entity].py
-- [ ] T021 [US2] Implement [Service] in src/services/[service].py
-- [ ] T022 [US2] Implement [endpoint/feature] in src/[location]/[file].py
-- [ ] T023 [US2] Integrate with User Story 1 components (if needed)
+- [ ] T020 [P] [US2] 在 `lib/features/[module]/state.dart` 定义可复用状态
+- [ ] T021 [US2] 在 `lib/features/[module]/coordinator.dart` 编排跨页面逻辑
+- [ ] T022 [US2] 在 `lib/pages/...` 集成 User Story 1 产出并新增路由参数校验
+- [ ] T023 [US2] 更新 `test/pages/...` 确保并行故事互不干扰
 
 **Checkpoint**: At this point, User Stories 1 AND 2 should both work independently
 
@@ -127,16 +127,16 @@ Examples of foundational tasks (adjust based on your project):
 
 **Independent Test**: [How to verify this story works on its own]
 
-### Tests for User Story 3 (OPTIONAL - only if tests requested) ⚠️
+### Tests for User Story 3 (若规范要求) ⚠️
 
-- [ ] T024 [P] [US3] Contract test for [endpoint] in tests/contract/test_[name].py
-- [ ] T025 [P] [US3] Integration test for [user journey] in tests/integration/test_[name].py
+- [ ] T024 [P] [US3] 在 `test/data/...` 验证本地缓存迁移逻辑
+- [ ] T025 [P] [US3] 在 `test/pages/...` 覆盖极端交互路径
 
 ### Implementation for User Story 3
 
-- [ ] T026 [P] [US3] Create [Entity] model in src/models/[entity].py
-- [ ] T027 [US3] Implement [Service] in src/services/[service].py
-- [ ] T028 [US3] Implement [endpoint/feature] in src/[location]/[file].py
+- [ ] T026 [P] [US3] 在 `lib/services/[service].dart` 扩展全局服务能力
+- [ ] T027 [US3] 在 `lib/socket_connection/...` 新增监听并通过 `EventBusService` 分发
+- [ ] T028 [US3] 在 `lib/pages/...` 更新 UI 并确保多语言覆盖
 
 **Checkpoint**: All user stories should now be independently functional
 
@@ -150,12 +150,12 @@ Examples of foundational tasks (adjust based on your project):
 
 **Purpose**: Improvements that affect multiple user stories
 
-- [ ] TXXX [P] Documentation updates in docs/
-- [ ] TXXX Code cleanup and refactoring
-- [ ] TXXX Performance optimization across all stories
-- [ ] TXXX [P] Additional unit tests (if requested) in tests/unit/
-- [ ] TXXX Security hardening
-- [ ] TXXX Run quickstart.md validation
+- [ ] TXXX [P] 更新文档（如 `speck-kit.md`、README 或 feature 快速上手）
+- [ ] TXXX 清理/重构，确保目录与命名符合宪章
+- [ ] TXXX 性能优化与资源释放检查（含 `dispose`/`onClose`）
+- [ ] TXXX [P] 在 `test/` 下补齐额外用例或覆盖率需求
+- [ ] TXXX 安全加固与权限配置复核
+- [ ] TXXX 按 `quickstart.md` 验证启动流程
 
 ---
 
