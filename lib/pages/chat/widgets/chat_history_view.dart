@@ -95,7 +95,7 @@ class ChatHistoryView extends StatelessWidget {
                     left: 16.w,
                     right: 16.w,
                     top: 16.w,
-                    bottom: 16.w + (showQuickBar ? 44.w : 0),
+                    bottom: 16.w + 44.w,
                   ),
                   sliver: SliverList(
                     delegate: SliverChildBuilderDelegate((
