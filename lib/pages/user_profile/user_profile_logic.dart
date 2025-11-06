@@ -133,7 +133,7 @@ class UserProfileLogic extends GetxController {
       return;
     }
 
-    await AppRoute.chat.toNamed(arguments: navArgs);
+    await AppRoute.chat.toNamed(arguments: navArgs, preventDuplicates: false);
   }
 
   bool _canReturnToExistingChat(ChatArguments args) {

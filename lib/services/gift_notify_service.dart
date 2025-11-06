@@ -70,7 +70,7 @@ class GiftNotifyService extends GetxService {
       peerAvatar: event.senderAvatar ?? '',
       from: im.IMSendMessageFrom.topFloatingWindow,
     );
-    AppRoute.chat.toNamed(arguments: args);
+    AppRoute.chat.toNamed(arguments: args, preventDuplicates: false);
   }
 
   void markChatActive({required int peerUid}) {
