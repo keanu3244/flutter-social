@@ -7,6 +7,9 @@ import '../core/logger/app_logger.dart';
 import '../data/models/im_local_models.dart';
 import '../data/models/im_models.dart' as remote;
 import '../data/repository/im_repository.dart';
+import 'event_bus_service.dart';
+import 'events/im_events.dart';
+import 'user_service.dart';
 
 /// IM Facade：对外暴露统一的 IM 能力入口，隐藏本地缓存与远端同步细节。
 class ImFacade extends GetxService {
@@ -15,11 +18,14 @@ class ImFacade extends GetxService {
   static ImFacade get to => Get.find<ImFacade>();
 
   final ImRepository _repository;
+  final EventBusService _eventBus = EventBusService.to;
+  final UserService _userService = UserService.to;
 
   final RxList<LocalConversation> conversations = <LocalConversation>[].obs;
   final RxInt totalUnread = 0.obs;
 
   StreamSubscription<List<LocalConversation>>? _conversationSub;
+  StreamSubscription<ImPeerMessageEvent>? _peerMessageSub;
 
   @override
   void onInit() {
@@ -31,11 +37,15 @@ class ImFacade extends GetxService {
         (sum, item) => sum + item.unreadCount,
       );
     });
+    _peerMessageSub = _eventBus.on<ImPeerMessageEvent>().listen(
+      (ImPeerMessageEvent event) => unawaited(_handlePeerMessageEvent(event)),
+    );
   }
 
   @override
   void onClose() {
     _conversationSub?.cancel();
+    _peerMessageSub?.cancel();
     super.onClose();
   }
 
@@ -66,6 +76,8 @@ class ImFacade extends GetxService {
     required String text,
     bool isOfficial = false,
     remote.ContactsMessageType messageType = remote.ContactsMessageType.text,
+    String? peerName,
+    String? peerAvatar,
   }) {
     final Map<String, dynamic> payload = <String, dynamic>{
       'text_content': <String, dynamic>{'content': text},
@@ -77,6 +89,8 @@ class ImFacade extends GetxService {
       msgType: messageType,
       payload: payload,
       isOfficial: isOfficial,
+      peerName: peerName,
+      peerAvatar: peerAvatar,
     );
   }
 
@@ -89,6 +103,8 @@ class ImFacade extends GetxService {
     bool isOfficial = false,
     remote.IMSendMessageFrom from = remote.IMSendMessageFrom.imChatList,
     String? roomId,
+    String? peerName,
+    String? peerAvatar,
   }) async {
     try {
       return await _repository.sendPeerMessage(
@@ -100,6 +116,8 @@ class ImFacade extends GetxService {
         isOfficial: isOfficial,
         from: from,
         roomId: roomId,
+        peerName: peerName,
+        peerAvatar: peerAvatar,
       );
     } catch (error, stack) {
       appLogger.e('发送消息失败: $error', error, stack);
@@ -144,5 +162,73 @@ class ImFacade extends GetxService {
       direction: direction,
       lastBusType: lastBusType,
     );
+  }
+
+  /// 长链推送即时消息事件处理：按会话分组写入数据库，并累加未读。
+  Future<void> _handlePeerMessageEvent(ImPeerMessageEvent event) async {
+    if (event.socketMessages.isEmpty) return;
+    final int? selfUid = _userService.uid;
+    final Map<String, List<remote.ContactsMessageData>> grouped =
+        <String, List<remote.ContactsMessageData>>{};
+
+    for (final remote.SocketImPeerMessageData socketMessage
+        in event.socketMessages) {
+      final remote.SocketImPeerLinkMsg? linkMsg = socketMessage.linkMsg;
+      if (linkMsg == null || linkMsg.tp != remote.ImPeerLinkMsgType.msg) {
+        continue;
+      }
+      final remote.ContactsMessageData? info = linkMsg.info;
+      if (info == null) continue;
+      final int? peerUid = _resolvePeerUid(info, selfUid);
+      final String contactKey = ImRepository.contactKeyFor(
+        peerUid: peerUid,
+        remoteContactId: info.contactId,
+      );
+      if (contactKey == 'unknown') continue;
+      grouped
+          .putIfAbsent(contactKey, () => <remote.ContactsMessageData>[])
+          .add(info);
+    }
+
+    for (final MapEntry<String, List<remote.ContactsMessageData>> entry
+        in grouped.entries) {
+      if (entry.value.isEmpty) continue;
+      // 仅统计非本人消息，保持未读数与服务端语义一致。
+      final int unreadIncrement = entry.value
+          .where(
+            (remote.ContactsMessageData msg) => !_isSelfMessage(msg, selfUid),
+          )
+          .length;
+      try {
+        await cacheRemoteMessages(contactId: entry.key, messages: entry.value);
+        if (unreadIncrement > 0) {
+          await _repository.increaseConversationUnread(
+            entry.key,
+            step: unreadIncrement,
+          );
+        }
+      } catch (error, stack) {
+        appLogger.e('同步长链即时消息失败: $error', error, stack);
+      }
+    }
+  }
+
+  int? _resolvePeerUid(remote.ContactsMessageData info, int? selfUid) {
+    if (info.peerUid != null && info.peerUid != 0) {
+      return info.peerUid;
+    }
+    if (selfUid == null) {
+      return info.senderUid ?? info.receiverUid;
+    }
+    return info.senderUid == selfUid ? info.receiverUid : info.senderUid;
+  }
+
+  /// 判断消息是否由自己发出，用于避免重复累加未读。
+  bool _isSelfMessage(remote.ContactsMessageData msg, int? selfUid) {
+    if (selfUid == null) return false;
+    if (msg.senderUid != null) {
+      return msg.senderUid == selfUid;
+    }
+    return msg.sendUser?.uid == selfUid;
   }
 }

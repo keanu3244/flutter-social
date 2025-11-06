@@ -1125,6 +1125,8 @@ class ChatLogic extends GetxController implements ChatHistoryController {
         payload: payload,
         isOfficial: isOfficial,
         from: args.from,
+        peerName: args.peerName,
+        peerAvatar: args.peerAvatar,
       );
       unawaited(UserService.to.refreshWalletInfo());
       _scrollToBottom();
@@ -1163,6 +1165,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
             _imageRegistry.syncMessages(mapped);
             _refreshMessagePointers(mapped);
             state.hasMore.value = _hasMoreRemote;
+            _clearUnreadIfIncoming(locals);
           },
           onError: (Object error, StackTrace stack) {
             appLogger.e('监听消息流失败: $error', error, stack);
@@ -1215,6 +1218,22 @@ class ChatLogic extends GetxController implements ChatHistoryController {
       _oldestRemoteMsgId = remoteIds.reduce(math.min);
     } else {
       _oldestRemoteMsgId = null;
+    }
+  }
+
+  void _clearUnreadIfIncoming(List<LocalMessage> locals) {
+    if (locals.isEmpty) return;
+    final int? self = selfUid;
+    if (self == null) return;
+    final bool hasUnreadFromPeer = locals.any(
+      (LocalMessage m) =>
+          m.senderUid != null &&
+          m.senderUid != self &&
+          !m.isRead &&
+          m.status != MessageStatus.failed,
+    );
+    if (hasUnreadFromPeer) {
+      unawaited(_clearConversationUnread());
     }
   }
 

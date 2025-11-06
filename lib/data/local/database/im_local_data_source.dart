@@ -180,6 +180,22 @@ class ImLocalDataSource {
     });
   }
 
+  /// 增加会话未读数，默认按条数累加（仅用于长链新消息回调）。
+  Future<void> increaseConversationUnread(
+    String contactId, {
+    int step = 1,
+  }) async {
+    if (step <= 0) return;
+    await _db.transaction(() async {
+      final ConversationTableData? existing = await getConversation(contactId);
+      if (existing == null) return;
+      final int nextUnread = existing.unreadCount + step;
+      await (_db.update(_db.conversationTable)
+            ..where((tbl) => tbl.contactId.equals(contactId)))
+          .write(ConversationTableCompanion(unreadCount: Value(nextUnread)));
+    });
+  }
+
   /// 清空指定会话的全部消息，并重置摘要字段。
   Future<void> clearMessagesForContact(String contactId) async {
     await _db.transaction(() async {

@@ -86,6 +86,9 @@ class ImRepository {
     required int peerUid,
     required remote.ContactsMessageType msgType,
     required Map<String, dynamic> payload,
+    String? peerName,
+    String? peerAvatar,
+    bool isOfficial = false,
   }) async {
     final int now = DateTime.now().millisecondsSinceEpoch;
     final int? selfUid = _selfUid;
@@ -116,6 +119,12 @@ class ImRepository {
     final ConversationTableCompanion conversation = ConversationTableCompanion(
       contactId: Value(contactId),
       peerUid: Value(peerUid),
+      peerName: peerName != null && peerName.isNotEmpty
+          ? Value(peerName)
+          : const Value.absent(),
+      peerAvatar: peerAvatar != null && peerAvatar.isNotEmpty
+          ? Value(peerAvatar)
+          : const Value.absent(),
       lastMsgLocalId: Value(localId),
       lastMsgRemoteId: const Value.absent(),
       lastMsgType: Value(msgType.value),
@@ -125,6 +134,7 @@ class ImRepository {
       unreadCount: const Value(0),
       localUpdatedAt: Value(now),
       remoteContactId: const Value.absent(),
+      isOfficial: Value(isOfficial),
       extraJson: Value(
         _encodeLastMessageExtra(
           localId: localId,
@@ -229,12 +239,17 @@ class ImRepository {
     bool isOfficial = false,
     remote.IMSendMessageFrom from = remote.IMSendMessageFrom.imChatList,
     String? roomId,
+    String? peerName,
+    String? peerAvatar,
   }) async {
     final LocalMessage pending = await insertLocalPendingMessage(
       contactId: contactId,
       peerUid: peerUid,
       msgType: msgType,
       payload: payload,
+      peerName: peerName,
+      peerAvatar: peerAvatar,
+      isOfficial: isOfficial,
     );
 
     final num? serverContactId =
@@ -287,6 +302,12 @@ class ImRepository {
           ConversationTableCompanion(
             contactId: Value(contactId),
             peerUid: Value(peerUid),
+            peerName: peerName != null && peerName.isNotEmpty
+                ? Value(peerName)
+                : const Value.absent(),
+            peerAvatar: peerAvatar != null && peerAvatar.isNotEmpty
+                ? Value(peerAvatar)
+                : const Value.absent(),
             lastMsgRemoteId: response.msgId != null
                 ? Value(response.msgId)
                 : const Value.absent(),
@@ -300,6 +321,7 @@ class ImRepository {
             remoteContactId: response.contactId != null
                 ? Value(response.contactId!.toInt())
                 : const Value.absent(),
+            isOfficial: Value(isOfficial),
             extraJson: Value(
               _encodeLastMessageExtra(
                 localId: null,
@@ -331,6 +353,11 @@ class ImRepository {
 
   Future<void> markConversationRead(String contactId) {
     return _local.markConversationRead(contactId);
+  }
+
+  /// 长链新消息触发时增加本地会话未读数。
+  Future<void> increaseConversationUnread(String contactId, {int step = 1}) {
+    return _local.increaseConversationUnread(contactId, step: step);
   }
 
   Future<void> deleteConversationCascade(String contactId) {

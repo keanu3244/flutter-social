@@ -5,12 +5,16 @@ import 'package:inke_1v1_demo/core/logger/app_logger.dart';
 
 import '../core/http/request/app.dart';
 import '../data/models/im_models.dart';
-import '../data/repository/im_repository.dart';
 import '../socket_connection/socket_connection.dart';
-import 'im_facade.dart';
+import 'event_bus_service.dart';
+import 'events/im_events.dart';
 import 'user_service.dart';
 
 class MySocketListener extends SocketListener {
+  MySocketListener() : _eventBus = EventBusService.to;
+
+  final EventBusService _eventBus;
+
   @override
   void connectionDidConnect() {
     appLogger.logger.d('连接成功');
@@ -33,8 +37,8 @@ class MySocketListener extends SocketListener {
             result.responseDict!,
             parseMs: (json) => SocketImPeerMessageData.fromJson(json),
           );
-          if (data.ms != null) {
-            unawaited(_handleImPeerMessages(data.ms!));
+          if (data.ms != null && data.ms!.isNotEmpty) {
+            onImPeer(data.ms!);
           }
         }
         if (message.b?.ev == SocketEvent.media) {
@@ -43,64 +47,24 @@ class MySocketListener extends SocketListener {
             result.responseDict!,
             parseMs: (json) => SocketMediaMessageData.fromJson(json),
           );
-          onMedia(data.ms!);
+          if (data.ms != null && data.ms!.isNotEmpty) {
+            onMedia(data.ms!);
+          }
         }
       }
     }
   }
 
-  Future<void> _handleImPeerMessages(List<SocketImPeerMessageData> data) async {
-    if (!Get.isRegistered<ImFacade>()) return;
-    final ImFacade facade = ImFacade.to;
-    final int? selfUid = Get.isRegistered<UserService>()
-        ? UserService.to.uid
-        : null;
-    final Map<String, List<ContactsMessageData>> grouped =
-        <String, List<ContactsMessageData>>{};
-
-    for (final SocketImPeerMessageData item in data) {
-      final SocketImPeerLinkMsg? linkMsg = item.linkMsg;
-      if (linkMsg == null || linkMsg.tp != ImPeerLinkMsgType.msg) {
-        continue;
-      }
-      final ContactsMessageData? info = linkMsg.info;
-      if (info == null) continue;
-      final int? peerUid = _resolvePeerUid(info, selfUid);
-      final String contactKey = ImRepository.contactKeyFor(
-        peerUid: peerUid,
-        remoteContactId: info.contactId,
-      );
-      if (contactKey == 'unknown') continue;
-      grouped.putIfAbsent(contactKey, () => <ContactsMessageData>[]).add(info);
-    }
-
-    for (final MapEntry<String, List<ContactsMessageData>> entry
-        in grouped.entries) {
-      if (entry.value.isEmpty) continue;
-      try {
-        await facade.cacheRemoteMessages(
-          contactId: entry.key,
-          messages: entry.value,
-        );
-      } catch (error, stack) {
-        appLogger.e('缓存长链消息失败: $error', error, stack);
-      }
-    }
-  }
-
-  int? _resolvePeerUid(ContactsMessageData info, int? selfUid) {
-    if (info.peerUid != null && info.peerUid != 0) {
-      return info.peerUid;
-    }
-    if (selfUid == null) {
-      return info.senderUid ?? info.receiverUid;
-    }
-    return info.senderUid == selfUid ? info.receiverUid : info.senderUid;
+  void onImPeer(List<SocketImPeerMessageData> data) {
+    appLogger.logger.i('收到即时消息: $data');
+    // 透传到全局事件总线，让业务侧自行处理入库与 UI 更新。
+    _eventBus.fire(ImPeerMessageEvent(socketMessages: data));
   }
 
   void onMedia(List<SocketMediaMessageData> data) {
     appLogger.logger.i('收到多媒体消息: $data');
-    // 在这里处理多媒体消息逻辑
+    // 多媒体事件同样通过 EventBus 广播，按需订阅。
+    _eventBus.fire(ImMediaMessageEvent(messages: data));
   }
 }
 
