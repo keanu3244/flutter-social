@@ -93,6 +93,7 @@ class GiftMessageContent extends StatelessWidget {
         image: DecorationImage(
           image: Assets.images.giftMsgBg3x.provider(),
           fit: BoxFit.cover,
+          matchTextDirection: true,
         ),
       ),
       child: ConstrainedBox(
