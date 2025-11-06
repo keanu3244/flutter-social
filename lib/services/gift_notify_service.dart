@@ -68,7 +68,7 @@ class GiftNotifyService extends GetxService {
       peerUid: sender,
       peerName: event.senderName,
       peerAvatar: event.senderAvatar ?? '',
-      from: im.IMSendMessageFrom.imChatList,
+      from: im.IMSendMessageFrom.topFloatingWindow,
     );
     AppRoute.chat.toNamed(arguments: args);
   }

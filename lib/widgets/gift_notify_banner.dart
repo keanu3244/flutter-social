@@ -114,15 +114,6 @@ class GiftNotifyBanner extends StatelessWidget {
                             fontSize: 11.sp,
                           ),
                         ),
-                        SizedBox(width: 8.w),
-                        InkWell(
-                          onTap: onClose,
-                          child: const Icon(
-                            Icons.close,
-                            size: 16,
-                            color: Colors.white70,
-                          ),
-                        ),
                       ],
                     ),
                     const Spacer(),

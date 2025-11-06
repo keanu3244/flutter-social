@@ -28,6 +28,7 @@ import '../../data/models/im_models.dart' as im;
 import '../../data/models/user_models.dart' as um;
 import '../../data/models/upload_models.dart';
 import '../../features/gift_wall/gift_wall_controller.dart';
+import '../../features/gift_wall/gift_wall_coordinator.dart';
 import '../../gen/assets.gen.dart';
 import '../../i18n/index.dart';
 import '../../routes/app_routes.dart';
@@ -85,6 +86,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     ChatUserProvider? userProvider,
     ChatVoiceRecorder? voiceRecorder,
   }) : _contactId = args.contactId,
+       _giftControllerTag = 'gift_wall_${args.peerUid}',
        feedback = feedbackService ?? const SmartDialogFeedbackService(),
        _voiceRecorder =
            voiceRecorder ?? VoiceRecorderController(FlutterSoundRecorder()),
@@ -116,6 +118,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
   final ChatArguments args;
   @override
   final ChatState state = ChatState();
+  final String _giftControllerTag;
   final ChatFeedbackService feedback;
   num? _contactId;
 
@@ -275,9 +278,11 @@ class ChatLogic extends GetxController implements ChatHistoryController {
         onExecute: () async {
           final BuildContext? context = Get.context;
           if (context != null) {
-            final String tag = ChatLogic.buildTag(args);
             final GiftWallController giftController =
-                Get.find<GiftWallController>(tag: tag);
+                GiftWallCoordinator.ensureController(
+                  tag: _giftControllerTag,
+                  fromType: GiftFromType.im,
+                );
             await GiftSelectionSheet.show(
               context,
               controller: giftController,
@@ -333,7 +338,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
       giftId: giftId,
       num: quantity,
       receiverUids: <int>[_peerUid],
-      fromType: GiftFromType.socialIm,
+      fromType: GiftFromType.im,
       contactId: _contactId,
     );
     final GiftWallItem resolvedGift =
@@ -530,6 +535,10 @@ class ChatLogic extends GetxController implements ChatHistoryController {
   @override
   void onInit() {
     super.onInit();
+    GiftWallCoordinator.ensureController(
+      tag: _giftControllerTag,
+      fromType: GiftFromType.im,
+    );
     textController.addListener(_handleComposerChanged);
     textFocusNode.addListener(_handleTextFocusChange);
     _subscribeMessages();
@@ -574,6 +583,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     _cancelAllGiftFloatTimers();
     _recordingStateWorker?.dispose();
     _hideRecordingDialog();
+    GiftWallCoordinator.dispose(_giftControllerTag);
     super.onClose();
   }
 
