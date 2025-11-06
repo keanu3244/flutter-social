@@ -134,6 +134,7 @@ class ImRepository {
       unreadCount: const Value(0),
       localUpdatedAt: Value(now),
       remoteContactId: const Value.absent(),
+      contactBusType: const Value(0),
       isOfficial: Value(isOfficial),
       extraJson: Value(
         _encodeLastMessageExtra(
@@ -421,6 +422,7 @@ class ImRepository {
       peerName: data.peerName,
       peerAvatar: data.peerAvatar,
       contactType: data.contactType,
+      contactBusType: data.contactBusType,
       remoteContactId: data.remoteContactId,
       lastMsgLocalId: data.lastMsgLocalId,
       lastMsgRemoteId: data.lastMsgRemoteId,
@@ -499,6 +501,9 @@ class ImRepository {
           : const Value.absent(),
       contactType: data.contactType != null
           ? Value(data.contactType!.value)
+          : const Value.absent(),
+      contactBusType: data.contactBusType != null
+          ? Value(data.contactBusType!)
           : const Value.absent(),
       lastMsgLocalId: const Value.absent(),
       lastMsgRemoteId: lastMsg?.msgId != null

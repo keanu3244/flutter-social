@@ -35,6 +35,7 @@ class LocalConversation {
     this.peerName,
     this.peerAvatar,
     this.contactType,
+    this.contactBusType,
     this.remoteContactId,
     this.lastMsgLocalId,
     this.lastMsgRemoteId,
@@ -58,6 +59,7 @@ class LocalConversation {
   final String? peerName;
   final String? peerAvatar;
   final int? contactType;
+  final int? contactBusType;
   final int? remoteContactId;
   final String? lastMsgLocalId;
   final int? lastMsgRemoteId;
@@ -130,7 +132,7 @@ class LocalConversation {
     return remote.ContactsData(
       contactId: remoteId ?? num.tryParse(contactId),
       contactType: remote.ContactType.fromJson(contactType),
-      contactBusType: null,
+      contactBusType: contactBusType,
       peerUser: peerUid != null || peerName != null || peerAvatar != null
           ? remote.ContactsPeerUserData(
               uid: peerUid,

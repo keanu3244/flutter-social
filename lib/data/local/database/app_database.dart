@@ -22,6 +22,8 @@ class ConversationTable extends Table {
 
   IntColumn get contactType => integer().nullable()();
 
+  IntColumn get contactBusType => integer().withDefault(const Constant(0))();
+
   IntColumn get remoteContactId => integer().nullable()();
 
   TextColumn get lastMsgLocalId => text().nullable()();
@@ -170,7 +172,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(QueryExecutor executor) : super(executor);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -178,7 +180,9 @@ class AppDatabase extends _$AppDatabase {
       await m.createAll();
     },
     onUpgrade: (Migrator m, int from, int to) async {
-      // 预留未来 schema 迁移钩子
+      if (from < 2) {
+        await m.addColumn(conversationTable, conversationTable.contactBusType);
+      }
     },
   );
 

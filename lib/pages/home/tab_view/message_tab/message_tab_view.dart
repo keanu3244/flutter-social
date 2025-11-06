@@ -98,7 +98,7 @@ class _MessageTabViewState extends State<MessageTabView> {
                 final last = item.lastMsg;
                 final unread = item.unreadCount ?? 0;
                 // 是否显示背景图
-                final showBg = [0, 100].contains(item.contactBusType);
+                final showBg = [50, 100].contains(item.contactBusType);
 
                 String subtitle = '';
                 if (last != null) {

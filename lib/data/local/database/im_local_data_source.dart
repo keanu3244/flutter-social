@@ -15,6 +15,14 @@ class ImLocalDataSource {
     final query = (_db.select(_db.conversationTable)
       ..orderBy([
         (tbl) => OrderingTerm(
+          expression: tbl.contactBusType.equals(100),
+          mode: OrderingMode.desc,
+        ),
+        (tbl) => OrderingTerm(
+          expression: tbl.contactBusType.equals(50),
+          mode: OrderingMode.desc,
+        ),
+        (tbl) => OrderingTerm(
           expression: tbl.lastMsgTimeMs,
           mode: OrderingMode.desc,
         ),
@@ -30,6 +38,14 @@ class ImLocalDataSource {
   Future<List<ConversationTableData>> getConversations() {
     final query = (_db.select(_db.conversationTable)
       ..orderBy([
+        (tbl) => OrderingTerm(
+          expression: tbl.contactBusType.equals(100),
+          mode: OrderingMode.desc,
+        ),
+        (tbl) => OrderingTerm(
+          expression: tbl.contactBusType.equals(50),
+          mode: OrderingMode.desc,
+        ),
         (tbl) => OrderingTerm(
           expression: tbl.lastMsgTimeMs,
           mode: OrderingMode.desc,

@@ -64,6 +64,18 @@ class $ConversationTableTable extends ConversationTable
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _contactBusTypeMeta = const VerificationMeta(
+    'contactBusType',
+  );
+  @override
+  late final GeneratedColumn<int> contactBusType = GeneratedColumn<int>(
+    'contact_bus_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   static const VerificationMeta _remoteContactIdMeta = const VerificationMeta(
     'remoteContactId',
   );
@@ -258,6 +270,7 @@ class $ConversationTableTable extends ConversationTable
     peerName,
     peerAvatar,
     contactType,
+    contactBusType,
     remoteContactId,
     lastMsgLocalId,
     lastMsgRemoteId,
@@ -319,6 +332,15 @@ class $ConversationTableTable extends ConversationTable
         contactType.isAcceptableOrUnknown(
           data['contact_type']!,
           _contactTypeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('contact_bus_type')) {
+      context.handle(
+        _contactBusTypeMeta,
+        contactBusType.isAcceptableOrUnknown(
+          data['contact_bus_type']!,
+          _contactBusTypeMeta,
         ),
       );
     }
@@ -480,6 +502,10 @@ class $ConversationTableTable extends ConversationTable
         DriftSqlType.int,
         data['${effectivePrefix}contact_type'],
       ),
+      contactBusType: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}contact_bus_type'],
+      )!,
       remoteContactId: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}remote_contact_id'],
@@ -560,6 +586,7 @@ class ConversationTableData extends DataClass
   final String? peerName;
   final String? peerAvatar;
   final int? contactType;
+  final int contactBusType;
   final int? remoteContactId;
   final String? lastMsgLocalId;
   final int? lastMsgRemoteId;
@@ -582,6 +609,7 @@ class ConversationTableData extends DataClass
     this.peerName,
     this.peerAvatar,
     this.contactType,
+    required this.contactBusType,
     this.remoteContactId,
     this.lastMsgLocalId,
     this.lastMsgRemoteId,
@@ -615,6 +643,7 @@ class ConversationTableData extends DataClass
     if (!nullToAbsent || contactType != null) {
       map['contact_type'] = Variable<int>(contactType);
     }
+    map['contact_bus_type'] = Variable<int>(contactBusType);
     if (!nullToAbsent || remoteContactId != null) {
       map['remote_contact_id'] = Variable<int>(remoteContactId);
     }
@@ -671,6 +700,7 @@ class ConversationTableData extends DataClass
       contactType: contactType == null && nullToAbsent
           ? const Value.absent()
           : Value(contactType),
+      contactBusType: Value(contactBusType),
       remoteContactId: remoteContactId == null && nullToAbsent
           ? const Value.absent()
           : Value(remoteContactId),
@@ -723,6 +753,7 @@ class ConversationTableData extends DataClass
       peerName: serializer.fromJson<String?>(json['peerName']),
       peerAvatar: serializer.fromJson<String?>(json['peerAvatar']),
       contactType: serializer.fromJson<int?>(json['contactType']),
+      contactBusType: serializer.fromJson<int>(json['contactBusType']),
       remoteContactId: serializer.fromJson<int?>(json['remoteContactId']),
       lastMsgLocalId: serializer.fromJson<String?>(json['lastMsgLocalId']),
       lastMsgRemoteId: serializer.fromJson<int?>(json['lastMsgRemoteId']),
@@ -750,6 +781,7 @@ class ConversationTableData extends DataClass
       'peerName': serializer.toJson<String?>(peerName),
       'peerAvatar': serializer.toJson<String?>(peerAvatar),
       'contactType': serializer.toJson<int?>(contactType),
+      'contactBusType': serializer.toJson<int>(contactBusType),
       'remoteContactId': serializer.toJson<int?>(remoteContactId),
       'lastMsgLocalId': serializer.toJson<String?>(lastMsgLocalId),
       'lastMsgRemoteId': serializer.toJson<int?>(lastMsgRemoteId),
@@ -775,6 +807,7 @@ class ConversationTableData extends DataClass
     Value<String?> peerName = const Value.absent(),
     Value<String?> peerAvatar = const Value.absent(),
     Value<int?> contactType = const Value.absent(),
+    int? contactBusType,
     Value<int?> remoteContactId = const Value.absent(),
     Value<String?> lastMsgLocalId = const Value.absent(),
     Value<int?> lastMsgRemoteId = const Value.absent(),
@@ -797,6 +830,7 @@ class ConversationTableData extends DataClass
     peerName: peerName.present ? peerName.value : this.peerName,
     peerAvatar: peerAvatar.present ? peerAvatar.value : this.peerAvatar,
     contactType: contactType.present ? contactType.value : this.contactType,
+    contactBusType: contactBusType ?? this.contactBusType,
     remoteContactId: remoteContactId.present
         ? remoteContactId.value
         : this.remoteContactId,
@@ -837,6 +871,9 @@ class ConversationTableData extends DataClass
       contactType: data.contactType.present
           ? data.contactType.value
           : this.contactType,
+      contactBusType: data.contactBusType.present
+          ? data.contactBusType.value
+          : this.contactBusType,
       remoteContactId: data.remoteContactId.present
           ? data.remoteContactId.value
           : this.remoteContactId,
@@ -888,6 +925,7 @@ class ConversationTableData extends DataClass
           ..write('peerName: $peerName, ')
           ..write('peerAvatar: $peerAvatar, ')
           ..write('contactType: $contactType, ')
+          ..write('contactBusType: $contactBusType, ')
           ..write('remoteContactId: $remoteContactId, ')
           ..write('lastMsgLocalId: $lastMsgLocalId, ')
           ..write('lastMsgRemoteId: $lastMsgRemoteId, ')
@@ -915,6 +953,7 @@ class ConversationTableData extends DataClass
     peerName,
     peerAvatar,
     contactType,
+    contactBusType,
     remoteContactId,
     lastMsgLocalId,
     lastMsgRemoteId,
@@ -941,6 +980,7 @@ class ConversationTableData extends DataClass
           other.peerName == this.peerName &&
           other.peerAvatar == this.peerAvatar &&
           other.contactType == this.contactType &&
+          other.contactBusType == this.contactBusType &&
           other.remoteContactId == this.remoteContactId &&
           other.lastMsgLocalId == this.lastMsgLocalId &&
           other.lastMsgRemoteId == this.lastMsgRemoteId &&
@@ -966,6 +1006,7 @@ class ConversationTableCompanion
   final Value<String?> peerName;
   final Value<String?> peerAvatar;
   final Value<int?> contactType;
+  final Value<int> contactBusType;
   final Value<int?> remoteContactId;
   final Value<String?> lastMsgLocalId;
   final Value<int?> lastMsgRemoteId;
@@ -989,6 +1030,7 @@ class ConversationTableCompanion
     this.peerName = const Value.absent(),
     this.peerAvatar = const Value.absent(),
     this.contactType = const Value.absent(),
+    this.contactBusType = const Value.absent(),
     this.remoteContactId = const Value.absent(),
     this.lastMsgLocalId = const Value.absent(),
     this.lastMsgRemoteId = const Value.absent(),
@@ -1013,6 +1055,7 @@ class ConversationTableCompanion
     this.peerName = const Value.absent(),
     this.peerAvatar = const Value.absent(),
     this.contactType = const Value.absent(),
+    this.contactBusType = const Value.absent(),
     this.remoteContactId = const Value.absent(),
     this.lastMsgLocalId = const Value.absent(),
     this.lastMsgRemoteId = const Value.absent(),
@@ -1037,6 +1080,7 @@ class ConversationTableCompanion
     Expression<String>? peerName,
     Expression<String>? peerAvatar,
     Expression<int>? contactType,
+    Expression<int>? contactBusType,
     Expression<int>? remoteContactId,
     Expression<String>? lastMsgLocalId,
     Expression<int>? lastMsgRemoteId,
@@ -1061,6 +1105,7 @@ class ConversationTableCompanion
       if (peerName != null) 'peer_name': peerName,
       if (peerAvatar != null) 'peer_avatar': peerAvatar,
       if (contactType != null) 'contact_type': contactType,
+      if (contactBusType != null) 'contact_bus_type': contactBusType,
       if (remoteContactId != null) 'remote_contact_id': remoteContactId,
       if (lastMsgLocalId != null) 'last_msg_local_id': lastMsgLocalId,
       if (lastMsgRemoteId != null) 'last_msg_remote_id': lastMsgRemoteId,
@@ -1087,6 +1132,7 @@ class ConversationTableCompanion
     Value<String?>? peerName,
     Value<String?>? peerAvatar,
     Value<int?>? contactType,
+    Value<int>? contactBusType,
     Value<int?>? remoteContactId,
     Value<String?>? lastMsgLocalId,
     Value<int?>? lastMsgRemoteId,
@@ -1111,6 +1157,7 @@ class ConversationTableCompanion
       peerName: peerName ?? this.peerName,
       peerAvatar: peerAvatar ?? this.peerAvatar,
       contactType: contactType ?? this.contactType,
+      contactBusType: contactBusType ?? this.contactBusType,
       remoteContactId: remoteContactId ?? this.remoteContactId,
       lastMsgLocalId: lastMsgLocalId ?? this.lastMsgLocalId,
       lastMsgRemoteId: lastMsgRemoteId ?? this.lastMsgRemoteId,
@@ -1148,6 +1195,9 @@ class ConversationTableCompanion
     }
     if (contactType.present) {
       map['contact_type'] = Variable<int>(contactType.value);
+    }
+    if (contactBusType.present) {
+      map['contact_bus_type'] = Variable<int>(contactBusType.value);
     }
     if (remoteContactId.present) {
       map['remote_contact_id'] = Variable<int>(remoteContactId.value);
@@ -1211,6 +1261,7 @@ class ConversationTableCompanion
           ..write('peerName: $peerName, ')
           ..write('peerAvatar: $peerAvatar, ')
           ..write('contactType: $contactType, ')
+          ..write('contactBusType: $contactBusType, ')
           ..write('remoteContactId: $remoteContactId, ')
           ..write('lastMsgLocalId: $lastMsgLocalId, ')
           ..write('lastMsgRemoteId: $lastMsgRemoteId, ')
@@ -3322,6 +3373,7 @@ typedef $$ConversationTableTableCreateCompanionBuilder =
       Value<String?> peerName,
       Value<String?> peerAvatar,
       Value<int?> contactType,
+      Value<int> contactBusType,
       Value<int?> remoteContactId,
       Value<String?> lastMsgLocalId,
       Value<int?> lastMsgRemoteId,
@@ -3347,6 +3399,7 @@ typedef $$ConversationTableTableUpdateCompanionBuilder =
       Value<String?> peerName,
       Value<String?> peerAvatar,
       Value<int?> contactType,
+      Value<int> contactBusType,
       Value<int?> remoteContactId,
       Value<String?> lastMsgLocalId,
       Value<int?> lastMsgRemoteId,
@@ -3397,6 +3450,11 @@ class $$ConversationTableTableFilterComposer
 
   ColumnFilters<int> get contactType => $composableBuilder(
     column: $table.contactType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get contactBusType => $composableBuilder(
+    column: $table.contactBusType,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3515,6 +3573,11 @@ class $$ConversationTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get contactBusType => $composableBuilder(
+    column: $table.contactBusType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get remoteContactId => $composableBuilder(
     column: $table.remoteContactId,
     builder: (column) => ColumnOrderings(column),
@@ -3621,6 +3684,11 @@ class $$ConversationTableTableAnnotationComposer
 
   GeneratedColumn<int> get contactType => $composableBuilder(
     column: $table.contactType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get contactBusType => $composableBuilder(
+    column: $table.contactBusType,
     builder: (column) => column,
   );
 
@@ -3742,6 +3810,7 @@ class $$ConversationTableTableTableManager
                 Value<String?> peerName = const Value.absent(),
                 Value<String?> peerAvatar = const Value.absent(),
                 Value<int?> contactType = const Value.absent(),
+                Value<int> contactBusType = const Value.absent(),
                 Value<int?> remoteContactId = const Value.absent(),
                 Value<String?> lastMsgLocalId = const Value.absent(),
                 Value<int?> lastMsgRemoteId = const Value.absent(),
@@ -3765,6 +3834,7 @@ class $$ConversationTableTableTableManager
                 peerName: peerName,
                 peerAvatar: peerAvatar,
                 contactType: contactType,
+                contactBusType: contactBusType,
                 remoteContactId: remoteContactId,
                 lastMsgLocalId: lastMsgLocalId,
                 lastMsgRemoteId: lastMsgRemoteId,
@@ -3790,6 +3860,7 @@ class $$ConversationTableTableTableManager
                 Value<String?> peerName = const Value.absent(),
                 Value<String?> peerAvatar = const Value.absent(),
                 Value<int?> contactType = const Value.absent(),
+                Value<int> contactBusType = const Value.absent(),
                 Value<int?> remoteContactId = const Value.absent(),
                 Value<String?> lastMsgLocalId = const Value.absent(),
                 Value<int?> lastMsgRemoteId = const Value.absent(),
@@ -3813,6 +3884,7 @@ class $$ConversationTableTableTableManager
                 peerName: peerName,
                 peerAvatar: peerAvatar,
                 contactType: contactType,
+                contactBusType: contactBusType,
                 remoteContactId: remoteContactId,
                 lastMsgLocalId: lastMsgLocalId,
                 lastMsgRemoteId: lastMsgRemoteId,
