@@ -42,6 +42,14 @@ class ImLocalDataSource {
     return query.get();
   }
 
+  /// 读取单个会话。
+  Future<ConversationTableData?> getConversation(String contactId) {
+    return (_db.select(_db.conversationTable)
+          ..where((tbl) => tbl.contactId.equals(contactId))
+          ..limit(1))
+        .getSingleOrNull();
+  }
+
   /// 批量插入或更新会话信息。
   Future<void> upsertConversations(
     List<ConversationTableCompanion> companions,
@@ -144,6 +152,9 @@ class ImLocalDataSource {
     await _db.transaction(() async {
       await (_db.delete(
         _db.messageTable,
+      )..where((tbl) => tbl.contactId.equals(contactId))).go();
+      await (_db.delete(
+        _db.pendingOperationTable,
       )..where((tbl) => tbl.contactId.equals(contactId))).go();
       await (_db.delete(
         _db.syncStateTable,
@@ -249,5 +260,15 @@ class ImLocalDataSource {
     return (_db.delete(
       _db.pendingOperationTable,
     )..where((tbl) => tbl.id.equals(id))).go();
+  }
+
+  /// 清空全部 IM 本地数据。
+  Future<void> clearAll() async {
+    await _db.transaction(() async {
+      await _db.delete(_db.messageTable).go();
+      await _db.delete(_db.pendingOperationTable).go();
+      await _db.delete(_db.syncStateTable).go();
+      await _db.delete(_db.conversationTable).go();
+    });
   }
 }

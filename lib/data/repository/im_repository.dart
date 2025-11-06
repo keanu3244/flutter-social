@@ -166,13 +166,28 @@ class ImRepository {
         .toList(growable: false);
     await _local.insertMessages(companions);
 
-    final remote.ContactsMessageData latest = messages.last;
+    final remote.ContactsMessageData? latest = _pickLatestMessage(messages);
+    if (latest == null) return;
+
     final Map<String, dynamic> remotePayload =
         latest.content?.toJson() ?? const <String, dynamic>{};
-    final int latestTime =
-        latest.updateTimeMs ??
-        latest.createTimeMs ??
-        DateTime.now().millisecondsSinceEpoch;
+    final int latestTime = _resolveMessageTimestamp(latest);
+    final ConversationTableData? existing = await _local.getConversation(
+      contactId,
+    );
+    final int? existingTime =
+        existing?.lastMsgTimeMs ?? existing?.localUpdatedAt;
+    if (existingTime != null && latestTime < existingTime) {
+      return;
+    }
+    if (existingTime != null &&
+        latestTime == existingTime &&
+        existing?.lastMsgRemoteId != null &&
+        latest.msgId != null &&
+        latest.msgId! <= existing!.lastMsgRemoteId!) {
+      return;
+    }
+
     final ConversationTableCompanion conversation = ConversationTableCompanion(
       contactId: Value(contactId),
       peerUid: Value(latest.peerUid ?? latest.senderUid ?? latest.receiverUid),
@@ -515,6 +530,29 @@ class ImRepository {
     );
   }
 
+  remote.ContactsMessageData? _pickLatestMessage(
+    List<remote.ContactsMessageData> messages,
+  ) {
+    remote.ContactsMessageData? latest;
+    int bestTime = -1;
+    for (final remote.ContactsMessageData message in messages) {
+      final int time = _resolveMessageTimestamp(message);
+      if (latest == null ||
+          time > bestTime ||
+          (time == bestTime && (message.msgId ?? 0) > (latest.msgId ?? 0))) {
+        latest = message;
+        bestTime = time;
+      }
+    }
+    return latest;
+  }
+
+  int _resolveMessageTimestamp(remote.ContactsMessageData message) {
+    return message.updateTimeMs ??
+        message.createTimeMs ??
+        DateTime.now().millisecondsSinceEpoch;
+  }
+
   String? _buildPreviewFromPayload(
     remote.ContactsMessageType? type,
     Map<String, dynamic> payload,
@@ -569,5 +607,9 @@ class ImRepository {
 
   num? _tryParseContactId(String raw) {
     return num.tryParse(raw);
+  }
+
+  Future<void> clearAll() {
+    return _local.clearAll();
   }
 }

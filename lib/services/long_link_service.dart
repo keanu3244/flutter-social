@@ -5,7 +5,9 @@ import 'package:inke_1v1_demo/core/logger/app_logger.dart';
 
 import '../core/http/request/app.dart';
 import '../data/models/im_models.dart';
+import '../data/repository/im_repository.dart';
 import '../socket_connection/socket_connection.dart';
+import 'im_facade.dart';
 import 'user_service.dart';
 
 class MySocketListener extends SocketListener {
@@ -31,7 +33,9 @@ class MySocketListener extends SocketListener {
             result.responseDict!,
             parseMs: (json) => SocketImPeerMessageData.fromJson(json),
           );
-          onImPeer(data.ms!);
+          if (data.ms != null) {
+            unawaited(_handleImPeerMessages(data.ms!));
+          }
         }
         if (message.b?.ev == SocketEvent.media) {
           // 处理多媒体消息
@@ -45,9 +49,53 @@ class MySocketListener extends SocketListener {
     }
   }
 
-  void onImPeer(List<SocketImPeerMessageData> data) {
-    appLogger.logger.i('收到即时消息: $data');
-    // 在这里处理即时消息逻辑
+  Future<void> _handleImPeerMessages(List<SocketImPeerMessageData> data) async {
+    if (!Get.isRegistered<ImFacade>()) return;
+    final ImFacade facade = ImFacade.to;
+    final int? selfUid = Get.isRegistered<UserService>()
+        ? UserService.to.uid
+        : null;
+    final Map<String, List<ContactsMessageData>> grouped =
+        <String, List<ContactsMessageData>>{};
+
+    for (final SocketImPeerMessageData item in data) {
+      final SocketImPeerLinkMsg? linkMsg = item.linkMsg;
+      if (linkMsg == null || linkMsg.tp != ImPeerLinkMsgType.msg) {
+        continue;
+      }
+      final ContactsMessageData? info = linkMsg.info;
+      if (info == null) continue;
+      final int? peerUid = _resolvePeerUid(info, selfUid);
+      final String contactKey = ImRepository.contactKeyFor(
+        peerUid: peerUid,
+        remoteContactId: info.contactId,
+      );
+      if (contactKey == 'unknown') continue;
+      grouped.putIfAbsent(contactKey, () => <ContactsMessageData>[]).add(info);
+    }
+
+    for (final MapEntry<String, List<ContactsMessageData>> entry
+        in grouped.entries) {
+      if (entry.value.isEmpty) continue;
+      try {
+        await facade.cacheRemoteMessages(
+          contactId: entry.key,
+          messages: entry.value,
+        );
+      } catch (error, stack) {
+        appLogger.e('缓存长链消息失败: $error', error, stack);
+      }
+    }
+  }
+
+  int? _resolvePeerUid(ContactsMessageData info, int? selfUid) {
+    if (info.peerUid != null && info.peerUid != 0) {
+      return info.peerUid;
+    }
+    if (selfUid == null) {
+      return info.senderUid ?? info.receiverUid;
+    }
+    return info.senderUid == selfUid ? info.receiverUid : info.senderUid;
   }
 
   void onMedia(List<SocketMediaMessageData> data) {

@@ -6,6 +6,7 @@ import '../core/logger/app_logger.dart';
 import '../core/http/request/user.dart' as req;
 import '../core/http/request/finance.dart' as finance_request;
 import '../data/models/user_models.dart' as um;
+import '../data/repository/im_repository.dart';
 
 class UserService extends GetxService {
   static UserService get to => Get.find();
@@ -55,6 +56,9 @@ class UserService extends GetxService {
     _userInfo.value = null;
     await _storage.remove(StorageKey.userUid);
     await _storage.remove(StorageKey.authSession);
+    if (Get.isRegistered<ImRepository>()) {
+      await Get.find<ImRepository>().clearAll();
+    }
   }
 
   /// 刷新并缓存当前用户信息

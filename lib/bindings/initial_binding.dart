@@ -5,6 +5,7 @@ import '../i18n/translation_service.dart';
 import '../services/long_link_service.dart';
 import '../services/user_service.dart';
 import '../data/local/database/app_database.dart';
+import '../data/local/database/app_database_service.dart';
 import '../data/local/database/im_local_data_source.dart';
 import '../data/remote/im_remote_data_source.dart';
 import '../data/repository/im_repository.dart';
@@ -26,7 +27,11 @@ class InitialBinding extends Bindings {
     Get.put<UserService>(UserService(), permanent: true);
     Get.put<LongLinkService>(LongLinkService(), permanent: true);
 
-    final AppDatabase appDatabase = AppDatabase();
+    final AppDatabaseService appDatabaseService = Get.put<AppDatabaseService>(
+      AppDatabaseService(),
+      permanent: true,
+    );
+    final AppDatabase appDatabase = appDatabaseService.database;
     final ImLocalDataSource imLocal = ImLocalDataSource(appDatabase);
     const ImRemoteDataSource imRemote = ImRemoteDataSource();
     final ImRepository imRepository = ImRepository(
