@@ -195,11 +195,14 @@ class ImFacade extends GetxService {
       }
       final remote.ContactsMessageData? info = linkMsg.info;
       if (info == null) continue;
+      final String? existingKey = _findContactKeyForMessage(info);
       final int? peerUid = _resolvePeerUid(info, selfUid);
-      final String contactKey = ImRepository.contactKeyFor(
-        peerUid: peerUid,
-        remoteContactId: info.contactId,
-      );
+      final String contactKey =
+          existingKey ??
+          ImRepository.contactKeyFor(
+            peerUid: peerUid,
+            remoteContactId: info.contactId,
+          );
       if (contactKey == 'unknown') continue;
       grouped
           .putIfAbsent(contactKey, () => <remote.ContactsMessageData>[])
@@ -230,8 +233,13 @@ class ImFacade extends GetxService {
   }
 
   int? _resolvePeerUid(remote.ContactsMessageData info, int? selfUid) {
-    if (info.peerUid != null && info.peerUid != 0) {
-      return info.peerUid;
+    final int? peerUid = info.peerUid;
+    if (peerUid != null && peerUid != 0) {
+      if (selfUid != null && peerUid == selfUid) {
+        // peerUid 指向自己，改用 sender/receiver 反推真实对端。
+      } else {
+        return peerUid;
+      }
     }
     if (selfUid == null) {
       return info.senderUid ?? info.receiverUid;
@@ -246,5 +254,28 @@ class ImFacade extends GetxService {
       return msg.senderUid == selfUid;
     }
     return msg.sendUser?.uid == selfUid;
+  }
+
+  String? _findContactKeyForMessage(remote.ContactsMessageData message) {
+    final num? remoteContactId = message.contactId;
+    if (remoteContactId != null) {
+      final int normalized = remoteContactId.toInt();
+      for (final LocalConversation item in conversations) {
+        final int? storedRemote = item.remoteContactId;
+        if (storedRemote != null && storedRemote == normalized) {
+          return item.contactId;
+        }
+      }
+    }
+    final int? peerUid = message.peerUid;
+    if (peerUid != null && peerUid > 0) {
+      final String expected = ImRepository.contactKeyFor(peerUid: peerUid);
+      for (final LocalConversation item in conversations) {
+        if (item.contactId == expected) {
+          return item.contactId;
+        }
+      }
+    }
+    return null;
   }
 }

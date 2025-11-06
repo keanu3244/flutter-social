@@ -198,9 +198,13 @@ class ImRepository {
       return;
     }
 
+    // 礼物等特殊消息可能带上 peerUid=自己，这里兜底解析真正的对端 UID。
+    final int? latestPeerUid = _resolvePeerUidFromMessage(latest);
     final ConversationTableCompanion conversation = ConversationTableCompanion(
       contactId: Value(contactId),
-      peerUid: Value(latest.peerUid ?? latest.senderUid ?? latest.receiverUid),
+      peerUid: latestPeerUid != null
+          ? Value(latestPeerUid)
+          : const Value.absent(),
       lastMsgRemoteId: Value(latest.msgId),
       lastMsgType: latest.msgType != null
           ? Value(latest.msgType!.value)
@@ -577,6 +581,39 @@ class ImRepository {
       isDeleted: const Value(false),
       isSynced: const Value(true),
     );
+  }
+
+  /// 解析远端消息中的“对端” UID，用于会话归属。
+  /// 优先使用 peerUid，若它指向自身则回退到 sender/receiver。
+  int? _resolvePeerUidFromMessage(remote.ContactsMessageData message) {
+    final int? selfUid = _selfUid;
+    final int? peerUid = message.peerUid;
+    if (peerUid != null && peerUid > 0) {
+      if (selfUid != null && peerUid == selfUid) {
+        return _resolveOtherUid(message, selfUid) ?? peerUid;
+      }
+      return peerUid;
+    }
+    if (selfUid != null) {
+      final int? other = _resolveOtherUid(message, selfUid);
+      if (other != null) {
+        return other;
+      }
+    }
+    return peerUid ?? message.senderUid ?? message.receiverUid;
+  }
+
+  /// 在消息记录里寻找非自己的那一方 UID。
+  int? _resolveOtherUid(remote.ContactsMessageData message, int selfUid) {
+    final int? sender = message.senderUid;
+    final int? receiver = message.receiverUid;
+    if (sender != null && sender != selfUid) {
+      return sender;
+    }
+    if (receiver != null && receiver != selfUid) {
+      return receiver;
+    }
+    return null;
   }
 
   remote.ContactsMessageData? _pickLatestMessage(
