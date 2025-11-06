@@ -60,6 +60,16 @@ class ImLocalDataSource {
     });
   }
 
+  /// 更新单个会话字段，传入需要修改的 Companion。
+  Future<void> updateConversation(
+    String contactId,
+    ConversationTableCompanion updates,
+  ) async {
+    await (_db.update(
+      _db.conversationTable,
+    )..where((tbl) => tbl.contactId.equals(contactId))).write(updates);
+  }
+
   /// 监听指定会话的消息列表（按时间升序）。
   Stream<List<MessageTableData>> watchMessages(String contactId) {
     final query = (_db.select(_db.messageTable)

@@ -1117,6 +1117,11 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     try {
       final bool isOfficial =
           state.peerConversationInfo.value?.isOfficial ?? false;
+      final um.UserInfo? peerInfo = state.peerUser.value;
+      final String? resolvedName =
+          _pickNonEmpty(peerInfo?.nick) ?? _pickNonEmpty(args.peerName);
+      final String? resolvedAvatar =
+          _pickNonEmpty(peerInfo?.portrait) ?? _pickNonEmpty(args.peerAvatar);
       await _imFacade.sendMessage(
         contactId: _contactKey,
         remoteContactId: _contactId,
@@ -1125,8 +1130,8 @@ class ChatLogic extends GetxController implements ChatHistoryController {
         payload: payload,
         isOfficial: isOfficial,
         from: args.from,
-        peerName: args.peerName,
-        peerAvatar: args.peerAvatar,
+        peerName: resolvedName,
+        peerAvatar: resolvedAvatar,
       );
       unawaited(UserService.to.refreshWalletInfo());
       _scrollToBottom();
@@ -1363,6 +1368,46 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     try {
       final um.UserInfo info = await user_req.UserRequest.getUserInfo(_peerUid);
       state.peerUser.value = info;
+      final LocalConversation? existing = _findLocalConversation();
+      final int peerUid = info.uid.toInt();
+      final String? nextName = _pickNonEmpty(info.nick);
+      final String? nextAvatar = _pickNonEmpty(info.portrait);
+      final bool? nextOfficial =
+          existing == null || existing.isOfficial != info.isOfficial
+          ? info.isOfficial
+          : null;
+      final bool nameChanged =
+          nextName != null &&
+          (existing == null || existing.peerName != nextName);
+      final bool avatarChanged =
+          nextAvatar != null &&
+          (existing == null || existing.peerAvatar != nextAvatar);
+      final bool shouldUpdate =
+          (existing == null || existing.peerUid != peerUid) ||
+          nameChanged ||
+          avatarChanged ||
+          nextOfficial != null;
+
+      if (shouldUpdate) {
+        await _imFacade.updatePeerProfile(
+          contactId: _contactKey,
+          peerUid: peerUid,
+          peerName: nextName,
+          peerAvatar: nextAvatar,
+          isOfficial: nextOfficial,
+        );
+      }
+
+      final req.PeerConversationInfo? currentInfo =
+          state.peerConversationInfo.value;
+      if (currentInfo != null &&
+          (currentInfo.isOfficial ?? false) != info.isOfficial) {
+        state.peerConversationInfo.value = req.PeerConversationInfo(
+          contactId: currentInfo.contactId,
+          lastReadMsgId: currentInfo.lastReadMsgId,
+          isOfficial: info.isOfficial,
+        );
+      }
     } catch (e, s) {
       appLogger.w('加载聊天对象资料失败: $e', e, s);
     } finally {
@@ -1387,6 +1432,15 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     } finally {
       state.albumLoading.value = false;
     }
+  }
+
+  LocalConversation? _findLocalConversation() {
+    for (final LocalConversation item in _imFacade.conversations) {
+      if (item.contactId == _contactKey) {
+        return item;
+      }
+    }
+    return null;
   }
 
   /// 缓存服务器返回的会话 ID。
@@ -1445,6 +1499,12 @@ class ChatLogic extends GetxController implements ChatHistoryController {
         this.state.playingMessageUrl.value = null;
       }
     });
+  }
+
+  String? _pickNonEmpty(String? value) {
+    if (value == null) return null;
+    final String trimmed = value.trim();
+    return trimmed.isEmpty ? null : trimmed;
   }
 
   /// 对外暴露的消息键值，用于界面上做唯一标识。

@@ -142,6 +142,22 @@ class ImFacade extends GetxService {
     return _repository.markConversationRead(contactId);
   }
 
+  Future<void> updatePeerProfile({
+    required String contactId,
+    int? peerUid,
+    String? peerName,
+    String? peerAvatar,
+    bool? isOfficial,
+  }) {
+    return _repository.updateConversationPeerProfile(
+      contactId,
+      peerUid: peerUid,
+      peerName: peerName,
+      peerAvatar: peerAvatar,
+      isOfficial: isOfficial,
+    );
+  }
+
   Future<void> deleteConversation(String contactId) {
     return _repository.deleteConversationCascade(contactId);
   }

@@ -360,6 +360,28 @@ class ImRepository {
     return _local.increaseConversationUnread(contactId, step: step);
   }
 
+  Future<void> updateConversationPeerProfile(
+    String contactId, {
+    int? peerUid,
+    String? peerName,
+    String? peerAvatar,
+    bool? isOfficial,
+  }) async {
+    if (peerUid == null &&
+        peerName == null &&
+        peerAvatar == null &&
+        isOfficial == null) {
+      return;
+    }
+    final ConversationTableCompanion updates = ConversationTableCompanion(
+      peerUid: peerUid != null ? Value(peerUid) : const Value.absent(),
+      peerName: peerName != null ? Value(peerName) : const Value.absent(),
+      peerAvatar: peerAvatar != null ? Value(peerAvatar) : const Value.absent(),
+      isOfficial: isOfficial != null ? Value(isOfficial) : const Value.absent(),
+    );
+    await _local.updateConversation(contactId, updates);
+  }
+
   Future<void> deleteConversationCascade(String contactId) {
     return _local.deleteConversationCascade(contactId);
   }
