@@ -9,6 +9,7 @@ import '../../data/models/online_status_models.dart' as osm;
 import '../../data/models/user_models.dart' as um;
 import '../../data/models/im_models.dart' as im;
 import '../../i18n/index.dart';
+import '../chat/chat_logic.dart';
 import '../../routes/app_routes.dart';
 import '../../services/online_status_repository.dart';
 import '../../services/user_service.dart';
@@ -127,7 +128,24 @@ class UserProfileLogic extends GetxController {
       isOfficial: userInfo?.isOfficial,
     );
 
+    if (_canReturnToExistingChat(navArgs)) {
+      Get.back();
+      return;
+    }
+
     await AppRoute.chat.toNamed(arguments: navArgs);
+  }
+
+  bool _canReturnToExistingChat(ChatArguments args) {
+    if (Get.previousRoute != AppRoute.chat.path) {
+      return false;
+    }
+    final String chatTag = ChatLogic.buildTag(args);
+    if (!Get.isRegistered<ChatLogic>(tag: chatTag)) {
+      return false;
+    }
+    final ChatLogic logic = Get.find<ChatLogic>(tag: chatTag);
+    return logic.args.peerUid.toInt() == args.peerUid.toInt();
   }
 
   @override
