@@ -593,9 +593,6 @@ class ChatLogic extends GetxController implements ChatHistoryController {
       state.hasMore.value = false;
     } finally {
       state.initialLoading.value = false;
-      if (state.messages.isNotEmpty) {
-        _scrollToBottom();
-      }
     }
   }
 
