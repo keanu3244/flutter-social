@@ -15,6 +15,7 @@ import '../services/im_service.dart';
 import '../services/app_config_service.dart';
 import '../services/goods_service.dart';
 import '../services/first_charge_video_service.dart';
+import '../services/gift_notify_service.dart';
 import '../pages/coin_store/data/coin_store_repository.dart';
 import '../pages/coin_store/first_charge/first_charge_feature.dart';
 
@@ -47,6 +48,7 @@ class InitialBinding extends Bindings {
     Get.put<ImRepository>(imRepository, permanent: true);
     Get.put<ImFacade>(ImFacade(repository: imRepository), permanent: true);
     Get.put<ImService>(ImService(), permanent: true);
+    Get.put<GiftNotifyService>(GiftNotifyService(), permanent: true);
     final AppConfigService appConfigService = Get.put<AppConfigService>(
       AppConfigService(),
       permanent: true,

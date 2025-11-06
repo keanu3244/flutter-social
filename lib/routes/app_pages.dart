@@ -3,7 +3,6 @@ import 'package:get/get.dart';
 import '../pages/detail/detail_binding.dart';
 import '../pages/detail/detail_view.dart';
 import '../pages/chat/chat_arguments.dart';
-import '../pages/chat/chat_binding.dart';
 import '../pages/chat/chat_view.dart';
 import '../pages/user_profile/user_profile_binding.dart';
 import '../pages/user_profile/user_profile_view.dart';
@@ -44,7 +43,6 @@ class AppPages {
         }
         return ChatView(args: raw);
       },
-      binding: ChatBinding(),
       transition: Transition.cupertino,
     ),
     GetPage(

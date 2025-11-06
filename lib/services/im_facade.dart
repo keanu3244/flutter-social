@@ -6,9 +6,11 @@ import '../core/http/request/im.dart' as req;
 import '../core/logger/app_logger.dart';
 import '../data/models/im_local_models.dart';
 import '../data/models/im_models.dart' as remote;
+import '../data/models/user_models.dart' show AppI18nShowLangExtension;
 import '../data/repository/im_repository.dart';
 import 'event_bus_service.dart';
 import 'events/im_events.dart';
+import 'events/gift_notify_event.dart';
 import 'user_service.dart';
 
 /// IM Facade：对外暴露统一的 IM 能力入口，隐藏本地缓存与远端同步细节。
@@ -226,6 +228,29 @@ class ImFacade extends GetxService {
             step: unreadIncrement,
           );
         }
+        for (final remote.ContactsMessageData msg in entry.value) {
+          if (_shouldNotifyGift(msg, selfUid)) {
+            final remote.GiftMessageContentData? gift =
+                msg.content?.giftContent;
+            if (gift == null) continue;
+            final GiftNotifyEvent notifyEvent = GiftNotifyEvent(
+              msgId: msg.msgId,
+              senderUid: msg.senderUid ?? gift.sender ?? 0,
+              senderName: msg.sendUser?.nick ?? '',
+              senderAvatar: msg.sendUser?.portrait,
+              giftName: gift.giftNameI18N.showLang,
+              giftImageUrl: gift.giftPic ?? '',
+              giftCount: gift.num ?? 1,
+              timestamp: DateTime.fromMillisecondsSinceEpoch(
+                msg.updateTimeMs ??
+                    msg.createTimeMs ??
+                    DateTime.now().millisecondsSinceEpoch,
+              ),
+              contactId: msg.contactId?.toInt(),
+            );
+            _eventBus.fire(notifyEvent);
+          }
+        }
       } catch (error, stack) {
         appLogger.e('同步长链即时消息失败: $error', error, stack);
       }
@@ -254,6 +279,11 @@ class ImFacade extends GetxService {
       return msg.senderUid == selfUid;
     }
     return msg.sendUser?.uid == selfUid;
+  }
+
+  bool _shouldNotifyGift(remote.ContactsMessageData msg, int? selfUid) {
+    if (msg.msgType != remote.ContactsMessageType.gift) return false;
+    return !_isSelfMessage(msg, selfUid);
   }
 
   String? _findContactKeyForMessage(remote.ContactsMessageData message) {

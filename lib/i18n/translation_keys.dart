@@ -79,6 +79,7 @@ class TranslationKeys {
   static const String giftSendButton = 'GIFT_SEND_BUTTON';
   static const String giftLoadRetry = 'GIFT_LOAD_RETRY';
   static const String giftReceived = 'GIFT_RECEIVED';
+  static const String giftSentYouGift = 'GIFT_SENT_YOU_GIFT';
   static const String chatGiftMultiplySymbol = 'CHAT_GIFT_MULTIPLY_SYMBOL';
   static const String chatCardClickToView = 'CHAT_CARD_CLICK_TO_VIEW';
   static const String chatClearConfirmMessage = 'CHAT_CLEAR_CONFIRM_MESSAGE';
@@ -120,8 +121,7 @@ class TranslationKeys {
       'COIN_STORE_FIRST_CHARGE_BONUS';
   static const String coinStoreFirstChargeUnavailable =
       'COIN_STORE_FIRST_CHARGE_UNAVAILABLE';
-  static const String coinStoreFirstChargeFaq =
-      'COIN_STORE_FIRST_CHARGE_FAQ';
+  static const String coinStoreFirstChargeFaq = 'COIN_STORE_FIRST_CHARGE_FAQ';
 
   // 视频 Tab 页
   static const String trending = 'TRENDING';

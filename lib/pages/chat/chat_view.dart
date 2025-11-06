@@ -11,6 +11,7 @@ import '../../features/gift_wall/gift_wall_coordinator.dart';
 import '../../i18n/index.dart';
 import '../../gen/assets.gen.dart';
 import '../../widgets/global_action_sheet.dart';
+import '../../services/gift_notify_service.dart';
 import 'chat_arguments.dart';
 import 'chat_logic.dart';
 import 'chat_state.dart';
@@ -30,8 +31,18 @@ class ChatView extends StatefulWidget {
 }
 
 class _ChatViewState extends State<ChatView> {
+  late final ChatLogic _logic;
+
+  @override
+  void initState() {
+    super.initState();
+    _logic = _ensureChatLogic(widget.args);
+    GiftNotifyService.to.markChatActive(peerUid: widget.args.peerUid.toInt());
+  }
+
   @override
   void dispose() {
+    GiftNotifyService.to.markChatInactive();
     final String tag = ChatLogic.buildTag(widget.args);
     Get.delete<ChatLogic>(tag: tag);
     GiftWallCoordinator.dispose(tag);
@@ -40,9 +51,7 @@ class _ChatViewState extends State<ChatView> {
 
   @override
   Widget build(BuildContext context) {
-    final ChatLogic logic = Get.find<ChatLogic>(
-      tag: ChatLogic.buildTag(widget.args),
-    );
+    final ChatLogic logic = _logic;
     final TextDirection textDirection = _resolveTextDirection(context);
 
     return Directionality(
@@ -146,6 +155,14 @@ class _ChatViewState extends State<ChatView> {
         ),
       ),
     );
+  }
+
+  ChatLogic _ensureChatLogic(ChatArguments args) {
+    final String tag = ChatLogic.buildTag(args);
+    if (Get.isRegistered<ChatLogic>(tag: tag)) {
+      return Get.find<ChatLogic>(tag: tag);
+    }
+    return Get.put<ChatLogic>(ChatLogic(args), tag: tag);
   }
 
   TextDirection _resolveTextDirection(BuildContext context) {
