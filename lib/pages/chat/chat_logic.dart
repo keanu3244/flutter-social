@@ -135,6 +135,10 @@ class ChatLogic extends GetxController implements ChatHistoryController {
       KeyboardVisibilityController();
   StreamSubscription<bool>? _keyboardSubscription;
   StreamSubscription<List<LocalMessage>>? _messageSubscription;
+  // 记录已弹出礼物浮窗的消息 ID，防止重复展示。
+  final Set<int> _giftMessageIdsSeen = <int>{};
+  // 用于区分首屏/历史加载与实时消息，首屏不弹窗。
+  bool _messageStreamInitialized = false;
 
   bool _initialFetched = false;
   bool _hasMoreRemote = true;
@@ -1155,6 +1159,10 @@ class ChatLogic extends GetxController implements ChatHistoryController {
         .watchMessages(_contactKey)
         .listen(
           (List<LocalMessage> locals) {
+            // 记录更新前存在的消息 key，帮助判定新增消息。
+            final Set<String> previousKeys = state.messages
+                .map(_messageKey)
+                .toSet();
             final Map<String, MessageStatus> statusMap =
                 <String, MessageStatus>{};
             final List<im.ContactsMessageData> mapped = locals
@@ -1171,6 +1179,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
             _refreshMessagePointers(mapped);
             state.hasMore.value = _hasMoreRemote;
             _clearUnreadIfIncoming(locals);
+            _handleGiftFloats(messages: mapped, previousKeys: previousKeys);
           },
           onError: (Object error, StackTrace stack) {
             appLogger.e('监听消息流失败: $error', error, stack);
@@ -1239,6 +1248,60 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     );
     if (hasUnreadFromPeer) {
       unawaited(_clearConversationUnread());
+    }
+  }
+
+  /// 监听消息流，针对对方送礼弹出礼物浮窗。
+  void _handleGiftFloats({
+    required List<im.ContactsMessageData> messages,
+    required Set<String> previousKeys,
+  }) {
+    final int? self = selfUid;
+    if (self == null) return;
+    if (!_messageStreamInitialized) {
+      // 首次进入时只记录现有礼物消息，避免历史消息弹窗。
+      _messageStreamInitialized = true;
+      _registerSeenGiftMessages(messages);
+      return;
+    }
+    if (state.loadingMore.value) {
+      // 上拉加载历史消息时同样只做记录。
+      _registerSeenGiftMessages(messages);
+      return;
+    }
+    for (final im.ContactsMessageData message in messages) {
+      if (message.msgType != im.ContactsMessageType.gift) continue;
+      final int? msgId = message.msgId;
+      if (msgId == null) continue;
+      if (_giftMessageIdsSeen.contains(msgId)) continue;
+      final String key = _messageKey(message);
+      if (previousKeys.contains(key)) continue;
+      if (message.senderUid == null || message.senderUid == self) {
+        _giftMessageIdsSeen.add(msgId);
+        continue;
+      }
+      final im.GiftMessageContentData? gift = message.content?.giftContent;
+      if (gift == null) continue;
+      _giftMessageIdsSeen.add(msgId);
+      final GiftWallItem giftItem = GiftWallItem(
+        giftId: gift.giftId,
+        giftNameI18n: gift.giftNameI18N,
+        resUrl: gift.giftPic,
+        iconUrl: gift.giftPic,
+        price: gift.giftPrice,
+      );
+      final int quantity = gift.num ?? 1;
+      _enqueueGiftFloat(giftItem, quantity);
+    }
+  }
+
+  void _registerSeenGiftMessages(List<im.ContactsMessageData> messages) {
+    for (final im.ContactsMessageData message in messages) {
+      if (message.msgType != im.ContactsMessageType.gift) continue;
+      final int? msgId = message.msgId;
+      if (msgId != null) {
+        _giftMessageIdsSeen.add(msgId);
+      }
     }
   }
 
