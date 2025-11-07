@@ -146,7 +146,11 @@ class ChatMessageTile extends StatelessWidget {
     final bool translating = translationState?.loading ?? false;
     final bool translated = translationState?.hasResult ?? false;
     final bool showTranslateButton =
-        !isMine && !autoTranslateEnabled && !translating && !translated;
+        msgType == im.ContactsMessageType.text &&
+        !isMine &&
+        !autoTranslateEnabled &&
+        !translating &&
+        !translated;
 
     final List<Widget> columnChildren = <Widget>[];
     if (showTime) {
