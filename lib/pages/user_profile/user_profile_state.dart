@@ -36,6 +36,9 @@ class UserProfileState {
   /// 顶部轮播当前索引。
   final RxInt currentAlbumIndex = 0.obs;
 
+  /// 是否已拉黑（通过接口检查）。
+  final RxBool isBlocked = false.obs;
+
   /// 生成快照，便于一次性读取。
   UserProfileSnapshot snapshot() => UserProfileSnapshot(
     uid: uid.value,

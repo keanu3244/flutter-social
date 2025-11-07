@@ -1,10 +1,14 @@
 import 'dart:async';
 
 import 'package:get/get.dart';
+import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 
 import '../../core/http/request/album.dart';
 import '../../core/http/request/user.dart';
 import '../../core/logger/app_logger.dart';
+import '../../core/http/request/anchor.dart';
+import '../../core/error/app_exceptions.dart';
+import '../../data/models/anchor_models.dart';
 import '../../data/models/online_status_models.dart' as osm;
 import '../../data/models/user_models.dart' as um;
 import '../../data/models/im_models.dart' as im;
@@ -38,6 +42,7 @@ class UserProfileLogic extends GetxController {
     _fetchUserInfo();
     _fetchAlbums();
     _subscribeOnlineStatus();
+    _checkBlockStatus();
   }
 
   UserProfileSnapshot get snapshot => state.snapshot();
@@ -152,5 +157,41 @@ class UserProfileLogic extends GetxController {
   void onClose() {
     _statusSubscription?.cancel();
     super.onClose();
+  }
+
+  /// 查询是否已拉黑
+  Future<void> _checkBlockStatus() async {
+    final int targetUid = args.uid.toInt();
+    try {
+      final res = await AnchorRequest.checkBlock(targetUid: targetUid);
+      state.isBlocked.value = res.isBlack;
+    } catch (e, s) {
+      appLogger.e('checkBlock failed: $e', e, s);
+    }
+  }
+
+  /// 切换拉黑/取消拉黑
+  Future<void> toggleBlock() async {
+    final int targetUid = args.uid.toInt();
+    final bool currentlyBlocked = state.isBlocked.value;
+    final int from = state.from.value?.value ?? 0;
+    SmartDialog.showLoading();
+    try {
+      await AnchorRequest.blockUser(
+        from: from,
+        targetUidList: <int>[targetUid],
+        userBlackOptStatus:
+            currentlyBlocked ? BlackOptStatusType.unblock : BlackOptStatusType.block,
+      );
+      state.isBlocked.value = !currentlyBlocked;
+    } on ServerException catch (error, s) {
+      appLogger.e('block/unblock server error: ${error.message}', error, s);
+      SmartDialog.showToast(error.message);
+    } catch (e, s) {
+      appLogger.e('block/unblock failed: $e', e, s);
+      SmartDialog.showToast(TranslationKeys.requestFailed.tr);
+    } finally {
+      SmartDialog.dismiss(status: SmartStatus.loading);
+    }
   }
 }

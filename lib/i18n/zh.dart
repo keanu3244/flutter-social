@@ -54,6 +54,7 @@ const Map<String, String> zh = {
   TranslationKeys.commonReport: '举报',
   TranslationKeys.commonViewInformation: '查看资料',
   TranslationKeys.commonBlock: '拉黑',
+  TranslationKeys.commonUnblock: '取消拉黑',
   TranslationKeys.commonClearChat: '清空聊天记录',
   TranslationKeys.commonReply: '回复',
   TranslationKeys.chatActionVideo: '视频',

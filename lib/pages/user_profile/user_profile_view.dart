@@ -36,7 +36,7 @@ class _UserProfileViewState extends State<UserProfileView> {
         // TODO: 举报
         break;
       case 1:
-        // TODO: 拉黑
+        _logic.toggleBlock();
         break;
       default:
         break;
@@ -83,12 +83,16 @@ class _UserProfileViewState extends State<UserProfileView> {
               actions: [
                 IconButton(
                   onPressed: () {
+                    final bool blocked = _logic.state.isBlocked.value;
+                    final List<String> items = <String>[
+                      TranslationKeys.commonReport.tr,
+                      blocked
+                          ? TranslationKeys.commonUnblock.tr
+                          : TranslationKeys.commonBlock.tr,
+                    ];
                     GlobalActionSheet.show(
                       context: context,
-                      items: [
-                        TranslationKeys.commonReport.tr,
-                        TranslationKeys.commonBlock.tr,
-                      ],
+                      items: items,
                       onItemTap: _handleMoreActionTap,
                     );
                   },

@@ -55,6 +55,7 @@ const Map<String, String> ar = {
   TranslationKeys.commonReport: 'إبلاغ',
   TranslationKeys.commonViewInformation: 'عرض المعلومات',
   TranslationKeys.commonBlock: 'حظر',
+  TranslationKeys.commonUnblock: 'إلغاء الحظر',
   TranslationKeys.commonClearChat: 'مسح سجل الدردشة',
   TranslationKeys.commonReply: 'رد',
   TranslationKeys.chatActionVideo: 'فيديو',
