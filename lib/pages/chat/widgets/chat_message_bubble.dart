@@ -34,31 +34,18 @@ class ChatMessageBubble extends StatelessWidget {
     final EdgeInsetsGeometry resolvedPadding =
         padding ?? EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h);
 
-    final List<BoxShadow> defaultShadow = [
-      BoxShadow(
-        color: Colors.black.withValues(alpha: 0.04),
-        offset: const Offset(0, 2),
-        blurRadius: 6,
-      ),
-    ];
-
     final BoxDecoration resolvedDecoration;
     if (decoration != null) {
       resolvedDecoration = decoration!.copyWith(
         borderRadius: decoration!.borderRadius ?? radius,
-        boxShadow: decoration!.boxShadow ?? defaultShadow,
+        // 聊天气泡统一去除阴影
+        boxShadow: const <BoxShadow>[],
       );
     } else {
       resolvedDecoration = BoxDecoration(
         color: isMine ? AppColor.primaryColorPrimary.color : Colors.white,
         borderRadius: radius,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            offset: const Offset(0, 2),
-            blurRadius: 6,
-          ),
-        ],
+        // 无阴影
       );
     }
 
