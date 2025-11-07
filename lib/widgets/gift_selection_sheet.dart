@@ -8,6 +8,7 @@ import 'package:get/get.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 
 import '../constants/app_colors.dart';
+import '../constants/recharge_from.dart';
 import '../data/models/gift_models.dart';
 import '../features/gift_wall/gift_wall_controller.dart';
 import '../features/gift_wall/gift_wall_state.dart';
@@ -15,6 +16,7 @@ import '../gen/assets.gen.dart';
 import '../i18n/index.dart';
 import '../services/user_service.dart';
 import 'keep_alive_wrapper.dart';
+import 'coin_store_bottom_sheet.dart';
 
 /// 通用礼物弹窗，从底部弹出，支持 Tab 切换与左右滑动。
 class GiftSelectionSheet {
@@ -212,6 +214,11 @@ class _GiftSheetContentState extends State<_GiftSheetContent>
     widget.onClosed();
   }
 
+  void _openCoinStore() {
+    // 直接拉起金币商店（来源：gift_panel），不关闭礼物弹窗
+    CoinStoreBottomSheet.show(from: RechargeFrom.giftPanel);
+  }
+
   @override
   Widget build(BuildContext context) {
     final double sheetHeight =
@@ -388,7 +395,10 @@ class _GiftSheetContentState extends State<_GiftSheetContent>
       child: Row(
         textDirection: isRtl ? TextDirection.rtl : TextDirection.ltr,
         children: [
-          Row(
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: _openCoinStore,
+            child: Row(
             spacing: 4.w,
             children: [
               Assets.images.coinsIco.image(width: 16.w, height: 16.w),
@@ -408,6 +418,7 @@ class _GiftSheetContentState extends State<_GiftSheetContent>
                 color: AppColor.textColorText9.color,
               ),
             ],
+            ),
           ),
           const Spacer(),
           Material(

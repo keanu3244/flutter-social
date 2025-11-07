@@ -18,6 +18,9 @@ enum AppColor {
   buttonColorPrimaryBtnDefault(
     Color(0xFFFF811C),
   ), // ----button-color-primary-btn-default
+  buttonColorPrimaryBtnLight1(
+    Color(0xFFFFB377),
+  ), // ----button-color-primary-btn-light-1
 
   // 文本色
   textColorPrimary(Color(0xFF1A1A1A)), // ----text_color_primary
@@ -62,6 +65,9 @@ enum AppColor {
   secondaryColorSecondaryYellow(
     Color(0xFFFADC59),
   ), // ----secondary-color-secondary_yellow
+  secondaryColorSecondaryOrange(
+    Color(0xFFFFA733),
+  ), // ----secondary-color-secondary-orange
   secondaryColorSecondaryBule(
     Color(0xFF5ECCFF),
   ), // ----secondary-color-secondary-bule
