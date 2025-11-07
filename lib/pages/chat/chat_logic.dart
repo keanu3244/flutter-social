@@ -150,6 +150,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
         imFacade: _imFacade,
         appConfigService: _appConfigService,
         translationService: _translationService,
+        states: state.translationStates,
         onManualFailure: () =>
             feedback.showToast(TranslationKeys.chatTranslateFailed.tr),
       );

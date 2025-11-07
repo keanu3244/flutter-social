@@ -97,6 +97,10 @@ class ChatState {
 
   /// 自动翻译开关状态，用于控制翻译按钮显隐。
   final RxBool autoTranslateEnabled = false.obs;
+
+  /// 文本消息翻译状态，key 为消息唯一 key。
+  final RxMap<String, MessageTranslationState> translationStates =
+      <String, MessageTranslationState>{}.obs;
 }
 
 /// 礼物浮窗展示数据

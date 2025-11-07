@@ -37,19 +37,18 @@ class ChatTranslationManager {
     required ImFacade imFacade,
     required AppConfigService appConfigService,
     required TranslationService translationService,
+    required RxMap<String, MessageTranslationState> states,
     this.onManualFailure,
   }) : _imFacade = imFacade,
        _appConfigService = appConfigService,
-       _translationService = translationService;
+       _translationService = translationService,
+       _states = states;
 
   final ImFacade _imFacade;
   final AppConfigService _appConfigService;
   final TranslationService _translationService;
   final VoidCallback? onManualFailure;
-
-  final RxMap<String, MessageTranslationState> _states =
-      <String, MessageTranslationState>{}.obs;
-  RxMap<String, MessageTranslationState> get states => _states;
+  final RxMap<String, MessageTranslationState> _states;
 
   final Map<String, ChatMessageBundle> _bundles = <String, ChatMessageBundle>{};
   final ListQueue<_TranslationJob> _queue = ListQueue<_TranslationJob>();
