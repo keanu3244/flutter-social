@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 
+import '../constants/app_colors.dart';
 import '../i18n/index.dart';
 import '../services/events/message_notify_event.dart';
 
@@ -148,11 +149,7 @@ class _Avatar extends StatelessWidget {
         color: Color(0xFFE0E0E0),
         shape: BoxShape.circle,
       ),
-      child: Icon(
-        Icons.person,
-        size: 22.w,
-        color: const Color(0xFF999999),
-      ),
+      child: Icon(Icons.person, size: 22.w, color: const Color(0xFF999999)),
     );
   }
 }
@@ -164,22 +161,20 @@ class _ReplyButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    final Color primary = theme.colorScheme.primary;
+    final Color primary = AppColor.primaryColorPrimary.color;
     return SizedBox(
-      height: 32.h,
+      height: 32.w,
       child: OutlinedButton(
         onPressed: onPressed,
         style: OutlinedButton.styleFrom(
           side: BorderSide(color: primary, width: 1.w),
           padding: EdgeInsets.symmetric(horizontal: 12.w),
-          minimumSize: Size(64.w, 32.h),
+          minimumSize: Size(64.w, 32.w),
           foregroundColor: primary,
-          textStyle: TextStyle(
-            fontSize: 13.sp,
-            fontWeight: FontWeight.w500,
+          textStyle: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w500),
+          shape: StadiumBorder(
+            side: BorderSide(color: primary, width: 1.w),
           ),
-          shape: StadiumBorder(side: BorderSide(color: primary, width: 1.w)),
         ),
         child: Text(TranslationKeys.commonReply.tr),
       ),
