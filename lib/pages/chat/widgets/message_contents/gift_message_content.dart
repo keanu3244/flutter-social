@@ -297,7 +297,6 @@ class GiftMessageContent extends StatelessWidget {
                   final Element? anchorElem =
                       anchorContext is Element ? anchorContext : null;
                   if (anchorElem == null || !anchorElem.mounted) return;
-                  // 先设置展开图标，再在下一帧基于稳定的锚点上下文弹出附着层
                   setState(() => showDropdown = true);
                   await Future<void>.delayed(Duration.zero);
                   await SmartDialog.showAttach(

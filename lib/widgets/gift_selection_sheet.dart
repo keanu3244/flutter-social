@@ -117,7 +117,6 @@ class _GiftSheetContentState extends State<_GiftSheetContent>
   final GlobalKey _quantityAnchorKey = GlobalKey();
   static const String _qtyAttachTag = 'gift-sheet-qty-attach';
   bool _quantityShown = false;
-  // 数量浮窗由 SmartDialog.attach 驱动，无需滚轮控制器
   // 缓存最新的礼物墙状态，避免在 build 中重复读取 Rx 值。
   late GiftWallViewState _viewState;
 
@@ -502,14 +501,12 @@ class _GiftSheetContentState extends State<_GiftSheetContent>
   void _showQuantityPicker() async {
     final OverlayState? overlayState = Overlay.maybeOf(context);
     if (overlayState == null) return;
-    // 等一帧，保证锚点完成重建与布局
     await Future<void>.delayed(Duration.zero);
     final GiftWallViewState currentState = _viewState;
     final List<int> options = _effectiveQuantityOptions(currentState);
     if (options.isEmpty) return;
     final BuildContext? anchorContext = _quantityAnchorKey.currentContext;
     if (anchorContext is! Element || !anchorContext.mounted) return;
-    // 与聊天弹窗一致：固定宽度/高度
     final double dropdownWidth = 120.w;
     final double dropdownHeight = 200.w;
 
@@ -984,4 +981,4 @@ class _GiftTile extends StatelessWidget {
   }
 }
 
-// [已弃用]：原数量选择 Overlay 实现，已替换为 SmartDialog.showAttach。
+//
