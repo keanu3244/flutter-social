@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../data/models/im_models.dart' as im;
 
+/// 单个渲染片段，记录原文内容与高亮信息。
 class TextSegment {
   const TextSegment({required this.text, this.isHighlight = false, this.color});
 
@@ -10,9 +11,11 @@ class TextSegment {
   final Color? color;
 }
 
+/// 文本消息解析工具：负责拆分高亮段、解析色值等。
 class TextMessageFormatter {
   const TextMessageFormatter._();
 
+  /// 根据 content/highlightContent/leading 解析主文案。
   static String resolveDisplayText(im.TextMessageContentData? content) {
     if (content == null) return '';
     final String? primary = content.content;
@@ -26,6 +29,7 @@ class TextMessageFormatter {
     return '';
   }
 
+  /// 将原文拆分为普通/高亮片段，供 RichText 使用。
   static List<TextSegment> resolveSegments(im.TextMessageContentData? content) {
     final String raw = content?.content ?? '';
     final List<im.TextMessageContentHighlightsData>? highlights =
@@ -82,6 +86,7 @@ class TextMessageFormatter {
     return segments.where((segment) => segment.text.isNotEmpty).toList();
   }
 
+  /// 从高亮配置中解析出 color action。
   static Color? _extractColor(im.TextMessageContentHighlightsData highlight) {
     final List<im.HighlightAction>? actions =
         highlight.actions?.isNotEmpty == true
@@ -96,6 +101,7 @@ class TextMessageFormatter {
     return null;
   }
 
+  /// 将字符串色值（#RRGGBB 或 RRGGBB）转换成 [Color]。
   static Color? _parseColor(String? value) {
     if (value == null || value.isEmpty) return null;
     String hex = value.trim();
@@ -111,6 +117,7 @@ class TextMessageFormatter {
   }
 }
 
+/// 内部使用的高亮区间描述。
 class _HighlightRange {
   const _HighlightRange({required this.start, required this.end, this.color});
 

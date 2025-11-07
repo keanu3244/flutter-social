@@ -10,6 +10,7 @@ import '../chat_layout_config.dart';
 import '../chat_participant.dart';
 import '../chat_state.dart';
 import '../chat_image_registry.dart';
+import '../models/chat_message_view_model.dart';
 import 'chat_avatar.dart';
 import 'chat_message_bubble.dart';
 import 'message_contents/audio_message_content.dart';
@@ -25,7 +26,7 @@ class ChatMessageTile extends StatelessWidget {
   const ChatMessageTile({
     super.key,
     required this.state,
-    required this.message,
+    required this.viewModel,
     required this.self,
     required this.peer,
     required this.showTime,
@@ -43,7 +44,7 @@ class ChatMessageTile extends StatelessWidget {
   });
 
   final ChatState state;
-  final im.ContactsMessageData message;
+  final ChatMessageViewModel viewModel;
   final ChatParticipant self;
   final ChatParticipant peer;
   final bool showTime;
@@ -61,7 +62,10 @@ class ChatMessageTile extends StatelessWidget {
   final ChatLayoutConfig layoutConfig;
 
   /// 当前消息是否由本地用户发送。
-  bool get isMine => message.senderUid == self.uid;
+  bool get isMine => viewModel.isMine;
+
+  /// 便捷访问 message 数据。
+  im.ContactsMessageData get message => viewModel.message;
 
   @override
   Widget build(BuildContext context) {
@@ -73,10 +77,8 @@ class ChatMessageTile extends StatelessWidget {
         message.msgType ?? im.ContactsMessageType.text;
     final Widget content = _buildMessageContent(msgType, isMine);
     final _BubbleStyle bubbleStyle = _bubbleStyleFor(msgType, isMine);
-    final String messageKey = ChatImageRegistry.buildMessageKey(message);
-    final MessageStatus? status = state.messageStatuses[messageKey];
     final Widget? statusWidget = isMine
-        ? _buildStatusIndicator(status, alignRight)
+        ? _buildStatusIndicator(viewModel.status, alignRight)
         : null;
 
     final Widget bubble = _shouldWrapWithBubble(msgType)

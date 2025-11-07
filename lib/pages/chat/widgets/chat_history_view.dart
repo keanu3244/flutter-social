@@ -10,6 +10,7 @@ import '../chat_image_registry.dart';
 import '../chat_layout_config.dart';
 import '../chat_participant.dart';
 import '../chat_state.dart';
+import '../models/chat_message_view_model.dart';
 import 'chat_message_tile.dart';
 
 /// ChatHistoryView 依赖的最小控制器接口，便于注入与测试。
@@ -25,9 +26,9 @@ abstract class ChatHistoryController {
   void openPeerProfile();
   void openSelfProfile();
   Future<void> loadMore();
-  String messageKey(im.ContactsMessageData message);
   Future<void> sendGiftAgain(im.GiftMessageContentData content, int quantity);
   Future<void> translateTextMessage(im.ContactsMessageData message);
+  MessageTranslationState? translationStateFor(String messageKey);
 }
 
 /// 聊天历史列表组件，处理消息展示、懒加载与图片预览。
@@ -49,7 +50,7 @@ class ChatHistoryView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Obx(() {
       final ChatState state = controller.state;
-      final List<im.ContactsMessageData> messages = state.messages;
+      final List<ChatMessageViewModel> messages = state.messages;
       final bool loading = state.initialLoading.value;
       final bool showLoadMore = state.hasMore.value;
       final bool loadingMore = state.loadingMore.value;
@@ -105,12 +106,13 @@ class ChatHistoryView extends StatelessWidget {
                       int index,
                     ) {
                       // 列表按最新在上展示，因此需要将索引转换为实际消息位置
-                      final im.ContactsMessageData message = _messageAt(
+                      final ChatMessageViewModel viewModel = _messageAt(
                         messages,
                         index,
                       );
-                      final bool isMine =
-                          message.senderUid == controller.selfParticipant.uid;
+                      final im.ContactsMessageData message =
+                          viewModel.message;
+                      final bool isMine = viewModel.isMine;
                       final DateTime currentTime = _messageTime(message);
                       final im.ContactsMessageData? previous = _previousMessage(
                         messages,
@@ -128,13 +130,13 @@ class ChatHistoryView extends StatelessWidget {
                                   .abs() >=
                               5;
                       final String timeLabel = _formatTime(currentTime);
-                      final String messageKey = controller.messageKey(message);
+                      final String messageKey = viewModel.key;
                       final int? messageId = message.msgId;
                       final String? messageUrl =
                           message.content?.audioContent?.url;
                       final MessageTranslationState? translationState = isMine
                           ? null
-                          : state.translationStates[messageKey];
+                          : controller.translationStateFor(messageKey);
                       final bool autoTranslateEnabled =
                           !isMine && controller.autoTranslateEnabled;
                       final bool playing = state.isPlayingMessage(
@@ -150,7 +152,7 @@ class ChatHistoryView extends StatelessWidget {
                           'msg-$messageKey-${playing ? 'playing' : 'idle'}-${state.playingMessageUrl.value ?? ''}',
                         ),
                         state: state,
-                        message: message,
+                        viewModel: viewModel,
                         self: controller.selfParticipant,
                         peer: controller.peerParticipant,
                         showTime: showTime,
@@ -204,8 +206,8 @@ class ChatHistoryView extends StatelessWidget {
   }
 
   /// 根据倒序索引返回实际消息（0 -> 最新消息）。
-  im.ContactsMessageData _messageAt(
-    List<im.ContactsMessageData> messages,
+  ChatMessageViewModel _messageAt(
+    List<ChatMessageViewModel> messages,
     int reverseIndex,
   ) {
     final int messageIndex = messages.length - 1 - reverseIndex;
@@ -214,13 +216,13 @@ class ChatHistoryView extends StatelessWidget {
 
   /// 获取上一条消息，用于判断时间标签。
   im.ContactsMessageData? _previousMessage(
-    List<im.ContactsMessageData> messages,
+    List<ChatMessageViewModel> messages,
     int reverseIndex,
   ) {
     final int messageIndex = messages.length - 1 - reverseIndex;
     final int previousIndex = messageIndex - 1;
     if (previousIndex < 0) return null;
-    return messages[previousIndex];
+    return messages[previousIndex].message;
   }
 
   /// 将消息中的时间戳转换为 [DateTime]，兼容毫秒/秒两种字段。

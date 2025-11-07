@@ -1,21 +1,16 @@
 import 'package:get/get.dart';
 
 import '../../core/http/request/im.dart';
-import '../../data/models/im_local_models.dart';
-import '../../data/models/im_models.dart' as im;
 import '../../data/models/user_models.dart' as um;
+import 'models/chat_message_view_model.dart';
 
 /// 聊天状态容器，隔离可观察字段，便于 GetX 精准更新。
 class ChatState {
   ChatState();
 
   /// 当前会话的消息列表（按时间升序存储）。
-  final RxList<im.ContactsMessageData> messages =
-      <im.ContactsMessageData>[].obs;
-
-  /// 消息状态（发送中/失败等），key 为消息唯一 key。
-  final RxMap<String, MessageStatus> messageStatuses =
-      <String, MessageStatus>{}.obs;
+  final RxList<ChatMessageViewModel> messages =
+      <ChatMessageViewModel>[].obs;
 
   /// 首屏加载中标记。
   final RxBool initialLoading = true.obs;
@@ -100,9 +95,8 @@ class ChatState {
   /// 礼物浮窗队列
   final RxList<ChatGiftFloatData> giftFloatBubbles = <ChatGiftFloatData>[].obs;
 
-  /// 消息翻译状态缓存，key 为消息唯一 key。
-  final RxMap<String, MessageTranslationState> translationStates =
-      <String, MessageTranslationState>{}.obs;
+  /// 自动翻译开关状态，用于控制翻译按钮显隐。
+  final RxBool autoTranslateEnabled = false.obs;
 }
 
 /// 礼物浮窗展示数据

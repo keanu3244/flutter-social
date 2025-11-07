@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:collection';
 import 'dart:io';
 import 'dart:math' as math;
 import 'dart:typed_data';
@@ -16,7 +15,6 @@ import 'package:just_audio/just_audio.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../core/error/app_exceptions.dart';
-import '../../core/http/request/app.dart' as app_req;
 import '../../core/http/request/im.dart' as req;
 import '../../core/http/request/album.dart' as album_req;
 import '../../core/http/request/gift.dart' as gift_req;
@@ -39,6 +37,7 @@ import '../../services/im_facade.dart';
 import '../../services/im_service.dart';
 import '../../services/user_service.dart';
 import '../../data/repository/im_repository.dart';
+import 'models/chat_message_view_model.dart';
 import '../user_profile/user_profile_route.dart';
 import 'chat_arguments.dart';
 import 'chat_feedback_service.dart';
@@ -46,6 +45,7 @@ import 'chat_image_registry.dart';
 import 'chat_participant.dart';
 import 'chat_quick_action.dart';
 import 'chat_state.dart';
+import 'controllers/chat_translation_manager.dart';
 import 'chat_voice_recorder_controller.dart';
 import 'chat_gift_float_constants.dart';
 import 'widgets/chat_history_view.dart';
@@ -145,6 +145,14 @@ class ChatLogic extends GetxController implements ChatHistoryController {
   StreamSubscription<List<LocalMessage>>? _messageSubscription;
   final AppConfigService _appConfigService = AppConfigService.to;
   final TranslationService _translationService = TranslationService.to;
+  late final ChatTranslationManager _translationManager =
+      ChatTranslationManager(
+        imFacade: _imFacade,
+        appConfigService: _appConfigService,
+        translationService: _translationService,
+        onManualFailure: () =>
+            feedback.showToast(TranslationKeys.chatTranslateFailed.tr),
+      );
   // 记录已弹出礼物浮窗的消息 ID，防止重复展示。
   final Set<int> _giftMessageIdsSeen = <int>{};
   // 用于区分首屏/历史加载与实时消息，首屏不弹窗。
@@ -167,23 +175,10 @@ class ChatLogic extends GetxController implements ChatHistoryController {
       kChatGiftFloatDisplayDuration;
   final Map<String, Timer> _giftFloatTimers = <String, Timer>{};
   final Map<String, Timer> _giftFloatClosingTimers = <String, Timer>{};
-  final Map<String, LocalMessage> _localMessageIndex = <String, LocalMessage>{};
-  final ListQueue<_TranslationJob> _translationQueue =
-      ListQueue<_TranslationJob>();
-  final Set<String> _translationInProgressKeys = <String>{};
-  bool _translationWorkerRunning = false;
   static const String _recordingDialogTag = 'chat-recording-dialog';
   bool _recordingDialogVisible = false;
   Worker? _recordingStateWorker;
-  static const Set<String> _supportedTranslationLanguages = <String>{
-    'en',
-    'zh',
-    'ar',
-    'fr',
-    'de',
-    'es',
-    'pt',
-  };
+  Worker? _autoTranslateWorker;
 
   int? get selfUid => _userProvider.uid;
   String get selfAvatar => _userProvider.portrait ?? '';
@@ -193,7 +188,12 @@ class ChatLogic extends GetxController implements ChatHistoryController {
   num? get contactId => _contactId;
   int get _peerUid => args.peerUid.toInt();
   @override
-  bool get autoTranslateEnabled => _appConfigService.autoTranslateText.value;
+  bool get autoTranslateEnabled => state.autoTranslateEnabled.value;
+
+  @override
+  MessageTranslationState? translationStateFor(String messageKey) {
+    return _translationManager.stateFor(messageKey);
+  }
 
   /// 关闭键盘并释放焦点，供页面和列表点击空白时调用。
   @override
@@ -226,34 +226,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
       return;
     }
     final String key = _messageKey(message);
-    final LocalMessage? local = _localMessageIndex[key];
-    if (local == null) return;
-    final String targetLang = _resolveTargetLanguage();
-    final String? cached = local.translationFor(targetLang);
-    if (cached != null && cached.isNotEmpty) {
-      state.translationStates[key] = MessageTranslationState(
-        languageCode: targetLang,
-        translatedText: cached,
-      );
-      return;
-    }
-    final MessageTranslationState? current = state.translationStates[key];
-    if ((current?.loading ?? false) && current!.languageCode == targetLang) {
-      return;
-    }
-    state.translationStates[key] = MessageTranslationState(
-      languageCode: targetLang,
-      loading: true,
-    );
-    _enqueueTranslationJob(
-      _TranslationJob(
-        messageKey: key,
-        local: local,
-        remote: message,
-        languageCode: targetLang,
-        manual: true,
-      ),
-    );
+    await _translationManager.translateOnDemand(key);
   }
 
   /// 构造本地用户的参与者信息，用于 UI 展示。
@@ -603,6 +576,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     textFocusNode.addListener(_handleTextFocusChange);
     _subscribeMessages();
     _listenAudioPlayer();
+    _bindAutoTranslateSetting();
     state.keyboardVisible.value = _keyboardVisibilityController.isVisible;
     _keyboardSubscription = _keyboardVisibilityController.onChange.listen((
       bool visible,
@@ -642,8 +616,8 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     GiftSelectionSheet.close();
     _cancelAllGiftFloatTimers();
     _recordingStateWorker?.dispose();
-    _translationQueue.clear();
-    _translationInProgressKeys.clear();
+    _autoTranslateWorker?.dispose();
+    _translationManager.dispose();
     _hideRecordingDialog();
     GiftWallCoordinator.dispose(_giftControllerTag);
     super.onClose();
@@ -1172,6 +1146,22 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     state.composerText.value = textController.text;
   }
 
+  void _bindAutoTranslateSetting() {
+    state.autoTranslateEnabled.value = _translationManager.autoTranslateEnabled;
+    _autoTranslateWorker?.dispose();
+    _autoTranslateWorker = ever<bool>(_appConfigService.autoTranslateText, (
+      bool enabled,
+    ) {
+      state.autoTranslateEnabled.value = enabled;
+      if (enabled) {
+        _translationManager.triggerAutoTranslate();
+      }
+    });
+    if (state.autoTranslateEnabled.value) {
+      _translationManager.triggerAutoTranslate();
+    }
+  }
+
   /// 发送消息的通用管道，负责触发 Facade 写入并处理错误提示。
   Future<void> _sendMessage({
     required im.ContactsMessageType type,
@@ -1230,40 +1220,40 @@ class ChatLogic extends GetxController implements ChatHistoryController {
           (List<LocalMessage> locals) {
             // 记录更新前存在的消息 key，帮助判定新增消息。
             final Set<String> previousKeys = state.messages
-                .map(_messageKey)
+                .map((vm) => vm.key)
                 .toSet();
-            final Map<String, MessageStatus> statusMap =
-                <String, MessageStatus>{};
-            final Map<String, LocalMessage> localIndex =
-                <String, LocalMessage>{};
-            final String targetLang = _resolveTargetLanguage();
-            final List<im.ContactsMessageData> mapped = locals
+            final List<ChatMessageBundle> bundles = <ChatMessageBundle>[];
+            final List<ChatMessageViewModel> viewModels = locals
                 .map((LocalMessage local) {
                   final im.ContactsMessageData msg = _mapLocalMessage(local);
                   final String key = _messageKey(msg);
-                  statusMap[key] = local.status;
-                  localIndex[key] = local;
-                  _syncTranslationCacheForKey(
-                    key: key,
-                    local: local,
-                    targetLang: targetLang,
+                  bundles.add(
+                    ChatMessageBundle(key: key, local: local, remote: msg),
                   );
-                  return msg;
+                  final bool isMine =
+                      msg.senderUid != null && msg.senderUid == selfUid;
+                  return ChatMessageViewModel(
+                    key: key,
+                    message: msg,
+                    status: local.status,
+                    isMine: isMine,
+                  );
                 })
                 .toList(growable: false);
             state.initialLoading.value = false;
-            state.messages.assignAll(mapped);
-            state.messageStatuses.assignAll(statusMap);
-            _localMessageIndex
-              ..clear()
-              ..addAll(localIndex);
-            _pruneObsoleteTranslationStates(localIndex.keys.toSet());
-            _imageRegistry.syncMessages(mapped);
-            _refreshMessagePointers(mapped);
+            state.messages.assignAll(viewModels);
+            final List<im.ContactsMessageData> remotes =
+                viewModels.map((vm) => vm.message).toList(growable: false);
+            _imageRegistry.syncMessages(remotes);
+            _refreshMessagePointers(remotes);
             state.hasMore.value = _hasMoreRemote;
             _clearUnreadIfIncoming(locals);
-            _handleGiftFloats(messages: mapped, previousKeys: previousKeys);
-            _enqueueAutoTranslations(mapped);
+            _handleGiftFloats(messages: remotes, previousKeys: previousKeys);
+            _translationManager.syncMessages(
+              bundles: bundles,
+              autoTranslateEnabled: autoTranslateEnabled,
+              selfUid: selfUid,
+            );
           },
           onError: (Object error, StackTrace stack) {
             appLogger.e('监听消息流失败: $error', error, stack);
@@ -1333,224 +1323,6 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     if (hasUnreadFromPeer) {
       unawaited(_clearConversationUnread());
     }
-  }
-
-  void _syncTranslationCacheForKey({
-    required String key,
-    required LocalMessage local,
-    required String targetLang,
-  }) {
-    if (local.senderUid != null && local.senderUid == selfUid) {
-      state.translationStates.remove(key);
-      return;
-    }
-    final String? cached = local.translationFor(targetLang);
-    final MessageTranslationState? current = state.translationStates[key];
-    if (cached != null && cached.isNotEmpty) {
-      if (current == null ||
-          current.languageCode != targetLang ||
-          current.translatedText != cached ||
-          current.loading ||
-          current.error) {
-        state.translationStates[key] = MessageTranslationState(
-          languageCode: targetLang,
-          translatedText: cached,
-        );
-      }
-      return;
-    }
-    if (current != null && current.languageCode != targetLang) {
-      state.translationStates[key] = MessageTranslationState(
-        languageCode: targetLang,
-      );
-    }
-  }
-
-  void _pruneObsoleteTranslationStates(Set<String> activeKeys) {
-    if (state.translationStates.isEmpty) return;
-    final List<String> obsolete = state.translationStates.keys
-        .where((String key) => !activeKeys.contains(key))
-        .toList(growable: false);
-    for (final String key in obsolete) {
-      state.translationStates.remove(key);
-    }
-  }
-
-  void _enqueueAutoTranslations(List<im.ContactsMessageData> messages) {
-    if (!autoTranslateEnabled || messages.isEmpty) return;
-    final String targetLang = _resolveTargetLanguage();
-    for (final im.ContactsMessageData message in messages) {
-      if (message.msgType != im.ContactsMessageType.text) continue;
-      if (message.senderUid != null && message.senderUid == selfUid) {
-        continue;
-      }
-      final String key = _messageKey(message);
-      final LocalMessage? local = _localMessageIndex[key];
-      if (local == null) continue;
-      final String? cached = local.translationFor(targetLang);
-      if (cached != null && cached.isNotEmpty) continue;
-      final MessageTranslationState? current = state.translationStates[key];
-      if (current != null) {
-        if ((current.loading) && current.languageCode == targetLang) {
-          continue;
-        }
-        if (current.error && current.languageCode == targetLang) {
-          continue;
-        }
-      }
-      _enqueueTranslationJob(
-        _TranslationJob(
-          messageKey: key,
-          local: local,
-          remote: message,
-          languageCode: targetLang,
-          manual: false,
-        ),
-      );
-    }
-  }
-
-  String _resolveTargetLanguage() {
-    final String code = _translationService.currentLanguage.toLowerCase();
-    if (_supportedTranslationLanguages.contains(code)) {
-      return code;
-    }
-    return 'en';
-  }
-
-  void _enqueueTranslationJob(_TranslationJob job) {
-    final String taskKey = _translationTaskKey(
-      job.messageKey,
-      job.languageCode,
-    );
-    if (_translationInProgressKeys.contains(taskKey)) {
-      return;
-    }
-    final bool queued = _translationQueue.any(
-      (existing) =>
-          existing.messageKey == job.messageKey &&
-          existing.languageCode == job.languageCode,
-    );
-    if (queued) {
-      if (job.manual) {
-        _translationQueue.removeWhere(
-          (existing) =>
-              existing.messageKey == job.messageKey &&
-              existing.languageCode == job.languageCode,
-        );
-      } else {
-        return;
-      }
-    }
-    if (job.manual) {
-      _translationQueue.addFirst(job);
-    } else {
-      _translationQueue.add(job);
-    }
-    _runTranslationWorker();
-  }
-
-  void _runTranslationWorker() {
-    if (_translationWorkerRunning) return;
-    _translationWorkerRunning = true;
-    unawaited(
-      _drainTranslationQueue().whenComplete(() {
-        _translationWorkerRunning = false;
-      }),
-    );
-  }
-
-  Future<void> _drainTranslationQueue() async {
-    while (_translationQueue.isNotEmpty) {
-      final _TranslationJob job = _translationQueue.removeFirst();
-      final String taskKey = _translationTaskKey(
-        job.messageKey,
-        job.languageCode,
-      );
-      if (_translationInProgressKeys.contains(taskKey)) {
-        continue;
-      }
-      _translationInProgressKeys.add(taskKey);
-      await _performTranslationJob(job);
-      _translationInProgressKeys.remove(taskKey);
-    }
-  }
-
-  Future<void> _performTranslationJob(_TranslationJob job) async {
-    final LocalMessage local = _localMessageIndex[job.messageKey] ?? job.local;
-    final im.ContactsMessageData message = job.remote;
-    final String languageCode = job.languageCode;
-    final String? text = _extractOriginalText(local, message);
-    if (text == null || text.trim().isEmpty) {
-      state.translationStates[job.messageKey] = MessageTranslationState(
-        languageCode: languageCode,
-        error: true,
-      );
-      if (job.manual) {
-        feedback.showToast(TranslationKeys.chatTranslateFailed.tr);
-      }
-      return;
-    }
-    state.translationStates[job.messageKey] = MessageTranslationState(
-      languageCode: languageCode,
-      loading: true,
-    );
-    try {
-      final response = await app_req.AppRequest.translate(
-        texts: <String>[text],
-        targetLang: languageCode,
-        msgId: local.msgId?.toString(),
-      );
-      final String? translated = response.translates.isNotEmpty
-          ? response.translates.first
-          : null;
-      if (translated == null || translated.trim().isEmpty) {
-        throw StateError('empty translation');
-      }
-      final LocalMessage? refreshed = await _imFacade.saveMessageTranslation(
-        rowId: local.rowId,
-        languageCode: languageCode,
-        translation: translated,
-      );
-      if (refreshed != null) {
-        _localMessageIndex[job.messageKey] = refreshed;
-      }
-      state.translationStates[job.messageKey] = MessageTranslationState(
-        languageCode: languageCode,
-        translatedText: translated.trim(),
-      );
-    } catch (error, stack) {
-      appLogger.e('翻译消息失败: $error', error, stack);
-      state.translationStates[job.messageKey] = MessageTranslationState(
-        languageCode: languageCode,
-        error: true,
-      );
-      if (job.manual) {
-        feedback.showToast(TranslationKeys.chatTranslateFailed.tr);
-      }
-    }
-  }
-
-  String _translationTaskKey(String messageKey, String languageCode) {
-    return '$messageKey|$languageCode';
-  }
-
-  String? _extractOriginalText(
-    LocalMessage local,
-    im.ContactsMessageData remote,
-  ) {
-    final String? remoteText = remote.content?.textContent?.content;
-    if (remoteText != null && remoteText.trim().isNotEmpty) {
-      return remoteText;
-    }
-    final dynamic rawTextContent = local.rawPayload['text_content'];
-    if (rawTextContent is Map<String, dynamic>) {
-      final Object? value = rawTextContent['content'];
-      if (value is String && value.trim().isNotEmpty) {
-        return value;
-      }
-    }
-    return null;
   }
 
   /// 监听消息流，针对对方送礼弹出礼物浮窗。
@@ -1872,10 +1644,6 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     return trimmed.isEmpty ? null : trimmed;
   }
 
-  /// 对外暴露的消息键值，用于界面上做唯一标识。
-  @override
-  String messageKey(im.ContactsMessageData message) => _messageKey(message);
-
   /// 检查并申请所需权限，失败时统一弹 Toast。
   Future<bool> _ensureUsages(
     List<PermissionUsage> usages, {
@@ -1904,16 +1672,20 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     try {
       feedback.showLoading();
       if ((_contactId ?? 0) > 0) {
-        await req.ImRequest.clearConversationMessage(contactId: _contactId!);
-      }
-      await _imFacade.clearLocalMessages(_contactKey);
-      state.messages.clear();
-      state.messageStatuses.clear();
-      state.hasMore.value = false;
-      state.loadingMore.value = false;
-      _oldestRemoteMsgId = null;
-      _imageRegistry.syncMessages(state.messages);
-      feedback.showToast(TranslationKeys.commonClearChat.tr);
+      await req.ImRequest.clearConversationMessage(contactId: _contactId!);
+    }
+    await _imFacade.clearLocalMessages(_contactKey);
+    state.messages.clear();
+    state.hasMore.value = false;
+    state.loadingMore.value = false;
+    _oldestRemoteMsgId = null;
+    _imageRegistry.syncMessages(const <im.ContactsMessageData>[]);
+    _translationManager.syncMessages(
+      bundles: const [],
+      autoTranslateEnabled: autoTranslateEnabled,
+      selfUid: selfUid,
+    );
+    feedback.showToast(TranslationKeys.commonClearChat.tr);
     } catch (e, s) {
       appLogger.e('清空聊天记录失败: $e', e, s);
       feedback.showToast(TranslationKeys.requestFailed.tr);
@@ -1921,20 +1693,4 @@ class ChatLogic extends GetxController implements ChatHistoryController {
       feedback.dismissLoading();
     }
   }
-}
-
-class _TranslationJob {
-  const _TranslationJob({
-    required this.messageKey,
-    required this.local,
-    required this.remote,
-    required this.languageCode,
-    required this.manual,
-  });
-
-  final String messageKey;
-  final LocalMessage local;
-  final im.ContactsMessageData remote;
-  final String languageCode;
-  final bool manual;
 }
