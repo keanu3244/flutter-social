@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 
 import '../../data/models/user_models.dart';
 import '../../gen/assets.gen.dart';
+import '../../services/user_service.dart';
 import 'user_profile_logic.dart';
 import 'user_profile_route.dart';
 import 'widgets/user_profile_actions.dart';
@@ -37,6 +38,11 @@ class _UserProfileViewState extends State<UserProfileView> {
 
   @override
   Widget build(BuildContext context) {
+    // 如果查看的是本人资料，则隐藏底部操作面板
+    final int? selfUid = UserService.to.uid;
+    final bool hideBottomActions =
+        selfUid != null && selfUid == _logic.args.uid.toInt();
+
     return Scaffold(
       backgroundColor: Colors.white,
       body: Obx(() {
@@ -111,9 +117,11 @@ class _UserProfileViewState extends State<UserProfileView> {
           ],
         );
       }),
-      bottomNavigationBar: UserProfileActionsBar(
-        onChatPressed: _handleChatPressed,
-      ),
+      bottomNavigationBar: hideBottomActions
+          ? null
+          : UserProfileActionsBar(
+              onChatPressed: _handleChatPressed,
+            ),
     );
   }
 

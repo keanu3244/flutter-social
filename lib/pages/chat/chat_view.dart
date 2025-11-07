@@ -67,8 +67,10 @@ class _ChatViewState extends State<ChatView> {
             ),
           ),
           centerTitle: true,
-          elevation: 0.5,
-          shadowColor: Colors.black12,
+          elevation: 0,
+          shadowColor: Colors.transparent,
+          scrolledUnderElevation: 0,
+          surfaceTintColor: Colors.transparent,
           backgroundColor: Colors.white,
           actions: [
             IconButton(
