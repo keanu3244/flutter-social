@@ -95,65 +95,14 @@ class _MessageTabViewState extends State<MessageTabView> {
               itemBuilder: (context, index) {
                 final item = list[index];
                 final peer = item.peerUser;
-                final last = item.lastMsg;
                 final unread = item.unreadCount ?? 0;
                 // 是否显示背景图
                 final showBg = [50, 100].contains(item.contactBusType);
 
-                String subtitle = '';
-                if (last != null) {
-                  switch (last.msgType) {
-                    case im.ContactsMessageType.text:
-                      subtitle = last.content?.textContent?.content ?? '';
-                      break;
-                    case im.ContactsMessageType.image:
-                      subtitle = TranslationKeys.msgTypeImage.tr;
-                      break;
-                    case im.ContactsMessageType.audio:
-                      subtitle = TranslationKeys.msgTypeAudio.tr;
-                      break;
-                    case im.ContactsMessageType.gift:
-                      subtitle = TranslationKeys.msgTypeGift.tr;
-                      break;
-                    case im.ContactsMessageType.tips:
-                      subtitle =
-                          last.content?.tipsContent?.tips ??
-                          TranslationKeys.msgTypeTips.tr;
-                      break;
-                    case im.ContactsMessageType.card:
-                      subtitle =
-                          last.content?.cardContent?.title ??
-                          TranslationKeys.msgTypeCard.tr;
-                      break;
-                    case im.ContactsMessageType.shareRoom:
-                      subtitle = TranslationKeys.msgTypeShareRoom.tr;
-                      break;
-                    case im.ContactsMessageType.videoChat:
-                      subtitle = TranslationKeys.msgTypeVideoChat.tr;
-                      break;
-                    case im.ContactsMessageType.video:
-                      subtitle = TranslationKeys.msgTypeVideo.tr;
-                      break;
-                    case im.ContactsMessageType.privateVideo:
-                      subtitle = TranslationKeys.msgTypePrivateVideo.tr;
-                      break;
-                    case im.ContactsMessageType.privateImage:
-                      subtitle = TranslationKeys.msgTypePrivateImage.tr;
-                      break;
-                    case null:
-                      subtitle = '';
-                      break;
-                  }
-                }
+                final String subtitle = item.showTextContent;
 
                 final avatar = peer?.portrait;
-                final title = peer?.nick?.isNotEmpty == true
-                    ? peer!.nick!
-                    : (peer?.uid != null
-                          ? TranslationKeys.userWithId.trParams({
-                              'uid': '${peer!.uid}',
-                            })
-                          : TranslationKeys.conversation.tr);
+                final title = peer?.nick ?? '';
 
                 return GestureDetector(
                   onTap: () {
@@ -195,7 +144,7 @@ class _MessageTabViewState extends State<MessageTabView> {
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               crossAxisAlignment: CrossAxisAlignment.start,
-                              spacing: 8.h,
+                              spacing: 8.w,
                               children: [
                                 Text(
                                   title,
@@ -213,7 +162,9 @@ class _MessageTabViewState extends State<MessageTabView> {
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
                                     fontSize: 14.sp,
-                                    color: AppColor.textColorText7.color,
+                                    color: unread > 0
+                                        ? AppColor.primaryColorPrimary.color
+                                        : AppColor.textColorText7.color,
                                   ),
                                 ),
                               ],
@@ -223,7 +174,7 @@ class _MessageTabViewState extends State<MessageTabView> {
                           Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             crossAxisAlignment: CrossAxisAlignment.end,
-                            spacing: 10.h,
+                            spacing: 10.w,
                             children: [
                               Text(
                                 item.updateTimeMs!.toSmartDateString(),
@@ -235,17 +186,21 @@ class _MessageTabViewState extends State<MessageTabView> {
                               unread > 0
                                   ? Container(
                                       constraints: BoxConstraints(
-                                        minWidth: 20.w,
-                                        minHeight: 20.h,
+                                        minWidth: 22.w,
+                                        minHeight: 22.w,
                                       ),
                                       alignment: Alignment.center,
                                       padding: EdgeInsets.symmetric(
-                                        horizontal: 6.w,
+                                        horizontal: 7.w,
                                       ),
                                       decoration: BoxDecoration(
                                         color: Colors.redAccent,
                                         borderRadius: BorderRadius.circular(
-                                          10.r,
+                                          11.r,
+                                        ),
+                                        border: Border.all(
+                                          width: 2.w,
+                                          color: AppColor.textColorText0.color,
                                         ),
                                       ),
                                       child: Text(

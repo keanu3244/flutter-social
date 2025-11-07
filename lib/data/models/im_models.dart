@@ -3,6 +3,8 @@
 
 import 'dart:collection';
 
+import 'package:get/get.dart';
+import 'package:inke_1v1_demo/i18n/translation_keys.dart';
 import 'package:inke_1v1_demo/i18n/translation_service.dart';
 
 import 'user_models.dart';
@@ -310,6 +312,93 @@ class ContactsData {
     'unread_content': unreadContent,
     'is_official': isOfficial,
   };
+}
+
+extension GetShowTextExtension on ContactsData {
+/// 显示会话的描述信息
+  String get showTextContent {
+    final ContactsMessageData? message = lastMsg;
+    if (message == null) return '';
+    final ContactsMessageType? type = message.msgType;
+    if (type == null) return '';
+    switch (type) {
+      case ContactsMessageType.text:
+        final String? text =
+            message.content?.textContent?.content?.trim();
+        return text?.isNotEmpty == true ? text! : '';
+      case ContactsMessageType.image:
+        return TranslationKeys.msgTypeImage.tr;
+      case ContactsMessageType.audio:
+        return TranslationKeys.msgTypeAudio.tr;
+      case ContactsMessageType.gift:
+        return _giftPreview(message);
+      case ContactsMessageType.card:
+        return _cardPreview(message);
+      case ContactsMessageType.shareRoom:
+        return TranslationKeys.msgTypeShareRoom.tr;
+      case ContactsMessageType.videoChat:
+        final String? desc =
+            message.content?.textContent?.content?.trim();
+        return desc?.isNotEmpty == true
+            ? desc!
+            : TranslationKeys.msgTypeVideoChat.tr;
+      case ContactsMessageType.video:
+        return TranslationKeys.msgTypeVideo.tr;
+      case ContactsMessageType.privateVideo:
+        return TranslationKeys.msgTypePrivateVideo.tr;
+      case ContactsMessageType.privateImage:
+        return TranslationKeys.msgTypePrivateImage.tr;
+      case ContactsMessageType.tips:
+        final String? tips = message.content?.tipsContent?.tips?.trim();
+        return tips ?? '';
+    }
+  }
+
+  String _giftPreview(ContactsMessageData message) {
+    final GiftMessageContentData? gift = message.content?.giftContent;
+    final String giftName = gift?.giftNameI18N.showLang ?? '';
+    final String label =
+        giftName.isNotEmpty ? giftName : TranslationKeys.msgTypeGift.tr;
+    if (_isPeerSender(message)) {
+      return TranslationKeys.giftSentYouGift.trParams(<String, String>{
+        'gift': label,
+      });
+    }
+    return TranslationKeys.giftYouSentGift.trParams(<String, String>{
+      'gift': label,
+    });
+  }
+
+  String _cardPreview(ContactsMessageData message) {
+    final CardMessageContentData? card = message.content?.cardContent;
+    if (card == null) {
+      return TranslationKeys.msgTypeCard.tr;
+    }
+    final String? title = card.title?.trim();
+    if (title?.isNotEmpty == true) {
+      return title!;
+    }
+    final String? text = card.text?.trim();
+    if (text?.isNotEmpty == true) {
+      return text!;
+    }
+    return TranslationKeys.msgTypeCard.tr;
+  }
+
+  bool _isPeerSender(ContactsMessageData message) {
+    final int? peerUid = peerUser?.uid;
+    final int? senderUid =
+        message.senderUid ?? message.sendUser?.uid ?? message.peerUid;
+    if (peerUid != null && senderUid != null) {
+      return senderUid == peerUid;
+    }
+    final int? receiverUid = message.receiverUid;
+    if (peerUid != null && receiverUid != null) {
+      return receiverUid != peerUid;
+    }
+    // 默认按对方发送处理，避免错误提示“你送出了”。
+    return true;
+  }
 }
 
 // 消息类型 1 文本 | 2 图片 | 3 语音 | 4 礼物 | 5 Tips | 6 卡片 | 7 分享房间 | 8 视频聊天 | 9 视频 | 10 私密视频 | 11 私密图片
