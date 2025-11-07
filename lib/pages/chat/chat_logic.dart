@@ -16,9 +16,8 @@ import 'package:path_provider/path_provider.dart';
 
 import '../../core/error/app_exceptions.dart';
 import '../../core/http/request/im.dart' as req;
-import '../../core/http/request/album.dart' as album_req;
 import '../../core/http/request/gift.dart' as gift_req;
-import '../../core/http/request/user.dart' as user_req;
+import 'package:dio/dio.dart';
 import '../../core/http/request/upload.dart' as upload_req;
 import '../../core/logger/app_logger.dart';
 import '../../core/permissions/permission_manager.dart';
@@ -37,6 +36,7 @@ import '../../services/im_facade.dart';
 import '../../services/im_service.dart';
 import '../../services/user_service.dart';
 import '../../data/repository/im_repository.dart';
+import '../../data/repository/user_profile_repository.dart';
 import 'models/chat_message_view_model.dart';
 import 'models/chat_message_bundle.dart';
 import '../user_profile/user_profile_route.dart';
@@ -183,6 +183,9 @@ class ChatLogic extends GetxController implements ChatHistoryController {
   bool _recordingDialogVisible = false;
   Worker? _recordingStateWorker;
   Worker? _autoTranslateWorker;
+  final UserProfileRepository _profileRepository = UserProfileRepository();
+  CancelToken? _peerProfileCancelToken;
+  CancelToken? _peerAlbumCancelToken;
 
   int? get selfUid => _userProvider.uid;
   String get selfAvatar => _userProvider.portrait ?? '';
@@ -515,6 +518,9 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     _translationManager.dispose();
     _hideRecordingDialog();
     GiftWallCoordinator.dispose(_giftControllerTag);
+    try {
+      _peerProfileCancelToken?.cancel('dispose');
+    } catch (_) {}
     super.onClose();
   }
 
@@ -1352,23 +1358,41 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     if (_peerUid <= 0) return;
     _peerProfileRequested = true;
     state.peerInfoLoading.value = true;
+
+    // 本地优先：若有缓存，先回显
     try {
-      final um.UserInfo info = await user_req.UserRequest.getUserInfo(_peerUid);
+      final um.UserInfo? cached = await _profileRepository.readCachedUser(_peerUid);
+      if (cached != null) {
+        state.peerUser.value = cached;
+        state.peerInfoLoading.value = false;
+      }
+    } catch (e, s) {
+      appLogger.w('读取对端资料缓存失败: $e', e, s);
+    }
+
+    // 并行刷新最新数据
+    _peerProfileCancelToken?.cancel('restart');
+    _peerProfileCancelToken = CancelToken();
+    try {
+      final um.UserInfo info = await _profileRepository.fetchRemoteUser(
+        _peerUid,
+        cancelToken: _peerProfileCancelToken,
+      );
       state.peerUser.value = info;
+
+      // 同步会话内对端摘要（昵称/头像/官方标记）
       final LocalConversation? existing = _findLocalConversation();
       final int peerUid = info.uid.toInt();
       final String? nextName = _pickNonEmpty(info.nick);
       final String? nextAvatar = _pickNonEmpty(info.portrait);
       final bool? nextOfficial =
           existing == null || existing.isOfficial != info.isOfficial
-          ? info.isOfficial
-          : null;
+              ? info.isOfficial
+              : null;
       final bool nameChanged =
-          nextName != null &&
-          (existing == null || existing.peerName != nextName);
+          nextName != null && (existing == null || existing.peerName != nextName);
       final bool avatarChanged =
-          nextAvatar != null &&
-          (existing == null || existing.peerAvatar != nextAvatar);
+          nextAvatar != null && (existing == null || existing.peerAvatar != nextAvatar);
       final bool shouldUpdate =
           (existing == null || existing.peerUid != peerUid) ||
           nameChanged ||
@@ -1385,18 +1409,20 @@ class ChatLogic extends GetxController implements ChatHistoryController {
         );
       }
 
-      final req.PeerConversationInfo? currentInfo =
-          state.peerConversationInfo.value;
-      if (currentInfo != null &&
-          (currentInfo.isOfficial ?? false) != info.isOfficial) {
+      final req.PeerConversationInfo? currentInfo = state.peerConversationInfo.value;
+      if (currentInfo != null && (currentInfo.isOfficial ?? false) != info.isOfficial) {
         state.peerConversationInfo.value = req.PeerConversationInfo(
           contactId: currentInfo.contactId,
           lastReadMsgId: currentInfo.lastReadMsgId,
           isOfficial: info.isOfficial,
         );
       }
+    } on DioException catch (e) {
+      if (e.type != DioExceptionType.cancel) {
+        appLogger.w('刷新聊天对象资料失败: ${e.message}', e, e.stackTrace);
+      }
     } catch (e, s) {
-      appLogger.w('加载聊天对象资料失败: $e', e, s);
+      appLogger.w('刷新聊天对象资料失败: $e', e, s);
     } finally {
       state.peerInfoLoading.value = false;
     }
@@ -1408,11 +1434,28 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     _peerAlbumRequested = true;
     state.albumLoading.value = true;
     try {
-      final um.GetAlbumListResponseData response =
-          await album_req.AlbumRequest.getAlbum(getUid: _peerUid);
-      final List<um.UserAlbum> approved = response.albums
-          .where((um.UserAlbum album) => album.state == 1)
-          .toList();
+      // 本地优先
+      try {
+        final cached = await _profileRepository.readCachedAlbums(_peerUid);
+        final List<um.UserAlbum> approved =
+            cached.where((a) => a.state == 1).toList();
+        if (approved.isNotEmpty) {
+          state.peerAlbums.assignAll(approved.take(6));
+          state.albumLoading.value = false;
+        }
+      } catch (e, s) {
+        appLogger.w('读取相册缓存失败: $e', e, s);
+      }
+
+      // 并行刷新
+      _peerAlbumCancelToken?.cancel('restart');
+      _peerAlbumCancelToken = CancelToken();
+      final latest = await _profileRepository.fetchRemoteAlbums(
+        _peerUid,
+        cancelToken: _peerAlbumCancelToken,
+      );
+      final List<um.UserAlbum> approved =
+          latest.where((um.UserAlbum album) => album.state == 1).toList();
       state.peerAlbums.assignAll(approved.take(6));
     } catch (e, s) {
       appLogger.w('加载相册失败: $e', e, s);
