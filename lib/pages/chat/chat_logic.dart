@@ -446,9 +446,11 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     switch (index) {
       case 0:
         feedback.showToast(TranslationKeys.commonReport.tr);
+        // TODO: 举报
         break;
       case 1:
         feedback.showToast(TranslationKeys.commonBlock.tr);
+        // TODO: 拉黑
         break;
       case 2:
         _showClearChatConfirmDialog();
