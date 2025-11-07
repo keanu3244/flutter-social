@@ -452,13 +452,10 @@ class _GiftSheetContentState extends State<_GiftSheetContent>
                                       textAlign: TextAlign.center,
                                     ),
                                   ),
-                                  Transform.rotate(
-                                    angle: -math.pi / 2,
-                                    child: Icon(
-                                      Icons.arrow_forward_ios,
-                                      size: 12.sp,
-                                      color: AppColor.textColorText9.color,
-                                    ),
+                                  Icon(
+                                    Icons.expand_less,
+                                    size: 16.sp,
+                                    color: AppColor.textColorText9.color,
                                   ),
                                 ],
                               ),
@@ -863,10 +860,8 @@ class _GiftTile extends StatelessWidget {
                 clipBehavior: Clip.none,
                 children: [
                   Positioned.fill(
-                    child: AnimatedScale(
-                      scale: selected ? 1.05 : 1.0,
-                      duration: const Duration(milliseconds: 180),
-                      curve: Curves.easeOut,
+                    child: _GiftPulseScale(
+                      active: selected,
                       child: imageUrl != null && imageUrl.isNotEmpty
                           ? ExtendedImage.network(
                               imageUrl,
@@ -981,4 +976,71 @@ class _GiftTile extends StatelessWidget {
   }
 }
 
-//
+class _GiftPulseScale extends StatefulWidget {
+  const _GiftPulseScale({required this.active, required this.child});
+
+  final bool active;
+  final Widget child;
+
+  @override
+  State<_GiftPulseScale> createState() => _GiftPulseScaleState();
+}
+
+class _GiftPulseScaleState extends State<_GiftPulseScale>
+    with SingleTickerProviderStateMixin {
+  AnimationController? _controller;
+  Animation<double>? _scale;
+
+  static const Duration _duration = Duration(milliseconds: 900);
+
+  void _ensureController() {
+    if (_controller != null) return;
+    final AnimationController c =
+        AnimationController(vsync: this, duration: _duration);
+    _controller = c;
+    _scale = Tween<double>(begin: 0.96, end: 1.06)
+        .chain(CurveTween(curve: Curves.easeInOut))
+        .animate(c);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.active) {
+      _ensureController();
+      _controller!.repeat(reverse: true);
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant _GiftPulseScale oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.active) {
+      _ensureController();
+      if (!_controller!.isAnimating) {
+        _controller!.repeat(reverse: true);
+      }
+    } else {
+      if (_controller != null && _controller!.isAnimating) {
+        _controller!.stop();
+        _controller!.reset();
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!widget.active || _controller == null || _scale == null) {
+      return widget.child;
+    }
+    return RepaintBoundary(
+      child: ScaleTransition(scale: _scale!, child: widget.child),
+    );
+  }
+}
