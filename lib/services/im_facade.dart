@@ -30,6 +30,7 @@ class ImFacade extends GetxService {
 
   StreamSubscription<List<LocalConversation>>? _conversationSub;
   StreamSubscription<ImPeerMessageEvent>? _peerMessageSub;
+  Future<void> _peerMessageQueue = Future<void>.value();
 
   @override
   void onInit() {
@@ -42,7 +43,7 @@ class ImFacade extends GetxService {
       );
     });
     _peerMessageSub = _eventBus.on<ImPeerMessageEvent>().listen(
-      (ImPeerMessageEvent event) => unawaited(_handlePeerMessageEvent(event)),
+      _enqueuePeerEvent,
     );
   }
 
@@ -282,6 +283,12 @@ class ImFacade extends GetxService {
         appLogger.e('同步长链即时消息失败: $error', error, stack);
       }
     }
+  }
+
+  void _enqueuePeerEvent(ImPeerMessageEvent event) {
+    _peerMessageQueue = _peerMessageQueue
+        .catchError((_) {})
+        .then((_) => _handlePeerMessageEvent(event));
   }
 
   int? _resolvePeerUid(remote.ContactsMessageData info, int? selfUid) {
