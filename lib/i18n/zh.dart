@@ -84,6 +84,11 @@ const Map<String, String> zh = {
   TranslationKeys.giftReceived: '已收到',
   TranslationKeys.giftSentYouGift: '送给你 @gift',
   TranslationKeys.giftYouSentGift: '你送出了 @gift',
+  TranslationKeys.messageMenuPin: '置顶会话',
+  TranslationKeys.messageMenuUnpin: '取消置顶',
+  TranslationKeys.messageMenuDelete: '删除该会话',
+  TranslationKeys.messageMenuDeleteAll: '删除全部会话',
+  TranslationKeys.messageMenuMarkRead: '标记全部已读',
 
   // 权限相关
   TranslationKeys.permissionDialogTitle: '权限申请',

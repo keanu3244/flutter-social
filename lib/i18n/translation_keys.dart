@@ -87,6 +87,11 @@ class TranslationKeys {
   static const String chatClearConfirmMessage = 'CHAT_CLEAR_CONFIRM_MESSAGE';
   static const String chatClearConfirmButton = 'CHAT_CLEAR_CONFIRM_BUTTON';
   static const String chatClearCloseButton = 'CHAT_CLEAR_CLOSE_BUTTON';
+  static const String messageMenuPin = 'MESSAGE_MENU_PIN';
+  static const String messageMenuUnpin = 'MESSAGE_MENU_UNPIN';
+  static const String messageMenuDelete = 'MESSAGE_MENU_DELETE';
+  static const String messageMenuDeleteAll = 'MESSAGE_MENU_DELETE_ALL';
+  static const String messageMenuMarkRead = 'MESSAGE_MENU_MARK_READ';
 
   // 权限相关
   static const String permissionDialogTitle = 'PERMISSION_DIALOG_TITLE';

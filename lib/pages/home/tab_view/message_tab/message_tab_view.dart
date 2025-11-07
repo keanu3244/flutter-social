@@ -11,6 +11,7 @@ import '../../../../i18n/index.dart';
 import '../../../../routes/app_routes.dart';
 import '../../../../services/im_service.dart';
 import '../../../chat/chat_arguments.dart';
+import '../../../../widgets/global_action_sheet.dart';
 import 'package:inke_1v1_demo/gen/assets.gen.dart';
 import 'message_tab_logic.dart';
 
@@ -23,15 +24,16 @@ class MessageTabView extends StatefulWidget {
 
 class _MessageTabViewState extends State<MessageTabView> {
   late final String _tag;
+  late final MessageTabLogic _logic;
 
   @override
   void initState() {
     super.initState();
     _tag = UniqueKey().toString();
-    final logic = Get.put(MessageTabLogic(), tag: _tag);
+    _logic = Get.put(MessageTabLogic(), tag: _tag);
     // 尝试初始化会话/未读
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      logic.ensureInit();
+      _logic.ensureInit();
     });
   }
 
@@ -110,6 +112,7 @@ class _MessageTabViewState extends State<MessageTabView> {
                     final args = ChatArguments.fromConversation(item);
                     AppRoute.chat.toNamed(arguments: args);
                   },
+                  onLongPress: () => _handleLongPress(item),
                   child: Container(
                     height: 80.w,
                     // 显示背景图
@@ -226,5 +229,41 @@ class _MessageTabViewState extends State<MessageTabView> {
         ),
       ],
     );
+  }
+
+  Future<void> _handleLongPress(im.ContactsData item) async {
+    if ((item.contactId ?? 0) <= 0) return;
+    if (item.contactBusType == 100) return;
+    final bool isPinned = item.contactBusType == 50;
+    final List<String> menus = <String>[
+      isPinned
+          ? TranslationKeys.messageMenuUnpin.tr
+          : TranslationKeys.messageMenuPin.tr,
+      TranslationKeys.messageMenuDelete.tr,
+      TranslationKeys.messageMenuDeleteAll.tr,
+      TranslationKeys.messageMenuMarkRead.tr,
+    ];
+
+    final int? result = await GlobalActionSheet.show(
+      context: context,
+      items: menus,
+    );
+    if (result == null) return;
+    switch (result) {
+      case 0:
+        await _logic.togglePinConversation(item);
+        break;
+      case 1:
+        await _logic.deleteConversation(item);
+        break;
+      case 2:
+        await _logic.deleteAllConversations();
+        break;
+      case 3:
+        await _logic.markAllAsRead();
+        break;
+      default:
+        break;
+    }
   }
 }

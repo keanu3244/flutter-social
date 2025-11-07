@@ -85,6 +85,11 @@ const Map<String, String> en = {
   TranslationKeys.giftReceived: 'Received',
   TranslationKeys.giftSentYouGift: 'sent you @gift',
   TranslationKeys.giftYouSentGift: 'You sent @gift',
+  TranslationKeys.messageMenuPin: 'Pin conversation',
+  TranslationKeys.messageMenuUnpin: 'Unpin conversation',
+  TranslationKeys.messageMenuDelete: 'Delete conversation',
+  TranslationKeys.messageMenuDeleteAll: 'Delete all conversations',
+  TranslationKeys.messageMenuMarkRead: 'Mark all as read',
 
   // Permissions
   TranslationKeys.permissionDialogTitle: 'Permission Required',

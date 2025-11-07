@@ -85,6 +85,11 @@ const Map<String, String> ar = {
   TranslationKeys.giftReceived: 'تم الاستلام',
   TranslationKeys.giftSentYouGift: 'أرسل لك @gift',
   TranslationKeys.giftYouSentGift: 'لقد أرسلت @gift',
+  TranslationKeys.messageMenuPin: 'تثبيت المحادثة',
+  TranslationKeys.messageMenuUnpin: 'إلغاء تثبيت المحادثة',
+  TranslationKeys.messageMenuDelete: 'حذف هذه المحادثة',
+  TranslationKeys.messageMenuDeleteAll: 'حذف جميع المحادثات',
+  TranslationKeys.messageMenuMarkRead: 'وضع علامة مقروء للجميع',
 
   // Permissions
   TranslationKeys.permissionDialogTitle: 'طلب الإذن',
