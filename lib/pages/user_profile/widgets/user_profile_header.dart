@@ -41,8 +41,15 @@ class UserProfileHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool hasAlbumImages = albums.isNotEmpty;
-    final List<String> albumUrls = albums.map((e) => e.pic).toList();
+    // 顶部第一张展示头像（如有），其后为相册图片，避免重复。
+    final List<String> rawAlbumUrls =
+        albums.map((e) => e.pic).where((e) => e.isNotEmpty).toList();
+    final bool hasPortrait = portraitUrl.isNotEmpty;
+    final List<String> albumUrls = <String>[
+      if (hasPortrait) portraitUrl,
+      ...rawAlbumUrls.where((e) => !hasPortrait || e != portraitUrl),
+    ];
+    final bool hasAlbumImages = albumUrls.isNotEmpty;
 
     final Size screen = MediaQuery.of(context).size;
     final double devicePixelRatio = MediaQuery.of(context).devicePixelRatio;
@@ -59,7 +66,13 @@ class UserProfileHeader extends StatelessWidget {
                   onPageChanged: onPageChanged,
                   itemBuilder: (context, index) {
                     final String url = albumUrls[index];
-                    final String heroTag = HeroTagFactory.album(uid, index);
+                    final bool isPortraitFirst = hasPortrait && index == 0;
+                    final Object heroTag = isPortraitFirst
+                        ? (portraitHeroTag ?? HeroTagFactory.portrait(uid))
+                        : HeroTagFactory.album(
+                            uid,
+                            hasPortrait ? index - 1 : index,
+                          );
                     final provider =
                         ExtendedNetworkImageProvider(url, cache: true);
                     return GestureDetector(
@@ -69,7 +82,17 @@ class UserProfileHeader extends StatelessWidget {
                         config: ImagePreviewConfig(
                           urls: albumUrls,
                           initialIndex: index,
-                          heroTagBuilder: (i) => HeroTagFactory.album(uid, i),
+                          heroTagBuilder: (i) {
+                            final bool portraitAtFirst = hasPortrait && i == 0;
+                            if (portraitAtFirst) {
+                              return portraitHeroTag ??
+                                  HeroTagFactory.portrait(uid);
+                            }
+                            return HeroTagFactory.album(
+                              uid,
+                              hasPortrait ? i - 1 : i,
+                            );
+                          },
                         ),
                       ),
                       child: Hero(
