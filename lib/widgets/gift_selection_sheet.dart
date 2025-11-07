@@ -495,33 +495,35 @@ class _GiftSheetContentState extends State<_GiftSheetContent>
     }
   }
 
-  void _showQuantityPicker() async {
+  void _showQuantityPicker() {
     final OverlayState? overlayState = Overlay.maybeOf(context);
     if (overlayState == null) return;
-    await Future<void>.delayed(Duration.zero);
     final GiftWallViewState currentState = _viewState;
     final List<int> options = _effectiveQuantityOptions(currentState);
     if (options.isEmpty) return;
-    final BuildContext? anchorContext = _quantityAnchorKey.currentContext;
-    if (anchorContext is! Element || !anchorContext.mounted) return;
     final double dropdownWidth = 120.w;
     final double dropdownHeight = 200.w;
 
-    final bool isRtl = Directionality.of(context) == TextDirection.rtl;
-    _quantityShown = true;
-    await SmartDialog.showAttach(
-      targetContext: anchorContext,
-      tag: _qtyAttachTag,
-      alignment: isRtl ? Alignment.topRight : Alignment.topLeft,
-      usePenetrate: false,
-      maskColor: Colors.transparent,
-      onMask: _hideQuantityPicker,
-      builder: (BuildContext _) {
-        final double dropdownGap = 8.w;
-        return Obx(() {
-          final GiftWallViewState latest = _controller.stateRx.value;
-          final List<int> latestOptions = _effectiveQuantityOptions(latest);
-          return Padding(
+    // 下一帧展示，避免跨异步间隙使用当前 BuildContext
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final BuildContext? anchorContext = _quantityAnchorKey.currentContext;
+      if (anchorContext is! Element || !anchorContext.mounted) return;
+      final bool isRtl = Directionality.of(context) == TextDirection.rtl;
+      _quantityShown = true;
+      SmartDialog.showAttach(
+        targetContext: anchorContext,
+        tag: _qtyAttachTag,
+        alignment: isRtl ? Alignment.topRight : Alignment.topLeft,
+        usePenetrate: false,
+        maskColor: Colors.transparent,
+        onMask: _hideQuantityPicker,
+        builder: (BuildContext _) {
+          final double dropdownGap = 8.w;
+          return Obx(() {
+            final GiftWallViewState latest = _controller.stateRx.value;
+            final List<int> latestOptions = _effectiveQuantityOptions(latest);
+            return Padding(
             padding: EdgeInsetsDirectional.only(
               bottom: dropdownGap,
               start: 58.w,
@@ -585,8 +587,9 @@ class _GiftSheetContentState extends State<_GiftSheetContent>
             ),
           );
         });
-      },
-    );
+        },
+      );
+    });
   }
 
   void _hideQuantityPicker() {

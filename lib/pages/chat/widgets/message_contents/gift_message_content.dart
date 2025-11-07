@@ -75,7 +75,6 @@ class GiftMessageContent extends StatelessWidget {
       ],
     );
 
-    final bool alignRight = ChatDirection.alignRight(context, isMine: isMine);
     final BorderRadius borderRadius =
         ChatDirection.bubbleRadius(context, isMine: isMine, large: 16, small: 4);
 
@@ -291,39 +290,45 @@ class GiftMessageContent extends StatelessWidget {
                   });
                 }
 
-                Future<void> openDropdown() async {
-                  final BuildContext? anchorContext = qtyAnchorKey.currentContext;
-                  if (anchorContext == null) return;
-                  final Element? anchorElem =
-                      anchorContext is Element ? anchorContext : null;
-                  if (anchorElem == null || !anchorElem.mounted) return;
+                void openDropdown() {
+                  // 第一次校验锚点是否仍然挂载
+                  final BuildContext? preAnchor = qtyAnchorKey.currentContext;
+                  if (preAnchor is! Element || !preAnchor.mounted) return;
                   setState(() => showDropdown = true);
-                  await Future<void>.delayed(Duration.zero);
-                  await SmartDialog.showAttach(
-                      targetContext: anchorContext,
+                  // 下一帧再展示附着弹层，避免跨异步间隙使用 BuildContext
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    final BuildContext? targetContext =
+                        qtyAnchorKey.currentContext;
+                    if (targetContext is! Element ||
+                        !targetContext.mounted) {
+                      if (showDropdown) {
+                        setState(() => showDropdown = false);
+                      }
+                      return;
+                    }
+                    SmartDialog.showAttach(
+                      targetContext: targetContext,
                       tag: _giftQtyPopupTag,
                       alignment:
                           isRtl ? Alignment.topRight : Alignment.topLeft,
                       usePenetrate: false,
                       maskColor: Colors.transparent,
                       onMask: closeDropdown,
-                      builder: (BuildContext _) => buildQuantityPopup((int option) {
-                            setState(() => selected = option);
-                            closeDropdown();
-                          }));
-                  if (showDropdown) {
-                    setState(() {
-                      showDropdown = false;
-                    });
-                  }
+                      builder: (BuildContext _) =>
+                          buildQuantityPopup((int option) {
+                        setState(() => selected = option);
+                        closeDropdown();
+                      }),
+                    );
+                  });
                 }
 
-                Future<void> toggleDropdown() async {
+                void toggleDropdown() {
                   if (showDropdown) {
                     closeDropdown();
                     return;
                   }
-                  await openDropdown();
+                  openDropdown();
                 }
 
                 return Material(
