@@ -28,7 +28,6 @@ abstract class ChatHistoryController {
   Future<void> loadMore();
   Future<void> sendGiftAgain(im.GiftMessageContentData content, int quantity);
   Future<void> translateTextMessage(im.ContactsMessageData message);
-  MessageTranslationState? translationStateFor(String messageKey);
 }
 
 /// 聊天历史列表组件，处理消息展示、懒加载与图片预览。
@@ -133,9 +132,6 @@ class ChatHistoryView extends StatelessWidget {
                       final int? messageId = message.msgId;
                       final String? messageUrl =
                           message.content?.audioContent?.url;
-                      final MessageTranslationState? translationState = isMine
-                          ? null
-                          : controller.translationStateFor(messageKey);
                       final bool autoTranslateEnabled =
                           !isMine && controller.autoTranslateEnabled;
                       final bool playing = state.isPlayingMessage(
@@ -177,12 +173,12 @@ class ChatHistoryView extends StatelessWidget {
                             ? controller.openSelfProfile
                             : null,
                         onGiftSend: controller.sendGiftAgain,
-                        translationState: translationState,
                         autoTranslateEnabled: autoTranslateEnabled,
                         onTranslateTap: isMine
                             ? null
                             : () => controller.translateTextMessage(message),
                         layoutConfig: layoutConfig,
+                        translationStates: controller.state.translationStates,
                       );
                     }, childCount: messages.length),
                   ),

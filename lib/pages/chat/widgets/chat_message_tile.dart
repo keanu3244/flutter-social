@@ -37,10 +37,10 @@ class ChatMessageTile extends StatelessWidget {
     this.onPeerAvatarTap,
     this.onSelfAvatarTap,
     this.onGiftSend,
-    this.translationState,
     required this.autoTranslateEnabled,
     this.onTranslateTap,
     this.layoutConfig = const ChatLayoutConfig(),
+    required this.translationStates,
   });
 
   final ChatState state;
@@ -56,10 +56,10 @@ class ChatMessageTile extends StatelessWidget {
   final VoidCallback? onSelfAvatarTap;
   final Future<void> Function(im.GiftMessageContentData content, int quantity)?
   onGiftSend;
-  final MessageTranslationState? translationState;
   final bool autoTranslateEnabled;
   final VoidCallback? onTranslateTap;
   final ChatLayoutConfig layoutConfig;
+  final RxMap<String, MessageTranslationState> translationStates;
 
   /// 当前消息是否由本地用户发送。
   bool get isMine => viewModel.isMine;
@@ -69,13 +69,28 @@ class ChatMessageTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return Obx(() {
+      final MessageTranslationState? translationState =
+          translationStates[viewModel.key];
+      return _buildContent(context, translationState);
+    });
+  }
+
+  Widget _buildContent(
+    BuildContext context,
+    MessageTranslationState? translationState,
+  ) {
     final ChatParticipant owner = isMine ? self : peer;
     final Widget avatar = ChatAvatar(url: owner.avatarUrl, size: 36.w);
     final TextDirection direction = Directionality.of(context);
     final bool alignRight = direction == TextDirection.ltr ? isMine : !isMine;
     final im.ContactsMessageType msgType =
         message.msgType ?? im.ContactsMessageType.text;
-    final Widget content = _buildMessageContent(msgType, isMine);
+    final Widget content = _buildMessageContent(
+      type: msgType,
+      isMine: isMine,
+      translationState: translationState,
+    );
     final _BubbleStyle bubbleStyle = _bubbleStyleFor(msgType, isMine);
     final Widget? statusWidget = isMine
         ? _buildStatusIndicator(viewModel.status, alignRight)
@@ -149,7 +164,6 @@ class ChatMessageTile extends StatelessWidget {
         msgType == im.ContactsMessageType.text &&
         !isMine &&
         !autoTranslateEnabled &&
-        !translating &&
         !translated;
 
     final List<Widget> columnChildren = <Widget>[];
@@ -185,7 +199,7 @@ class ChatMessageTile extends StatelessWidget {
                 ? AlignmentDirectional.centerEnd
                 : AlignmentDirectional.centerStart,
             child: TextButton.icon(
-              onPressed: onTranslateTap,
+              onPressed: translating ? null : onTranslateTap,
               style: TextButton.styleFrom(
                 padding: EdgeInsets.zero,
                 visualDensity: const VisualDensity(
@@ -198,8 +212,18 @@ class ChatMessageTile extends StatelessWidget {
                   fontWeight: FontWeight.w500,
                 ),
               ),
-              icon: Icon(Icons.g_translate, size: 14.w),
-              label: Text(TranslationKeys.chatTranslate.tr),
+              icon: translating
+                  ? SizedBox(
+                      width: 12.w,
+                      height: 12.w,
+                      child: CircularProgressIndicator(strokeWidth: 2.w),
+                    )
+                  : Icon(Icons.g_translate, size: 14.w),
+              label: Text(
+                translating
+                    ? TranslationKeys.chatTranslating.tr
+                    : TranslationKeys.chatTranslate.tr,
+              ),
             ),
           ),
         ),
@@ -267,7 +291,11 @@ class ChatMessageTile extends StatelessWidget {
     };
   }
 
-  Widget _buildMessageContent(im.ContactsMessageType type, bool isMine) {
+  Widget _buildMessageContent({
+    required im.ContactsMessageType type,
+    required bool isMine,
+    MessageTranslationState? translationState,
+  }) {
     switch (type) {
       case im.ContactsMessageType.text:
         return TextMessageContent(

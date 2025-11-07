@@ -194,11 +194,6 @@ class ChatLogic extends GetxController implements ChatHistoryController {
   @override
   bool get autoTranslateEnabled => state.autoTranslateEnabled.value;
 
-  @override
-  MessageTranslationState? translationStateFor(String messageKey) {
-    return _translationManager.stateFor(messageKey);
-  }
-
   /// 关闭键盘并释放焦点，供页面和列表点击空白时调用。
   @override
   void dismissKeyboard() {
