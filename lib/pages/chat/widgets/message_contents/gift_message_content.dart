@@ -218,7 +218,7 @@ class GiftMessageContent extends StatelessWidget {
                 Widget buildQuantityPopup(ValueChanged<int> onSelect) {
                   return Padding(
                     padding: EdgeInsetsDirectional.only(
-                      top: dropdownGap,
+                      bottom: dropdownGap,
                       start: 58.w,
                     ),
                     child: Material(
@@ -304,7 +304,7 @@ class GiftMessageContent extends StatelessWidget {
                       targetContext: anchorContext,
                       tag: _giftQtyPopupTag,
                       alignment:
-                          isRtl ? Alignment.bottomRight : Alignment.bottomLeft,
+                          isRtl ? Alignment.topRight : Alignment.topLeft,
                       usePenetrate: false,
                       maskColor: Colors.transparent,
                       onMask: closeDropdown,

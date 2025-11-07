@@ -5,6 +5,7 @@ import 'package:extended_tabs/extended_tabs.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 
 import '../constants/app_colors.dart';
 import '../data/models/gift_models.dart';
@@ -114,8 +115,9 @@ class _GiftSheetContentState extends State<_GiftSheetContent>
   Worker? _stateWorker;
   final LayerLink _quantityLayerLink = LayerLink();
   final GlobalKey _quantityAnchorKey = GlobalKey();
-  OverlayEntry? _quantityOverlayEntry;
-  FixedExtentScrollController? _quantityScrollController;
+  static const String _qtyAttachTag = 'gift-sheet-qty-attach';
+  bool _quantityShown = false;
+  // 数量浮窗由 SmartDialog.attach 驱动，无需滚轮控制器
   // 缓存最新的礼物墙状态，避免在 build 中重复读取 Rx 值。
   late GiftWallViewState _viewState;
 
@@ -171,26 +173,7 @@ class _GiftSheetContentState extends State<_GiftSheetContent>
         controller.index != state.currentTabIndex) {
       controller.animateTo(state.currentTabIndex);
     }
-    _syncQuantityScroll(state);
-    // 礼物数量选择浮层不是当前 widget 树的一部分，需要手动刷新。
-    _quantityOverlayEntry?.markNeedsBuild();
     setState(() {});
-  }
-
-  void _syncQuantityScroll(GiftWallViewState state) {
-    final FixedExtentScrollController? scrollController =
-        _quantityScrollController;
-    if (scrollController == null || !scrollController.hasClients) {
-      return;
-    }
-    final List<int> options = _effectiveQuantityOptions(state);
-    if (options.isEmpty) return;
-    final int targetIndex = options.indexOf(state.quantity);
-    final int safeIndex = targetIndex >= 0 ? targetIndex : 0;
-    if (scrollController.selectedItem != safeIndex) {
-      // 维持滚轮与状态同步，避免逻辑层更新后 UI 停留在旧位置。
-      scrollController.jumpToItem(safeIndex.clamp(0, options.length - 1));
-    }
   }
 
   void _initTabController(GiftWallViewState state) {
@@ -509,57 +492,112 @@ class _GiftSheetContentState extends State<_GiftSheetContent>
   }
 
   void _toggleQuantityPicker() {
-    if (_quantityOverlayEntry != null) {
+    if (_quantityShown) {
       _hideQuantityPicker();
     } else {
       _showQuantityPicker();
     }
   }
 
-  void _showQuantityPicker() {
+  void _showQuantityPicker() async {
     final OverlayState? overlayState = Overlay.maybeOf(context);
     if (overlayState == null) return;
+    // 等一帧，保证锚点完成重建与布局
+    await Future<void>.delayed(Duration.zero);
     final GiftWallViewState currentState = _viewState;
     final List<int> options = _effectiveQuantityOptions(currentState);
     if (options.isEmpty) return;
-    final int currentQuantity = currentState.quantity;
-    final int initialIndex = options.indexOf(currentQuantity);
-    final int safeIndex = initialIndex >= 0 ? initialIndex : 0;
-    _quantityScrollController?.dispose();
-    _quantityScrollController = FixedExtentScrollController(
-      initialItem: safeIndex,
-    );
-    final RenderBox? anchor =
-        _quantityAnchorKey.currentContext?.findRenderObject() as RenderBox?;
-    final double pickerWidth = anchor?.size.width ?? 120.w;
-    final double pickerHeight = 160.h;
-    _quantityOverlayEntry = OverlayEntry(
-      builder: (BuildContext context) {
-        final GiftWallViewState latestState = _viewState;
-        final List<int> latestOptions = _effectiveQuantityOptions(latestState);
-        final int selectedQuantity = latestState.quantity;
-        return _QuantityPickerOverlay(
-          layerLink: _quantityLayerLink,
-          width: pickerWidth,
-          height: pickerHeight,
-          options: latestOptions,
-          selectedQuantity: selectedQuantity,
-          scrollController: _quantityScrollController!,
-          onSelected: (int value) {
-            _controller.changeQuantity(value);
-          },
-          onOutsideTap: _hideQuantityPicker,
-        );
+    final BuildContext? anchorContext = _quantityAnchorKey.currentContext;
+    if (anchorContext is! Element || !anchorContext.mounted) return;
+    // 与聊天弹窗一致：固定宽度/高度
+    final double dropdownWidth = 120.w;
+    final double dropdownHeight = 200.w;
+
+    final bool isRtl = Directionality.of(context) == TextDirection.rtl;
+    _quantityShown = true;
+    await SmartDialog.showAttach(
+      targetContext: anchorContext,
+      tag: _qtyAttachTag,
+      alignment: isRtl ? Alignment.topRight : Alignment.topLeft,
+      usePenetrate: false,
+      maskColor: Colors.transparent,
+      onMask: _hideQuantityPicker,
+      builder: (BuildContext _) {
+        final double dropdownGap = 8.w;
+        return Obx(() {
+          final GiftWallViewState latest = _controller.stateRx.value;
+          final List<int> latestOptions = _effectiveQuantityOptions(latest);
+          return Padding(
+            padding: EdgeInsetsDirectional.only(
+              bottom: dropdownGap,
+              start: 58.w,
+            ),
+            child: Material(
+              color: Colors.transparent,
+              child: Container(
+                width: dropdownWidth,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(8.r),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.1),
+                      blurRadius: 10.r,
+                      offset: Offset(0, 4.w),
+                    ),
+                  ],
+                ),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(maxHeight: dropdownHeight),
+                  child: ListView.builder(
+                    padding: EdgeInsets.zero,
+                    shrinkWrap: true,
+                    itemCount: latestOptions.length,
+                    itemBuilder: (BuildContext context, int index) {
+                      final int option = latestOptions[index];
+                      final bool isLast = index == latestOptions.length - 1;
+                      return GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () {
+                          _controller.changeQuantity(option);
+                          _hideQuantityPicker();
+                        },
+                        child: Container(
+                          padding: EdgeInsets.symmetric(vertical: 8.w),
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            border: Border(
+                              bottom: BorderSide(
+                                color: isLast
+                                    ? Colors.transparent
+                                    : AppColor.opacityColorBlack10.color,
+                                width: 0.5,
+                              ),
+                            ),
+                          ),
+                          child: Text(
+                            '$option',
+                            style: TextStyle(
+                              fontSize: 14.sp,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ),
+            ),
+          );
+        });
       },
     );
-    overlayState.insert(_quantityOverlayEntry!);
   }
 
   void _hideQuantityPicker() {
-    _quantityOverlayEntry?.remove();
-    _quantityOverlayEntry = null;
-    _quantityScrollController?.dispose();
-    _quantityScrollController = null;
+    if (_quantityShown) SmartDialog.dismiss(tag: _qtyAttachTag);
+    _quantityShown = false;
   }
 
   List<int> _effectiveQuantityOptions(GiftWallViewState state) {
@@ -946,90 +984,4 @@ class _GiftTile extends StatelessWidget {
   }
 }
 
-class _QuantityPickerOverlay extends StatelessWidget {
-  const _QuantityPickerOverlay({
-    required this.layerLink,
-    required this.width,
-    required this.height,
-    required this.options,
-    required this.selectedQuantity,
-    required this.scrollController,
-    required this.onSelected,
-    required this.onOutsideTap,
-  });
-
-  final LayerLink layerLink;
-  final double width;
-  final double height;
-  final List<int> options;
-  final int selectedQuantity;
-  final FixedExtentScrollController scrollController;
-  final ValueChanged<int> onSelected;
-  final VoidCallback onOutsideTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      behavior: HitTestBehavior.translucent,
-      onTap: onOutsideTap,
-      child: Stack(
-        children: [
-          CompositedTransformFollower(
-            link: layerLink,
-            showWhenUnlinked: false,
-            targetAnchor: Alignment.topCenter,
-            followerAnchor: Alignment.bottomCenter,
-            offset: Offset(0, -8.h),
-            child: Material(
-              color: Colors.transparent,
-              child: Container(
-                width: width,
-                height: height,
-                padding: EdgeInsets.symmetric(vertical: 12.h),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12.w),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.08),
-                      blurRadius: 12.w,
-                      offset: Offset(0, 4.w),
-                    ),
-                  ],
-                ),
-                child: ListWheelScrollView.useDelegate(
-                  controller: scrollController,
-                  itemExtent: 32.h,
-                  physics: const FixedExtentScrollPhysics(),
-                  onSelectedItemChanged: (int index) {
-                    onSelected(options[index]);
-                  },
-                  perspective: 0.003,
-                  overAndUnderCenterOpacity: 0.4,
-                  childDelegate: ListWheelChildBuilderDelegate(
-                    childCount: options.length,
-                    builder: (BuildContext context, int index) {
-                      final bool isActive = selectedQuantity == options[index];
-                      return Center(
-                        child: Text(
-                          '${options[index]}',
-                          style: TextStyle(
-                            fontSize: isActive ? 18.sp : 14.sp,
-                            fontWeight: isActive ? FontWeight.w600 : null,
-                            color: isActive
-                                ? AppColor.textColorText9.color
-                                : AppColor.textColorText5.color,
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
+// [已弃用]：原数量选择 Overlay 实现，已替换为 SmartDialog.showAttach。
