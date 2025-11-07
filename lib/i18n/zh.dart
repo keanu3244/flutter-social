@@ -92,6 +92,8 @@ const Map<String, String> zh = {
   TranslationKeys.messageMenuDelete: '删除该会话',
   TranslationKeys.messageMenuDeleteAll: '删除全部会话',
   TranslationKeys.messageMenuMarkRead: '标记全部已读',
+  TranslationKeys.chatCopy: '复制',
+  TranslationKeys.copySuccessSimple: '复制成功',
 
   // 权限相关
   TranslationKeys.permissionDialogTitle: '权限申请',

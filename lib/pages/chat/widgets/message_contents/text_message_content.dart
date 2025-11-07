@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 
 import '../../../../constants/app_colors.dart';
@@ -7,6 +9,7 @@ import '../../../../data/models/im_models.dart' as im;
 import '../../../../i18n/index.dart';
 import '../../chat_state.dart';
 import '../../utils/text_message_formatter.dart';
+import '../../../../widgets/global_action_sheet.dart';
 
 /// 文本消息展示组件，负责拼装原文（含高亮）与翻译区块。
 class TextMessageContent extends StatelessWidget {
@@ -93,38 +96,38 @@ class _MessageBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (segments.length == 1 && !segments.first.isHighlight) {
-      return Text(
-        segments.first.text,
-        style: baseStyle,
-        textDirection: TextDirection.ltr,
-      );
+      return _CopyableText(text: segments.first.text, style: baseStyle);
     }
 
     final Color defaultHighlightColor = isMine
         ? AppColor.opacityColorWhite80.color
         : AppColor.primaryColorPrimary.color;
 
-    return RichText(
-      textDirection: TextDirection.ltr,
-      text: TextSpan(
-        style: baseStyle,
-        children: segments
-            .map(
-              (segment) => TextSpan(
-                text: segment.text,
-                style: baseStyle.copyWith(
-                  color:
-                      segment.color ??
-                      (segment.isHighlight
-                          ? defaultHighlightColor
-                          : baseStyle.color),
-                  fontWeight: segment.isHighlight
-                      ? FontWeight.w600
-                      : baseStyle.fontWeight,
+    return _CopyableText(
+      text: segments.map((segment) => segment.text).join(),
+      style: baseStyle,
+      richBuilder: () => RichText(
+        textDirection: TextDirection.ltr,
+        text: TextSpan(
+          style: baseStyle,
+          children: segments
+              .map(
+                (segment) => TextSpan(
+                  text: segment.text,
+                  style: baseStyle.copyWith(
+                    color:
+                        segment.color ??
+                        (segment.isHighlight
+                            ? defaultHighlightColor
+                            : baseStyle.color),
+                    fontWeight: segment.isHighlight
+                        ? FontWeight.w600
+                        : baseStyle.fontWeight,
+                  ),
                 ),
-              ),
-            )
-            .toList(growable: false),
+              )
+              .toList(growable: false),
+        ),
       ),
     );
   }
@@ -207,6 +210,39 @@ class _TranslationSection extends StatelessWidget {
           child: child,
         ),
       ),
+    );
+  }
+}
+
+class _CopyableText extends StatelessWidget {
+  const _CopyableText({
+    required this.text,
+    required this.style,
+    this.richBuilder,
+  });
+
+  final String text;
+  final TextStyle style;
+  final Widget Function()? richBuilder;
+
+  @override
+  Widget build(BuildContext context) {
+    final Widget child =
+        richBuilder?.call() ??
+        Text(text, style: style, textDirection: TextDirection.ltr);
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onLongPress: () async {
+        final int? index = await GlobalActionSheet.show(
+          context: context,
+          items: <String>[TranslationKeys.chatCopy.tr],
+        );
+        if (index == 0) {
+          await Clipboard.setData(ClipboardData(text: text));
+          SmartDialog.showToast(TranslationKeys.copySuccessSimple.tr);
+        }
+      },
+      child: child,
     );
   }
 }

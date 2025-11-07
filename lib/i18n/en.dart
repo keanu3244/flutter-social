@@ -93,6 +93,8 @@ const Map<String, String> en = {
   TranslationKeys.messageMenuDelete: 'Delete conversation',
   TranslationKeys.messageMenuDeleteAll: 'Delete all conversations',
   TranslationKeys.messageMenuMarkRead: 'Mark all as read',
+  TranslationKeys.chatCopy: 'Copy',
+  TranslationKeys.copySuccessSimple: 'Copied',
 
   // Permissions
   TranslationKeys.permissionDialogTitle: 'Permission Required',

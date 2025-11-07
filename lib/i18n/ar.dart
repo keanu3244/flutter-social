@@ -93,6 +93,8 @@ const Map<String, String> ar = {
   TranslationKeys.messageMenuDelete: 'حذف هذه المحادثة',
   TranslationKeys.messageMenuDeleteAll: 'حذف جميع المحادثات',
   TranslationKeys.messageMenuMarkRead: 'وضع علامة مقروء للجميع',
+  TranslationKeys.chatCopy: 'نسخ',
+  TranslationKeys.copySuccessSimple: 'تم النسخ',
 
   // Permissions
   TranslationKeys.permissionDialogTitle: 'طلب الإذن',
