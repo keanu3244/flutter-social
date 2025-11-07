@@ -248,69 +248,80 @@ class _ChatProfileCard extends StatelessWidget {
                             Row(
                               spacing: 6.w,
                               children: [
-                                if (peer.age > 0 && peer.gender != null)
-                                  Container(
-                                    padding: EdgeInsets.symmetric(
-                                      horizontal: 4.w,
-                                      vertical: 1.w,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: peer.gender?.color,
-                                      borderRadius: BorderRadius.circular(12.w),
-                                    ),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      spacing: 2.w,
-                                      children: [
-                                        peer.gender!.icon.image(
-                                          width: 12.w,
-                                          height: 12.w,
-                                          color: Colors.white,
-                                          matchTextDirection: true,
-                                        ),
-                                        Text(
-                                          '${peer.age.toInt()}',
-                                          style: TextStyle(
-                                            fontSize: 12.sp,
-                                            color: Colors.white,
-                                            fontWeight: FontWeight.w500,
+                                Expanded(
+                                  child: Row(
+                                    spacing: 6.w,
+                                    children: [
+                                      if (peer.age > 0 && peer.gender != null)
+                                        Container(
+                                          padding: EdgeInsets.symmetric(
+                                            horizontal: 4.w,
+                                            vertical: 1.w,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: peer.gender?.color,
+                                            borderRadius:
+                                                BorderRadius.circular(12.w),
+                                          ),
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            spacing: 2.w,
+                                            children: [
+                                              peer.gender!.icon.image(
+                                                width: 12.w,
+                                                height: 12.w,
+                                                color: Colors.white,
+                                                matchTextDirection: true,
+                                              ),
+                                              Text(
+                                                '${peer.age.toInt()}',
+                                                style: TextStyle(
+                                                  fontSize: 12.sp,
+                                                  color: Colors.white,
+                                                  fontWeight: FontWeight.w500,
+                                                ),
+                                              ),
+                                            ],
                                           ),
                                         ),
-                                      ],
-                                    ),
+                                      if (peer.countryFlag.isNotEmpty)
+                                        ClipRRect(
+                                          borderRadius:
+                                              BorderRadius.circular(4.w),
+                                          child: ExtendedImage.network(
+                                            peer.countryFlag,
+                                            width: 20.w,
+                                            height: 20.w,
+                                            fit: BoxFit.contain,
+                                          ),
+                                        ),
+                                      if (peer.countryFlag.isNotEmpty &&
+                                          peer.countryName.isNotEmpty)
+                                        Container(
+                                          width: 2.w,
+                                          height: 2.w,
+                                          decoration: ShapeDecoration(
+                                            color: AppColor.textColorText7.color,
+                                            shape: OvalBorder(),
+                                          ),
+                                        ),
+                                      if (peer.countryName.isNotEmpty)
+                                        Flexible(
+                                          child: Text(
+                                            peer.countryName,
+                                            style: TextStyle(
+                                              fontSize: 12.sp,
+                                              color:
+                                                  AppColor.textColorText8.color,
+                                              fontWeight: FontWeight.w500,
+                                            ),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                    ],
                                   ),
-                                if (peer.countryFlag.isNotEmpty)
-                                  ClipRRect(
-                                    borderRadius: BorderRadius.circular(4.w),
-                                    child: ExtendedImage.network(
-                                      peer.countryFlag,
-                                      width: 20.w,
-                                      height: 20.w,
-                                      fit: BoxFit.contain,
-                                    ),
-                                  ),
-                                if (peer.countryFlag.isNotEmpty &&
-                                    peer.countryName.isNotEmpty)
-                                  Container(
-                                    width: 2.w,
-                                    height: 2.w,
-                                    decoration: ShapeDecoration(
-                                      color: AppColor.textColorText7.color,
-                                      shape: OvalBorder(),
-                                    ),
-                                  ),
-                                if (peer.countryName.isNotEmpty)
-                                  Text(
-                                    peer.countryName,
-                                    style: TextStyle(
-                                      fontSize: 12.sp,
-                                      color: AppColor.textColorText8.color,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                Spacer(),
+                                ),
                                 RtlMirror(
                                   child: Icon(
                                     Icons.chevron_right,
