@@ -13,6 +13,7 @@ import '../chat_image_registry.dart';
 import '../models/chat_message_view_model.dart';
 import 'chat_avatar.dart';
 import 'chat_message_bubble.dart';
+import '../utils/chat_direction.dart';
 import 'message_contents/audio_message_content.dart';
 import 'message_contents/image_message_content.dart';
 import 'message_contents/card_message_content.dart';
@@ -82,8 +83,7 @@ class ChatMessageTile extends StatelessWidget {
   ) {
     final ChatParticipant owner = isMine ? self : peer;
     final Widget avatar = ChatAvatar(url: owner.avatarUrl, size: 36.w);
-    final TextDirection direction = Directionality.of(context);
-    final bool alignRight = direction == TextDirection.ltr ? isMine : !isMine;
+    final bool alignRight = ChatDirection.alignRight(context, isMine: isMine);
     final im.ContactsMessageType msgType =
         message.msgType ?? im.ContactsMessageType.text;
     final Widget content = _buildMessageContent(

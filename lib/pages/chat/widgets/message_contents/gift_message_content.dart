@@ -10,6 +10,7 @@ import '../../../../data/models/im_models.dart' as im;
 import '../../../../gen/assets.gen.dart';
 import '../../../../gen/fonts.gen.dart';
 import '../../../../i18n/translation_keys.dart';
+import '../../utils/chat_direction.dart';
 
 const String _giftQtyPopupTag = 'gift-qty-popup';
 
@@ -74,17 +75,9 @@ class GiftMessageContent extends StatelessWidget {
       ],
     );
 
-    final TextDirection direction = Directionality.of(context);
-    final bool alignRight = direction == TextDirection.ltr ? isMine : !isMine;
-    final bool tailOnStart = !alignRight;
-    final Radius large = Radius.circular(16.r);
-    final Radius small = Radius.circular(4.r);
-    final BorderRadius borderRadius = BorderRadius.only(
-      topLeft: tailOnStart ? small : large,
-      topRight: tailOnStart ? large : small,
-      bottomLeft: large,
-      bottomRight: large,
-    );
+    final bool alignRight = ChatDirection.alignRight(context, isMine: isMine);
+    final BorderRadius borderRadius =
+        ChatDirection.bubbleRadius(context, isMine: isMine, large: 16, small: 4);
 
     final Widget giftBody = Container(
       height: bubbleHeight,

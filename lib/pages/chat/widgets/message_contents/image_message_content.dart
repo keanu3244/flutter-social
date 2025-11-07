@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:extended_image/extended_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import '../../utils/chat_direction.dart';
 
 /// 图片消息展示组件，负责尺寸自适应与 Hero 动画。
 class ImageMessageContent extends StatelessWidget {
@@ -68,21 +69,10 @@ class ImageMessageContent extends StatelessWidget {
       child = _imagePlaceholder(displayWidth, displayHeight);
     }
 
-    bool isLtr = Directionality.of(context) == TextDirection.ltr;
+    final BorderRadius radius =
+        ChatDirection.bubbleRadius(context, isMine: isMine, large: 16, small: 4);
 
-    final Widget content = ClipRRect(
-      borderRadius: BorderRadius.only(
-        topLeft: isMine
-            ? Radius.circular(isLtr ? 16.r : 4.r)
-            : Radius.circular(isLtr ? 4.r : 16.r),
-        topRight: isMine
-            ? Radius.circular(isLtr ? 4.r : 16.r)
-            : Radius.circular(isLtr ? 16.r : 4.r),
-        bottomLeft: Radius.circular(16.r),
-        bottomRight: Radius.circular(16.r),
-      ),
-      child: child,
-    );
+    final Widget content = ClipRRect(borderRadius: radius, child: child);
 
     return GestureDetector(
       onTap: onPreview,

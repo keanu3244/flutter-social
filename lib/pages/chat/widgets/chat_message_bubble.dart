@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../constants/app_colors.dart';
 import '../chat_layout_config.dart';
+import '../utils/chat_direction.dart';
 
 /// 套壳通用的对话气泡，负责控制最大宽度与阴影圆角。
 class ChatMessageBubble extends StatelessWidget {
@@ -27,17 +28,8 @@ class ChatMessageBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final TextDirection direction = Directionality.of(context);
-    final bool alignRight = direction == TextDirection.ltr ? isMine : !isMine;
-    final bool tailOnStart = !alignRight;
-    final Radius large = Radius.circular(16.r);
-    final Radius small = Radius.circular(4.r);
-    final BorderRadius radius = BorderRadius.only(
-      topLeft: tailOnStart ? small : large,
-      topRight: tailOnStart ? large : small,
-      bottomLeft: large,
-      bottomRight: large,
-    );
+    final BorderRadius radius =
+        ChatDirection.bubbleRadius(context, isMine: isMine, large: 16, small: 4);
 
     final EdgeInsetsGeometry resolvedPadding =
         padding ?? EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h);

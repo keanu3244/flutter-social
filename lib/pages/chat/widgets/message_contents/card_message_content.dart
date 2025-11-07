@@ -13,6 +13,7 @@ import '../../../../data/models/im_models.dart' as im;
 import '../../../../gen/fonts.gen.dart';
 import '../../../../i18n/index.dart';
 import '../../../../widgets/rtl_mirror.dart';
+import '../../utils/chat_direction.dart';
 
 /// 卡片消息 UI 与交互实现。
 class CardMessageContent extends StatelessWidget {
@@ -213,17 +214,7 @@ class CardMessageContent extends StatelessWidget {
   }
 
   BorderRadius _buildRadius(BuildContext context) {
-    final TextDirection direction = Directionality.of(context);
-    final bool alignRight = direction == TextDirection.ltr ? isMine : !isMine;
-    final bool tailOnStart = !alignRight;
-    final Radius large = Radius.circular(16.r);
-    final Radius small = Radius.circular(4.r);
-    return BorderRadius.only(
-      topLeft: tailOnStart ? small : large,
-      topRight: tailOnStart ? large : small,
-      bottomLeft: large,
-      bottomRight: large,
-    );
+    return ChatDirection.bubbleRadius(context, isMine: isMine, large: 16, small: 4);
   }
 
   String? _decodeUtf8FromLatin1(String? value) {

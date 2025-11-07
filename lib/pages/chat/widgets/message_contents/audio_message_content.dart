@@ -6,6 +6,7 @@ import 'package:svgaplayer_flutter_rhr/svgaplayer_flutter.dart';
 import '../../../../gen/assets.gen.dart';
 import '../../../../widgets/rtl_mirror.dart';
 import '../../chat_state.dart';
+import '../../utils/chat_direction.dart';
 
 /// 语音消息展示组件，模拟宽度与播放状态。
 class AudioMessageContent extends StatelessWidget {
@@ -34,8 +35,7 @@ class AudioMessageContent extends StatelessWidget {
         ? 1
         : durationSeconds.toDouble();
     final String display = '${seconds.clamp(1, 60).toStringAsFixed(0)}\'\'';
-    final TextDirection direction = Directionality.of(context);
-    final bool alignRight = direction == TextDirection.ltr ? isMine : !isMine;
+    final bool alignRight = ChatDirection.alignRight(context, isMine: isMine);
     return Obx(() {
       final bool playing =
           (state.playingMessageId.value != null &&
