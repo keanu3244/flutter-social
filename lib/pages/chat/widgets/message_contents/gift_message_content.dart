@@ -188,6 +188,9 @@ class GiftMessageContent extends StatelessWidget {
     final String? pic = gift.giftPic;
     final int price = gift.giftPrice ?? 0;
 
+    // 锚点 Key：放在 StatefulBuilder 之外，避免每次 setState 重建导致元素失活
+    final GlobalKey qtyAnchorKey = GlobalKey();
+
     SmartDialog.show(
       alignment: Alignment.center,
       maskColor: Colors.black.withValues(alpha: 0.45),
@@ -199,7 +202,6 @@ class GiftMessageContent extends StatelessWidget {
         return StatefulBuilder(
           builder:
               (BuildContext context, void Function(void Function()) setState) {
-                final GlobalKey qtyAnchorKey = GlobalKey();
                 final bool isRtl =
                     Directionality.of(context) == TextDirection.rtl;
                 final double dialogWidth = 262.w;
@@ -215,7 +217,10 @@ class GiftMessageContent extends StatelessWidget {
 
                 Widget buildQuantityPopup(ValueChanged<int> onSelect) {
                   return Padding(
-                    padding: EdgeInsets.only(top: dropdownGap, left: 58.w),
+                    padding: EdgeInsetsDirectional.only(
+                      top: dropdownGap,
+                      start: 58.w,
+                    ),
                     child: Material(
                       color: Colors.transparent,
                       child: Container(
@@ -287,27 +292,26 @@ class GiftMessageContent extends StatelessWidget {
                 }
 
                 Future<void> openDropdown() async {
-                  final BuildContext? anchorContext =
-                      qtyAnchorKey.currentContext;
+                  final BuildContext? anchorContext = qtyAnchorKey.currentContext;
                   if (anchorContext == null) return;
-                  setState(() {
-                    showDropdown = true;
-                  });
+                  final Element? anchorElem =
+                      anchorContext is Element ? anchorContext : null;
+                  if (anchorElem == null || !anchorElem.mounted) return;
+                  // 先设置展开图标，再在下一帧基于稳定的锚点上下文弹出附着层
+                  setState(() => showDropdown = true);
+                  await Future<void>.delayed(Duration.zero);
                   await SmartDialog.showAttach(
-                    targetContext: anchorContext,
-                    tag: _giftQtyPopupTag,
-                    alignment: Alignment.bottomLeft,
-                    usePenetrate: false,
-                    maskColor: Colors.transparent,
-                    onMask: closeDropdown,
-                    builder: (BuildContext _) =>
-                        buildQuantityPopup((int option) {
-                          setState(() {
-                            selected = option;
-                          });
-                          closeDropdown();
-                        }),
-                  );
+                      targetContext: anchorContext,
+                      tag: _giftQtyPopupTag,
+                      alignment:
+                          isRtl ? Alignment.bottomRight : Alignment.bottomLeft,
+                      usePenetrate: false,
+                      maskColor: Colors.transparent,
+                      onMask: closeDropdown,
+                      builder: (BuildContext _) => buildQuantityPopup((int option) {
+                            setState(() => selected = option);
+                            closeDropdown();
+                          }));
                   if (showDropdown) {
                     setState(() {
                       showDropdown = false;
