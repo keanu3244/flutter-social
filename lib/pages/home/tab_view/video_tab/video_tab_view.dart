@@ -13,6 +13,8 @@ import '../../../../constants/to_user_profile_from.dart';
 import '../../../user_profile/user_profile_route.dart';
 
 import '../../../../data/models/anchor_models.dart';
+import '../../../chat/chat_arguments.dart';
+import '../../../../data/models/im_models.dart' as im;
 import 'video_tab_logic.dart';
 import 'widgets/banner_carousel.dart';
 import '../../../../i18n/index.dart';
@@ -386,7 +388,7 @@ class _AnchorCardState extends State<_AnchorCard> {
                     ),
                     SizedBox(width: 8.w),
                     // Placeholder for call/chat icon depending on status
-                    _ActionButton(status: _status),
+                    _ActionButton(status: _status, item: item),
                   ],
                 ),
               ),
@@ -399,8 +401,9 @@ class _AnchorCardState extends State<_AnchorCard> {
 }
 
 class _ActionButton extends StatelessWidget {
-  const _ActionButton({required this.status});
+  const _ActionButton({required this.status, required this.item});
   final ClientShowStatus? status;
+  final AnchorItem item;
 
   @override
   Widget build(BuildContext context) {
@@ -408,13 +411,28 @@ class _ActionButton extends StatelessWidget {
     final bool showCall = status == ClientShowStatus.online;
     return InkWell(
       onTap: () {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              showCall ? TranslationKeys.call.tr : TranslationKeys.chat.tr,
-            ),
-          ),
+        if (showCall) {
+          // 预留：后续接入视频通话
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(TranslationKeys.call.tr)),
+          );
+          return;
+        }
+
+        // 发送消息按钮：跳转聊天页
+        final int peerUid = item.uid.toInt();
+        final String peerName = (item.nick).trim().isNotEmpty
+            ? item.nick.trim()
+            : peerUid.toString();
+        final ChatArguments args = ChatArguments(
+          contactId: null,
+          peerUid: peerUid,
+          peerName: peerName,
+          peerAvatar: item.portrait,
+          from: im.IMSendMessageFrom.home,
+          isOfficial: item.isOfficial,
         );
+        AppRoute.chat.toNamed(arguments: args, preventDuplicates: false);
       },
       child: SizedBox(
         width: 40.w,
