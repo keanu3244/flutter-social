@@ -6,6 +6,8 @@ import 'package:get/get.dart';
 import '../../data/models/user_models.dart';
 import '../../gen/assets.gen.dart';
 import '../../services/user_service.dart';
+import '../../i18n/index.dart';
+import '../../widgets/global_action_sheet.dart';
 import 'user_profile_logic.dart';
 import 'user_profile_route.dart';
 import 'widgets/user_profile_actions.dart';
@@ -26,6 +28,19 @@ class _UserProfileViewState extends State<UserProfileView> {
 
   void _handleChatPressed() {
     _logic.openChat();
+  }
+
+  void _handleMoreActionTap(int index) {
+    switch (index) {
+      case 0:
+        // TODO: 举报
+        break;
+      case 1:
+        // TODO: 拉黑
+        break;
+      default:
+        break;
+    }
   }
 
   @override
@@ -67,7 +82,16 @@ class _UserProfileViewState extends State<UserProfileView> {
               iconTheme: IconThemeData(color: Colors.white, size: 24.r),
               actions: [
                 IconButton(
-                  onPressed: () {},
+                  onPressed: () {
+                    GlobalActionSheet.show(
+                      context: context,
+                      items: [
+                        TranslationKeys.commonReport.tr,
+                        TranslationKeys.commonBlock.tr,
+                      ],
+                      onItemTap: _handleMoreActionTap,
+                    );
+                  },
                   icon: Assets.images.moreIco.image(
                     width: 24.w,
                     height: 24.w,

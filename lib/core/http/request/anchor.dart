@@ -69,7 +69,7 @@ class AnchorRequest {
     );
   }
 
-  /// 检查是否被拉黑
+  /// 检查是否拉黑
   static Future<CheckBlockResponse> checkBlock({required int targetUid}) async {
     return _httpClient.postDataOrThrow<CheckBlockResponse>(
       AnchorEndpoints.checkBlock,
