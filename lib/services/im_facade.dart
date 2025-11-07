@@ -171,6 +171,18 @@ class ImFacade extends GetxService {
     return _repository.clearConversationMessages(contactId);
   }
 
+  Future<LocalMessage?> saveMessageTranslation({
+    required int rowId,
+    required String languageCode,
+    required String translation,
+  }) {
+    return _repository.saveMessageTranslation(
+      rowId: rowId,
+      languageCode: languageCode,
+      translation: translation,
+    );
+  }
+
   Future<ConversationSyncResult> syncConversations({
     required int pageSize,
     required int versionId,
@@ -348,8 +360,7 @@ class ImFacade extends GetxService {
       case remote.ContactsMessageType.audio:
         return TranslationKeys.msgTypeAudio.tr;
       case remote.ContactsMessageType.card:
-        final remote.CardMessageContentData? card =
-            msg.content?.cardContent;
+        final remote.CardMessageContentData? card = msg.content?.cardContent;
         if (card == null) {
           return TranslationKeys.msgTypeCard.tr;
         }

@@ -97,6 +97,9 @@ class $AssetsImagesGen {
   /// Directory path: assets/images/first_charge
   $AssetsImagesFirstChargeGen get firstCharge => const $AssetsImagesFirstChargeGen();
 
+  /// File path: assets/images/get_gift_notification_bg.png
+  AssetGenImage get getGiftNotificationBg => const AssetGenImage('assets/images/get_gift_notification_bg.png');
+
   /// File path: assets/images/gift-msg-bg@3x.png
   AssetGenImage get giftMsgBg3x => const AssetGenImage('assets/images/gift-msg-bg@3x.png');
 
@@ -202,6 +205,7 @@ class $AssetsImagesGen {
     emojiIco,
     emptyIco,
     femaleIco,
+    getGiftNotificationBg,
     giftMsgBg3x,
     giftIco,
     headBg,

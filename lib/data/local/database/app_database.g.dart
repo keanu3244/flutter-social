@@ -1436,6 +1436,18 @@ class $MessageTableTable extends MessageTable
     requiredDuringInsert: false,
     defaultValue: const Constant('{}'),
   );
+  static const VerificationMeta _translationsJsonMeta = const VerificationMeta(
+    'translationsJson',
+  );
+  @override
+  late final GeneratedColumn<String> translationsJson = GeneratedColumn<String>(
+    'translations_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('{}'),
+  );
   static const VerificationMeta _attachmentLocalPathMeta =
       const VerificationMeta('attachmentLocalPath');
   @override
@@ -1514,6 +1526,7 @@ class $MessageTableTable extends MessageTable
     updateTimeMs,
     isRead,
     richContentJson,
+    translationsJson,
     attachmentLocalPath,
     thumbLocalPath,
     extraJson,
@@ -1621,6 +1634,15 @@ class $MessageTableTable extends MessageTable
         ),
       );
     }
+    if (data.containsKey('translations_json')) {
+      context.handle(
+        _translationsJsonMeta,
+        translationsJson.isAcceptableOrUnknown(
+          data['translations_json']!,
+          _translationsJsonMeta,
+        ),
+      );
+    }
     if (data.containsKey('attachment_local_path')) {
       context.handle(
         _attachmentLocalPathMeta,
@@ -1723,6 +1745,10 @@ class $MessageTableTable extends MessageTable
         DriftSqlType.string,
         data['${effectivePrefix}rich_content_json'],
       )!,
+      translationsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}translations_json'],
+      )!,
       attachmentLocalPath: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}attachment_local_path'],
@@ -1767,6 +1793,9 @@ class MessageTableData extends DataClass
   final int? updateTimeMs;
   final bool isRead;
   final String richContentJson;
+
+  /// 缓存文本消息翻译结果，JSON Map：语言 -> 翻译文本。
+  final String translationsJson;
   final String? attachmentLocalPath;
   final String? thumbLocalPath;
   final String? extraJson;
@@ -1786,6 +1815,7 @@ class MessageTableData extends DataClass
     this.updateTimeMs,
     required this.isRead,
     required this.richContentJson,
+    required this.translationsJson,
     this.attachmentLocalPath,
     this.thumbLocalPath,
     this.extraJson,
@@ -1822,6 +1852,7 @@ class MessageTableData extends DataClass
     }
     map['is_read'] = Variable<bool>(isRead);
     map['rich_content_json'] = Variable<String>(richContentJson);
+    map['translations_json'] = Variable<String>(translationsJson);
     if (!nullToAbsent || attachmentLocalPath != null) {
       map['attachment_local_path'] = Variable<String>(attachmentLocalPath);
     }
@@ -1865,6 +1896,7 @@ class MessageTableData extends DataClass
           : Value(updateTimeMs),
       isRead: Value(isRead),
       richContentJson: Value(richContentJson),
+      translationsJson: Value(translationsJson),
       attachmentLocalPath: attachmentLocalPath == null && nullToAbsent
           ? const Value.absent()
           : Value(attachmentLocalPath),
@@ -1898,6 +1930,7 @@ class MessageTableData extends DataClass
       updateTimeMs: serializer.fromJson<int?>(json['updateTimeMs']),
       isRead: serializer.fromJson<bool>(json['isRead']),
       richContentJson: serializer.fromJson<String>(json['richContentJson']),
+      translationsJson: serializer.fromJson<String>(json['translationsJson']),
       attachmentLocalPath: serializer.fromJson<String?>(
         json['attachmentLocalPath'],
       ),
@@ -1924,6 +1957,7 @@ class MessageTableData extends DataClass
       'updateTimeMs': serializer.toJson<int?>(updateTimeMs),
       'isRead': serializer.toJson<bool>(isRead),
       'richContentJson': serializer.toJson<String>(richContentJson),
+      'translationsJson': serializer.toJson<String>(translationsJson),
       'attachmentLocalPath': serializer.toJson<String?>(attachmentLocalPath),
       'thumbLocalPath': serializer.toJson<String?>(thumbLocalPath),
       'extraJson': serializer.toJson<String?>(extraJson),
@@ -1946,6 +1980,7 @@ class MessageTableData extends DataClass
     Value<int?> updateTimeMs = const Value.absent(),
     bool? isRead,
     String? richContentJson,
+    String? translationsJson,
     Value<String?> attachmentLocalPath = const Value.absent(),
     Value<String?> thumbLocalPath = const Value.absent(),
     Value<String?> extraJson = const Value.absent(),
@@ -1965,6 +2000,7 @@ class MessageTableData extends DataClass
     updateTimeMs: updateTimeMs.present ? updateTimeMs.value : this.updateTimeMs,
     isRead: isRead ?? this.isRead,
     richContentJson: richContentJson ?? this.richContentJson,
+    translationsJson: translationsJson ?? this.translationsJson,
     attachmentLocalPath: attachmentLocalPath.present
         ? attachmentLocalPath.value
         : this.attachmentLocalPath,
@@ -1998,6 +2034,9 @@ class MessageTableData extends DataClass
       richContentJson: data.richContentJson.present
           ? data.richContentJson.value
           : this.richContentJson,
+      translationsJson: data.translationsJson.present
+          ? data.translationsJson.value
+          : this.translationsJson,
       attachmentLocalPath: data.attachmentLocalPath.present
           ? data.attachmentLocalPath.value
           : this.attachmentLocalPath,
@@ -2026,6 +2065,7 @@ class MessageTableData extends DataClass
           ..write('updateTimeMs: $updateTimeMs, ')
           ..write('isRead: $isRead, ')
           ..write('richContentJson: $richContentJson, ')
+          ..write('translationsJson: $translationsJson, ')
           ..write('attachmentLocalPath: $attachmentLocalPath, ')
           ..write('thumbLocalPath: $thumbLocalPath, ')
           ..write('extraJson: $extraJson, ')
@@ -2050,6 +2090,7 @@ class MessageTableData extends DataClass
     updateTimeMs,
     isRead,
     richContentJson,
+    translationsJson,
     attachmentLocalPath,
     thumbLocalPath,
     extraJson,
@@ -2073,6 +2114,7 @@ class MessageTableData extends DataClass
           other.updateTimeMs == this.updateTimeMs &&
           other.isRead == this.isRead &&
           other.richContentJson == this.richContentJson &&
+          other.translationsJson == this.translationsJson &&
           other.attachmentLocalPath == this.attachmentLocalPath &&
           other.thumbLocalPath == this.thumbLocalPath &&
           other.extraJson == this.extraJson &&
@@ -2094,6 +2136,7 @@ class MessageTableCompanion extends UpdateCompanion<MessageTableData> {
   final Value<int?> updateTimeMs;
   final Value<bool> isRead;
   final Value<String> richContentJson;
+  final Value<String> translationsJson;
   final Value<String?> attachmentLocalPath;
   final Value<String?> thumbLocalPath;
   final Value<String?> extraJson;
@@ -2113,6 +2156,7 @@ class MessageTableCompanion extends UpdateCompanion<MessageTableData> {
     this.updateTimeMs = const Value.absent(),
     this.isRead = const Value.absent(),
     this.richContentJson = const Value.absent(),
+    this.translationsJson = const Value.absent(),
     this.attachmentLocalPath = const Value.absent(),
     this.thumbLocalPath = const Value.absent(),
     this.extraJson = const Value.absent(),
@@ -2133,6 +2177,7 @@ class MessageTableCompanion extends UpdateCompanion<MessageTableData> {
     this.updateTimeMs = const Value.absent(),
     this.isRead = const Value.absent(),
     this.richContentJson = const Value.absent(),
+    this.translationsJson = const Value.absent(),
     this.attachmentLocalPath = const Value.absent(),
     this.thumbLocalPath = const Value.absent(),
     this.extraJson = const Value.absent(),
@@ -2153,6 +2198,7 @@ class MessageTableCompanion extends UpdateCompanion<MessageTableData> {
     Expression<int>? updateTimeMs,
     Expression<bool>? isRead,
     Expression<String>? richContentJson,
+    Expression<String>? translationsJson,
     Expression<String>? attachmentLocalPath,
     Expression<String>? thumbLocalPath,
     Expression<String>? extraJson,
@@ -2173,6 +2219,7 @@ class MessageTableCompanion extends UpdateCompanion<MessageTableData> {
       if (updateTimeMs != null) 'update_time_ms': updateTimeMs,
       if (isRead != null) 'is_read': isRead,
       if (richContentJson != null) 'rich_content_json': richContentJson,
+      if (translationsJson != null) 'translations_json': translationsJson,
       if (attachmentLocalPath != null)
         'attachment_local_path': attachmentLocalPath,
       if (thumbLocalPath != null) 'thumb_local_path': thumbLocalPath,
@@ -2196,6 +2243,7 @@ class MessageTableCompanion extends UpdateCompanion<MessageTableData> {
     Value<int?>? updateTimeMs,
     Value<bool>? isRead,
     Value<String>? richContentJson,
+    Value<String>? translationsJson,
     Value<String?>? attachmentLocalPath,
     Value<String?>? thumbLocalPath,
     Value<String?>? extraJson,
@@ -2216,6 +2264,7 @@ class MessageTableCompanion extends UpdateCompanion<MessageTableData> {
       updateTimeMs: updateTimeMs ?? this.updateTimeMs,
       isRead: isRead ?? this.isRead,
       richContentJson: richContentJson ?? this.richContentJson,
+      translationsJson: translationsJson ?? this.translationsJson,
       attachmentLocalPath: attachmentLocalPath ?? this.attachmentLocalPath,
       thumbLocalPath: thumbLocalPath ?? this.thumbLocalPath,
       extraJson: extraJson ?? this.extraJson,
@@ -2266,6 +2315,9 @@ class MessageTableCompanion extends UpdateCompanion<MessageTableData> {
     if (richContentJson.present) {
       map['rich_content_json'] = Variable<String>(richContentJson.value);
     }
+    if (translationsJson.present) {
+      map['translations_json'] = Variable<String>(translationsJson.value);
+    }
     if (attachmentLocalPath.present) {
       map['attachment_local_path'] = Variable<String>(
         attachmentLocalPath.value,
@@ -2302,6 +2354,7 @@ class MessageTableCompanion extends UpdateCompanion<MessageTableData> {
           ..write('updateTimeMs: $updateTimeMs, ')
           ..write('isRead: $isRead, ')
           ..write('richContentJson: $richContentJson, ')
+          ..write('translationsJson: $translationsJson, ')
           ..write('attachmentLocalPath: $attachmentLocalPath, ')
           ..write('thumbLocalPath: $thumbLocalPath, ')
           ..write('extraJson: $extraJson, ')
@@ -3947,6 +4000,7 @@ typedef $$MessageTableTableCreateCompanionBuilder =
       Value<int?> updateTimeMs,
       Value<bool> isRead,
       Value<String> richContentJson,
+      Value<String> translationsJson,
       Value<String?> attachmentLocalPath,
       Value<String?> thumbLocalPath,
       Value<String?> extraJson,
@@ -3968,6 +4022,7 @@ typedef $$MessageTableTableUpdateCompanionBuilder =
       Value<int?> updateTimeMs,
       Value<bool> isRead,
       Value<String> richContentJson,
+      Value<String> translationsJson,
       Value<String?> attachmentLocalPath,
       Value<String?> thumbLocalPath,
       Value<String?> extraJson,
@@ -4046,6 +4101,11 @@ class $$MessageTableTableFilterComposer
 
   ColumnFilters<String> get richContentJson => $composableBuilder(
     column: $table.richContentJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get translationsJson => $composableBuilder(
+    column: $table.translationsJson,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4149,6 +4209,11 @@ class $$MessageTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get translationsJson => $composableBuilder(
+    column: $table.translationsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get attachmentLocalPath => $composableBuilder(
     column: $table.attachmentLocalPath,
     builder: (column) => ColumnOrderings(column),
@@ -4231,6 +4296,11 @@ class $$MessageTableTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get translationsJson => $composableBuilder(
+    column: $table.translationsJson,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get attachmentLocalPath => $composableBuilder(
     column: $table.attachmentLocalPath,
     builder: (column) => column,
@@ -4295,6 +4365,7 @@ class $$MessageTableTableTableManager
                 Value<int?> updateTimeMs = const Value.absent(),
                 Value<bool> isRead = const Value.absent(),
                 Value<String> richContentJson = const Value.absent(),
+                Value<String> translationsJson = const Value.absent(),
                 Value<String?> attachmentLocalPath = const Value.absent(),
                 Value<String?> thumbLocalPath = const Value.absent(),
                 Value<String?> extraJson = const Value.absent(),
@@ -4314,6 +4385,7 @@ class $$MessageTableTableTableManager
                 updateTimeMs: updateTimeMs,
                 isRead: isRead,
                 richContentJson: richContentJson,
+                translationsJson: translationsJson,
                 attachmentLocalPath: attachmentLocalPath,
                 thumbLocalPath: thumbLocalPath,
                 extraJson: extraJson,
@@ -4335,6 +4407,7 @@ class $$MessageTableTableTableManager
                 Value<int?> updateTimeMs = const Value.absent(),
                 Value<bool> isRead = const Value.absent(),
                 Value<String> richContentJson = const Value.absent(),
+                Value<String> translationsJson = const Value.absent(),
                 Value<String?> attachmentLocalPath = const Value.absent(),
                 Value<String?> thumbLocalPath = const Value.absent(),
                 Value<String?> extraJson = const Value.absent(),
@@ -4354,6 +4427,7 @@ class $$MessageTableTableTableManager
                 updateTimeMs: updateTimeMs,
                 isRead: isRead,
                 richContentJson: richContentJson,
+                translationsJson: translationsJson,
                 attachmentLocalPath: attachmentLocalPath,
                 thumbLocalPath: thumbLocalPath,
                 extraJson: extraJson,

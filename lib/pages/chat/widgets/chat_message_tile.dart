@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
+import '../../../constants/app_colors.dart';
 import '../../../data/models/im_local_models.dart';
 import '../../../data/models/im_models.dart' as im;
 import '../../../i18n/index.dart';
@@ -35,6 +36,9 @@ class ChatMessageTile extends StatelessWidget {
     this.onPeerAvatarTap,
     this.onSelfAvatarTap,
     this.onGiftSend,
+    this.translationState,
+    required this.autoTranslateEnabled,
+    this.onTranslateTap,
     this.layoutConfig = const ChatLayoutConfig(),
   });
 
@@ -51,6 +55,9 @@ class ChatMessageTile extends StatelessWidget {
   final VoidCallback? onSelfAvatarTap;
   final Future<void> Function(im.GiftMessageContentData content, int quantity)?
   onGiftSend;
+  final MessageTranslationState? translationState;
+  final bool autoTranslateEnabled;
+  final VoidCallback? onTranslateTap;
   final ChatLayoutConfig layoutConfig;
 
   /// 当前消息是否由本地用户发送。
@@ -134,26 +141,68 @@ class ChatMessageTile extends StatelessWidget {
       );
     }
 
-    return Column(
-      children: [
-        if (showTime)
-          // 仅在需要时展示的时间提示气泡
-          Padding(
-            padding: EdgeInsets.symmetric(vertical: 8.w),
-            child: Container(
-              padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.w),
-              decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(6.r),
-              ),
-              child: Text(
-                timeLabel,
-                style: TextStyle(fontSize: 11.sp, color: Colors.white),
-              ),
+    final bool translating = translationState?.loading ?? false;
+    final bool translated = translationState?.hasResult ?? false;
+    final bool showTranslateButton =
+        !isMine && !autoTranslateEnabled && !translating && !translated;
+
+    final List<Widget> columnChildren = <Widget>[];
+    if (showTime) {
+      columnChildren.add(
+        Padding(
+          padding: EdgeInsets.symmetric(vertical: 8.w),
+          child: Container(
+            padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.w),
+            decoration: BoxDecoration(
+              color: Colors.black.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(6.r),
+            ),
+            child: Text(
+              timeLabel,
+              style: TextStyle(fontSize: 11.sp, color: Colors.white),
             ),
           ),
-        messageBody,
-      ],
+        ),
+      );
+    }
+    columnChildren.add(messageBody);
+    if (showTranslateButton && onTranslateTap != null) {
+      columnChildren.add(
+        Padding(
+          padding: EdgeInsetsDirectional.only(
+            start: alignRight ? 0 : 52.w,
+            end: alignRight ? 52.w : 0,
+            top: 4.w,
+          ),
+          child: Align(
+            alignment: alignRight
+                ? AlignmentDirectional.centerEnd
+                : AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              onPressed: onTranslateTap,
+              style: TextButton.styleFrom(
+                padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 2.w),
+                visualDensity: const VisualDensity(
+                  horizontal: -4,
+                  vertical: -4,
+                ),
+                foregroundColor: AppColor.secondaryColorSecondaryBule.color,
+                textStyle: TextStyle(
+                  fontSize: 12.sp,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              icon: Icon(Icons.g_translate, size: 14.w),
+              label: Text(TranslationKeys.chatTranslate.tr),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: columnChildren,
     );
   }
 
@@ -216,7 +265,9 @@ class ChatMessageTile extends StatelessWidget {
     switch (type) {
       case im.ContactsMessageType.text:
         return TextMessageContent(
-          text: message.content?.textContent?.content ?? '',
+          content: message.content?.textContent,
+          isMine: isMine,
+          translationState: translationState,
         );
       case im.ContactsMessageType.image:
         return ImageMessageContent(

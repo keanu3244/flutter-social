@@ -15,6 +15,9 @@ class AppConfigService extends GetxService {
   final RxList<String> firstChargeVideos = <String>[].obs;
   final RxBool loading = false.obs;
 
+  /// 是否自动翻译文本消息，默认关闭，由设置页或远端配置控制。
+  final RxBool autoTranslateText = false.obs;
+
   AppConfigData? get appConfig => _appConfig.value;
 
   /// 提供给外部的快捷访问——首充弹窗样式编号。
@@ -38,6 +41,12 @@ class AppConfigService extends GetxService {
 
   Future<void> refresh() async {
     await _loadConfig(force: true);
+  }
+
+  /// 更新自动翻译开关。
+  void setAutoTranslateText(bool enabled) {
+    if (autoTranslateText.value == enabled) return;
+    autoTranslateText.value = enabled;
   }
 
   Future<void> _loadConfig({bool force = false}) async {

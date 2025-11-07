@@ -174,6 +174,7 @@ class LocalMessage {
     this.extraJson,
     required this.isDeleted,
     required this.isSynced,
+    this.translations = const <String, String>{},
   });
 
   final int rowId;
@@ -194,6 +195,7 @@ class LocalMessage {
   final String? extraJson;
   final bool isDeleted;
   final bool isSynced;
+  final Map<String, String> translations;
 
   Map<String, dynamic>? get extraMap {
     final data = extraJson;
@@ -226,6 +228,12 @@ class LocalMessage {
           ? null
           : remote.ContactsMessageContentData.fromJson(payload),
     );
+  }
+
+  /// 返回指定语言的翻译结果，若不存在则为 null。
+  String? translationFor(String languageCode) {
+    if (languageCode.isEmpty) return null;
+    return translations[languageCode];
   }
 }
 

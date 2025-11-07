@@ -99,6 +99,10 @@ class ChatState {
 
   /// 礼物浮窗队列
   final RxList<ChatGiftFloatData> giftFloatBubbles = <ChatGiftFloatData>[].obs;
+
+  /// 消息翻译状态缓存，key 为消息唯一 key。
+  final RxMap<String, MessageTranslationState> translationStates =
+      <String, MessageTranslationState>{}.obs;
 }
 
 /// 礼物浮窗展示数据
@@ -138,6 +142,37 @@ class ChatGiftFloatData {
       giftImageUrl: giftImageUrl ?? this.giftImageUrl,
       quantity: quantity ?? this.quantity,
       visible: visible ?? this.visible,
+    );
+  }
+}
+
+/// 文本消息翻译状态
+class MessageTranslationState {
+  const MessageTranslationState({
+    required this.languageCode,
+    this.translatedText,
+    this.loading = false,
+    this.error = false,
+  });
+
+  final String languageCode;
+  final String? translatedText;
+  final bool loading;
+  final bool error;
+
+  bool get hasResult => (translatedText != null && translatedText!.isNotEmpty);
+
+  MessageTranslationState copyWith({
+    String? languageCode,
+    String? translatedText,
+    bool? loading,
+    bool? error,
+  }) {
+    return MessageTranslationState(
+      languageCode: languageCode ?? this.languageCode,
+      translatedText: translatedText ?? this.translatedText,
+      loading: loading ?? this.loading,
+      error: error ?? this.error,
     );
   }
 }

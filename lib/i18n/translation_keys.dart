@@ -92,6 +92,9 @@ class TranslationKeys {
   static const String messageMenuDelete = 'MESSAGE_MENU_DELETE';
   static const String messageMenuDeleteAll = 'MESSAGE_MENU_DELETE_ALL';
   static const String messageMenuMarkRead = 'MESSAGE_MENU_MARK_READ';
+  static const String chatTranslate = 'CHAT_TRANSLATE';
+  static const String chatTranslating = 'CHAT_TRANSLATING';
+  static const String chatTranslateFailed = 'CHAT_TRANSLATE_FAILED';
 
   // 权限相关
   static const String permissionDialogTitle = 'PERMISSION_DIALOG_TITLE';

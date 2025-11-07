@@ -88,6 +88,9 @@ class MessageTable extends Table {
 
   TextColumn get richContentJson => text().withDefault(const Constant('{}'))();
 
+  /// 缓存文本消息翻译结果，JSON Map：语言 -> 翻译文本。
+  TextColumn get translationsJson => text().withDefault(const Constant('{}'))();
+
   TextColumn get attachmentLocalPath => text().nullable()();
 
   TextColumn get thumbLocalPath => text().nullable()();
@@ -172,7 +175,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(QueryExecutor executor) : super(executor);
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -182,6 +185,9 @@ class AppDatabase extends _$AppDatabase {
     onUpgrade: (Migrator m, int from, int to) async {
       if (from < 2) {
         await m.addColumn(conversationTable, conversationTable.contactBusType);
+      }
+      if (from < 3) {
+        await m.addColumn(messageTable, messageTable.translationsJson);
       }
     },
   );

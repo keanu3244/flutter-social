@@ -18,6 +18,7 @@ abstract class ChatHistoryController {
   ScrollController get scrollController;
   ChatParticipant get selfParticipant;
   ChatParticipant get peerParticipant;
+  bool get autoTranslateEnabled;
   ChatImageRegistry get imageRegistry;
   void dismissKeyboard();
   void playVoice(im.ContactsMessageData message);
@@ -26,6 +27,7 @@ abstract class ChatHistoryController {
   Future<void> loadMore();
   String messageKey(im.ContactsMessageData message);
   Future<void> sendGiftAgain(im.GiftMessageContentData content, int quantity);
+  Future<void> translateTextMessage(im.ContactsMessageData message);
 }
 
 /// 聊天历史列表组件，处理消息展示、懒加载与图片预览。
@@ -130,6 +132,11 @@ class ChatHistoryView extends StatelessWidget {
                       final int? messageId = message.msgId;
                       final String? messageUrl =
                           message.content?.audioContent?.url;
+                      final MessageTranslationState? translationState = isMine
+                          ? null
+                          : state.translationStates[messageKey];
+                      final bool autoTranslateEnabled =
+                          !isMine && controller.autoTranslateEnabled;
                       final bool playing = state.isPlayingMessage(
                         messageKey: messageKey,
                         messageId: messageId,
@@ -169,6 +176,11 @@ class ChatHistoryView extends StatelessWidget {
                             ? controller.openSelfProfile
                             : null,
                         onGiftSend: controller.sendGiftAgain,
+                        translationState: translationState,
+                        autoTranslateEnabled: autoTranslateEnabled,
+                        onTranslateTap: isMine
+                            ? null
+                            : () => controller.translateTextMessage(message),
                         layoutConfig: layoutConfig,
                       );
                     }, childCount: messages.length),

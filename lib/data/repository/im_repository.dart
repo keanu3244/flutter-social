@@ -395,6 +395,33 @@ class ImRepository {
     return _local.clearMessagesForContact(contactId);
   }
 
+  /// 缓存单条消息的翻译结果。
+  Future<LocalMessage?> saveMessageTranslation({
+    required int rowId,
+    required String languageCode,
+    required String translation,
+  }) async {
+    final MessageTableData? existing = await _local.getMessageByRowId(rowId);
+    if (existing == null) return null;
+    Map<String, dynamic> decoded;
+    try {
+      final dynamic raw = jsonDecode(existing.translationsJson);
+      decoded = raw is Map<String, dynamic>
+          ? Map<String, dynamic>.from(raw)
+          : <String, dynamic>{};
+    } catch (_) {
+      decoded = <String, dynamic>{};
+    }
+    final String trimmed = translation.trim();
+    decoded[languageCode] = trimmed;
+    await _local.updateMessageByRowId(
+      rowId,
+      MessageTableCompanion(translationsJson: Value(jsonEncode(decoded))),
+    );
+    final MessageTableData? updated = await _local.getMessageByRowId(rowId);
+    return updated != null ? _mapMessage(updated) : null;
+  }
+
   Future<ConversationSyncResult> syncConversationsFromRemote({
     required int pageSize,
     required int versionId,
@@ -450,6 +477,19 @@ class ImRepository {
     } catch (_) {
       payload = <String, dynamic>{};
     }
+    Map<String, String> translations;
+    try {
+      final decoded = jsonDecode(data.translationsJson);
+      if (decoded is Map) {
+        translations = decoded.map(
+          (key, value) => MapEntry(key.toString(), value?.toString() ?? ''),
+        )..removeWhere((key, value) => value.isEmpty);
+      } else {
+        translations = <String, String>{};
+      }
+    } catch (_) {
+      translations = <String, String>{};
+    }
     return LocalMessage(
       rowId: data.id,
       contactId: data.contactId,
@@ -469,6 +509,7 @@ class ImRepository {
       extraJson: data.extraJson,
       isDeleted: data.isDeleted,
       isSynced: data.isSynced,
+      translations: translations,
     );
   }
 
