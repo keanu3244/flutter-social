@@ -54,6 +54,8 @@ import 'widgets/chat_history_view.dart';
 import 'widgets/chat_recording_dialog.dart';
 import '../../widgets/gift_selection_sheet.dart';
 import '../../widgets/app_confirm_dialog.dart';
+import '../../widgets/coin_store_bottom_sheet.dart';
+import '../../constants/recharge_from.dart';
 
 /// 对当前用户信息的最小依赖抽象，便于测试与解耦。
 abstract class ChatUserProvider {
@@ -981,10 +983,11 @@ class ChatLogic extends GetxController implements ChatHistoryController {
         loadingVisible = false;
       }
       appLogger.e('$logContext失败: ${error.message}', error, null);
-      feedback.showToast(error.message);
       if (error.statusCode == 20000) {
-        // TODO: 显示金币商店弹窗
+        // IM 送礼余额不足 → 拉起充值弹窗
+        CoinStoreBottomSheet.show(from: RechargeFrom.giftIm);
       }
+      feedback.showToast(error.message);
     } catch (error, stack) {
       if (closeGiftSheetOnFinish) {
         GiftSelectionSheet.close();
@@ -1099,15 +1102,20 @@ class ChatLogic extends GetxController implements ChatHistoryController {
       );
       unawaited(UserService.to.refreshWalletInfo());
       _scrollToBottom();
+    } on ServerException catch (e, stack) {
+      appLogger.e('发送消息失败: ${e.message}', e, stack);
+      // 状态码 20000：余额不足 → 拉起充值弹窗
+      if (e.statusCode == 20000) {
+        CoinStoreBottomSheet.show(from: RechargeFrom.messageIm);
+      }
+      // 无论何种服务端错误，都提示文案
+      feedback.showToast(e.message);
     } catch (error, stack) {
       appLogger.e('发送消息失败: $error', error, stack);
       final AppException exception = error is AppException
           ? error
           : ExceptionHandler.handleError(error);
       feedback.showToast(exception.message);
-      if (exception is ServerException && exception.statusCode == 20000) {
-        _handleInsufficientBalance();
-      }
     } finally {
       state.sending.value = false;
     }
@@ -1500,9 +1508,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     );
   }
 
-  void _handleInsufficientBalance() {
-    appLogger.w('余额不足，后续接入支付弹窗');
-  }
+  // 余额不足已在 on ServerException 分支直接处理
 
   /// 带动画滚动到列表底部，适配 keyboard 动画。
   void _scrollToBottom() {
