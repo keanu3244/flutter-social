@@ -110,8 +110,7 @@ class ChatHistoryView extends StatelessWidget {
                         messages,
                         index,
                       );
-                      final im.ContactsMessageData message =
-                          viewModel.message;
+                      final im.ContactsMessageData message = viewModel.message;
                       final bool isMine = viewModel.isMine;
                       final DateTime currentTime = _messageTime(message);
                       final im.ContactsMessageData? previous = _previousMessage(

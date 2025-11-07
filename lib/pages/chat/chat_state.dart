@@ -9,8 +9,7 @@ class ChatState {
   ChatState();
 
   /// 当前会话的消息列表（按时间升序存储）。
-  final RxList<ChatMessageViewModel> messages =
-      <ChatMessageViewModel>[].obs;
+  final RxList<ChatMessageViewModel> messages = <ChatMessageViewModel>[].obs;
 
   /// 首屏加载中标记。
   final RxBool initialLoading = true.obs;

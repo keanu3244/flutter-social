@@ -38,6 +38,7 @@ import '../../services/im_service.dart';
 import '../../services/user_service.dart';
 import '../../data/repository/im_repository.dart';
 import 'models/chat_message_view_model.dart';
+import 'models/chat_message_bundle.dart';
 import '../user_profile/user_profile_route.dart';
 import 'chat_arguments.dart';
 import 'chat_feedback_service.dart';
@@ -45,6 +46,7 @@ import 'chat_image_registry.dart';
 import 'chat_participant.dart';
 import 'chat_quick_action.dart';
 import 'chat_state.dart';
+import 'controllers/chat_gift_float_controller.dart';
 import 'controllers/chat_translation_manager.dart';
 import 'chat_voice_recorder_controller.dart';
 import 'chat_gift_float_constants.dart';
@@ -154,10 +156,13 @@ class ChatLogic extends GetxController implements ChatHistoryController {
         onManualFailure: () =>
             feedback.showToast(TranslationKeys.chatTranslateFailed.tr),
       );
-  // 记录已弹出礼物浮窗的消息 ID，防止重复展示。
-  final Set<int> _giftMessageIdsSeen = <int>{};
-  // 用于区分首屏/历史加载与实时消息，首屏不弹窗。
-  bool _messageStreamInitialized = false;
+  late final ChatGiftFloatController _giftFloatController =
+      ChatGiftFloatController(
+        state: state,
+        maxBubbleCount: _maxGiftFloatCount,
+        displayDuration: _giftFloatDisplayDuration,
+        exitDuration: kChatGiftFloatExitDuration,
+      );
 
   bool _initialFetched = false;
   bool _hasMoreRemote = true;
@@ -174,8 +179,6 @@ class ChatLogic extends GetxController implements ChatHistoryController {
   static const int _maxGiftFloatCount = kChatGiftFloatMaxCount;
   static const Duration _giftFloatDisplayDuration =
       kChatGiftFloatDisplayDuration;
-  final Map<String, Timer> _giftFloatTimers = <String, Timer>{};
-  final Map<String, Timer> _giftFloatClosingTimers = <String, Timer>{};
   static const String _recordingDialogTag = 'chat-recording-dialog';
   bool _recordingDialogVisible = false;
   Worker? _recordingStateWorker;
@@ -383,98 +386,16 @@ class ChatLogic extends GetxController implements ChatHistoryController {
           resUrl: giftMessage?.giftPic,
           iconUrl: giftMessage?.giftPic,
         );
-    _enqueueGiftFloat(resolvedGift, quantity);
+    _giftFloatController.enqueueLocalGift(
+      gift: resolvedGift,
+      quantity: quantity,
+      senderName: _resolveGiftSenderName(),
+      senderAvatar: effectiveSelfAvatar,
+    );
     if (_contactId == null) {
       unawaited(_loadConversationInfoIfNeeded());
     }
     await UserService.to.refreshWalletInfo();
-  }
-
-  void _enqueueGiftFloat(GiftWallItem gift, int quantity) {
-    final String id =
-        'gift_float_${DateTime.now().microsecondsSinceEpoch}_${math.Random().nextInt(1000)}';
-    final String userName = _resolveGiftSenderName();
-    final String avatar = effectiveSelfAvatar;
-    final String giftName = _resolveGiftName(gift);
-    final String giftImage = _resolveGiftImageUrl(gift) ?? '';
-    final ChatGiftFloatData entry = ChatGiftFloatData(
-      id: id,
-      userName: userName,
-      userAvatar: avatar,
-      giftName: giftName,
-      giftImageUrl: giftImage,
-      quantity: quantity,
-      visible: false,
-    );
-
-    final List<ChatGiftFloatData> list = state.giftFloatBubbles;
-    while (list.length >= _maxGiftFloatCount) {
-      final ChatGiftFloatData oldest = list.first;
-      final bool wasVisible = oldest.visible;
-      _removeGiftFloat(oldest.id);
-      if (wasVisible) {
-        break;
-      }
-    }
-    list.add(entry);
-    _scheduleGiftFloatEntrance(id);
-
-    _giftFloatTimers[id]?.cancel();
-    _giftFloatTimers[id] = Timer(_giftFloatDisplayDuration, () {
-      _removeGiftFloat(id, cancelTimer: false);
-    });
-  }
-
-  void _removeGiftFloat(String id, {bool cancelTimer = true}) {
-    final Timer? displayTimer = _giftFloatTimers.remove(id);
-    if (cancelTimer) {
-      displayTimer?.cancel();
-    }
-    final int index = state.giftFloatBubbles.indexWhere(
-      (ChatGiftFloatData item) => item.id == id,
-    );
-    if (index < 0) return;
-    final ChatGiftFloatData data = state.giftFloatBubbles[index];
-    if (!data.visible) {
-      state.giftFloatBubbles.removeAt(index);
-      return;
-    }
-    state.giftFloatBubbles[index] = data.copyWith(visible: false);
-    _giftFloatClosingTimers[id]?.cancel();
-    _giftFloatClosingTimers[id] = Timer(kChatGiftFloatExitDuration, () {
-      _giftFloatClosingTimers.remove(id);
-      state.giftFloatBubbles.removeWhere(
-        (ChatGiftFloatData item) => item.id == id,
-      );
-    });
-  }
-
-  void _cancelAllGiftFloatTimers() {
-    for (final Timer timer in _giftFloatTimers.values) {
-      timer.cancel();
-    }
-    _giftFloatTimers.clear();
-    for (final Timer timer in _giftFloatClosingTimers.values) {
-      timer.cancel();
-    }
-    _giftFloatClosingTimers.clear();
-  }
-
-  void _scheduleGiftFloatEntrance(String id) {
-    WidgetsBinding.instance.addPostFrameCallback((Duration _) {
-      if (isClosed) return;
-      _setGiftFloatVisibility(id, true);
-    });
-  }
-
-  void _setGiftFloatVisibility(String id, bool visible) {
-    final int index = state.giftFloatBubbles.indexWhere(
-      (ChatGiftFloatData item) => item.id == id,
-    );
-    if (index < 0) return;
-    final ChatGiftFloatData current = state.giftFloatBubbles[index];
-    if (current.visible == visible) return;
-    state.giftFloatBubbles[index] = current.copyWith(visible: visible);
   }
 
   String _resolveGiftSenderName() {
@@ -489,30 +410,6 @@ class ChatLogic extends GetxController implements ChatHistoryController {
       });
     }
     return TranslationKeys.chat.tr;
-  }
-
-  String _resolveGiftName(GiftWallItem gift) {
-    final String resolved = gift.giftNameI18n?.showLang ?? '';
-    if (resolved.isNotEmpty) {
-      return resolved;
-    }
-    final int? giftId = gift.giftId;
-    if (giftId != null) {
-      return '$giftId';
-    }
-    return TranslationKeys.msgTypeGift.tr;
-  }
-
-  String? _resolveGiftImageUrl(GiftWallItem gift) {
-    final String? resUrl = gift.resUrl?.trim();
-    if (resUrl != null && resUrl.isNotEmpty) {
-      return resUrl;
-    }
-    final String? iconUrl = gift.iconUrl?.trim();
-    if (iconUrl != null && iconUrl.isNotEmpty) {
-      return iconUrl;
-    }
-    return null;
   }
 
   ChatQuickActionIconBuilder _assetIconBuilder(AssetGenImage image) {
@@ -615,7 +512,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     unawaited(_voiceRecorder.dispose());
     _audioPlayer.dispose();
     GiftSelectionSheet.close();
-    _cancelAllGiftFloatTimers();
+    _giftFloatController.dispose(clearBubbles: true);
     _recordingStateWorker?.dispose();
     _autoTranslateWorker?.dispose();
     _translationManager.dispose();
@@ -1243,13 +1140,21 @@ class ChatLogic extends GetxController implements ChatHistoryController {
                 .toList(growable: false);
             state.initialLoading.value = false;
             state.messages.assignAll(viewModels);
-            final List<im.ContactsMessageData> remotes =
-                viewModels.map((vm) => vm.message).toList(growable: false);
+            final List<im.ContactsMessageData> remotes = viewModels
+                .map((vm) => vm.message)
+                .toList(growable: false);
             _imageRegistry.syncMessages(remotes);
             _refreshMessagePointers(remotes);
             state.hasMore.value = _hasMoreRemote;
             _clearUnreadIfIncoming(locals);
-            _handleGiftFloats(messages: remotes, previousKeys: previousKeys);
+            _giftFloatController.handleIncoming(
+              bundles: bundles,
+              previousKeys: previousKeys,
+              loadingMore: state.loadingMore.value,
+              selfUid: selfUid,
+              fallbackSenderName: _resolveGiftSenderName(),
+              fallbackSenderAvatar: effectiveSelfAvatar,
+            );
             _translationManager.syncMessages(
               bundles: bundles,
               autoTranslateEnabled: autoTranslateEnabled,
@@ -1327,59 +1232,6 @@ class ChatLogic extends GetxController implements ChatHistoryController {
   }
 
   /// 监听消息流，针对对方送礼弹出礼物浮窗。
-  void _handleGiftFloats({
-    required List<im.ContactsMessageData> messages,
-    required Set<String> previousKeys,
-  }) {
-    final int? self = selfUid;
-    if (self == null) return;
-    if (!_messageStreamInitialized) {
-      // 首次进入时只记录现有礼物消息，避免历史消息弹窗。
-      _messageStreamInitialized = true;
-      _registerSeenGiftMessages(messages);
-      return;
-    }
-    if (state.loadingMore.value) {
-      // 上拉加载历史消息时同样只做记录。
-      _registerSeenGiftMessages(messages);
-      return;
-    }
-    for (final im.ContactsMessageData message in messages) {
-      if (message.msgType != im.ContactsMessageType.gift) continue;
-      final int? msgId = message.msgId;
-      if (msgId == null) continue;
-      if (_giftMessageIdsSeen.contains(msgId)) continue;
-      final String key = _messageKey(message);
-      if (previousKeys.contains(key)) continue;
-      if (message.senderUid == null || message.senderUid == self) {
-        _giftMessageIdsSeen.add(msgId);
-        continue;
-      }
-      final im.GiftMessageContentData? gift = message.content?.giftContent;
-      if (gift == null) continue;
-      _giftMessageIdsSeen.add(msgId);
-      final GiftWallItem giftItem = GiftWallItem(
-        giftId: gift.giftId,
-        giftNameI18n: gift.giftNameI18N,
-        resUrl: gift.giftPic,
-        iconUrl: gift.giftPic,
-        price: gift.giftPrice,
-      );
-      final int quantity = gift.num ?? 1;
-      _enqueueGiftFloat(giftItem, quantity);
-    }
-  }
-
-  void _registerSeenGiftMessages(List<im.ContactsMessageData> messages) {
-    for (final im.ContactsMessageData message in messages) {
-      if (message.msgType != im.ContactsMessageType.gift) continue;
-      final int? msgId = message.msgId;
-      if (msgId != null) {
-        _giftMessageIdsSeen.add(msgId);
-      }
-    }
-  }
-
   Future<void> _syncMessagesFromRemote({
     required int direction,
     required int referenceMsgId,
@@ -1673,20 +1525,21 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     try {
       feedback.showLoading();
       if ((_contactId ?? 0) > 0) {
-      await req.ImRequest.clearConversationMessage(contactId: _contactId!);
-    }
-    await _imFacade.clearLocalMessages(_contactKey);
-    state.messages.clear();
-    state.hasMore.value = false;
-    state.loadingMore.value = false;
-    _oldestRemoteMsgId = null;
-    _imageRegistry.syncMessages(const <im.ContactsMessageData>[]);
-    _translationManager.syncMessages(
-      bundles: const [],
-      autoTranslateEnabled: autoTranslateEnabled,
-      selfUid: selfUid,
-    );
-    feedback.showToast(TranslationKeys.commonClearChat.tr);
+        await req.ImRequest.clearConversationMessage(contactId: _contactId!);
+      }
+      await _imFacade.clearLocalMessages(_contactKey);
+      _giftFloatController.dispose(clearBubbles: true);
+      state.messages.clear();
+      state.hasMore.value = false;
+      state.loadingMore.value = false;
+      _oldestRemoteMsgId = null;
+      _imageRegistry.syncMessages(const <im.ContactsMessageData>[]);
+      _translationManager.syncMessages(
+        bundles: const [],
+        autoTranslateEnabled: autoTranslateEnabled,
+        selfUid: selfUid,
+      );
+      feedback.showToast(TranslationKeys.commonClearChat.tr);
     } catch (e, s) {
       appLogger.e('清空聊天记录失败: $e', e, s);
       feedback.showToast(TranslationKeys.requestFailed.tr);

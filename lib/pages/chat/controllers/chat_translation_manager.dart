@@ -6,30 +6,12 @@ import 'package:get/get.dart';
 
 import '../../../core/http/request/app.dart';
 import '../../../core/logger/app_logger.dart';
-import '../../../data/models/im_local_models.dart';
 import '../../../data/models/im_models.dart' as im;
+import '../models/chat_message_bundle.dart';
 import '../../../i18n/translation_service.dart';
 import '../../../services/app_config_service.dart';
 import '../../../services/im_facade.dart';
 import '../chat_state.dart';
-
-/// 聚合单条消息的本地/远端数据，便于翻译模块处理。
-class ChatMessageBundle {
-  const ChatMessageBundle({
-    required this.key,
-    required this.local,
-    required this.remote,
-  });
-
-  /// 消息唯一 key（由 ChatLogic 构造）。
-  final String key;
-
-  /// 对应的本地消息实体，包含缓存翻译等信息。
-  final LocalMessage local;
-
-  /// UI 展示所需的远端消息结构。
-  final im.ContactsMessageData remote;
-}
 
 /// 管理聊天文本翻译的队列、缓存与状态通知。
 class ChatTranslationManager {
