@@ -10,6 +10,7 @@ import '../../data/models/user_models.dart' as um;
 import '../../i18n/index.dart';
 import '../../gen/assets.gen.dart';
 import '../../widgets/global_action_sheet.dart';
+import '../../widgets/rtl_mirror.dart';
 import 'chat_arguments.dart';
 import 'chat_logic.dart';
 import 'chat_state.dart';
@@ -310,9 +311,11 @@ class _ChatProfileCard extends StatelessWidget {
                                     overflow: TextOverflow.ellipsis,
                                   ),
                                 Spacer(),
-                                Icon(
-                                  Icons.chevron_right,
-                                  color: AppColor.textColorText4.color,
+                                RtlMirror(
+                                  child: Icon(
+                                    Icons.chevron_right,
+                                    color: AppColor.textColorText4.color,
+                                  ),
                                 ),
                               ],
                             ),

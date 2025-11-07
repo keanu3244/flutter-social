@@ -107,7 +107,6 @@ class _MessageBody extends StatelessWidget {
       text: segments.map((segment) => segment.text).join(),
       style: baseStyle,
       richBuilder: () => RichText(
-        textDirection: TextDirection.ltr,
         text: TextSpan(
           style: baseStyle,
           children: segments
@@ -190,7 +189,6 @@ class _TranslationSection extends StatelessWidget {
           color: AppColor.textColorText7.color,
           height: 1.2,
         ),
-        textDirection: TextDirection.ltr,
       );
     }
 
@@ -229,7 +227,7 @@ class _CopyableText extends StatelessWidget {
   Widget build(BuildContext context) {
     final Widget child =
         richBuilder?.call() ??
-        Text(text, style: style, textDirection: TextDirection.ltr);
+        Text(text, style: style);
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onLongPress: () async {

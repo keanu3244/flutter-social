@@ -189,15 +189,15 @@ class ChatMessageTile extends StatelessWidget {
     if (showTranslateButton && onTranslateTap != null) {
       columnChildren.add(
         Padding(
-          padding: EdgeInsetsDirectional.only(
-            start: alignRight ? 0 : 48.w,
-            end: alignRight ? 42.w : 0,
-            top: 0,
+          // 使用视觉绝对方向的边距，确保在 RTL/LTR 下都贴近对应气泡侧
+          padding: EdgeInsets.only(
+            left: alignRight ? 0 : 48.w,
+            right: alignRight ? 42.w : 0,
           ),
           child: Align(
-            alignment: alignRight
-                ? AlignmentDirectional.centerEnd
-                : AlignmentDirectional.centerStart,
+            // 使用绝对对齐，避免 AlignmentDirectional 在 RTL 下反转
+            alignment:
+                alignRight ? Alignment.centerRight : Alignment.centerLeft,
             child: TextButton.icon(
               onPressed: translating ? null : onTranslateTap,
               style: TextButton.styleFrom(
