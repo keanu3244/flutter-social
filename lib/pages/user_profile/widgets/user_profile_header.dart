@@ -1,6 +1,6 @@
-import 'package:extended_image/extended_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:extended_image/extended_image.dart';
 
 import '../../../data/models/user_models.dart';
 import '../../../widgets/image_preview/fullscreen_image_gallery.dart';
@@ -44,6 +44,11 @@ class UserProfileHeader extends StatelessWidget {
     final bool hasAlbumImages = albums.isNotEmpty;
     final List<String> albumUrls = albums.map((e) => e.pic).toList();
 
+    final Size screen = MediaQuery.of(context).size;
+    final double devicePixelRatio = MediaQuery.of(context).devicePixelRatio;
+    final int decodeW = (screen.width * devicePixelRatio).round();
+    final int decodeH = (screen.width * 4 / 3 * devicePixelRatio).round();
+
     return FlexibleSpaceBar(
       background: hasAlbumImages
           ? Stack(
@@ -55,6 +60,8 @@ class UserProfileHeader extends StatelessWidget {
                   itemBuilder: (context, index) {
                     final String url = albumUrls[index];
                     final String heroTag = HeroTagFactory.album(uid, index);
+                    final provider =
+                        ExtendedNetworkImageProvider(url, cache: true);
                     return GestureDetector(
                       behavior: HitTestBehavior.opaque,
                       onTap: () => showFullscreenImageGallery(
@@ -67,11 +74,22 @@ class UserProfileHeader extends StatelessWidget {
                       ),
                       child: Hero(
                         tag: heroTag,
-                        child: ExtendedImage.network(
-                          url,
+                        child: Image(
+                          image: ResizeImage(
+                            provider,
+                            width: decodeW,
+                            // 仅设置宽度，交由解码器按比例适配高度，避免极端比例下像素拉伸
+                          ),
                           fit: BoxFit.cover,
-                          cache: true,
-                          loadStateChanged: _buildLoadState,
+                          frameBuilder: (context, child, frame, wasSync) {
+                            if (wasSync) return child;
+                            return AnimatedOpacity(
+                              opacity: frame == null ? 0 : 1,
+                              duration: const Duration(milliseconds: 260),
+                              curve: Curves.easeOut,
+                              child: child,
+                            );
+                          },
                         ),
                       ),
                     );
@@ -90,27 +108,16 @@ class UserProfileHeader extends StatelessWidget {
                   ),
               ],
             )
-          : _buildPortrait(context),
+          : _buildPortrait(context, decodeW: decodeW, decodeH: decodeH),
     );
   }
 
-  /// 加载失败/加载中的占位逻辑。
-  Widget? _buildLoadState(ExtendedImageState state) {
-    switch (state.extendedImageLoadState) {
-      case LoadState.loading:
-        return const _ImagePlaceholder();
-      case LoadState.failed:
-        return const _ImagePlaceholder();
-      case LoadState.completed:
-        return null;
-    }
-  }
-
   /// 头像兜底，当没有相册时仍可点击预览。
-  Widget _buildPortrait(BuildContext context) {
+  Widget _buildPortrait(BuildContext context, {required int decodeW, required int decodeH}) {
     if (portraitUrl.isEmpty) {
       return const _ImagePlaceholder();
     }
+    final provider = ExtendedNetworkImageProvider(portraitUrl, cache: true);
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () => showFullscreenImageGallery(
@@ -123,11 +130,18 @@ class UserProfileHeader extends StatelessWidget {
       ),
       child: Hero(
         tag: portraitHeroTag ?? HeroTagFactory.portrait(uid),
-        child: ExtendedImage.network(
-          portraitUrl,
+        child: Image(
+          image: ResizeImage(provider, width: decodeW),
           fit: BoxFit.cover,
-          cache: true,
-          loadStateChanged: _buildLoadState,
+          frameBuilder: (context, child, frame, wasSync) {
+            if (wasSync) return child;
+            return AnimatedOpacity(
+              opacity: frame == null ? 0 : 1,
+              duration: const Duration(milliseconds: 260),
+              curve: Curves.easeOut,
+              child: child,
+            );
+          },
         ),
       ),
     );

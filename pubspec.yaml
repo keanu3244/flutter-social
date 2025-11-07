@@ -52,6 +52,7 @@ dependencies:
   flutter_udid: 4.0.0 # 获取设备udid
   flutter_smart_dialog: 4.9.8+9 # 弹窗
   extended_tabs: 5.0.0 # tab扩展
+  shimmer: 3.0.0 # 骨架动画
   flutter_sound: 9.28.0 # 录音
   audio_session: 0.2.2 # 录音
   just_audio: 0.10.5 # 音频播放器

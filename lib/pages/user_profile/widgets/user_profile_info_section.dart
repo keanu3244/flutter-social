@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
+import 'package:shimmer/shimmer.dart';
 
 import '../../../constants/app_colors.dart';
 import '../../../data/models/status_models.dart';
@@ -31,6 +32,85 @@ class UserProfileInfoSection extends StatelessWidget {
         SizedBox(height: 16.h),
         _Signature(description: userInfo.description),
       ],
+    );
+  }
+}
+
+/// 用户信息骨架屏（简约灰块），用于首屏加载阶段。
+class UserProfileInfoSkeleton extends StatelessWidget {
+  const UserProfileInfoSkeleton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final base = Colors.grey.shade300;
+    final highlight = Colors.grey.shade100;
+    return Shimmer.fromColors(
+      baseColor: base,
+      highlightColor: highlight,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _skeletonLine(width: 180.w, height: 22.h),
+          SizedBox(height: 8.h),
+          Row(
+            spacing: 8.w,
+            children: [
+              _skeletonCapsule(width: 90.w, height: 18.h),
+              _skeletonBox(width: 16.w, height: 16.w),
+              _skeletonBox(width: 1.w, height: 10.w),
+              _skeletonCapsule(width: 60.w, height: 16.h),
+            ],
+          ),
+          SizedBox(height: 16.h),
+          _skeletonParagraph(lines: 2),
+        ],
+      ),
+    );
+  }
+
+  Widget _skeletonLine({required double width, required double height}) {
+    return Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        color: const Color(0xFFEFEFEF),
+        borderRadius: BorderRadius.circular(6.r),
+      ),
+    );
+  }
+
+  Widget _skeletonBox({required double width, required double height}) {
+    return Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        color: const Color(0xFFEFEFEF),
+        borderRadius: BorderRadius.circular(6.r),
+      ),
+    );
+  }
+
+  Widget _skeletonCapsule({required double width, required double height}) {
+    return Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        color: const Color(0xFFEFEFEF),
+        borderRadius: BorderRadius.circular(height / 2),
+      ),
+    );
+  }
+
+  Widget _skeletonParagraph({required int lines}) {
+    return Column(
+      spacing: 8.h,
+      children: List.generate(
+        lines,
+        (index) => _skeletonLine(
+          width: index == lines - 1 ? 220.w : double.infinity,
+          height: 14.h,
+        ),
+      ),
     );
   }
 }

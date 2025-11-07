@@ -3,8 +3,9 @@ import 'dart:async';
 import 'package:get/get.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 
-import '../../core/http/request/album.dart';
-import '../../core/http/request/user.dart';
+import 'package:dio/dio.dart';
+
+// 移除对具体请求层的直接依赖，改用仓储聚合
 import '../../core/logger/app_logger.dart';
 import '../../core/http/request/anchor.dart';
 import '../../core/error/app_exceptions.dart';
@@ -16,6 +17,7 @@ import '../../i18n/index.dart';
 import '../chat/chat_logic.dart';
 import '../../routes/app_routes.dart';
 import '../../services/online_status_repository.dart';
+import '../../data/repository/user_profile_repository.dart';
 import '../../services/user_service.dart';
 import '../chat/chat_arguments.dart';
 import 'user_profile_route.dart';
@@ -33,6 +35,10 @@ class UserProfileLogic extends GetxController {
   final OnlineStatusRepository _onlineStatusRepository =
       const OnlineStatusRepository();
   StreamSubscription<osm.OnlineStatusData?>? _statusSubscription;
+  final UserProfileRepository _profileRepository = UserProfileRepository();
+
+  CancelToken? _userCancelToken;
+  CancelToken? _albumCancelToken;
 
   @override
   void onInit() {
@@ -56,14 +62,35 @@ class UserProfileLogic extends GetxController {
     final int targetUid = args.uid.toInt();
     if (state.userLoading.value == ProfileLoadingStatus.loading) return;
 
-    state.userLoading.value = ProfileLoadingStatus.loading;
+    // 本地优先：若命中缓存，先回显并标记为 success
     try {
-      final um.UserInfo info = await UserRequest.getUserInfo(targetUid);
-      state.user.value = info;
+      final um.UserInfo? cached = await _profileRepository.readCachedUser(targetUid);
+      if (cached != null) {
+        state.user.value = cached;
+        state.userLoading.value = ProfileLoadingStatus.success;
+      } else {
+        state.userLoading.value = ProfileLoadingStatus.loading;
+      }
+    } catch (e, s) {
+      appLogger.e('Read cached user failed: $e', e, s);
+      state.userLoading.value = ProfileLoadingStatus.loading;
+    }
+
+    // 并行刷新最新数据（可取消）
+    _userCancelToken?.cancel('restart user request');
+    _userCancelToken = CancelToken();
+    try {
+      final um.UserInfo fresh = await _profileRepository.fetchRemoteUser(
+        targetUid,
+        cancelToken: _userCancelToken,
+      );
+      state.user.value = fresh;
       state.userLoading.value = ProfileLoadingStatus.success;
     } catch (e, s) {
       appLogger.e('Load user info failed: $e', e, s);
-      state.userLoading.value = ProfileLoadingStatus.failure;
+      if (state.user.value == null) {
+        state.userLoading.value = ProfileLoadingStatus.failure;
+      }
     }
   }
 
@@ -71,14 +98,35 @@ class UserProfileLogic extends GetxController {
     final int targetUid = args.uid.toInt();
     if (state.albumLoading.value == ProfileLoadingStatus.loading) return;
 
-    state.albumLoading.value = ProfileLoadingStatus.loading;
+    // 本地优先
     try {
-      final res = await AlbumRequest.getAlbum(getUid: targetUid);
-      state.albums.assignAll(res.albums);
+      final cached = await _profileRepository.readCachedAlbums(targetUid);
+      if (cached.isNotEmpty) {
+        state.albums.assignAll(cached);
+        state.albumLoading.value = ProfileLoadingStatus.success;
+      } else {
+        state.albumLoading.value = ProfileLoadingStatus.loading;
+      }
+    } catch (e, s) {
+      appLogger.e('Read cached albums failed: $e', e, s);
+      state.albumLoading.value = ProfileLoadingStatus.loading;
+    }
+
+    // 并行刷新
+    _albumCancelToken?.cancel('restart album request');
+    _albumCancelToken = CancelToken();
+    try {
+      final latest = await _profileRepository.fetchRemoteAlbums(
+        targetUid,
+        cancelToken: _albumCancelToken,
+      );
+      state.albums.assignAll(latest);
       state.albumLoading.value = ProfileLoadingStatus.success;
     } catch (e, s) {
       appLogger.e('Load user album failed: $e', e, s);
-      state.albumLoading.value = ProfileLoadingStatus.failure;
+      if (state.albums.isEmpty) {
+        state.albumLoading.value = ProfileLoadingStatus.failure;
+      }
     }
   }
 
@@ -156,6 +204,10 @@ class UserProfileLogic extends GetxController {
   @override
   void onClose() {
     _statusSubscription?.cancel();
+    try {
+      _userCancelToken?.cancel('dispose');
+      _albumCancelToken?.cancel('dispose');
+    } catch (_) {}
     super.onClose();
   }
 

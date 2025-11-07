@@ -1,6 +1,6 @@
-import 'package:extended_image/extended_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:extended_image/extended_image.dart';
 
 /// 顶部轮播的缩略图指示器，点击可快速跳转。
 class AlbumThumbnailIndicator extends StatelessWidget {
@@ -27,7 +27,7 @@ class AlbumThumbnailIndicator extends StatelessWidget {
     }
 
     return SizedBox(
-      height: 36.h,
+      height: 36.w,
       child: Align(
         alignment: Alignment.centerRight,
         child: ListView.builder(
@@ -38,12 +38,29 @@ class AlbumThumbnailIndicator extends StatelessWidget {
             final String url = images[index];
             final bool isActive = index == currentIndex;
             final double width = 36.w;
-            final double height = 36.h;
+            final double height = 36.w;
             final BorderRadius radius = BorderRadius.circular(8.r);
 
+            final double logical = 36.w;
+            final double dpr = MediaQuery.of(context).devicePixelRatio;
+            final int decode = (logical * dpr).round();
+            final provider = ExtendedNetworkImageProvider(url, cache: true);
             Widget thumb = ClipRRect(
               borderRadius: radius,
-              child: ExtendedImage.network(url, fit: BoxFit.cover, cache: true),
+              child: Image(
+                // 仅设置解码宽度，保持原图纵横比，避免解码阶段拉伸
+                image: ResizeImage(provider, width: decode),
+                fit: BoxFit.cover,
+                frameBuilder: (context, child, frame, wasSync) {
+                  if (wasSync) return child;
+                  return AnimatedOpacity(
+                    opacity: frame == null ? 0 : 1,
+                    duration: const Duration(milliseconds: 220),
+                    curve: Curves.easeOut,
+                    child: child,
+                  );
+                },
+              ),
             );
 
             return GestureDetector(

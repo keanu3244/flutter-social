@@ -3398,6 +3398,328 @@ class PendingOperationTableCompanion
   }
 }
 
+class $UserProfileCacheTableTable extends UserProfileCacheTable
+    with TableInfo<$UserProfileCacheTableTable, UserProfileCacheTableData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $UserProfileCacheTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _uidMeta = const VerificationMeta('uid');
+  @override
+  late final GeneratedColumn<int> uid = GeneratedColumn<int>(
+    'uid',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<dynamic, String> userJson =
+      GeneratedColumn<String>(
+        'user_json',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('{}'),
+      ).withConverter<dynamic>($UserProfileCacheTableTable.$converteruserJson);
+  @override
+  late final GeneratedColumnWithTypeConverter<List<dynamic>, String>
+  albumsJson =
+      GeneratedColumn<String>(
+        'albums_json',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('[]'),
+      ).withConverter<List<dynamic>>(
+        $UserProfileCacheTableTable.$converteralbumsJson,
+      );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [uid, userJson, albumsJson, updatedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'user_profile_cache_table';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<UserProfileCacheTableData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('uid')) {
+      context.handle(
+        _uidMeta,
+        uid.isAcceptableOrUnknown(data['uid']!, _uidMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {uid};
+  @override
+  UserProfileCacheTableData map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return UserProfileCacheTableData(
+      uid: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}uid'],
+      )!,
+      userJson: $UserProfileCacheTableTable.$converteruserJson.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}user_json'],
+        )!,
+      ),
+      albumsJson: $UserProfileCacheTableTable.$converteralbumsJson.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}albums_json'],
+        )!,
+      ),
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $UserProfileCacheTableTable createAlias(String alias) {
+    return $UserProfileCacheTableTable(attachedDatabase, alias);
+  }
+
+  static TypeConverter<dynamic, String> $converteruserJson =
+      const _UserInfoConverter();
+  static TypeConverter<List<dynamic>, String> $converteralbumsJson =
+      const _AlbumListConverter();
+}
+
+class UserProfileCacheTableData extends DataClass
+    implements Insertable<UserProfileCacheTableData> {
+  /// 目标用户 uid
+  final int uid;
+
+  /// 用户信息 JSON（与后端字段完全一致）
+  final dynamic userJson;
+
+  /// 相册 JSON 数组
+  final List<dynamic> albumsJson;
+
+  /// 最近一次写入时间（ms）
+  final int updatedAt;
+  const UserProfileCacheTableData({
+    required this.uid,
+    this.userJson,
+    required this.albumsJson,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['uid'] = Variable<int>(uid);
+    if (!nullToAbsent || userJson != null) {
+      map['user_json'] = Variable<String>(
+        $UserProfileCacheTableTable.$converteruserJson.toSql(userJson),
+      );
+    }
+    {
+      map['albums_json'] = Variable<String>(
+        $UserProfileCacheTableTable.$converteralbumsJson.toSql(albumsJson),
+      );
+    }
+    map['updated_at'] = Variable<int>(updatedAt);
+    return map;
+  }
+
+  UserProfileCacheTableCompanion toCompanion(bool nullToAbsent) {
+    return UserProfileCacheTableCompanion(
+      uid: Value(uid),
+      userJson: userJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(userJson),
+      albumsJson: Value(albumsJson),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory UserProfileCacheTableData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return UserProfileCacheTableData(
+      uid: serializer.fromJson<int>(json['uid']),
+      userJson: serializer.fromJson<dynamic>(json['userJson']),
+      albumsJson: serializer.fromJson<List<dynamic>>(json['albumsJson']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'uid': serializer.toJson<int>(uid),
+      'userJson': serializer.toJson<dynamic>(userJson),
+      'albumsJson': serializer.toJson<List<dynamic>>(albumsJson),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+    };
+  }
+
+  UserProfileCacheTableData copyWith({
+    int? uid,
+    Value<dynamic> userJson = const Value.absent(),
+    List<dynamic>? albumsJson,
+    int? updatedAt,
+  }) => UserProfileCacheTableData(
+    uid: uid ?? this.uid,
+    userJson: userJson.present ? userJson.value : this.userJson,
+    albumsJson: albumsJson ?? this.albumsJson,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  UserProfileCacheTableData copyWithCompanion(
+    UserProfileCacheTableCompanion data,
+  ) {
+    return UserProfileCacheTableData(
+      uid: data.uid.present ? data.uid.value : this.uid,
+      userJson: data.userJson.present ? data.userJson.value : this.userJson,
+      albumsJson: data.albumsJson.present
+          ? data.albumsJson.value
+          : this.albumsJson,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UserProfileCacheTableData(')
+          ..write('uid: $uid, ')
+          ..write('userJson: $userJson, ')
+          ..write('albumsJson: $albumsJson, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(uid, userJson, albumsJson, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is UserProfileCacheTableData &&
+          other.uid == this.uid &&
+          other.userJson == this.userJson &&
+          other.albumsJson == this.albumsJson &&
+          other.updatedAt == this.updatedAt);
+}
+
+class UserProfileCacheTableCompanion
+    extends UpdateCompanion<UserProfileCacheTableData> {
+  final Value<int> uid;
+  final Value<dynamic> userJson;
+  final Value<List<dynamic>> albumsJson;
+  final Value<int> updatedAt;
+  const UserProfileCacheTableCompanion({
+    this.uid = const Value.absent(),
+    this.userJson = const Value.absent(),
+    this.albumsJson = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  UserProfileCacheTableCompanion.insert({
+    this.uid = const Value.absent(),
+    this.userJson = const Value.absent(),
+    this.albumsJson = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  static Insertable<UserProfileCacheTableData> custom({
+    Expression<int>? uid,
+    Expression<String>? userJson,
+    Expression<String>? albumsJson,
+    Expression<int>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (uid != null) 'uid': uid,
+      if (userJson != null) 'user_json': userJson,
+      if (albumsJson != null) 'albums_json': albumsJson,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  UserProfileCacheTableCompanion copyWith({
+    Value<int>? uid,
+    Value<dynamic>? userJson,
+    Value<List<dynamic>>? albumsJson,
+    Value<int>? updatedAt,
+  }) {
+    return UserProfileCacheTableCompanion(
+      uid: uid ?? this.uid,
+      userJson: userJson ?? this.userJson,
+      albumsJson: albumsJson ?? this.albumsJson,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (uid.present) {
+      map['uid'] = Variable<int>(uid.value);
+    }
+    if (userJson.present) {
+      map['user_json'] = Variable<String>(
+        $UserProfileCacheTableTable.$converteruserJson.toSql(userJson.value),
+      );
+    }
+    if (albumsJson.present) {
+      map['albums_json'] = Variable<String>(
+        $UserProfileCacheTableTable.$converteralbumsJson.toSql(
+          albumsJson.value,
+        ),
+      );
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UserProfileCacheTableCompanion(')
+          ..write('uid: $uid, ')
+          ..write('userJson: $userJson, ')
+          ..write('albumsJson: $albumsJson, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -3407,6 +3729,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $SyncStateTableTable syncStateTable = $SyncStateTableTable(this);
   late final $PendingOperationTableTable pendingOperationTable =
       $PendingOperationTableTable(this);
+  late final $UserProfileCacheTableTable userProfileCacheTable =
+      $UserProfileCacheTableTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -3416,6 +3740,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     messageTable,
     syncStateTable,
     pendingOperationTable,
+    userProfileCacheTable,
   ];
 }
 
@@ -4991,6 +5316,205 @@ typedef $$PendingOperationTableTableProcessedTableManager =
       PendingOperationTableData,
       PrefetchHooks Function()
     >;
+typedef $$UserProfileCacheTableTableCreateCompanionBuilder =
+    UserProfileCacheTableCompanion Function({
+      Value<int> uid,
+      Value<dynamic> userJson,
+      Value<List<dynamic>> albumsJson,
+      Value<int> updatedAt,
+    });
+typedef $$UserProfileCacheTableTableUpdateCompanionBuilder =
+    UserProfileCacheTableCompanion Function({
+      Value<int> uid,
+      Value<dynamic> userJson,
+      Value<List<dynamic>> albumsJson,
+      Value<int> updatedAt,
+    });
+
+class $$UserProfileCacheTableTableFilterComposer
+    extends Composer<_$AppDatabase, $UserProfileCacheTableTable> {
+  $$UserProfileCacheTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get uid => $composableBuilder(
+    column: $table.uid,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<dynamic, dynamic, String> get userJson =>
+      $composableBuilder(
+        column: $table.userJson,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnWithTypeConverterFilters<List<dynamic>, List<dynamic>, String>
+  get albumsJson => $composableBuilder(
+    column: $table.albumsJson,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$UserProfileCacheTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $UserProfileCacheTableTable> {
+  $$UserProfileCacheTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get uid => $composableBuilder(
+    column: $table.uid,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get userJson => $composableBuilder(
+    column: $table.userJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get albumsJson => $composableBuilder(
+    column: $table.albumsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$UserProfileCacheTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $UserProfileCacheTableTable> {
+  $$UserProfileCacheTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get uid =>
+      $composableBuilder(column: $table.uid, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<dynamic, String> get userJson =>
+      $composableBuilder(column: $table.userJson, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<List<dynamic>, String> get albumsJson =>
+      $composableBuilder(
+        column: $table.albumsJson,
+        builder: (column) => column,
+      );
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$UserProfileCacheTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $UserProfileCacheTableTable,
+          UserProfileCacheTableData,
+          $$UserProfileCacheTableTableFilterComposer,
+          $$UserProfileCacheTableTableOrderingComposer,
+          $$UserProfileCacheTableTableAnnotationComposer,
+          $$UserProfileCacheTableTableCreateCompanionBuilder,
+          $$UserProfileCacheTableTableUpdateCompanionBuilder,
+          (
+            UserProfileCacheTableData,
+            BaseReferences<
+              _$AppDatabase,
+              $UserProfileCacheTableTable,
+              UserProfileCacheTableData
+            >,
+          ),
+          UserProfileCacheTableData,
+          PrefetchHooks Function()
+        > {
+  $$UserProfileCacheTableTableTableManager(
+    _$AppDatabase db,
+    $UserProfileCacheTableTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$UserProfileCacheTableTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$UserProfileCacheTableTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$UserProfileCacheTableTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> uid = const Value.absent(),
+                Value<dynamic> userJson = const Value.absent(),
+                Value<List<dynamic>> albumsJson = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+              }) => UserProfileCacheTableCompanion(
+                uid: uid,
+                userJson: userJson,
+                albumsJson: albumsJson,
+                updatedAt: updatedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> uid = const Value.absent(),
+                Value<dynamic> userJson = const Value.absent(),
+                Value<List<dynamic>> albumsJson = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+              }) => UserProfileCacheTableCompanion.insert(
+                uid: uid,
+                userJson: userJson,
+                albumsJson: albumsJson,
+                updatedAt: updatedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$UserProfileCacheTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $UserProfileCacheTableTable,
+      UserProfileCacheTableData,
+      $$UserProfileCacheTableTableFilterComposer,
+      $$UserProfileCacheTableTableOrderingComposer,
+      $$UserProfileCacheTableTableAnnotationComposer,
+      $$UserProfileCacheTableTableCreateCompanionBuilder,
+      $$UserProfileCacheTableTableUpdateCompanionBuilder,
+      (
+        UserProfileCacheTableData,
+        BaseReferences<
+          _$AppDatabase,
+          $UserProfileCacheTableTable,
+          UserProfileCacheTableData
+        >,
+      ),
+      UserProfileCacheTableData,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -5003,4 +5527,6 @@ class $AppDatabaseManager {
       $$SyncStateTableTableTableManager(_db, _db.syncStateTable);
   $$PendingOperationTableTableTableManager get pendingOperationTable =>
       $$PendingOperationTableTableTableManager(_db, _db.pendingOperationTable);
+  $$UserProfileCacheTableTableTableManager get userProfileCacheTable =>
+      $$UserProfileCacheTableTableTableManager(_db, _db.userProfileCacheTable);
 }

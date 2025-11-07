@@ -16,10 +16,14 @@ class UserRequest {
   }
 
   /// 获取用户信息（强类型返回 UserInfo，失败抛异常）
-  static Future<um.UserInfo> getUserInfo(int? getUid) async {
+  static Future<um.UserInfo> getUserInfo(
+    int? getUid, {
+    CancelToken? cancelToken,
+  }) async {
     return _httpClient.getDataOrThrow<um.UserInfo>(
       UserEndpoints.getUserInfo,
       queryParameters: {"get_uid": getUid},
+      cancelToken: cancelToken,
       fromJson: (d) {
         return um.UserInfo.fromJson(d as Map<String, dynamic>);
       },

@@ -5,10 +5,43 @@ import 'package:drift/native.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
+import 'dart:convert';
+import '../../models/user_models.dart' as um;
 
 // ignore_for_file: use_super_parameters
 
 part 'app_database.g.dart';
+
+// 类型转换器
+class _UserInfoConverter extends TypeConverter<um.UserInfo, String> {
+  const _UserInfoConverter();
+  @override
+  um.UserInfo fromSql(String fromDb) {
+    final Map<String, dynamic> map = jsonDecode(fromDb) as Map<String, dynamic>;
+    return um.UserInfo.fromJson(map);
+  }
+
+  @override
+  String toSql(um.UserInfo value) => jsonEncode(value.toJson());
+}
+
+class _AlbumListConverter extends TypeConverter<List<um.UserAlbum>, String> {
+  const _AlbumListConverter();
+  @override
+  List<um.UserAlbum> fromSql(String fromDb) {
+    final List<dynamic> list = jsonDecode(fromDb) as List<dynamic>;
+    return list
+        .whereType<Map<String, dynamic>>()
+        .map((e) => um.UserAlbum.fromJson(e))
+        .toList();
+  }
+
+  @override
+  String toSql(List<um.UserAlbum> value) =>
+      jsonEncode(value.map((e) => e.toJson()).toList());
+}
+
+// 由于表定义需要模型类型，已在顶部导入
 
 /// 对话表，负责缓存服务器下发的会话摘要与本地扩展字段。
 class ConversationTable extends Table {
@@ -58,6 +91,28 @@ class ConversationTable extends Table {
 
   @override
   Set<Column<Object>> get primaryKey => {contactId};
+}
+
+/// 用户资料本地缓存表：以 uid 作为主键，存储完整 JSON 以便无损回显。
+class UserProfileCacheTable extends Table {
+  /// 目标用户 uid
+  IntColumn get uid => integer()();
+
+  /// 用户信息 JSON（与后端字段完全一致）
+  TextColumn get userJson => text()
+      .withDefault(const Constant('{}'))
+      .map(const _UserInfoConverter())();
+
+  /// 相册 JSON 数组
+  TextColumn get albumsJson => text()
+      .withDefault(const Constant('[]'))
+      .map(const _AlbumListConverter())();
+
+  /// 最近一次写入时间（ms）
+  IntColumn get updatedAt => integer().withDefault(const Constant(0))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {uid};
 }
 
 /// 消息表：以自增主键存储所有历史消息，并维护本地状态。
@@ -166,6 +221,7 @@ LazyDatabase _openConnection() {
     MessageTable,
     SyncStateTable,
     PendingOperationTable,
+    UserProfileCacheTable,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -175,7 +231,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(QueryExecutor executor) : super(executor);
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -188,6 +244,9 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 3) {
         await m.addColumn(messageTable, messageTable.translationsJson);
+      }
+      if (from < 4) {
+        await m.createTable(userProfileCacheTable);
       }
     },
   );

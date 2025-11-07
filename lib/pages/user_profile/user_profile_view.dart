@@ -13,6 +13,7 @@ import 'user_profile_route.dart';
 import 'widgets/user_profile_actions.dart';
 import 'widgets/user_profile_header.dart';
 import 'widgets/user_profile_info_section.dart';
+import 'user_profile_state.dart';
 
 /// 用户资料页面，负责组合 UI 结构并绑定控制器状态。
 class UserProfileView extends StatefulWidget {
@@ -63,6 +64,7 @@ class _UserProfileViewState extends State<UserProfileView> {
       body: Obx(() {
         final userInfo = _logic.state.user.value;
         final status = _logic.state.onlineStatus.value;
+        final userLoading = _logic.state.userLoading.value;
         final List<UserAlbum> displayAlbums = _logic.state.albums
             .where((album) => album.pic.isNotEmpty)
             .toList();
@@ -139,7 +141,9 @@ class _UserProfileViewState extends State<UserProfileView> {
                         userInfo: userInfo,
                         status: status?.clientShow,
                       )
-                    : const SizedBox.shrink(),
+                    : (userLoading == ProfileLoadingStatus.loading
+                        ? const UserProfileInfoSkeleton()
+                        : const SizedBox.shrink()),
               ),
             ),
           ],
