@@ -176,9 +176,9 @@ class ChatMessageTile extends StatelessWidget {
       columnChildren.add(
         Padding(
           padding: EdgeInsetsDirectional.only(
-            start: alignRight ? 0 : 52.w,
-            end: alignRight ? 52.w : 0,
-            top: 4.w,
+            start: alignRight ? 0 : 48.w,
+            end: alignRight ? 42.w : 0,
+            top: 0,
           ),
           child: Align(
             alignment: alignRight
@@ -187,7 +187,7 @@ class ChatMessageTile extends StatelessWidget {
             child: TextButton.icon(
               onPressed: onTranslateTap,
               style: TextButton.styleFrom(
-                padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 2.w),
+                padding: EdgeInsets.zero,
                 visualDensity: const VisualDensity(
                   horizontal: -4,
                   vertical: -4,
