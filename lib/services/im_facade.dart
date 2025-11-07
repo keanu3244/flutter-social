@@ -8,9 +8,11 @@ import '../data/models/im_local_models.dart';
 import '../data/models/im_models.dart' as remote;
 import '../data/models/user_models.dart' show AppI18nShowLangExtension;
 import '../data/repository/im_repository.dart';
+import '../i18n/index.dart';
 import 'event_bus_service.dart';
 import 'events/im_events.dart';
 import 'events/gift_notify_event.dart';
+import 'events/message_notify_event.dart';
 import 'user_service.dart';
 
 /// IM Facade：对外暴露统一的 IM 能力入口，隐藏本地缓存与远端同步细节。
@@ -232,15 +234,40 @@ class ImFacade extends GetxService {
           if (_shouldNotifyGift(msg, selfUid)) {
             final remote.GiftMessageContentData? gift =
                 msg.content?.giftContent;
-            if (gift == null) continue;
-            final GiftNotifyEvent notifyEvent = GiftNotifyEvent(
+            if (gift != null) {
+              final GiftNotifyEvent notifyEvent = GiftNotifyEvent(
+                msgId: msg.msgId,
+                senderUid: msg.senderUid ?? gift.sender ?? 0,
+                senderName: msg.sendUser?.nick ?? '',
+                senderAvatar: msg.sendUser?.portrait,
+                giftName: gift.giftNameI18N.showLang,
+                giftImageUrl: gift.giftPic ?? '',
+                giftCount: gift.num ?? 1,
+                timestamp: DateTime.fromMillisecondsSinceEpoch(
+                  msg.updateTimeMs ??
+                      msg.createTimeMs ??
+                      DateTime.now().millisecondsSinceEpoch,
+                ),
+                contactId: msg.contactId?.toInt(),
+              );
+              _eventBus.fire(notifyEvent);
+            }
+            continue;
+          }
+
+          final String preview = _buildMessagePreview(msg);
+          if (preview.isEmpty) {
+            continue;
+          }
+          if (_shouldNotifyMessage(msg, selfUid)) {
+            final int senderUid =
+                msg.senderUid ?? msg.sendUser?.uid ?? msg.peerUid ?? 0;
+            final MessageNotifyEvent messageEvent = MessageNotifyEvent(
               msgId: msg.msgId,
-              senderUid: msg.senderUid ?? gift.sender ?? 0,
-              senderName: msg.sendUser?.nick ?? '',
+              senderUid: senderUid,
+              senderName: _resolveSenderName(msg, senderUid),
               senderAvatar: msg.sendUser?.portrait,
-              giftName: gift.giftNameI18N.showLang,
-              giftImageUrl: gift.giftPic ?? '',
-              giftCount: gift.num ?? 1,
+              messagePreview: preview,
               timestamp: DateTime.fromMillisecondsSinceEpoch(
                 msg.updateTimeMs ??
                     msg.createTimeMs ??
@@ -248,7 +275,7 @@ class ImFacade extends GetxService {
               ),
               contactId: msg.contactId?.toInt(),
             );
-            _eventBus.fire(notifyEvent);
+            _eventBus.fire(messageEvent);
           }
         }
       } catch (error, stack) {
@@ -284,6 +311,78 @@ class ImFacade extends GetxService {
   bool _shouldNotifyGift(remote.ContactsMessageData msg, int? selfUid) {
     if (msg.msgType != remote.ContactsMessageType.gift) return false;
     return !_isSelfMessage(msg, selfUid);
+  }
+
+  bool _shouldNotifyMessage(remote.ContactsMessageData msg, int? selfUid) {
+    if (_isSelfMessage(msg, selfUid)) {
+      return false;
+    }
+    final remote.ContactsMessageType? type = msg.msgType;
+    if (type == null) {
+      return false;
+    }
+    if (type == remote.ContactsMessageType.gift ||
+        type == remote.ContactsMessageType.tips) {
+      return false;
+    }
+    return true;
+  }
+
+  String _buildMessagePreview(remote.ContactsMessageData msg) {
+    final remote.ContactsMessageType? type = msg.msgType;
+    if (type == null) {
+      return '';
+    }
+    switch (type) {
+      case remote.ContactsMessageType.text:
+        return msg.content?.textContent?.content?.trim() ?? '';
+      case remote.ContactsMessageType.image:
+        return TranslationKeys.msgTypeImage.tr;
+      case remote.ContactsMessageType.audio:
+        return TranslationKeys.msgTypeAudio.tr;
+      case remote.ContactsMessageType.card:
+        final remote.CardMessageContentData? card =
+            msg.content?.cardContent;
+        if (card == null) {
+          return TranslationKeys.msgTypeCard.tr;
+        }
+        final String? title = card.title?.trim();
+        if (title != null && title.isNotEmpty) {
+          return title;
+        }
+        final String? text = card.text?.trim();
+        if (text != null && text.isNotEmpty) {
+          return text;
+        }
+        return TranslationKeys.msgTypeCard.tr;
+      case remote.ContactsMessageType.shareRoom:
+        return TranslationKeys.msgTypeShareRoom.tr;
+      case remote.ContactsMessageType.videoChat:
+        return TranslationKeys.msgTypeVideoChat.tr;
+      case remote.ContactsMessageType.video:
+        return TranslationKeys.msgTypeVideo.tr;
+      case remote.ContactsMessageType.privateVideo:
+        return TranslationKeys.msgTypePrivateVideo.tr;
+      case remote.ContactsMessageType.privateImage:
+        return TranslationKeys.msgTypePrivateImage.tr;
+      case remote.ContactsMessageType.gift:
+        return '';
+      case remote.ContactsMessageType.tips:
+        return '';
+    }
+  }
+
+  String _resolveSenderName(remote.ContactsMessageData msg, int senderUid) {
+    final String? nick = msg.sendUser?.nick;
+    if (nick != null && nick.trim().isNotEmpty) {
+      return nick.trim();
+    }
+    if (senderUid <= 0) {
+      return TranslationKeys.conversation.tr;
+    }
+    return TranslationKeys.userWithId.trParams(<String, String>{
+      'uid': '$senderUid',
+    });
   }
 
   String? _findContactKeyForMessage(remote.ContactsMessageData message) {

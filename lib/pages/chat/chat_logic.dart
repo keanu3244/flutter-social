@@ -75,7 +75,9 @@ class _UserServiceAdapter implements ChatUserProvider {
 /// 聊天页面的核心业务控制器，负责消息收发、语音录制、快捷操作等。
 class ChatLogic extends GetxController implements ChatHistoryController {
   static String buildTag(ChatArguments arguments) =>
-      'peer_${arguments.peerUid}';
+      buildPeerTag(arguments.peerUid.toInt());
+
+  static String buildPeerTag(int peerUid) => 'peer_$peerUid';
 
   ChatLogic(
     this.args, {

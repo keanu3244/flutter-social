@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 
 import '../data/models/im_models.dart' as im;
 import '../pages/chat/chat_arguments.dart';
+import '../pages/chat/chat_logic.dart';
 import '../routes/app_routes.dart';
 import '../services/event_bus_service.dart';
 import '../services/events/gift_notify_event.dart';
@@ -15,8 +16,6 @@ class GiftNotifyService extends GetxService {
   static GiftNotifyService get to => Get.find<GiftNotifyService>();
 
   final EventBusService _eventBus = EventBusService.to;
-  final RxBool _chatActive = false.obs;
-  final RxInt _chatPeerUid = 0.obs;
 
   StreamSubscription<GiftNotifyEvent>? _subscription;
   final Map<String, Timer> _autoDismissTimers = <String, Timer>{};
@@ -29,7 +28,7 @@ class GiftNotifyService extends GetxService {
 
   void _handleGiftEvent(GiftNotifyEvent event) {
     if (event.senderUid <= 0) return;
-    if (_chatActive.value && _chatPeerUid.value == event.senderUid) {
+    if (_isChatOpen(event.senderUid)) {
       return;
     }
 
@@ -73,14 +72,9 @@ class GiftNotifyService extends GetxService {
     AppRoute.chat.toNamed(arguments: args, preventDuplicates: false);
   }
 
-  void markChatActive({required int peerUid}) {
-    _chatActive.value = true;
-    _chatPeerUid.value = peerUid;
-  }
-
-  void markChatInactive() {
-    _chatActive.value = false;
-    _chatPeerUid.value = 0;
+  bool _isChatOpen(int peerUid) {
+    final String tag = ChatLogic.buildPeerTag(peerUid);
+    return Get.isRegistered<ChatLogic>(tag: tag);
   }
 
   @override

@@ -10,7 +10,6 @@ import '../../data/models/user_models.dart' as um;
 import '../../i18n/index.dart';
 import '../../gen/assets.gen.dart';
 import '../../widgets/global_action_sheet.dart';
-import '../../services/gift_notify_service.dart';
 import 'chat_arguments.dart';
 import 'chat_logic.dart';
 import 'chat_state.dart';
@@ -36,12 +35,10 @@ class _ChatViewState extends State<ChatView> {
   void initState() {
     super.initState();
     _logic = _ensureChatLogic(widget.args);
-    GiftNotifyService.to.markChatActive(peerUid: widget.args.peerUid.toInt());
   }
 
   @override
   void dispose() {
-    GiftNotifyService.to.markChatInactive();
     final String tag = ChatLogic.buildTag(widget.args);
     Get.delete<ChatLogic>(tag: tag);
     super.dispose();

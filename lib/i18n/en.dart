@@ -55,6 +55,7 @@ const Map<String, String> en = {
   TranslationKeys.commonReport: 'Report',
   TranslationKeys.commonBlock: 'Block',
   TranslationKeys.commonClearChat: 'Clear chat history',
+  TranslationKeys.commonReply: 'Reply',
   TranslationKeys.chatActionVideo: 'Video',
   TranslationKeys.chatActionGift: 'Gift',
   TranslationKeys.chatActionCamera: 'Camera',
