@@ -53,6 +53,7 @@ const Map<String, String> en = {
   // Common
   TranslationKeys.commonCancel: 'Cancel',
   TranslationKeys.commonReport: 'Report',
+  TranslationKeys.commonViewInformation: 'View information',
   TranslationKeys.commonBlock: 'Block',
   TranslationKeys.commonClearChat: 'Clear chat history',
   TranslationKeys.commonReply: 'Reply',

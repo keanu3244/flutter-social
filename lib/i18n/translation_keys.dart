@@ -50,6 +50,7 @@ class TranslationKeys {
   // 通用
   static const String commonCancel = 'COMMON_CANCEL';
   static const String commonReport = 'COMMON_REPORT';
+  static const String commonViewInformation = 'COMMON_VIEW_INFORMATION';
   static const String commonBlock = 'COMMON_BLOCK';
   static const String commonClearChat = 'COMMON_CLEAR_CHAT';
   static const String commonReply = 'COMMON_REPLY';

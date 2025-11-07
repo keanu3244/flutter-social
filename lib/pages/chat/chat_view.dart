@@ -78,8 +78,8 @@ class _ChatViewState extends State<ChatView> {
                 GlobalActionSheet.show(
                   context: context,
                   items: [
+                    TranslationKeys.commonViewInformation.tr,
                     TranslationKeys.commonReport.tr,
-                    TranslationKeys.commonBlock.tr,
                     TranslationKeys.commonClearChat.tr,
                   ],
                   onItemTap: logic.handleMenuAction,

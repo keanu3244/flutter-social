@@ -53,6 +53,7 @@ const Map<String, String> ar = {
   // عام
   TranslationKeys.commonCancel: 'إلغاء',
   TranslationKeys.commonReport: 'إبلاغ',
+  TranslationKeys.commonViewInformation: 'عرض المعلومات',
   TranslationKeys.commonBlock: 'حظر',
   TranslationKeys.commonClearChat: 'مسح سجل الدردشة',
   TranslationKeys.commonReply: 'رد',
