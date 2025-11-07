@@ -315,7 +315,7 @@ class ContactsData {
 }
 
 extension GetShowTextExtension on ContactsData {
-/// 显示会话的描述信息
+  /// 显示会话的描述信息
   String get showTextContent {
     final ContactsMessageData? message = lastMsg;
     if (message == null) return '';
@@ -323,8 +323,7 @@ extension GetShowTextExtension on ContactsData {
     if (type == null) return '';
     switch (type) {
       case ContactsMessageType.text:
-        final String? text =
-            message.content?.textContent?.content?.trim();
+        final String? text = message.content?.textContent?.content?.trim();
         return text?.isNotEmpty == true ? text! : '';
       case ContactsMessageType.image:
         return TranslationKeys.msgTypeImage.tr;
@@ -337,8 +336,7 @@ extension GetShowTextExtension on ContactsData {
       case ContactsMessageType.shareRoom:
         return TranslationKeys.msgTypeShareRoom.tr;
       case ContactsMessageType.videoChat:
-        final String? desc =
-            message.content?.textContent?.content?.trim();
+        final String? desc = message.content?.textContent?.content?.trim();
         return desc?.isNotEmpty == true
             ? desc!
             : TranslationKeys.msgTypeVideoChat.tr;
@@ -357,8 +355,9 @@ extension GetShowTextExtension on ContactsData {
   String _giftPreview(ContactsMessageData message) {
     final GiftMessageContentData? gift = message.content?.giftContent;
     final String giftName = gift?.giftNameI18N.showLang ?? '';
-    final String label =
-        giftName.isNotEmpty ? giftName : TranslationKeys.msgTypeGift.tr;
+    final String label = giftName.isNotEmpty
+        ? giftName
+        : TranslationKeys.msgTypeGift.tr;
     if (_isPeerSender(message)) {
       return TranslationKeys.giftSentYouGift.trParams(<String, String>{
         'gift': label,
@@ -1018,12 +1017,25 @@ enum ImPeerLinkMsgType {
 
 /// 长链下发 link_msg.tp
 enum MediaLongLinkMsgType {
+  /// 呼叫取消（不管是自己呼叫还是主播呼叫）
   mediaCancel('media.cancel'),
+
+  /// 收到来电/收到呼叫
   mediaCall('media.call'),
+
+  /// 对方应答（挂断/接听）都走这个事件
   mediaAnswer('media.answer'),
+
+  /// 收到挂断
   mediaHungUp('media.hung-up'),
+
+  /// 收到1v1通话时的消息
   msg1v1('msg_1v1'),
+
+  /// 通话连线成功
   mediaConnected('media.connected'),
+
+  /// 收到服务端下发的toast
   mediaToast('media.toast');
 
   final String value;
