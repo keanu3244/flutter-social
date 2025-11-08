@@ -68,7 +68,7 @@ class AppConfirmDialog extends StatelessWidget {
       child: Center(
         child: Container(
           width: 315.w,
-          padding: EdgeInsets.symmetric(horizontal: 26.w, vertical: 26.w),
+          padding: EdgeInsets.all(26.w),
           decoration: BoxDecoration(
             color: AppColor.fillColorFillWhite.color,
             borderRadius: BorderRadius.circular(16.r),
@@ -76,14 +76,14 @@ class AppConfirmDialog extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 20.w,
+            spacing: 20.w, // 与 H5 效果接近
             children: [
               if (title != null && title!.isNotEmpty) ...[
                 Text(
                   title!,
                   style: TextStyle(
-                    fontSize: 18.sp,
-                    fontWeight: FontWeight.w600,
+                    fontSize: 20.sp,
+                    fontWeight: FontWeight.w500,
                     color: AppColor.textColorText9.color,
                   ),
                 ),
@@ -100,7 +100,7 @@ class AppConfirmDialog extends StatelessWidget {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColor.primaryColorPrimary.color,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(22.w),
+                    borderRadius: BorderRadius.circular(24.w),
                   ),
                   side: BorderSide.none,
                   elevation: 0,
@@ -113,7 +113,7 @@ class AppConfirmDialog extends StatelessWidget {
                 ),
                 child: Text(
                   confirmText ?? '',
-                  style: TextStyle(fontSize: 16.sp),
+                  style: TextStyle(fontSize: 14.sp),
                 ),
               ),
               TextButton(

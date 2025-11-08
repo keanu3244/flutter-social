@@ -49,6 +49,8 @@ class TranslationKeys {
 
   // 通用
   static const String commonCancel = 'COMMON_CANCEL';
+  static const String commonConfirm = 'COMMON_CONFIRM';
+  static const String commonTips = 'COMMON_TIPS';
   static const String commonReport = 'COMMON_REPORT';
   static const String commonViewInformation = 'COMMON_VIEW_INFORMATION';
   static const String commonBlock = 'COMMON_BLOCK';
@@ -114,6 +116,9 @@ class TranslationKeys {
   static const String wallet = 'WALLET';
   static const String helpAndFeedback = 'HELP_AND_FEEDBACK';
   static const String settings = 'SETTINGS';
+  static const String aboutUs = 'ABOUT_US';
+  static const String logout = 'LOGOUT';
+  static const String exitThisAccount = 'EXIT_THIS_ACCOUNT';
 
   // 金币商店
   static const String coinStore = 'COIN_STORE';

@@ -13,6 +13,7 @@ import 'constants/storage_keys.dart';
 import 'core/utils/device_info/index.dart';
 import 'i18n/index.dart';
 import 'routes/app_pages.dart';
+import 'i18n/supported_locales.dart';
 import 'services/route_visibility_service.dart';
 import 'routes/app_routes.dart';
 import 'core/theme/app_theme.dart';
@@ -98,7 +99,7 @@ class MyApp extends StatelessWidget {
           GlobalMaterialLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
         ],
-        supportedLocales: const [Locale('en'), Locale('zh'), Locale('ar')],
+        supportedLocales: AppLocales.supported,
       ),
     );
   }

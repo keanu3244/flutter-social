@@ -52,6 +52,8 @@ const Map<String, String> ar = {
 
   // عام
   TranslationKeys.commonCancel: 'إلغاء',
+  TranslationKeys.commonConfirm: 'تأكيد',
+  TranslationKeys.commonTips: 'تنبيه',
   TranslationKeys.commonReport: 'إبلاغ',
   TranslationKeys.commonViewInformation: 'عرض المعلومات',
   TranslationKeys.commonBlock: 'حظر',
@@ -113,6 +115,9 @@ const Map<String, String> ar = {
   TranslationKeys.wallet: 'المحفظة',
   TranslationKeys.helpAndFeedback: 'مساعدة وملاحظات',
   TranslationKeys.settings: 'الإعدادات',
+  TranslationKeys.aboutUs: 'معلومات عنا',
+  TranslationKeys.logout: 'تسجيل الخروج',
+  TranslationKeys.exitThisAccount: 'هل تريد تسجيل الخروج من هذا الحساب؟',
 
   // متجر العملات
   TranslationKeys.coinStore: 'متجر العملات',

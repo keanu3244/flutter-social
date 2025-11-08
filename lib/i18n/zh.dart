@@ -51,6 +51,8 @@ const Map<String, String> zh = {
 
   // 通用
   TranslationKeys.commonCancel: '取消',
+  TranslationKeys.commonConfirm: '确认',
+  TranslationKeys.commonTips: '提示',
   TranslationKeys.commonReport: '举报',
   TranslationKeys.commonViewInformation: '查看资料',
   TranslationKeys.commonBlock: '拉黑',
@@ -111,6 +113,9 @@ const Map<String, String> zh = {
   TranslationKeys.wallet: '钱包',
   TranslationKeys.helpAndFeedback: '帮助与反馈',
   TranslationKeys.settings: '设置',
+  TranslationKeys.aboutUs: '关于我们',
+  TranslationKeys.logout: '退出登录',
+  TranslationKeys.exitThisAccount: '是否退出当前账号？',
 
   // 金币商店
   TranslationKeys.coinStore: '金币商店',

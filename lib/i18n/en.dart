@@ -52,6 +52,8 @@ const Map<String, String> en = {
 
   // Common
   TranslationKeys.commonCancel: 'Cancel',
+  TranslationKeys.commonConfirm: 'Confirm',
+  TranslationKeys.commonTips: 'Tips',
   TranslationKeys.commonReport: 'Report',
   TranslationKeys.commonViewInformation: 'View information',
   TranslationKeys.commonBlock: 'Block',
@@ -113,6 +115,9 @@ const Map<String, String> en = {
   TranslationKeys.wallet: 'Wallet',
   TranslationKeys.helpAndFeedback: 'Help & Feedback',
   TranslationKeys.settings: 'Settings',
+  TranslationKeys.aboutUs: 'About Us',
+  TranslationKeys.logout: 'Logout',
+  TranslationKeys.exitThisAccount: 'Do you want to log out of this account?',
 
   // Coin store
   TranslationKeys.coinStore: 'Coin Store',
