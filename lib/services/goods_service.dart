@@ -12,6 +12,8 @@ import '../i18n/translation_keys.dart';
 import '../routes/app_routes.dart';
 import '../pages/coin_store/data/coin_store_repository.dart';
 import '../pages/coin_store/first_charge/first_charge_feature.dart';
+import '../constants/h5_web_link.dart';
+import '../pages/h5_web/h5_web_arguments.dart';
 import 'app_config_service.dart';
 import 'event_bus_service.dart';
 import 'events/order_events.dart';
@@ -275,18 +277,24 @@ class GoodsService extends GetxService {
   }
 
   Future<void> openHistory() async {
-    final Uri url = _buildH5Url('/finance/index.html#/gold-record');
-    await AppRoute.h5web.toNamed(arguments: url.toString());
+    final Uri url = H5WebLink.financeGoldRecord.toUri();
+    await AppRoute.h5web.toNamed(
+      arguments: H5WebArguments(url: url.toString()),
+    );
   }
 
   Future<void> openCustomerService() async {
-    final Uri url = _buildH5Url('/help-and-feedback/index.html#/index');
-    await AppRoute.h5web.toNamed(arguments: url.toString());
+    final Uri url = H5WebLink.helpAndFeedback.toUri();
+    await AppRoute.h5web.toNamed(
+      arguments: H5WebArguments(url: url.toString()),
+    );
   }
 
   Future<void> openFirstChargeRule() async {
-    final Uri url = _buildH5Url('/pages/firstDepositRule/index.html');
-    await AppRoute.h5web.toNamed(arguments: url.toString());
+    final Uri url = H5WebLink.firstDepositRule.toUri();
+    await AppRoute.h5web.toNamed(
+      arguments: H5WebArguments(url: url.toString()),
+    );
   }
 
   void setFirstChargeIndex(int index) {

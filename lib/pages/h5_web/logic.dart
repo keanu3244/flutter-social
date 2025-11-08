@@ -21,6 +21,7 @@ import '../../services/user_service.dart';
 import 'controller_tag_manager.dart';
 import 'state.dart';
 import 'widgets/h5_half_popup_sheet.dart';
+import 'h5_web_arguments.dart';
 
 const String _flutterBridgeCustomHandlerName = 'customHandler';
 const String _flutterBridgeDefaultHandlerName = 'executeClientScript';
@@ -43,25 +44,11 @@ class H5WebLogic extends GetxController {
   FlutterScreenShot noScreenshot = FlutterScreenShot.instance;
 
   void _hydrateInitialUrl() {
-    final dynamic args = Get.arguments;
-    String? resolvedUrl;
-    bool appendOriginalParams = false;
-    String? navTitle;
-    int? showBar;
-
-    if (args is String && args.isNotEmpty) {
-      resolvedUrl = args;
-    } else if (args is Map) {
-      final Map<String, dynamic>? normalizedArgs = _normalizeArgumentMap(args);
-      final dynamic url = normalizedArgs?['url'];
-      if (url is String && url.isNotEmpty) {
-        resolvedUrl = url;
-        appendOriginalParams =
-            normalizedArgs?['isAppendedOriginalParams'] == true;
-        navTitle = _parseNavTitle(normalizedArgs);
-        showBar = _parseShowBarFlag(normalizedArgs);
-      }
-    }
+    final H5WebArguments args = Get.arguments as H5WebArguments;
+    String? resolvedUrl = args.url;
+    bool appendOriginalParams = args.isAppendedOriginalParams;
+    final String? navTitle = args.navTitle;
+    final int? showBar = args.showBar == null ? null : (args.showBar! ? 1 : 0);
 
     // 记录 H5 传入的标题与导航栏展示偏好，便于后续事件重建 UI 状态
     state.preferredNavTitle.value = navTitle;
@@ -84,64 +71,7 @@ class H5WebLogic extends GetxController {
     state.isAppendedOriginalParams.value = appendOriginalParams;
   }
 
-  Map<String, dynamic>? _normalizeArgumentMap(dynamic raw) {
-    if (raw is Map<String, dynamic>) {
-      return raw;
-    }
-    if (raw is Map) {
-      final Map<String, dynamic> mapped = <String, dynamic>{};
-      raw.forEach((dynamic key, dynamic value) {
-        if (key == null) {
-          return;
-        }
-        mapped[key.toString()] = value;
-      });
-      return mapped;
-    }
-    return null;
-  }
-
-  String? _parseNavTitle(Map<String, dynamic>? data) {
-    if (data == null) {
-      return null;
-    }
-    final dynamic candidate =
-        data['navTitle'] ?? data['nav_title'] ?? data['title'];
-    if (candidate is String) {
-      final String trimmed = candidate.trim();
-      if (trimmed.isNotEmpty) {
-        return trimmed;
-      }
-    }
-    return null;
-  }
-
-  int? _parseShowBarFlag(Map<String, dynamic>? data) {
-    if (data == null) {
-      return null;
-    }
-    final dynamic raw = data['show_bar'] ?? data['showBar'] ?? data['showbar'];
-    if (raw == null) {
-      return null;
-    }
-    if (raw is int) {
-      if (raw == 1) return 1;
-      if (raw == 0) return 0;
-      return null;
-    }
-    if (raw is bool) {
-      return raw ? 1 : 0;
-    }
-    // 统一以字符串解析，兼容 “1/0/true/false” 等写法
-    final String normalized = raw.toString().trim().toLowerCase();
-    if (normalized == '1' || normalized == 'true') {
-      return 1;
-    }
-    if (normalized == '0' || normalized == 'false') {
-      return 0;
-    }
-    return null;
-  }
+  // 旧的 Map/String 解析逻辑已移除，统一使用强类型 H5WebArguments。
 
   /// 标准化 URL，仅保留协议、主机、端口与路径，忽略 query 和 fragment。
   String? _normalizeUrl(String rawUrl) {
@@ -574,6 +504,29 @@ class H5WebLogic extends GetxController {
       },
       preventDuplicates: false,
     );
+  }
+
+  // 提供给 H5 事件使用的轻量解析方法
+  String? _parseNavTitle(Map<String, dynamic>? data) {
+    if (data == null) return null;
+    final dynamic candidate = data['navTitle'] ?? data['nav_title'] ?? data['title'];
+    if (candidate is String) {
+      final String trimmed = candidate.trim();
+      if (trimmed.isNotEmpty) return trimmed;
+    }
+    return null;
+  }
+
+  int? _parseShowBarFlag(Map<String, dynamic>? data) {
+    if (data == null) return null;
+    final dynamic raw = data['show_bar'] ?? data['showBar'] ?? data['showbar'];
+    if (raw == null) return null;
+    if (raw is int) return raw == 1 ? 1 : (raw == 0 ? 0 : null);
+    if (raw is bool) return raw ? 1 : 0;
+    final String normalized = raw.toString().trim().toLowerCase();
+    if (normalized == '1' || normalized == 'true') return 1;
+    if (normalized == '0' || normalized == 'false') return 0;
+    return null;
   }
 
   Future<void> _handleOpenHalfPopup(Map<String, dynamic>? data) async {

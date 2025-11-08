@@ -12,6 +12,8 @@ import '../../../../services/user_service.dart';
 import '../../../../core/logger/app_logger.dart';
 import '../../../../i18n/index.dart';
 import '../../../../routes/app_routes.dart';
+import '../../../../constants/h5_web_link.dart';
+import '../../../../pages/h5_web/h5_web_arguments.dart';
 
 class MeTabView extends StatefulWidget {
   const MeTabView({super.key});
@@ -294,8 +296,14 @@ class _EntryList extends StatelessWidget {
               iconPath: Assets.images.helpIco.path,
               title: TranslationKeys.helpAndFeedback.tr,
               onTap: () {
-                // 进入 H5 容器页（当前为固定 URL）
-                AppRoute.h5web.toNamed();
+                // 进入 H5 容器页（帮助与反馈）
+                final uri = H5WebLink.helpAndFeedback.toUri();
+                AppRoute.h5web.toNamed(
+                  arguments: H5WebArguments(
+                    url: uri.toString(),
+                    isAppendedOriginalParams: true,
+                  ),
+                );
               },
             ),
             _entry(
