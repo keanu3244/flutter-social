@@ -22,6 +22,7 @@ import '../../services/user_service.dart';
 import '../chat/chat_arguments.dart';
 import 'user_profile_route.dart';
 import 'user_profile_state.dart';
+// 通话逻辑后续接入时再引入所需依赖
 
 /// 用户资料页控制器，负责拉取数据并维护细粒度状态。
 class UserProfileLogic extends GetxController {
@@ -199,6 +200,11 @@ class UserProfileLogic extends GetxController {
     }
     final ChatLogic logic = Get.find<ChatLogic>(tag: chatTag);
     return logic.args.peerUid.toInt() == args.peerUid.toInt();
+  }
+
+  /// 点击“视频通话”按钮（占位方法）
+  Future<void> startVideoCall() async {
+    // TODO: 呼叫
   }
 
   @override

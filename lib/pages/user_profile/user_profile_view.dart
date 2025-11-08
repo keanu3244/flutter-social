@@ -31,6 +31,10 @@ class _UserProfileViewState extends State<UserProfileView> {
     _logic.openChat();
   }
 
+  void _handleCallPressed() {
+    _logic.startVideoCall();
+  }
+
   void _handleMoreActionTap(int index) {
     switch (index) {
       case 0:
@@ -153,6 +157,7 @@ class _UserProfileViewState extends State<UserProfileView> {
           ? null
           : UserProfileActionsBar(
               onChatPressed: _handleChatPressed,
+              onCallPressed: _handleCallPressed,
             ),
     );
   }
