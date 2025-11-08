@@ -18,6 +18,7 @@ class AppConstants {
       'DgrfYCPy88az9LdZp8Ghdn'; // 替换为实际的 AppsFlyer Dev Key
   static String get afAppId => '6503039547'; // 替换为实际的 AppsFlyer App ID (iOS)
   static String get afTemplateId => "tH1m";
+  static String get afRoute => 'mottomeet://app';
   static Uri get privacyUrl => Uri.parse('https://www.baidu.com');
   static Uri get termsOfServiceUrl => Uri.parse('https://www.baidu.com');
 

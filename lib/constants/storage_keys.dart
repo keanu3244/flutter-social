@@ -9,7 +9,16 @@ enum StorageKey {
   orderCreateList('orderCreateList'),
 
   /// 语言偏好
-  languageCode('language_code');
+  languageCode('language_code'),
+
+  /// AF邀请uid
+  appsFlyerInviteUid('appsFlyerInviteUid'),
+
+  /// AF归因数据
+  appsFlyerData('appsFlyerData'),
+
+  /// ios推送设备token
+  apnsDeviceToken('apnsDeviceToken');
 
   const StorageKey(this.value);
 

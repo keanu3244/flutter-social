@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:get/get.dart';
 import '../i18n/translation_service.dart';
+import '../services/apps_flyer_service.dart';
 import '../services/long_link_service.dart';
+import '../services/push_notification_service.dart';
 import '../services/user_service.dart';
 import '../data/local/database/app_database.dart';
 import '../data/local/database/app_database_service.dart';
@@ -74,5 +76,10 @@ class InitialBinding extends Bindings {
     );
     // 启动阶段拉取金币商店相关数据
     unawaited(goodsService.bootstrap());
+    Get.put<PushNotificationService>(
+      PushNotificationService(),
+      permanent: true,
+    );
+    Get.put<AppsFlyerService>(AppsFlyerService(), permanent: true);
   }
 }

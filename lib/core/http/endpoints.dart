@@ -43,6 +43,10 @@ class ClientEndpoints {
   static const String log = '/api/v1/client/log';
 }
 
+class PushEndpoints {
+  static const String register = '/api/push/register';
+}
+
 class AlbumEndpoints {
   static const String getAlbum = '/api/album/get';
 }

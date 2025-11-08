@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import 'package:inke_1v1_demo/pages/h5_web/view.dart';
 
 import '../pages/detail/detail_binding.dart';
 import '../pages/detail/detail_view.dart';
@@ -8,8 +9,6 @@ import '../pages/user_profile/user_profile_binding.dart';
 import '../pages/user_profile/user_profile_view.dart';
 import '../pages/home/home_binding.dart';
 import '../pages/home/home_view.dart';
-import '../pages/h5_b/h5_b_binding.dart';
-import '../pages/h5_b/h5_b_view.dart';
 import '../pages/settings/settings_binding.dart';
 import '../pages/settings/settings_view.dart';
 import '../pages/language/language_binding.dart';
@@ -76,9 +75,8 @@ class AppPages {
       transition: Transition.cupertino,
     ),
     GetPage(
-      name: AppRoute.h5B.path,
-      page: () => const H5BView(),
-      binding: H5BBinding(),
+      name: AppRoute.h5web.path,
+      page: () => const H5WebPage(),
       transition: Transition.cupertino,
     ),
     GetPage(

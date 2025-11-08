@@ -24,6 +24,7 @@ class UserService extends GetxService {
   String? get session => _session.value;
   bool get isLoggedIn =>
       _uid.value != null && (_session.value?.isNotEmpty ?? false);
+  RxnInt get uidNotifier => _uid;
   um.UserInfo? get userInfo => _userInfo.value;
   um.GetUserWalletInfoResponseData? get walletInfo => _walletInfo.value;
 

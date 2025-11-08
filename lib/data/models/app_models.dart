@@ -76,6 +76,9 @@ class AppConfigData {
   /// 默认头像配置
   final DefaultPortrait? defaultPortrait;
 
+  /// app图标
+  final String? officialPortrait;
+
   /// Party 入口是否展示
   final bool? partyEnter;
 
@@ -139,6 +142,7 @@ class AppConfigData {
   const AppConfigData({
     this.jiabai,
     this.defaultPortrait,
+    this.officialPortrait,
     this.partyEnter,
     this.createPartyEntry,
     this.yeeBeautiful,
@@ -168,6 +172,7 @@ class AppConfigData {
         : DefaultPortrait.fromJson(
             json['default_portrait'] as Map<String, dynamic>,
           ),
+    officialPortrait: json['official_portrait'] as String?,
     partyEnter: json['party_enter'] as bool?,
     createPartyEntry: json['create_party_entry'] as bool?,
     yeeBeautiful: json['yee_beautiful'] as bool?,
@@ -205,6 +210,7 @@ class AppConfigData {
   Map<String, dynamic> toJson() => {
     'jiabai': jiabai,
     'default_portrait': defaultPortrait?.toJson(),
+    'official_portrait': officialPortrait,
     'party_enter': partyEnter,
     'create_party_entry': createPartyEntry,
     'yee_beautiful': yeeBeautiful,

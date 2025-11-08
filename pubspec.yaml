@@ -80,6 +80,12 @@ dependencies:
   http_parser: 4.1.2 # HTTP 媒体类型解析
   drift: ^2.27.0
   sqlite3_flutter_libs: ^0.5.40
+  appsflyer_sdk: 6.17.7
+  flutter_apns: ^1.6.0 # 苹果推送
+  r_forbidshot: 1.0.1 # 录屏，截图时屏蔽插件
+  # 自定义插件
+  flutter_screen_shot:
+    path: ./plugins/flutter_screen_shot
 
 dev_dependencies:
   flutter_test:
@@ -150,3 +156,4 @@ flutter_gen:
 
 dependency_overrides:
   frontend_server_client: 4.0.0
+  firebase_core_platform_interface: 4.5.1

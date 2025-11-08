@@ -13,7 +13,8 @@ enum AppRoute<T> {
   h5B('/h5_b'),
   coinStore('/coin_store'),
   settings('/settings'),
-  language('/language');
+  language('/language'),
+  h5web('/h5web');
 
   const AppRoute(this.path);
 

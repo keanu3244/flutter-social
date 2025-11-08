@@ -1,0 +1,31 @@
+
+import 'flutter_screen_shot_platform_interface.dart';
+
+class FlutterScreenShot implements FlutterScreenShotPlatform {
+  final _instancePlatform = FlutterScreenShotPlatform.instance;
+  FlutterScreenShot._();
+
+  /// Made `NoScreenshot` class a singleton
+  static FlutterScreenShot get instance => FlutterScreenShot._();
+
+  /// Return `true` if screenshot capabilities has been successfully disabled
+  /// or is currently disabled and `false` otherwise. throw `UnmimplementedError` if not implement
+  @override
+  Future<bool> screenshotOff() {
+    return _instancePlatform.screenshotOff();
+  }
+
+  /// Return `true` if screenshot capabilities has been successfully enable
+  /// or is currently enable and `false` otherwise. throw `UnmimplementedError` if not implement
+  @override
+  Future<bool> screenshotOn() {
+    return _instancePlatform.screenshotOn();
+  }
+
+  ///Return `true` if screenshot capabilities has been successfully toggle from it previous state and
+  ///`false` if the attempt to toggle failed. throw `UnmimplementedError` if not implement
+  @override
+  Future<bool> toggleScreenshot() {
+    return _instancePlatform.toggleScreenshot();
+  }
+}
