@@ -11,6 +11,7 @@ import '../../widgets/global_action_sheet.dart';
 import 'user_profile_logic.dart';
 import 'user_profile_route.dart';
 import 'widgets/user_profile_actions.dart';
+import '../../data/models/status_models.dart';
 import 'widgets/user_profile_header.dart';
 import 'widgets/user_profile_info_section.dart';
 import 'user_profile_state.dart';
@@ -155,10 +156,15 @@ class _UserProfileViewState extends State<UserProfileView> {
       }),
       bottomNavigationBar: hideBottomActions
           ? null
-          : UserProfileActionsBar(
-              onChatPressed: _handleChatPressed,
-              onCallPressed: _handleCallPressed,
-            ),
+          : Obx(() {
+              final s = _logic.state.onlineStatus.value?.clientShow?.status;
+              final bool callEnabled = s == ClientShowStatus.online;
+              return UserProfileActionsBar(
+                onChatPressed: _handleChatPressed,
+                onCallPressed: _handleCallPressed,
+                callEnabled: callEnabled,
+              );
+            }),
     );
   }
 

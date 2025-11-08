@@ -12,10 +12,13 @@ class UserProfileActionsBar extends StatelessWidget {
     super.key,
     this.onChatPressed,
     this.onCallPressed,
+    this.callEnabled = true,
   });
 
   final VoidCallback? onChatPressed;
   final VoidCallback? onCallPressed;
+  /// 是否允许呼叫（不在线则禁用）
+  final bool callEnabled;
 
   @override
   Widget build(BuildContext context) {
@@ -41,38 +44,54 @@ class UserProfileActionsBar extends StatelessWidget {
           ),
           Expanded(
             child: GestureDetector(
-              onTap: onCallPressed,
-              child: Container(
+              onTap: callEnabled ? onCallPressed : null,
+              child: AnimatedContainer(
                 width: double.infinity,
                 height: 50.h,
                 alignment: Alignment.center,
+                duration: const Duration(milliseconds: 200),
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      AppColor.buttonColorPrimaryBtnDefault.color,
-                      AppColor.orangeOrange4.color,
-                    ],
-                    begin: Alignment.centerLeft,
-                    end: Alignment.centerRight,
-                  ),
+                  gradient: callEnabled
+                      ? LinearGradient(
+                          colors: [
+                            AppColor.buttonColorPrimaryBtnDefault.color,
+                            AppColor.orangeOrange4.color,
+                          ],
+                          begin: Alignment.centerLeft,
+                          end: Alignment.centerRight,
+                        )
+                      : LinearGradient(
+                          colors: [
+                            AppColor.fillColorFillGrey3.color,
+                            AppColor.fillColorFillGrey2.color,
+                          ],
+                          begin: Alignment.centerLeft,
+                          end: Alignment.centerRight,
+                        ),
                   borderRadius: BorderRadius.circular(48.r),
                 ),
                 child: Row(
                   spacing: 4.w,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Assets.images.callIco.image(
-                      width: 24.w,
-                      height: 24.w,
-                      fit: BoxFit.contain,
-                      matchTextDirection: true,
+                    Opacity(
+                      opacity: callEnabled ? 1 : 0.5,
+                      child: Assets.images.callIco.image(
+                        width: 24.w,
+                        height: 24.w,
+                        fit: BoxFit.contain,
+                        matchTextDirection: true,
+                      ),
                     ),
-                    Text(
-                      TranslationKeys.video.tr,
-                      style: TextStyle(
-                        fontSize: 18.sp,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.white,
+                    Opacity(
+                      opacity: callEnabled ? 1 : 0.6,
+                      child: Text(
+                        TranslationKeys.video.tr,
+                        style: TextStyle(
+                          fontSize: 18.sp,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white,
+                        ),
                       ),
                     ),
                   ],
