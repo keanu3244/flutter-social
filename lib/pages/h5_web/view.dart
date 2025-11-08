@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:video_player/video_player.dart';
 
 import 'controller_tag_manager.dart';
 import 'logic.dart';
@@ -18,7 +17,6 @@ class _H5WebPageState extends State<H5WebPage> {
   late final String _tag;
   late H5WebLogic logic;
   late H5WebState state;
-  late final VideoPlayerController _videoController;
   Worker? _loadingWorker;
 
   @override
@@ -70,7 +68,6 @@ class _H5WebPageState extends State<H5WebPage> {
   @override
   void dispose() {
     _loadingWorker?.dispose();
-    _videoController.dispose();
     ControllerTagManager.to.unregister<H5WebLogic>(_tag);
     Get.delete<H5WebLogic>(tag: _tag);
     super.dispose();

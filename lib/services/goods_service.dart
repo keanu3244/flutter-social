@@ -276,17 +276,17 @@ class GoodsService extends GetxService {
 
   Future<void> openHistory() async {
     final Uri url = _buildH5Url('/finance/index.html#/gold-record');
-    await AppRoute.h5B.toNamed(arguments: url.toString());
+    await AppRoute.h5web.toNamed(arguments: url.toString());
   }
 
   Future<void> openCustomerService() async {
     final Uri url = _buildH5Url('/help-and-feedback/index.html#/index');
-    await AppRoute.h5B.toNamed(arguments: url.toString());
+    await AppRoute.h5web.toNamed(arguments: url.toString());
   }
 
   Future<void> openFirstChargeRule() async {
     final Uri url = _buildH5Url('/pages/firstDepositRule/index.html');
-    await AppRoute.h5B.toNamed(arguments: url.toString());
+    await AppRoute.h5web.toNamed(arguments: url.toString());
   }
 
   void setFirstChargeIndex(int index) {

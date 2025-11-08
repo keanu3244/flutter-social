@@ -295,7 +295,7 @@ class _EntryList extends StatelessWidget {
               title: TranslationKeys.helpAndFeedback.tr,
               onTap: () {
                 // 进入 H5 容器页（当前为固定 URL）
-                AppRoute.h5B.toNamed();
+                AppRoute.h5web.toNamed();
               },
             ),
             _entry(
