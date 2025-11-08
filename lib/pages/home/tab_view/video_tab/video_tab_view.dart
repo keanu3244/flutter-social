@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+// 引入 ScrollDirection 枚举定义
+import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:get/get.dart';
 import 'package:extended_image/extended_image.dart';
 import 'package:easy_refresh/easy_refresh.dart';
@@ -96,63 +98,80 @@ class _VideoTabViewState extends State<VideoTabView> {
             return Scrollbar(
               controller: _scrollController,
               thumbVisibility: true,
-              child: EasyRefresh(
-                onRefresh: _disableRefreshAndLoad ? null : logic.loadData,
-                onLoad: _disableRefreshAndLoad ? null : logic.loadMore,
-                child: CustomScrollView(
-                  controller: _scrollController,
-                  slivers: [
-                    // 顶部 Header：轮播图（占位符），随列表一起滚动
-                    SliverToBoxAdapter(
-                      child: Padding(
-                        padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 0),
-                        child: BannerCarousel(
-                          onInteractionStart: () => setState(() {
-                            _disableRefreshAndLoad = true;
-                          }),
-                          onInteractionEnd: () => setState(() {
-                            _disableRefreshAndLoad = false;
-                          }),
-                        ),
-                      ),
-                    ),
-                    if (items.isEmpty)
-                      SliverFillRemaining(
-                        hasScrollBody: false,
-                        child: Container(
-                          padding: EdgeInsets.symmetric(vertical: 48.h),
-                          child: const _EmptyPlaceholder(),
-                        ),
-                      )
-                    else ...[
-                      SliverToBoxAdapter(child: SizedBox(height: 12.h)),
-                      SliverPadding(
-                        padding: EdgeInsets.symmetric(horizontal: 16.w),
-                        sliver: SliverGrid(
-                          gridDelegate:
-                              SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: 2,
-                                crossAxisSpacing: 12.w,
-                                mainAxisSpacing: 12.h,
-                                childAspectRatio: 332 / 458,
-                              ),
-                          delegate: SliverChildBuilderDelegate(
-                            // 使用 builder 懒加载子项
-                            (context, index) =>
-                                _AnchorCard(item: items[index], logic: logic),
-                            childCount: items.length,
-                            // 性能优化：不需要为无状态子项保活，减少元素树开销
-                            addAutomaticKeepAlives: false,
-                            // 保持重绘边界，避免整网格重绘
-                            addRepaintBoundaries: true,
-                            // 语义索引关闭，略微减少构建开销
-                            addSemanticIndexes: false,
+              child: NotificationListener<ScrollNotification>(
+                // 监听滚动开始/结束：滚动过程中不触发“可见即刷”，停止后再防抖刷新
+                onNotification: (ScrollNotification n) {
+                  if (n is ScrollStartNotification) {
+                    logic.setScrolling(true);
+                  } else if (n is ScrollEndNotification) {
+                    logic.setScrolling(false);
+                  } else if (n is UserScrollNotification &&
+                      n.direction == ScrollDirection.idle) {
+                    logic.setScrolling(false);
+                  }
+                  return false;
+                },
+                child: EasyRefresh(
+                  onRefresh: _disableRefreshAndLoad ? null : logic.loadData,
+                  onLoad: _disableRefreshAndLoad ? null : logic.loadMore,
+                  child: CustomScrollView(
+                    controller: _scrollController,
+                    slivers: [
+                      // 顶部 Header：轮播图（占位符），随列表一起滚动
+                      SliverToBoxAdapter(
+                        child: Padding(
+                          padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 0),
+                          child: BannerCarousel(
+                            onInteractionStart: () => setState(() {
+                              _disableRefreshAndLoad = true;
+                            }),
+                            onInteractionEnd: () => setState(() {
+                              _disableRefreshAndLoad = false;
+                            }),
                           ),
                         ),
                       ),
-                      SliverToBoxAdapter(child: SizedBox(height: 12.h)),
+                      if (items.isEmpty)
+                        SliverFillRemaining(
+                          hasScrollBody: false,
+                          child: Container(
+                            padding: EdgeInsets.symmetric(vertical: 48.h),
+                            child: const _EmptyPlaceholder(),
+                          ),
+                        )
+                      else ...[
+                        SliverToBoxAdapter(child: SizedBox(height: 12.h)),
+                        SliverPadding(
+                          padding: EdgeInsets.symmetric(horizontal: 16.w),
+                          sliver: SliverGrid(
+                            gridDelegate:
+                                SliverGridDelegateWithFixedCrossAxisCount(
+                                  crossAxisCount: 2,
+                                  crossAxisSpacing: 12.w,
+                                  mainAxisSpacing: 12.h,
+                                  childAspectRatio: 332 / 458,
+                                ),
+                            delegate: SliverChildBuilderDelegate(
+                              // 使用 builder 懒加载子项
+                              (context, index) => _AnchorCard(
+                                key: ValueKey(items[index].uid),
+                                item: items[index],
+                                logic: logic,
+                              ),
+                              childCount: items.length,
+                              // 性能优化：不需要为无状态子项保活，减少元素树开销
+                              addAutomaticKeepAlives: false,
+                              // 保持重绘边界，避免整网格重绘
+                              addRepaintBoundaries: true,
+                              // 语义索引关闭，略微减少构建开销
+                              addSemanticIndexes: false,
+                            ),
+                          ),
+                        ),
+                        SliverToBoxAdapter(child: SizedBox(height: 12.h)),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
             );
@@ -170,7 +189,7 @@ class _VideoTabViewState extends State<VideoTabView> {
 /// - 使用生命周期而非几何计算判断可见性，保证实现简单可靠；
 /// - 同时承担用户点击跳转、展示在线状态、基础信息等 UI。
 class _AnchorCard extends StatefulWidget {
-  const _AnchorCard({required this.item, required this.logic});
+  const _AnchorCard({super.key, required this.item, required this.logic});
 
   final AnchorItem item;
   final VideoTabLogic logic;
@@ -209,36 +228,6 @@ class _AnchorCardState extends State<_AnchorCard> {
     widget.logic.updateAnchorVisibility(widget.item.uid.toInt(), false);
     super.dispose();
   }
-
-  String? get _statusText {
-    final txt = widget.item.clientShow?.showText;
-    if (txt == null || txt.trim().isEmpty) return null;
-    return txt.trim();
-  }
-
-  Color? get _statusColor {
-    final colorStr = widget.item.clientShow?.statusColor; // like '#01df85'
-    if (colorStr == null || colorStr.isEmpty) return null;
-    try {
-      final value = int.parse(colorStr.replaceFirst('#', '0xff'));
-      return Color(value);
-    } catch (_) {
-      return null;
-    }
-  }
-
-  // 是否在线
-  bool get _isOnline =>
-      widget.item.clientShow?.status == ClientShowStatus.online;
-
-  // 是否忙碌
-  bool get _isBusy => widget.item.clientShow?.status == ClientShowStatus.busy;
-
-  // 是否正在通话
-  bool get _isInCall =>
-      widget.item.clientShow?.status == ClientShowStatus.inCall;
-
-  ClientShowStatus? get _status => widget.item.clientShow?.status;
 
   @override
   Widget build(BuildContext context) {
@@ -283,32 +272,10 @@ class _AnchorCardState extends State<_AnchorCard> {
             Positioned(
               top: 8.w,
               left: 8.w,
-              child: Container(
-                padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.w),
-                decoration: BoxDecoration(
-                  color: AppColor.opacityColorBlack30.color,
-                  borderRadius: BorderRadius.circular(12.r),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: 6.w,
-                  children: [
-                    if (_isOnline || _isBusy || _isInCall)
-                      Container(
-                        width: 8.w,
-                        height: 8.w,
-                        decoration: BoxDecoration(
-                          color: _statusColor,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                    if (_statusText != null)
-                      Text(
-                        _statusText!,
-                        style: TextStyle(color: Colors.white, fontSize: 12.sp),
-                      ),
-                  ],
-                ),
+              child: _StatusChip(
+                logic: widget.logic,
+                uid: item.uid.toInt(),
+                fallback: item.clientShow,
               ),
             ),
 
@@ -387,8 +354,8 @@ class _AnchorCardState extends State<_AnchorCard> {
                       ),
                     ),
                     SizedBox(width: 8.w),
-                    // Placeholder for call/chat icon depending on status
-                    _ActionButton(status: _status, item: item),
+                    // 呼叫 / 聊天按钮：根据在线状态动态切换
+                    _ActionButton(logic: widget.logic, item: item),
                   ],
                 ),
               ),
@@ -401,17 +368,20 @@ class _AnchorCardState extends State<_AnchorCard> {
 }
 
 class _ActionButton extends StatelessWidget {
-  const _ActionButton({required this.status, required this.item});
-  final ClientShowStatus? status;
+  const _ActionButton({required this.logic, required this.item});
+  final VideoTabLogic logic;
   final AnchorItem item;
 
   @override
   Widget build(BuildContext context) {
-    // status==1 show video-call like; otherwise show chat icon
-    final bool showCall = status == ClientShowStatus.online;
     return InkWell(
       onTap: () {
-        if (showCall) {
+        // 根据最新状态判断是否显示呼叫动作
+        final status =
+            (logic.statusFor(item.uid.toInt())?.status) ??
+            item.clientShow?.status;
+        final bool canCall = status == ClientShowStatus.online;
+        if (canCall) {
           // TODO: 呼叫
           return;
         }
@@ -431,29 +401,102 @@ class _ActionButton extends StatelessWidget {
         );
         AppRoute.chat.toNamed(arguments: args, preventDuplicates: false);
       },
-      child: SizedBox(
-        width: 40.w,
-        height: 40.w,
-        child: Center(
-          child: showCall
-              ? SizedBox(
-                  width: 40.w,
-                  height: 40.w,
-                  // SVGA 不支持 matchTextDirection，这里用 RtlMirror 在 RTL 下自动镜像
-                  child: RtlMirror(
-                    child: SVGASimpleImage(
-                      assetsName: Assets.images.callBtnSvga,
+      child: Obx(() {
+        // 根据最新状态动态选择按钮效果
+        final status =
+            (logic.statusFor(item.uid.toInt())?.status) ??
+            item.clientShow?.status;
+        final bool showCall = status == ClientShowStatus.online;
+        return SizedBox(
+          width: 40.w,
+          height: 40.w,
+          child: Center(
+            child: showCall
+                ? SizedBox(
+                    width: 40.w,
+                    height: 40.w,
+                    // SVGA 不支持 matchTextDirection，这里用 RtlMirror 在 RTL 下自动镜像
+                    child: RtlMirror(
+                      child: SVGASimpleImage(
+                        assetsName: Assets.images.callBtnSvga,
+                      ),
                     ),
+                  )
+                : Assets.images.chatBtn.image(
+                    width: 40.w,
+                    height: 40.w,
+                    matchTextDirection: true,
                   ),
-                )
-              : Assets.images.chatBtn.image(
-                  width: 40.w,
-                  height: 40.w,
-                  matchTextDirection: true,
-                ),
-        ),
-      ),
+          ),
+        );
+      }),
     );
+  }
+}
+
+/// 状态徽标（左上角）：仅订阅单个 UID 的在线状态，避免整卡片重建
+class _StatusChip extends StatelessWidget {
+  const _StatusChip({required this.logic, required this.uid, this.fallback});
+
+  final VideoTabLogic logic;
+  final int uid;
+  final StatusClientShow? fallback;
+
+  // 简单的颜色解析缓存，减少重复解析开销
+  static final Map<String, Color> _colorCache = <String, Color>{};
+  Color? _parseColor(String? hex) {
+    if (hex == null || hex.isEmpty) return null;
+    return _colorCache.putIfAbsent(hex, () {
+      try {
+        return Color(int.parse(hex.replaceFirst('#', '0xff')));
+      } catch (_) {
+        return const Color(0xFF01DF85); // 回退到一个主题色，避免崩溃
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Obx(() {
+      final StatusClientShow? s = logic.statusFor(uid) ?? fallback;
+      if (s == null) {
+        // 无可展示状态时不显示徽标容器，以减少遮挡
+        return const SizedBox.shrink();
+      }
+      final String text = (s.showText).trim();
+      final bool showDot =
+          s.status == ClientShowStatus.online ||
+          s.status == ClientShowStatus.busy ||
+          s.status == ClientShowStatus.inCall;
+      final Color? dotColor = _parseColor(s.statusColor);
+      return Container(
+        padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.w),
+        decoration: BoxDecoration(
+          color: AppColor.opacityColorBlack30.color,
+          borderRadius: BorderRadius.circular(12.r),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 6.w,
+          children: [
+            if (showDot)
+              Container(
+                width: 8.w,
+                height: 8.w,
+                decoration: BoxDecoration(
+                  color: dotColor,
+                  shape: BoxShape.circle,
+                ),
+              ),
+            if (text.isNotEmpty)
+              Text(
+                text,
+                style: TextStyle(color: Colors.white, fontSize: 12.sp),
+              ),
+          ],
+        ),
+      );
+    });
   }
 }
 

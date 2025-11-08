@@ -1,17 +1,21 @@
 import 'dart:async';
 
+import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 
 import '../../../../core/logger/app_logger.dart';
 import '../../../../core/http/request/anchor.dart';
 import '../../../../core/http/request/online_status.dart';
 import '../../../../data/models/anchor_models.dart';
+import '../../../home/home_logic.dart';
 
 /// 视频 Tab 主播列表逻辑：
-/// 1. 负责推荐主播分页加载；
-/// 2. 维护当前屏幕可见主播 UID；
-/// 3. 定时请求在线状态并更新列表展示。
-class VideoTabLogic extends GetxController {
+/// - 负责推荐主播分页加载；
+/// - 维护当前屏幕可见主播 UID；
+/// - 定时请求在线状态并更新 UI 展示（仅请求可见项，降低开销）；
+/// - 感知 Tab 可见性与 App 前后台状态，按需启停轮询；
+/// - 支持“可见即刷”的防抖触发与滚动空闲触发，提升响应性。
+class VideoTabLogic extends GetxController with WidgetsBindingObserver {
   /// GetX 列表数据源，UI 通过 RxList 变更自动刷新
   final RxList<AnchorItem> anchors = <AnchorItem>[].obs;
 
@@ -20,6 +24,25 @@ class VideoTabLogic extends GetxController {
   Timer? _onlineStatusTimer; // 30 秒轮询定时器
   bool _refreshingOnlineStatus = false; // 在线状态请求中的状态标记
   final Set<int> _visibleAnchorUids = <int>{}; // 当前屏幕可见主播 UID 集合
+
+  /// 在线状态独立响应源：仅在状态变化时更新对应 UID，避免整列表重建
+  final RxMap<int, StatusClientShow?> statusMap =
+      <int, StatusClientShow?>{}.obs;
+
+  /// 滚动中的状态标记：滚动中不触发“可见即刷”，等待停止后再防抖刷新
+  bool _isScrolling = false;
+
+  /// “可见即刷”的防抖计时器（默认 300ms）
+  Timer? _immediateRefreshDebounce;
+
+  /// 监听 Home 页签切换的 Worker
+  Worker? _tabIndexWorker;
+
+  /// 便捷引用 HomeLogic（用于判断当前 Tab 是否可见）
+  HomeLogic? _homeLogic;
+
+  /// 可见即刷的防抖间隔（毫秒）
+  static const int _immediateDebounceMs = 250; // 调整为 250ms，提升“可见即刷”的敏捷性
 
   // 无限加载模式：不进入 noMore 状态，随时可继续尝试上拉（EasyRefresh 使用）
   bool get canLoadMore => !_loading;
@@ -67,21 +90,17 @@ class VideoTabLogic extends GetxController {
     try {
       final statusList = await OnlineStatusRequest.getStatus(uids: uids);
       if (statusList.isEmpty) return;
-      final Map<int, StatusClientShow?> statusMap = {
-        for (final item in statusList) item.uid: item.clientShow,
-      };
-      bool updated = false;
-      final List<AnchorItem> nextAnchors = anchors.map((anchor) {
-        final int uid = anchor.uid.toInt();
-        final StatusClientShow? newShow = statusMap[uid];
-        if (newShow == null || _isSameClientShow(anchor.clientShow, newShow)) {
-          return anchor;
-        }
-        updated = true;
-        return _buildAnchorWithClientShow(anchor, newShow);
-      }).toList();
-      if (updated) {
-        anchors.assignAll(nextAnchors);
+      // 仅更新有变化的 UID 对应状态，触发局部 UI 刷新
+      for (final item in statusList) {
+        final int uid = item.uid;
+        final StatusClientShow? newShow = item.clientShow;
+        final StatusClientShow? oldShow = statusMap[uid];
+        // 如果 RxMap 中还没有记录，使用 anchors 中的初始值进行对比，避免无意义 set
+        final StatusClientShow? compareOld =
+            oldShow ??
+            anchors.firstWhereOrNull((e) => e.uid.toInt() == uid)?.clientShow;
+        if (_isSameClientShow(compareOld, newShow)) continue;
+        statusMap[uid] = newShow; // 仅写入变化项
       }
     } catch (e, s) {
       appLogger.e('Refresh online status failed: $e', e, s);
@@ -114,6 +133,11 @@ class VideoTabLogic extends GetxController {
     } else {
       _visibleAnchorUids.remove(uid);
     }
+    // 滚动中不触发“可见即刷”，避免高频请求；
+    // 当滚动空闲或是无滚动时，对可见集合变化做一次防抖刷新。
+    if (!_isScrolling) {
+      _scheduleImmediateRefresh();
+    }
   }
 
   /// 移除已不在列表中的 UID，防止刷新时访问到旧数据
@@ -121,6 +145,31 @@ class VideoTabLogic extends GetxController {
     if (_visibleAnchorUids.isEmpty) return;
     _visibleAnchorUids.retainAll(
       anchors.map((item) => item.uid.toInt()).where((uid) => uid > 0),
+    );
+  }
+
+  /// 标记滚动状态；滚动结束后触发一次“可见即刷”
+  void setScrolling(bool scrolling) {
+    if (_isScrolling == scrolling) return;
+    _isScrolling = scrolling;
+    if (!_isScrolling) {
+      // 滚动停止后，做一次防抖刷新
+      _scheduleImmediateRefresh();
+    } else {
+      // 滚动过程中取消已排队的防抖刷新
+      _immediateRefreshDebounce?.cancel();
+      _immediateRefreshDebounce = null;
+    }
+  }
+
+  /// 安排一次“可见即刷”的防抖刷新（默认 300ms）
+  void _scheduleImmediateRefresh() {
+    // 仅在视频 Tab 处于激活（可见）时才执行
+    if (!_isVideoTabActive) return;
+    _immediateRefreshDebounce?.cancel();
+    _immediateRefreshDebounce = Timer(
+      const Duration(milliseconds: _immediateDebounceMs),
+      () => _refreshOnlineStatus(),
     );
   }
 
@@ -136,26 +185,73 @@ class VideoTabLogic extends GetxController {
         a.statusColor == b.statusColor;
   }
 
-  /// 复制 AnchorItem 并替换在线状态字段（模型为不可变结构）
-  AnchorItem _buildAnchorWithClientShow(
-    AnchorItem anchor,
-    StatusClientShow? clientShow,
-  ) {
-    final data = Map<String, dynamic>.from(anchor.toJson());
-    data['client_show'] = clientShow?.toJson();
-    return AnchorItem.fromJson(data);
-  }
+  /// 对外提供查询：获取某 UID 的最新客户端展示状态（优先取增量 Map）
+  StatusClientShow? statusFor(int uid) => statusMap[uid];
+
+  /// 当前视频 Tab 是否处于激活（选中）状态
+  bool get _isVideoTabActive => (_homeLogic?.selectedTabIndex.value ?? 0) == 0;
 
   @override
   void onInit() {
     super.onInit();
+    // 监听 App 生命周期（前后台切换）
+    WidgetsBinding.instance.addObserver(this);
+
+    // 拉取初始数据
     loadData();
-    _startOnlineStatusTimer();
+
+    // 监听 Home 页签切换：仅在视频 Tab 选中时启动轮询
+    _homeLogic = Get.isRegistered<HomeLogic>() ? Get.find<HomeLogic>() : null;
+    if (_homeLogic != null) {
+      // 首次根据当前选中状态对齐定时器
+      if (_isVideoTabActive) {
+        _startOnlineStatusTimer();
+      } else {
+        _stopOnlineStatusTimer();
+      }
+      _tabIndexWorker = ever<int>(_homeLogic!.selectedTabIndex, (index) {
+        if (index == 0) {
+          // 切回视频 Tab：先立即刷新一次，再启动周期
+          _refreshOnlineStatus();
+          _startOnlineStatusTimer();
+        } else {
+          _stopOnlineStatusTimer();
+        }
+      });
+    } else {
+      // 兜底：若未能获取到 HomeLogic，维持原行为（直接启动）
+      _startOnlineStatusTimer();
+    }
   }
 
   @override
   void onClose() {
+    // 资源释放
+    _immediateRefreshDebounce?.cancel();
     _stopOnlineStatusTimer();
+    _tabIndexWorker?.dispose();
+    WidgetsBinding.instance.removeObserver(this);
     super.onClose();
+  }
+
+  /// App 前后台切换的回调
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    switch (state) {
+      case AppLifecycleState.resumed:
+        // 回到前台：若视频 Tab 可见，立即刷新并恢复定时器
+        if (_isVideoTabActive) {
+          _refreshOnlineStatus();
+          _startOnlineStatusTimer();
+        }
+        break;
+      case AppLifecycleState.paused:
+      case AppLifecycleState.inactive:
+      case AppLifecycleState.hidden:
+      case AppLifecycleState.detached:
+        // 进入后台：停止定时器，避免无意义轮询
+        _stopOnlineStatusTimer();
+        break;
+    }
   }
 }
