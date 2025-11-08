@@ -51,6 +51,16 @@ class MySocketListener extends SocketListener {
             onMedia(data.ms!);
           }
         }
+        if (message.b?.ev == SocketEvent.login && message.ms != null) {
+          // 处理登录/登出相关消息
+          final data = SocketMessageData<SocketLoginMessageData>.fromJson(
+            result.responseDict!,
+            parseMs: (json) => SocketLoginMessageData.fromJson(json),
+          );
+          if (data.ms != null && data.ms!.isNotEmpty) {
+            onLogin(data.ms!);
+          }
+        }
       }
     }
   }
@@ -65,6 +75,11 @@ class MySocketListener extends SocketListener {
     appLogger.logger.i('收到多媒体消息: $data');
     // 多媒体事件同样通过 EventBus 广播，按需订阅。
     _eventBus.fire(ImMediaMessageEvent(messages: data));
+  }
+
+  void onLogin(List<SocketLoginMessageData> data) {
+    appLogger.logger.i('收到登录事件: $data');
+    _eventBus.fire(ImLoginMessageEvent(messages: data));
   }
 }
 

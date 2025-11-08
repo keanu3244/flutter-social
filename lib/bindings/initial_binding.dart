@@ -19,6 +19,7 @@ import '../services/goods_service.dart';
 import '../services/first_charge_video_service.dart';
 import '../services/gift_notify_service.dart';
 import '../services/message_notify_service.dart';
+import '../services/login_notify_service.dart';
 import '../pages/coin_store/data/coin_store_repository.dart';
 import '../pages/coin_store/first_charge/first_charge_feature.dart';
 
@@ -29,6 +30,8 @@ class InitialBinding extends Bindings {
     Get.put<TranslationService>(TranslationService(), permanent: true);
     Get.put<EventBusService>(EventBusService(), permanent: true);
     Get.put<UserService>(UserService(), permanent: true);
+    // 先注册登录事件处理，保证能尽早订阅到长连事件
+    Get.put<LoginNotifyService>(LoginNotifyService(), permanent: true);
     Get.put<LongLinkService>(LongLinkService(), permanent: true);
 
     final AppDatabaseService appDatabaseService = Get.put<AppDatabaseService>(
