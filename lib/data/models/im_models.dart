@@ -1074,6 +1074,26 @@ enum SocketEvent {
       : null;
 }
 
+/// 登录相关的 link_msg.tp 枚举
+/// - 'login'：登录成功/状态同步
+/// - 'black_logout'：黑名单强制登出
+/// - 'unregister_logout'：注销强制登出
+enum LoginLinkMsgType {
+  login('login'),
+  blackLogout('black_logout'),
+  unregisterLogout('unregister_logout');
+
+  final String value;
+  const LoginLinkMsgType(this.value);
+
+  static LoginLinkMsgType? fromJson(dynamic v) => v is String
+      ? LoginLinkMsgType.values.firstWhere(
+          (e) => e.value == v,
+          orElse: () => LoginLinkMsgType.login,
+        )
+      : null;
+}
+
 // Socket 通用消息数据
 class SocketMessageBaseData {
   final SocketEvent? ev;
@@ -1271,6 +1291,79 @@ class SocketImPeerLinkMsg {
     'toast_type': toastType,
     'info': info?.toJson(),
     'tp': tp?.value,
+  };
+}
+
+/// Socket 登录事件消息（ev = login）
+/// 与 TS 类型保持一致：
+/// {
+///   dest?: number,
+///   priority?: number,
+///   live_id?: string,
+///   link_msg?: {
+///     tp: 'login' | 'black_logout' | 'unregister_logout',
+///     uid?: number,
+///     sid?: string,
+///     lang_tips?: AppI18n
+///   }
+/// }
+class SocketLoginMessageData {
+  final int? dest;
+  final int? priority;
+  final String? liveId;
+  final SocketLoginLinkMsg? linkMsg;
+
+  const SocketLoginMessageData({
+    this.dest,
+    this.priority,
+    this.liveId,
+    this.linkMsg,
+  });
+
+  factory SocketLoginMessageData.fromJson(Map<String, dynamic> json) =>
+      SocketLoginMessageData(
+        dest: json['dest'] as int?,
+        priority: json['priority'] as int?,
+        liveId: json['live_id']?.toString(),
+        linkMsg: json['link_msg'] == null
+            ? null
+            : SocketLoginLinkMsg.fromJson(
+                json['link_msg'] as Map<String, dynamic>,
+              ),
+      );
+
+  Map<String, dynamic> toJson() => {
+    'dest': dest,
+    'priority': priority,
+    'live_id': liveId,
+    'link_msg': linkMsg?.toJson(),
+  };
+}
+
+/// 登录事件的 link_msg
+class SocketLoginLinkMsg {
+  final LoginLinkMsgType? tp; // 'login' | 'black_logout' | 'unregister_logout'
+  final int? uid;
+  final String? sid;
+  final AppI18n? langTips;
+
+  const SocketLoginLinkMsg({this.tp, this.uid, this.sid, this.langTips});
+
+  factory SocketLoginLinkMsg.fromJson(Map<String, dynamic> json) =>
+      SocketLoginLinkMsg(
+        tp: LoginLinkMsgType.fromJson(json['tp']),
+        uid: json['uid'] as int?,
+        sid: json['sid']?.toString(),
+        langTips: json['lang_tips'] == null
+            ? null
+            : AppI18n.fromJson(json['lang_tips'] as Map<String, dynamic>),
+      );
+
+  Map<String, dynamic> toJson() => {
+    'tp': tp?.value,
+    'uid': uid,
+    'sid': sid,
+    'lang_tips': langTips?.toJson(),
   };
 }
 
