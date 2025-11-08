@@ -28,6 +28,8 @@ abstract class ChatHistoryController {
   Future<void> loadMore();
   Future<void> sendGiftAgain(im.GiftMessageContentData content, int quantity);
   Future<void> translateTextMessage(im.ContactsMessageData message);
+  /// 上报可见消息keys（批量去重，屏内优先翻译）
+  void reportVisibleKeys(List<String> keys);
 }
 
 /// 聊天历史列表组件，处理消息展示、懒加载与图片预览。
@@ -109,6 +111,7 @@ class ChatHistoryView extends StatelessWidget {
                         messages,
                         index,
                       );
+                      final int messageIndex = messages.length - 1 - index;
                       final im.ContactsMessageData message = viewModel.message;
                       final bool isMine = viewModel.isMine;
                       final DateTime currentTime = _messageTime(message);
@@ -141,6 +144,31 @@ class ChatHistoryView extends StatelessWidget {
                       );
                       final Object? heroTag = registry.heroTagFor(message);
                       final int? imageIndex = registry.indexOf(message);
+
+                      // 屏内可见 + 邻域预取：仅对方文本消息才上报
+                      if (!isMine &&
+                          (message.msgType ?? im.ContactsMessageType.text) ==
+                              im.ContactsMessageType.text &&
+                          controller.autoTranslateEnabled) {
+                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                          final Set<String> keys = {viewModel.key};
+                          // 邻域预取，半径5条
+                          const int radius = 5;
+                          final int start = (messageIndex - radius) < 0
+                              ? 0
+                              : (messageIndex - radius);
+                          final int end = (messageIndex + radius) >= messages.length
+                              ? (messages.length - 1)
+                              : (messageIndex + radius);
+                          for (int i = start; i <= end; i++) {
+                            final vm = messages[i];
+                            final mt = vm.message.msgType ?? im.ContactsMessageType.text;
+                            final bool cand = !vm.isMine && mt == im.ContactsMessageType.text;
+                            if (cand) keys.add(vm.key);
+                          }
+                          controller.reportVisibleKeys(keys.toList(growable: false));
+                        });
+                      }
 
                       return ChatMessageTile(
                         key: ValueKey(

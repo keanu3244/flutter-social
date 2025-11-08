@@ -190,6 +190,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
   final UserProfileRepository _profileRepository = UserProfileRepository();
   CancelToken? _peerProfileCancelToken;
   CancelToken? _peerAlbumCancelToken;
+  final Set<String> _reportedVisibleKeys = <String>{};
 
   int? get selfUid => _userProvider.uid;
   String get selfAvatar => _userProvider.portrait ?? '';
@@ -200,6 +201,16 @@ class ChatLogic extends GetxController implements ChatHistoryController {
   int get _peerUid => args.peerUid.toInt();
   @override
   bool get autoTranslateEnabled => state.autoTranslateEnabled.value;
+
+  @override
+  void reportVisibleKeys(List<String> keys) {
+    if (keys.isEmpty) return;
+    final List<String> fresh =
+        keys.where((k) => !_reportedVisibleKeys.contains(k)).toList();
+    if (fresh.isEmpty) return;
+    _reportedVisibleKeys.addAll(fresh);
+    _translationManager.markVisible(fresh);
+  }
 
   /// 关闭键盘并释放焦点，供页面和列表点击空白时调用。
   @override
@@ -1068,11 +1079,29 @@ class ChatLogic extends GetxController implements ChatHistoryController {
       state.autoTranslateEnabled.value = enabled;
       if (enabled) {
         _translationManager.triggerAutoTranslate();
+        _reportRecentVisibleKeys();
       }
     });
     if (state.autoTranslateEnabled.value) {
       _translationManager.triggerAutoTranslate();
+      _reportRecentVisibleKeys();
     }
+  }
+
+  void _reportRecentVisibleKeys() {
+    // 近似“可见”：最近 30 条消息的对方文本
+    final List<ChatMessageViewModel> list = state.messages;
+    if (list.isEmpty) return;
+    const int window = 30;
+    final int start = list.length > window ? (list.length - window) : 0;
+    final Iterable<String> keys = list
+        .getRange(start, list.length)
+        .where((vm) =>
+            !vm.isMine &&
+            (vm.message.msgType ?? im.ContactsMessageType.text) ==
+                im.ContactsMessageType.text)
+        .map((vm) => vm.key);
+    reportVisibleKeys(keys.toList(growable: false));
   }
 
   /// 发送消息的通用管道，负责触发 Facade 写入并处理错误提示。

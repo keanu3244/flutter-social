@@ -132,16 +132,24 @@ class ImLocalDataSource {
         .getSingleOrNull();
   }
 
-  /// 批量写入消息，带冲突更新能力。
+  /// 批量写入消息：按唯一键 (contact_id,msg_id) 做 upsert，避免覆盖 translations_json。
+  /// - 有 msg_id：先 UPDATE（按 contact_id+msg_id），若无行更新再 INSERT。
+  /// - 无 msg_id：直接 INSERT（用于本地临时消息等场景）。
   Future<void> insertMessages(List<MessageTableCompanion> messages) async {
     if (messages.isEmpty) return;
-    await _db.batch((batch) {
-      batch.insertAll(
-        _db.messageTable,
-        messages,
-        mode: InsertMode.insertOrReplace,
-      );
-    });
+    for (final MessageTableCompanion m in messages) {
+      final String contactId = m.contactId.value;
+      final int? msgId = m.msgId.present ? m.msgId.value : null;
+      if (msgId != null) {
+        // 仅按指定字段更新，避免把 translations_json 等未在 Companion 内的列覆盖
+        final int updated = await updateMessageByRemoteId(contactId, msgId, m);
+        if (updated == 0) {
+          await _db.into(_db.messageTable).insert(m, mode: InsertMode.insert);
+        }
+      } else {
+        await _db.into(_db.messageTable).insert(m, mode: InsertMode.insert);
+      }
+    }
   }
 
   /// 通过自增主键更新消息。
