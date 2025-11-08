@@ -15,6 +15,7 @@ import '../../constants/app.dart';
 import '../../core/logger/app_logger.dart';
 import '../../core/utils/device_info/device_info_utils.dart';
 import '../../services/app_config_service.dart';
+import '../../i18n/translation_service.dart';
 import '../../services/apps_flyer_service.dart';
 import '../../services/purchase_service/purchase_service.dart';
 import '../../services/user_service.dart';
@@ -219,7 +220,8 @@ class H5WebLogic extends GetxController {
   }) {
     // 汇总原始参数并过滤掉空值，避免拼接冗余键。
     final Map<String, String?> rawParams = <String, String?>{
-      'lca_lang': Get.deviceLocale?.languageCode,
+      // 使用应用当前语言而非设备语言，确保与 App UI 一致
+      'lca_lang': TranslationService.to.currentLanguage,
       'lca_coun': Get.deviceLocale?.countryCode,
       'cc': AppConstants.cc,
       'cv': AppConstants.cv,
