@@ -140,6 +140,9 @@ class ChatTranslationManager {
           final MessageTranslationState? st = _states[key];
           if (st?.hasResult == true) { skippedHasResult++; continue; }
           if (st?.loading == true) { skippedLoading++; continue; }
+          if (st?.error == true) { // 已经错误标记的，不再反复入队
+            continue;
+          }
           final String? cached = b.local.translationFor(lang);
           if (cached != null && cached.isNotEmpty) { skippedCached++; continue; }
           candidates.add(b);
@@ -190,9 +193,11 @@ class ChatTranslationManager {
     List<ChatMessageBundle> batch,
     String lang,
   ) async {
+    appLogger.d('[Translate] runBatch start size=${batch.length} lang=$lang');
     // 提取文本，保持顺序
     final List<String> texts = <String>[];
     final List<ChatMessageBundle> order = <ChatMessageBundle>[];
+    final List<String> noTextKeys = <String>[];
     for (final ChatMessageBundle b in batch) {
       final String? text = _extractOriginalText(b);
       if (text == null || text.trim().isEmpty) {
@@ -200,12 +205,17 @@ class ChatTranslationManager {
           languageCode: lang,
           error: true,
         );
+        noTextKeys.add(b.key);
         continue;
       }
       texts.add(text);
       order.add(b);
     }
+    if (noTextKeys.isNotEmpty) {
+      appLogger.d('[Translate] runBatch skip noText=${noTextKeys.length}');
+    }
     if (texts.isEmpty) return;
+    appLogger.d('[Translate] runBatch texts=${texts.length}/${batch.length}');
 
     int attempt = 0;
     while (true) {
@@ -215,10 +225,12 @@ class ChatTranslationManager {
           targetLang: lang,
         );
         final List<String> results = response.translates;
+        appLogger.d('[Translate] runBatch response count=${results.length}');
         for (int i = 0; i < order.length; i++) {
           final ChatMessageBundle b = order[i];
           final String? t = i < results.length ? results[i] : null;
           if (t == null || t.trim().isEmpty) {
+            appLogger.d('[Translate] result empty key=${b.key}');
             _states[b.key] = MessageTranslationState(
               languageCode: lang,
               error: true,
@@ -226,11 +238,14 @@ class ChatTranslationManager {
             continue;
           }
           final String trimmed = t.trim();
-          await _imFacade.saveMessageTranslation(
+          final saved = await _imFacade.saveMessageTranslation(
             rowId: b.local.rowId,
             languageCode: lang,
             translation: trimmed,
           );
+          // DEBUG：核验 DB 持久化是否命中目标语言键
+          final bool dbOk = (saved?.translations[lang]?.isNotEmpty ?? false);
+          appLogger.d('[Translate] saved rowId=${b.local.rowId} lang=$lang ok=$dbOk');
           _states[b.key] = MessageTranslationState(
             languageCode: lang,
             translatedText: trimmed,
