@@ -18,6 +18,7 @@ import '../../services/app_config_service.dart';
 import '../../services/apps_flyer_service.dart';
 import '../../services/purchase_service/purchase_service.dart';
 import '../../services/user_service.dart';
+import '../../routes/app_routes.dart';
 import 'controller_tag_manager.dart';
 import 'state.dart';
 import 'widgets/h5_half_popup_sheet.dart';
@@ -463,7 +464,7 @@ class H5WebLogic extends GetxController {
   Future<void> _handleLogout() async {
     debugPrint('执行登出逻辑');
     UserService.to.clearAuth();
-    Get.offAllNamed('/login');
+    await AppRoute.login.offAllNamed();
   }
 
   Future<void> _handleOpenInternalBrowser(
@@ -473,14 +474,13 @@ class H5WebLogic extends GetxController {
     debugPrint('内部浏览器打开: $url, data=$data');
     final String? navTitle = _parseNavTitle(data);
     final int? showBar = _parseShowBarFlag(data);
-    Get.toNamed(
-      '/web-h5',
-      arguments: <String, dynamic>{
-        'url': url,
-        'isAppendedOriginalParams': true,
-        if (navTitle != null) 'navTitle': navTitle,
-        if (showBar != null) 'show_bar': showBar.toString(),
-      },
+    await AppRoute.h5web.toNamed(
+      arguments: H5WebArguments(
+        url: url,
+        isAppendedOriginalParams: true,
+        navTitle: navTitle,
+        showBar: showBar == null ? null : (showBar == 1),
+      ),
       preventDuplicates: false,
     );
   }
@@ -492,14 +492,13 @@ class H5WebLogic extends GetxController {
     debugPrint('内部浏览器(无原子参数)打开: $url, data=$data');
     final String? navTitle = _parseNavTitle(data);
     final int? showBar = _parseShowBarFlag(data);
-    Get.toNamed(
-      '/web-h5',
-      arguments: <String, dynamic>{
-        'url': url,
-        'isAppendedOriginalParams': false,
-        if (navTitle != null) 'navTitle': navTitle,
-        if (showBar != null) 'show_bar': showBar.toString(),
-      },
+    await AppRoute.h5web.toNamed(
+      arguments: H5WebArguments(
+        url: url,
+        isAppendedOriginalParams: false,
+        navTitle: navTitle,
+        showBar: showBar == null ? null : (showBar == 1),
+      ),
       preventDuplicates: false,
     );
   }
