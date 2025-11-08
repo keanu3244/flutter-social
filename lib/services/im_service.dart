@@ -148,6 +148,26 @@ class ImService extends GetxService {
     await refreshTotalUnread();
   }
 
+  /// 根据远端 contactId / 对端 uid 删除本地会话及相关消息
+  /// 用于远端删除成功后，立即同步本地缓存，保证 UI 及时刷新。
+  Future<void> deleteLocalConversationByRemote({
+    num? remoteContactId,
+    int? peerUid,
+  }) async {
+    final String key = ImRepository.contactKeyFor(
+      peerUid: peerUid,
+      remoteContactId: remoteContactId,
+    );
+    if (key == 'unknown') return;
+    await _facade.deleteConversation(key);
+  }
+
+  /// 清空本地所有会话与消息（本地缓存层面），常用于“删除全部会话”后即时生效。
+  Future<void> clearLocalConversations() {
+    // 直接调用仓储层的清理接口
+    return Get.find<ImRepository>().clearAll();
+  }
+
   String? _resolveContactKey(int remoteContactId) {
     for (final LocalConversation item in _facade.conversations) {
       final int? storedRemoteId = item.remoteContactId;

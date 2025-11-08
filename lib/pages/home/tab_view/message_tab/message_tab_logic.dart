@@ -50,7 +50,13 @@ class MessageTabLogic extends GetxController {
     }
     final int? peerId = data.peerUser?.uid;
     await _runMutation(() async {
+      // 先远端删除
       await ImRequest.deleteConversation(contactId: contactId, peerId: peerId);
+      // 再本地删除，保证 UI 立即更新
+      await _im.deleteLocalConversationByRemote(
+        remoteContactId: contactId,
+        peerUid: peerId,
+      );
     });
   }
 
@@ -60,6 +66,8 @@ class MessageTabLogic extends GetxController {
         ImRequest.deleteAllConversation(),
         ImRequest.clearAllUnreadCount(),
       ]);
+      // 清空本地缓存，确保列表即时置空
+      await _im.clearLocalConversations();
     });
   }
 

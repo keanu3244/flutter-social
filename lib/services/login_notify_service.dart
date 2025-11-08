@@ -13,9 +13,9 @@ import 'events/im_events.dart';
 import 'long_link_service.dart';
 import 'user_service.dart';
 
-  /// 登录/登出类长连事件处理服务
-  /// - 监听 ImLoginMessageEvent
-  /// - 三种 tp 均执行登出流程：login / black_logout / unregister_logout
+/// 登录/登出类长连事件处理服务
+/// - 监听 ImLoginMessageEvent
+/// - 三种 tp 均执行登出流程：login / black_logout / unregister_logout
 class LoginNotifyService extends GetxService {
   LoginNotifyService();
 
