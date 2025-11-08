@@ -167,6 +167,7 @@ const Map<String, String> en = {
   TranslationKeys.languageChinese: 'Simplified Chinese',
   TranslationKeys.languageArabic: 'Arabic',
   TranslationKeys.languageChanged: 'Language updated',
+  TranslationKeys.autoTranslate: 'Auto Translate',
 
   // EasyRefresh texts
   TranslationKeys.erHeaderDrag: 'Pull down to refresh',

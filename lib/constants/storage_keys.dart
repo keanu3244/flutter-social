@@ -11,6 +11,9 @@ enum StorageKey {
   /// 语言偏好
   languageCode('language_code'),
 
+  /// 自动翻译开关
+  autoTranslateText('auto_translate_text'),
+
   /// AF邀请uid
   appsFlyerInviteUid('appsFlyerInviteUid'),
 

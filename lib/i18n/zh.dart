@@ -163,6 +163,7 @@ const Map<String, String> zh = {
   TranslationKeys.languageChinese: '简体中文',
   TranslationKeys.languageArabic: '阿拉伯语',
   TranslationKeys.languageChanged: '语言已更新',
+  TranslationKeys.autoTranslate: '自动翻译',
 
   // EasyRefresh 文案
   TranslationKeys.erHeaderDrag: '下拉可以刷新',

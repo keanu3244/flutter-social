@@ -169,6 +169,8 @@ class TranslationKeys {
   static const String languageChinese = 'LANGUAGE_CHINESE';
   static const String languageArabic = 'LANGUAGE_ARABIC';
   static const String languageChanged = 'LANGUAGE_CHANGED';
+  // 语言页 - 自动翻译
+  static const String autoTranslate = 'AUTO_TRANSLATE';
 
   // EasyRefresh 文案（Header/Footer）
   static const String erHeaderDrag = 'EASY_REFRESH_HEADER_DRAG';

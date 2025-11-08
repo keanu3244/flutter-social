@@ -1,5 +1,8 @@
 import 'package:get/get.dart';
 
+import '../core/storage/storage_service.dart';
+import '../constants/storage_keys.dart';
+
 import '../core/http/request/app.dart';
 import '../core/logger/app_logger.dart';
 import '../data/models/app_models.dart';
@@ -17,6 +20,7 @@ class AppConfigService extends GetxService {
 
   /// 是否自动翻译文本消息，默认关闭，由设置页或远端配置控制。
   final RxBool autoTranslateText = false.obs;
+  final StorageService _storage = StorageService();
 
   AppConfigData? get appConfig => _appConfig.value;
 
@@ -26,6 +30,11 @@ class AppConfigService extends GetxService {
 
   /// 初始化时调用，确保配置至少拉取一次。
   Future<void> init() async {
+    // 先加载本地持久化的自动翻译开关，保证启动阶段状态一致
+    final bool? saved = _storage.read<bool>(StorageKey.autoTranslateText);
+    if (saved != null) {
+      autoTranslateText.value = saved;
+    }
     await ensureLoaded();
   }
 
@@ -47,6 +56,7 @@ class AppConfigService extends GetxService {
   void setAutoTranslateText(bool enabled) {
     if (autoTranslateText.value == enabled) return;
     autoTranslateText.value = enabled;
+    _storage.write(StorageKey.autoTranslateText, enabled);
   }
 
   Future<void> _loadConfig({bool force = false}) async {
