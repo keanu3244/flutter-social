@@ -15,6 +15,9 @@ import '../../data/models/status_models.dart';
 import 'widgets/user_profile_header.dart';
 import 'widgets/user_profile_info_section.dart';
 import 'user_profile_state.dart';
+import '../../constants/h5_web_link.dart';
+import '../h5_web/h5_web_arguments.dart';
+import '../../routes/app_routes.dart';
 
 /// 用户资料页面，负责组合 UI 结构并绑定控制器状态。
 class UserProfileView extends StatefulWidget {
@@ -39,7 +42,15 @@ class _UserProfileViewState extends State<UserProfileView> {
   void _handleMoreActionTap(int index) {
     switch (index) {
       case 0:
-        // TODO: 举报
+        // 举报：跳转到 H5 举报页，附带原子参数，并显示原生导航栏标题
+        final Uri uri = H5WebLink.report.toUri();
+        AppRoute.h5web.toNamed(
+          arguments: H5WebArguments(
+            url: uri.toString(),
+            isAppendedOriginalParams: true,
+          ),
+          preventDuplicates: false,
+        );
         break;
       case 1:
         _logic.toggleBlock();
