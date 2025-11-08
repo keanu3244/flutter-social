@@ -26,158 +26,206 @@ class $AssetsImagesGen {
   String get aGitkeep => 'assets/images/.gitkeep';
 
   /// File path: assets/images/call_btn.png
-  AssetGenImage get callBtnPng => const AssetGenImage('assets/images/call_btn.png');
+  AssetGenImage get callBtnPng =>
+      const AssetGenImage('assets/images/call_btn.png');
 
   /// File path: assets/images/call_btn.svga
   String get callBtnSvga => 'assets/images/call_btn.svga';
 
   /// File path: assets/images/call_ico.png
-  AssetGenImage get callIco => const AssetGenImage('assets/images/call_ico.png');
+  AssetGenImage get callIco =>
+      const AssetGenImage('assets/images/call_ico.png');
 
   /// File path: assets/images/camera_ico.png
-  AssetGenImage get cameraIco => const AssetGenImage('assets/images/camera_ico.png');
+  AssetGenImage get cameraIco =>
+      const AssetGenImage('assets/images/camera_ico.png');
 
   /// File path: assets/images/chat_btn.png
-  AssetGenImage get chatBtn => const AssetGenImage('assets/images/chat_btn.png');
+  AssetGenImage get chatBtn =>
+      const AssetGenImage('assets/images/chat_btn.png');
 
   /// File path: assets/images/chat_btn2.png
-  AssetGenImage get chatBtn2 => const AssetGenImage('assets/images/chat_btn2.png');
+  AssetGenImage get chatBtn2 =>
+      const AssetGenImage('assets/images/chat_btn2.png');
 
   /// File path: assets/images/chat_face_time_ico.png
-  AssetGenImage get chatFaceTimeIco => const AssetGenImage('assets/images/chat_face_time_ico.png');
+  AssetGenImage get chatFaceTimeIco =>
+      const AssetGenImage('assets/images/chat_face_time_ico.png');
 
   /// File path: assets/images/coin_card_bg.png
-  AssetGenImage get coinCardBg => const AssetGenImage('assets/images/coin_card_bg.png');
+  AssetGenImage get coinCardBg =>
+      const AssetGenImage('assets/images/coin_card_bg.png');
 
   /// File path: assets/images/coin_store_banner.png
-  AssetGenImage get coinStoreBanner => const AssetGenImage('assets/images/coin_store_banner.png');
+  AssetGenImage get coinStoreBanner =>
+      const AssetGenImage('assets/images/coin_store_banner.png');
 
   /// File path: assets/images/coin_store_banner_ar.png
-  AssetGenImage get coinStoreBannerAr => const AssetGenImage('assets/images/coin_store_banner_ar.png');
+  AssetGenImage get coinStoreBannerAr =>
+      const AssetGenImage('assets/images/coin_store_banner_ar.png');
 
   /// File path: assets/images/coin_store_coin_card_bg_icon.png
-  AssetGenImage get coinStoreCoinCardBgIcon => const AssetGenImage('assets/images/coin_store_coin_card_bg_icon.png');
+  AssetGenImage get coinStoreCoinCardBgIcon =>
+      const AssetGenImage('assets/images/coin_store_coin_card_bg_icon.png');
 
   /// File path: assets/images/coin_store_coin_icon.png
-  AssetGenImage get coinStoreCoinIcon => const AssetGenImage('assets/images/coin_store_coin_icon.png');
+  AssetGenImage get coinStoreCoinIcon =>
+      const AssetGenImage('assets/images/coin_store_coin_icon.png');
 
   /// File path: assets/images/coin_store_count_down_bg.png
-  AssetGenImage get coinStoreCountDownBg => const AssetGenImage('assets/images/coin_store_count_down_bg.png');
+  AssetGenImage get coinStoreCountDownBg =>
+      const AssetGenImage('assets/images/coin_store_count_down_bg.png');
 
   /// File path: assets/images/coin_store_select.png
-  AssetGenImage get coinStoreSelect => const AssetGenImage('assets/images/coin_store_select.png');
+  AssetGenImage get coinStoreSelect =>
+      const AssetGenImage('assets/images/coin_store_select.png');
 
   /// File path: assets/images/coin_store_time.png
-  AssetGenImage get coinStoreTime => const AssetGenImage('assets/images/coin_store_time.png');
+  AssetGenImage get coinStoreTime =>
+      const AssetGenImage('assets/images/coin_store_time.png');
 
   /// File path: assets/images/coin_store_time_bg.png
-  AssetGenImage get coinStoreTimeBg => const AssetGenImage('assets/images/coin_store_time_bg.png');
+  AssetGenImage get coinStoreTimeBg =>
+      const AssetGenImage('assets/images/coin_store_time_bg.png');
 
   /// File path: assets/images/coin_store_un_select.png
-  AssetGenImage get coinStoreUnSelect => const AssetGenImage('assets/images/coin_store_un_select.png');
+  AssetGenImage get coinStoreUnSelect =>
+      const AssetGenImage('assets/images/coin_store_un_select.png');
 
   /// File path: assets/images/coins_ico.png
-  AssetGenImage get coinsIco => const AssetGenImage('assets/images/coins_ico.png');
+  AssetGenImage get coinsIco =>
+      const AssetGenImage('assets/images/coins_ico.png');
 
   /// File path: assets/images/conversation_list_item_bg.png
-  AssetGenImage get conversationListItemBg => const AssetGenImage('assets/images/conversation_list_item_bg.png');
+  AssetGenImage get conversationListItemBg =>
+      const AssetGenImage('assets/images/conversation_list_item_bg.png');
 
   /// File path: assets/images/copy_ico.png
-  AssetGenImage get copyIco => const AssetGenImage('assets/images/copy_ico.png');
+  AssetGenImage get copyIco =>
+      const AssetGenImage('assets/images/copy_ico.png');
 
   /// File path: assets/images/emoji_ico.png
-  AssetGenImage get emojiIco => const AssetGenImage('assets/images/emoji_ico.png');
+  AssetGenImage get emojiIco =>
+      const AssetGenImage('assets/images/emoji_ico.png');
 
   /// File path: assets/images/empty_ico.png
-  AssetGenImage get emptyIco => const AssetGenImage('assets/images/empty_ico.png');
+  AssetGenImage get emptyIco =>
+      const AssetGenImage('assets/images/empty_ico.png');
 
   /// File path: assets/images/female_ico.png
-  AssetGenImage get femaleIco => const AssetGenImage('assets/images/female_ico.png');
+  AssetGenImage get femaleIco =>
+      const AssetGenImage('assets/images/female_ico.png');
 
   /// Directory path: assets/images/first_charge
-  $AssetsImagesFirstChargeGen get firstCharge => const $AssetsImagesFirstChargeGen();
+  $AssetsImagesFirstChargeGen get firstCharge =>
+      const $AssetsImagesFirstChargeGen();
 
   /// File path: assets/images/get_gift_notification_bg.png
-  AssetGenImage get getGiftNotificationBg => const AssetGenImage('assets/images/get_gift_notification_bg.png');
+  AssetGenImage get getGiftNotificationBg =>
+      const AssetGenImage('assets/images/get_gift_notification_bg.png');
 
   /// File path: assets/images/gift-msg-bg@3x.png
-  AssetGenImage get giftMsgBg3x => const AssetGenImage('assets/images/gift-msg-bg@3x.png');
+  AssetGenImage get giftMsgBg3x =>
+      const AssetGenImage('assets/images/gift-msg-bg@3x.png');
 
   /// File path: assets/images/gift_ico.png
-  AssetGenImage get giftIco => const AssetGenImage('assets/images/gift_ico.png');
+  AssetGenImage get giftIco =>
+      const AssetGenImage('assets/images/gift_ico.png');
 
   /// File path: assets/images/head_bg.png
   AssetGenImage get headBg => const AssetGenImage('assets/images/head_bg.png');
 
   /// File path: assets/images/help_ico.png
-  AssetGenImage get helpIco => const AssetGenImage('assets/images/help_ico.png');
+  AssetGenImage get helpIco =>
+      const AssetGenImage('assets/images/help_ico.png');
 
   /// File path: assets/images/keyboard_ico.png
-  AssetGenImage get keyboardIco => const AssetGenImage('assets/images/keyboard_ico.png');
+  AssetGenImage get keyboardIco =>
+      const AssetGenImage('assets/images/keyboard_ico.png');
 
   /// File path: assets/images/left_arrow_ico.png
-  AssetGenImage get leftArrowIco => const AssetGenImage('assets/images/left_arrow_ico.png');
+  AssetGenImage get leftArrowIco =>
+      const AssetGenImage('assets/images/left_arrow_ico.png');
 
   /// File path: assets/images/male_ico.png
-  AssetGenImage get maleIco => const AssetGenImage('assets/images/male_ico.png');
+  AssetGenImage get maleIco =>
+      const AssetGenImage('assets/images/male_ico.png');
 
   /// File path: assets/images/microphone_ico.png
-  AssetGenImage get microphoneIco => const AssetGenImage('assets/images/microphone_ico.png');
+  AssetGenImage get microphoneIco =>
+      const AssetGenImage('assets/images/microphone_ico.png');
 
   /// File path: assets/images/more_ico.png
-  AssetGenImage get moreIco => const AssetGenImage('assets/images/more_ico.png');
+  AssetGenImage get moreIco =>
+      const AssetGenImage('assets/images/more_ico.png');
 
   /// File path: assets/images/other_sound_wave_animation.svga
-  String get otherSoundWaveAnimation => 'assets/images/other_sound_wave_animation.svga';
+  String get otherSoundWaveAnimation =>
+      'assets/images/other_sound_wave_animation.svga';
 
   /// File path: assets/images/other_sound_wave_ico.png
-  AssetGenImage get otherSoundWaveIco => const AssetGenImage('assets/images/other_sound_wave_ico.png');
+  AssetGenImage get otherSoundWaveIco =>
+      const AssetGenImage('assets/images/other_sound_wave_ico.png');
 
   /// File path: assets/images/personalized_signature_background.png
-  AssetGenImage get personalizedSignatureBackground =>
-      const AssetGenImage('assets/images/personalized_signature_background.png');
+  AssetGenImage get personalizedSignatureBackground => const AssetGenImage(
+    'assets/images/personalized_signature_background.png',
+  );
 
   /// File path: assets/images/photo_ico.png
-  AssetGenImage get photoIco => const AssetGenImage('assets/images/photo_ico.png');
+  AssetGenImage get photoIco =>
+      const AssetGenImage('assets/images/photo_ico.png');
 
   /// File path: assets/images/recording_ico.svga
   String get recordingIco => 'assets/images/recording_ico.svga';
 
   /// File path: assets/images/right_arrow_ico.png
-  AssetGenImage get rightArrowIco => const AssetGenImage('assets/images/right_arrow_ico.png');
+  AssetGenImage get rightArrowIco =>
+      const AssetGenImage('assets/images/right_arrow_ico.png');
 
   /// File path: assets/images/self_sound_wave_animation.svga
-  String get selfSoundWaveAnimation => 'assets/images/self_sound_wave_animation.svga';
+  String get selfSoundWaveAnimation =>
+      'assets/images/self_sound_wave_animation.svga';
 
   /// File path: assets/images/self_sound_wave_ico.png
-  AssetGenImage get selfSoundWaveIco => const AssetGenImage('assets/images/self_sound_wave_ico.png');
+  AssetGenImage get selfSoundWaveIco =>
+      const AssetGenImage('assets/images/self_sound_wave_ico.png');
 
   /// File path: assets/images/send_ico.png
-  AssetGenImage get sendIco => const AssetGenImage('assets/images/send_ico.png');
+  AssetGenImage get sendIco =>
+      const AssetGenImage('assets/images/send_ico.png');
 
   /// File path: assets/images/setting_ico.png
-  AssetGenImage get settingIco => const AssetGenImage('assets/images/setting_ico.png');
+  AssetGenImage get settingIco =>
+      const AssetGenImage('assets/images/setting_ico.png');
 
   /// File path: assets/images/tabbar_me.png
-  AssetGenImage get tabbarMe => const AssetGenImage('assets/images/tabbar_me.png');
+  AssetGenImage get tabbarMe =>
+      const AssetGenImage('assets/images/tabbar_me.png');
 
   /// File path: assets/images/tabbar_me_active.png
-  AssetGenImage get tabbarMeActive => const AssetGenImage('assets/images/tabbar_me_active.png');
+  AssetGenImage get tabbarMeActive =>
+      const AssetGenImage('assets/images/tabbar_me_active.png');
 
   /// File path: assets/images/tabbar_message.png
-  AssetGenImage get tabbarMessage => const AssetGenImage('assets/images/tabbar_message.png');
+  AssetGenImage get tabbarMessage =>
+      const AssetGenImage('assets/images/tabbar_message.png');
 
   /// File path: assets/images/tabbar_message_active.png
-  AssetGenImage get tabbarMessageActive => const AssetGenImage('assets/images/tabbar_message_active.png');
+  AssetGenImage get tabbarMessageActive =>
+      const AssetGenImage('assets/images/tabbar_message_active.png');
 
   /// File path: assets/images/tabbar_video.png
-  AssetGenImage get tabbarVideo => const AssetGenImage('assets/images/tabbar_video.png');
+  AssetGenImage get tabbarVideo =>
+      const AssetGenImage('assets/images/tabbar_video.png');
 
   /// File path: assets/images/tabbar_video_active.png
-  AssetGenImage get tabbarVideoActive => const AssetGenImage('assets/images/tabbar_video_active.png');
+  AssetGenImage get tabbarVideoActive =>
+      const AssetGenImage('assets/images/tabbar_video_active.png');
 
   /// File path: assets/images/volume_ico.png
-  AssetGenImage get volumeIco => const AssetGenImage('assets/images/volume_ico.png');
+  AssetGenImage get volumeIco =>
+      const AssetGenImage('assets/images/volume_ico.png');
 
   /// List of all assets
   List<dynamic> get values => [
@@ -239,37 +287,47 @@ class $AssetsImagesFirstChargeGen {
   const $AssetsImagesFirstChargeGen();
 
   /// File path: assets/images/first_charge/close_icon.png
-  AssetGenImage get closeIcon => const AssetGenImage('assets/images/first_charge/close_icon.png');
+  AssetGenImage get closeIcon =>
+      const AssetGenImage('assets/images/first_charge/close_icon.png');
 
   /// File path: assets/images/first_charge/coins.png
-  AssetGenImage get coins => const AssetGenImage('assets/images/first_charge/coins.png');
+  AssetGenImage get coins =>
+      const AssetGenImage('assets/images/first_charge/coins.png');
 
   /// File path: assets/images/first_charge/popup_ar.png
-  AssetGenImage get popupAr => const AssetGenImage('assets/images/first_charge/popup_ar.png');
+  AssetGenImage get popupAr =>
+      const AssetGenImage('assets/images/first_charge/popup_ar.png');
 
   /// File path: assets/images/first_charge/popup_en.png
-  AssetGenImage get popupEn => const AssetGenImage('assets/images/first_charge/popup_en.png');
+  AssetGenImage get popupEn =>
+      const AssetGenImage('assets/images/first_charge/popup_en.png');
 
   /// File path: assets/images/first_charge/question.svg
   String get question => 'assets/images/first_charge/question.svg';
 
   /// File path: assets/images/first_charge/star.png
-  AssetGenImage get star => const AssetGenImage('assets/images/first_charge/star.png');
+  AssetGenImage get star =>
+      const AssetGenImage('assets/images/first_charge/star.png');
 
   /// File path: assets/images/first_charge/video_bg_ar.png
-  AssetGenImage get videoBgAr => const AssetGenImage('assets/images/first_charge/video_bg_ar.png');
+  AssetGenImage get videoBgAr =>
+      const AssetGenImage('assets/images/first_charge/video_bg_ar.png');
 
   /// File path: assets/images/first_charge/video_bg_en.png
-  AssetGenImage get videoBgEn => const AssetGenImage('assets/images/first_charge/video_bg_en.png');
+  AssetGenImage get videoBgEn =>
+      const AssetGenImage('assets/images/first_charge/video_bg_en.png');
 
   /// File path: assets/images/first_charge/video_bg_hi.png
-  AssetGenImage get videoBgHi => const AssetGenImage('assets/images/first_charge/video_bg_hi.png');
+  AssetGenImage get videoBgHi =>
+      const AssetGenImage('assets/images/first_charge/video_bg_hi.png');
 
   /// File path: assets/images/first_charge/video_coin.png
-  AssetGenImage get videoCoin => const AssetGenImage('assets/images/first_charge/video_coin.png');
+  AssetGenImage get videoCoin =>
+      const AssetGenImage('assets/images/first_charge/video_coin.png');
 
   /// File path: assets/images/first_charge/video_vector.png
-  AssetGenImage get videoVector => const AssetGenImage('assets/images/first_charge/video_vector.png');
+  AssetGenImage get videoVector =>
+      const AssetGenImage('assets/images/first_charge/video_vector.png');
 
   /// List of all assets
   List<dynamic> get values => [

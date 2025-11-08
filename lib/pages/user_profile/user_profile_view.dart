@@ -146,8 +146,8 @@ class _UserProfileViewState extends State<UserProfileView> {
                         status: status?.clientShow,
                       )
                     : (userLoading == ProfileLoadingStatus.loading
-                        ? const UserProfileInfoSkeleton()
-                        : const SizedBox.shrink()),
+                          ? const UserProfileInfoSkeleton()
+                          : const SizedBox.shrink()),
               ),
             ),
           ],

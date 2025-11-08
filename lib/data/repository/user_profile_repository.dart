@@ -12,7 +12,7 @@ import '../../data/models/user_models.dart' as um;
 /// 用户资料仓储：聚合本地数据库与远端接口，提供“本地优先 + 远端刷新”的访问模式。
 class UserProfileRepository {
   UserProfileRepository({AppDatabase? database})
-      : _local = UserProfileLocalDataSource(database ?? Get.find<AppDatabase>());
+    : _local = UserProfileLocalDataSource(database ?? Get.find<AppDatabase>());
   final UserProfileLocalDataSource _local;
 
   /// 读取本地缓存的用户信息（若无返回 null）。

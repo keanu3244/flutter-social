@@ -22,8 +22,9 @@ class MessageNotifyService extends GetxService {
   @override
   void onInit() {
     super.onInit();
-    _subscription =
-        _eventBus.on<MessageNotifyEvent>().listen(_handleMessageEvent);
+    _subscription = _eventBus.on<MessageNotifyEvent>().listen(
+      _handleMessageEvent,
+    );
   }
 
   void _handleMessageEvent(MessageNotifyEvent event) {

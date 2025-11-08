@@ -35,7 +35,10 @@ class MessageTabLogic extends GetxController {
     }
     final bool isPinned = data.contactBusType == 50;
     await _runMutation(() async {
-      await ImRequest.topConversation(contactId: contactId, type: isPinned ? 2 : 1);
+      await ImRequest.topConversation(
+        contactId: contactId,
+        type: isPinned ? 2 : 1,
+      );
     });
   }
 
@@ -80,9 +83,6 @@ class MessageTabLogic extends GetxController {
   }
 
   Future<void> _refreshAfterMutation() async {
-    await Future.wait([
-      _im.refreshConversations(),
-      _im.refreshTotalUnread(),
-    ]);
+    await Future.wait([_im.refreshConversations(), _im.refreshTotalUnread()]);
   }
 }

@@ -4,11 +4,13 @@ import '../data/models/app_options.dart';
 class AppConstants {
   static String get cv =>
       'MOTOMEET${AppInfoUtils.cachedAppInfo?.version}0_Iphone';
+
   /// 解析 cv 前缀（大写字母）并转换为小写，用于构建 H5 域名路径段
   static String get cvPrefixLowercase {
     final match = RegExp(r'^[A-Z]+').firstMatch(cv);
     return match != null ? match.group(0)!.toLowerCase() : '';
   }
+
   static String get ikAppId => 'aXBhcnR5OlpFU1RP';
   static String get cc => 'TG000009999';
 

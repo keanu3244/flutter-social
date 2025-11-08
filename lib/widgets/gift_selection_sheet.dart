@@ -399,25 +399,25 @@ class _GiftSheetContentState extends State<_GiftSheetContent>
             behavior: HitTestBehavior.opaque,
             onTap: _openCoinStore,
             child: Row(
-            spacing: 4.w,
-            children: [
-              Assets.images.coinsIco.image(width: 16.w, height: 16.w),
-              Obx(
-                () => Text(
-                  UserService.to.goldDisplay,
-                  style: TextStyle(
-                    fontSize: 16.sp,
-                    color: AppColor.textColorText9.color,
-                    fontWeight: FontWeight.w600,
+              spacing: 4.w,
+              children: [
+                Assets.images.coinsIco.image(width: 16.w, height: 16.w),
+                Obx(
+                  () => Text(
+                    UserService.to.goldDisplay,
+                    style: TextStyle(
+                      fontSize: 16.sp,
+                      color: AppColor.textColorText9.color,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
-              ),
-              Icon(
-                Icons.chevron_right,
-                size: 24.sp,
-                color: AppColor.textColorText9.color,
-              ),
-            ],
+                Icon(
+                  Icons.chevron_right,
+                  size: 24.sp,
+                  color: AppColor.textColorText9.color,
+                ),
+              ],
             ),
           ),
           const Spacer(),
@@ -535,69 +535,69 @@ class _GiftSheetContentState extends State<_GiftSheetContent>
             final GiftWallViewState latest = _controller.stateRx.value;
             final List<int> latestOptions = _effectiveQuantityOptions(latest);
             return Padding(
-            padding: EdgeInsetsDirectional.only(
-              bottom: dropdownGap,
-              start: 58.w,
-            ),
-            child: Material(
-              color: Colors.transparent,
-              child: Container(
-                width: dropdownWidth,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(8.r),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.1),
-                      blurRadius: 10.r,
-                      offset: Offset(0, 4.w),
-                    ),
-                  ],
-                ),
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(maxHeight: dropdownHeight),
-                  child: ListView.builder(
-                    padding: EdgeInsets.zero,
-                    shrinkWrap: true,
-                    itemCount: latestOptions.length,
-                    itemBuilder: (BuildContext context, int index) {
-                      final int option = latestOptions[index];
-                      final bool isLast = index == latestOptions.length - 1;
-                      return GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () {
-                          _controller.changeQuantity(option);
-                          _hideQuantityPicker();
-                        },
-                        child: Container(
-                          padding: EdgeInsets.symmetric(vertical: 8.w),
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            border: Border(
-                              bottom: BorderSide(
-                                color: isLast
-                                    ? Colors.transparent
-                                    : AppColor.opacityColorBlack10.color,
-                                width: 0.5,
+              padding: EdgeInsetsDirectional.only(
+                bottom: dropdownGap,
+                start: 58.w,
+              ),
+              child: Material(
+                color: Colors.transparent,
+                child: Container(
+                  width: dropdownWidth,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(8.r),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.1),
+                        blurRadius: 10.r,
+                        offset: Offset(0, 4.w),
+                      ),
+                    ],
+                  ),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(maxHeight: dropdownHeight),
+                    child: ListView.builder(
+                      padding: EdgeInsets.zero,
+                      shrinkWrap: true,
+                      itemCount: latestOptions.length,
+                      itemBuilder: (BuildContext context, int index) {
+                        final int option = latestOptions[index];
+                        final bool isLast = index == latestOptions.length - 1;
+                        return GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () {
+                            _controller.changeQuantity(option);
+                            _hideQuantityPicker();
+                          },
+                          child: Container(
+                            padding: EdgeInsets.symmetric(vertical: 8.w),
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              border: Border(
+                                bottom: BorderSide(
+                                  color: isLast
+                                      ? Colors.transparent
+                                      : AppColor.opacityColorBlack10.color,
+                                  width: 0.5,
+                                ),
+                              ),
+                            ),
+                            child: Text(
+                              '$option',
+                              style: TextStyle(
+                                fontSize: 14.sp,
+                                fontWeight: FontWeight.w500,
                               ),
                             ),
                           ),
-                          child: Text(
-                            '$option',
-                            style: TextStyle(
-                              fontSize: 14.sp,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ),
-                      );
-                    },
+                        );
+                      },
+                    ),
                   ),
                 ),
               ),
-            ),
-          );
-        });
+            );
+          });
         },
       );
     });
@@ -1009,12 +1009,15 @@ class _GiftPulseScaleState extends State<_GiftPulseScale>
 
   void _ensureController() {
     if (_controller != null) return;
-    final AnimationController c =
-        AnimationController(vsync: this, duration: _duration);
+    final AnimationController c = AnimationController(
+      vsync: this,
+      duration: _duration,
+    );
     _controller = c;
-    _scale = Tween<double>(begin: 0.96, end: 1.06)
-        .chain(CurveTween(curve: Curves.easeInOut))
-        .animate(c);
+    _scale = Tween<double>(
+      begin: 0.96,
+      end: 1.06,
+    ).chain(CurveTween(curve: Curves.easeInOut)).animate(c);
   }
 
   @override

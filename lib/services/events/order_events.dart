@@ -4,4 +4,3 @@ class OrderNotificationEvent {
 
   final String orderId;
 }
-

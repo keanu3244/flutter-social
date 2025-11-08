@@ -36,9 +36,9 @@ enum RechargeFrom {
 
   /// 根据字符串 path 解析
   static RechargeFrom? fromPath(String s) => RechargeFrom.values.firstWhere(
-        (e) => e.path == s,
-        orElse: () => RechargeFrom.homepagePopUp,
-      );
+    (e) => e.path == s,
+    orElse: () => RechargeFrom.homepagePopUp,
+  );
 
   /// 仅支持字符串解析
   static RechargeFrom? fromJson(dynamic v) => v is String ? fromPath(v) : null;

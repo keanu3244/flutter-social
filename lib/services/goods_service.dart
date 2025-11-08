@@ -4,7 +4,6 @@ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../constants/app.dart';
 import '../core/http/request/pay.dart';
 import '../core/logger/app_logger.dart';
 import '../data/models/pay_models.dart';
@@ -25,8 +24,8 @@ class GoodsService extends GetxService {
   GoodsService({
     required CoinStoreRepository repository,
     required FirstChargeFeature firstChargeFeature,
-  })  : _repository = repository,
-        _firstChargeFeature = firstChargeFeature;
+  }) : _repository = repository,
+       _firstChargeFeature = firstChargeFeature;
 
   static GoodsService get to => Get.find<GoodsService>();
 
@@ -433,9 +432,7 @@ class GoodsService extends GetxService {
     SmartDialog.showToast(TranslationKeys.coinStorePaymentSuccess.tr);
   }
 
-  Future<void> _handleIapPurchase({
-    required ProductItem product,
-  }) async {
+  Future<void> _handleIapPurchase({required ProductItem product}) async {
     final int? chargeId = product.id;
     if (chargeId == null) {
       SmartDialog.showToast(TranslationKeys.systemError.tr);
@@ -490,13 +487,7 @@ class GoodsService extends GetxService {
     appLogger.d('首充支付结果: success=$success');
   }
 
-  Uri _buildH5Url(String pathWithFragment) {
-    final String base = AppConstants.h5Url.toString();
-    final String replaced = base.contains('app5')
-        ? base.replaceFirst('app5', 'h5')
-        : base;
-    return Uri.parse('$replaced$pathWithFragment');
-  }
+  // 已使用 H5WebLink.toUri 统一生成 H5 地址，此处移除未使用的方法。
 
   Future<void> _openPaymentUrl(String url, {required bool external}) async {
     if (url.isEmpty) return;

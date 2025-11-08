@@ -58,9 +58,7 @@ class H5WebLogic extends GetxController {
       state.isNativeNavbarEnabled.value = showBar == 1;
     }
 
-    if (resolvedUrl == null) {
-      return;
-    }
+    // args.url 为必填参数，这里不再进行空判断
 
     if (appendOriginalParams) {
       resolvedUrl = _combineUrlWithOriginalParams(resolvedUrl);
@@ -509,7 +507,8 @@ class H5WebLogic extends GetxController {
   // 提供给 H5 事件使用的轻量解析方法
   String? _parseNavTitle(Map<String, dynamic>? data) {
     if (data == null) return null;
-    final dynamic candidate = data['navTitle'] ?? data['nav_title'] ?? data['title'];
+    final dynamic candidate =
+        data['navTitle'] ?? data['nav_title'] ?? data['title'];
     if (candidate is String) {
       final String trimmed = candidate.trim();
       if (trimmed.isNotEmpty) return trimmed;

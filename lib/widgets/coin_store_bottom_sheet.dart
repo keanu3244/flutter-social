@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
@@ -83,10 +82,7 @@ class CoinStoreBottomSheet extends StatelessWidget {
                       ),
                     ],
                   ),
-                  BottomActionBar(
-                    controller: goods,
-                    fullWidth: true,
-                  ),
+                  BottomActionBar(controller: goods, fullWidth: true),
                 ],
               ),
             ),
@@ -128,17 +124,19 @@ class _SheetHeader extends StatelessWidget {
                 Assets.images.coinsIco.image(width: 16.w, height: 16.w),
                 SizedBox(width: 6.w),
                 Expanded(
-                  child: Obx(() => Text(
-                        UserService.to.goldDisplay,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: AppColor.secondaryColorSecondaryOrange.color,
-                          fontSize: 12.sp,
-                          fontWeight: FontWeight.w500,
-                          height: 1.17,
-                        ),
-                      )),
+                  child: Obx(
+                    () => Text(
+                      UserService.to.goldDisplay,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: AppColor.secondaryColorSecondaryOrange.color,
+                        fontSize: 12.sp,
+                        fontWeight: FontWeight.w500,
+                        height: 1.17,
+                      ),
+                    ),
+                  ),
                 ),
               ],
             ),

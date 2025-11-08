@@ -36,7 +36,8 @@ class FirstChargeVideoService extends GetxService {
   // 控制器空闲多久后自动释放，避免长期占用内存
   static const Duration _idleKeepAlive = Duration(seconds: 60);
 
-  final Map<String, List<_VideoEntry>> _idlePool = <String, List<_VideoEntry>>{};
+  final Map<String, List<_VideoEntry>> _idlePool =
+      <String, List<_VideoEntry>>{};
   final Set<_VideoEntry> _inUse = <_VideoEntry>{};
   final Set<String> _warming = <String>{};
   final Random _random = Random();
@@ -63,7 +64,8 @@ class FirstChargeVideoService extends GetxService {
     for (final _VideoEntry entry in _inUse.toList()) {
       _disposeEntry(entry);
     }
-    for (final _VideoEntry entry in _idlePool.values.expand((list) => list).toList()) {
+    for (final _VideoEntry entry
+        in _idlePool.values.expand((list) => list).toList()) {
       _disposeEntry(entry);
     }
     _idlePool.clear();
@@ -75,10 +77,7 @@ class FirstChargeVideoService extends GetxService {
   /// 预热指定 URL 列表。
   /// [preloadCount] 控制并发预热的数量，避免影响启动速度。
   /// 默认预热所有视频以确保首充弹窗快速加载。
-  Future<void> warmUp(
-    List<String> urls, {
-    int? preloadCount,
-  }) async {
+  Future<void> warmUp(List<String> urls, {int? preloadCount}) async {
     if (urls.isEmpty) return;
     final Iterable<String> unique = LinkedHashSet<String>.from(urls);
     // 如果未指定预热数量，则预热所有视频
@@ -86,7 +85,10 @@ class FirstChargeVideoService extends GetxService {
     int prepared = 0;
     for (final String url in unique) {
       if (prepared >= targetCount) break;
-      final List<_VideoEntry> idle = _idlePool.putIfAbsent(url, () => <_VideoEntry>[]);
+      final List<_VideoEntry> idle = _idlePool.putIfAbsent(
+        url,
+        () => <_VideoEntry>[],
+      );
       if (idle.isNotEmpty || _warming.contains(url)) {
         prepared++;
         continue;
@@ -97,16 +99,21 @@ class FirstChargeVideoService extends GetxService {
       }
       _warming.add(url);
       // 异步创建 entry
-      unawaited(_createEntry(url).then((entry) {
-        idle.add(entry);
-        return entry.initFuture;
-      }).then((_) {
-        _warming.remove(url);
-        _shrinkIfNeeded();
-      }).catchError((Object error, StackTrace stack) {
-        _warming.remove(url);
-        appLogger.w('首充视频预热失败: $url', error, stack);
-      }));
+      unawaited(
+        _createEntry(url)
+            .then((entry) {
+              idle.add(entry);
+              return entry.initFuture;
+            })
+            .then((_) {
+              _warming.remove(url);
+              _shrinkIfNeeded();
+            })
+            .catchError((Object error, StackTrace stack) {
+              _warming.remove(url);
+              appLogger.w('首充视频预热失败: $url', error, stack);
+            }),
+      );
       prepared++;
     }
   }
@@ -126,7 +133,9 @@ class FirstChargeVideoService extends GetxService {
     } catch (error, stack) {
       appLogger.w('首充视频获取失败，尝试降级到其他资源: $url', error, stack);
       _evict(url);
-      final List<String> fallback = urls.where((element) => element != url).toList();
+      final List<String> fallback = urls
+          .where((element) => element != url)
+          .toList();
       if (fallback.isEmpty) return null;
       return acquire(fallback);
     }
@@ -142,7 +151,10 @@ class FirstChargeVideoService extends GetxService {
   }
 
   Future<_VideoEntry> _take(String url) async {
-    final List<_VideoEntry> idle = _idlePool.putIfAbsent(url, () => <_VideoEntry>[]);
+    final List<_VideoEntry> idle = _idlePool.putIfAbsent(
+      url,
+      () => <_VideoEntry>[],
+    );
     _VideoEntry entry;
     if (idle.isNotEmpty) {
       entry = idle.removeLast();
@@ -224,8 +236,9 @@ class FirstChargeVideoService extends GetxService {
       }
       idle.clear();
     }
-    final Iterable<_VideoEntry> usingEntries =
-        _inUse.where((entry) => entry.url == url).toList();
+    final Iterable<_VideoEntry> usingEntries = _inUse
+        .where((entry) => entry.url == url)
+        .toList();
     for (final _VideoEntry entry in usingEntries) {
       _scheduleDispose(entry);
       _inUse.remove(entry);
@@ -234,7 +247,9 @@ class FirstChargeVideoService extends GetxService {
   }
 
   void _shrinkIfNeeded() {
-    final List<_VideoEntry> allIdle = _idlePool.values.expand((list) => list).toList();
+    final List<_VideoEntry> allIdle = _idlePool.values
+        .expand((list) => list)
+        .toList();
     if (allIdle.length <= _maxTotalIdle) return;
     allIdle.sort((a, b) => a.lastUsed.compareTo(b.lastUsed));
     while (allIdle.length > _maxTotalIdle) {
@@ -266,8 +281,8 @@ class FirstChargeVideoHandle {
   FirstChargeVideoHandle._({
     required _VideoEntry entry,
     required FirstChargeVideoService service,
-  })  : _entry = entry,
-        _service = service;
+  }) : _entry = entry,
+       _service = service;
 
   final _VideoEntry _entry;
   final FirstChargeVideoService _service;

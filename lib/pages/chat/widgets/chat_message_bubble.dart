@@ -28,8 +28,12 @@ class ChatMessageBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final BorderRadius radius =
-        ChatDirection.bubbleRadius(context, isMine: isMine, large: 16, small: 4);
+    final BorderRadius radius = ChatDirection.bubbleRadius(
+      context,
+      isMine: isMine,
+      large: 16,
+      small: 4,
+    );
 
     final EdgeInsetsGeometry resolvedPadding =
         padding ?? EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h);

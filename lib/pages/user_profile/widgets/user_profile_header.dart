@@ -42,8 +42,10 @@ class UserProfileHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // 顶部第一张展示头像（如有），其后为相册图片，避免重复。
-    final List<String> rawAlbumUrls =
-        albums.map((e) => e.pic).where((e) => e.isNotEmpty).toList();
+    final List<String> rawAlbumUrls = albums
+        .map((e) => e.pic)
+        .where((e) => e.isNotEmpty)
+        .toList();
     final bool hasPortrait = portraitUrl.isNotEmpty;
     final List<String> albumUrls = <String>[
       if (hasPortrait) portraitUrl,
@@ -73,8 +75,10 @@ class UserProfileHeader extends StatelessWidget {
                             uid,
                             hasPortrait ? index - 1 : index,
                           );
-                    final provider =
-                        ExtendedNetworkImageProvider(url, cache: true);
+                    final provider = ExtendedNetworkImageProvider(
+                      url,
+                      cache: true,
+                    );
                     return GestureDetector(
                       behavior: HitTestBehavior.opaque,
                       onTap: () => showFullscreenImageGallery(
@@ -136,7 +140,11 @@ class UserProfileHeader extends StatelessWidget {
   }
 
   /// 头像兜底，当没有相册时仍可点击预览。
-  Widget _buildPortrait(BuildContext context, {required int decodeW, required int decodeH}) {
+  Widget _buildPortrait(
+    BuildContext context, {
+    required int decodeW,
+    required int decodeH,
+  }) {
     if (portraitUrl.isEmpty) {
       return const _ImagePlaceholder();
     }

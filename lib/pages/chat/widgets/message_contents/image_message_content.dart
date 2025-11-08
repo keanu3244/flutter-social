@@ -69,8 +69,12 @@ class ImageMessageContent extends StatelessWidget {
       child = _imagePlaceholder(displayWidth, displayHeight);
     }
 
-    final BorderRadius radius =
-        ChatDirection.bubbleRadius(context, isMine: isMine, large: 16, small: 4);
+    final BorderRadius radius = ChatDirection.bubbleRadius(
+      context,
+      isMine: isMine,
+      large: 16,
+      small: 4,
+    );
 
     final Widget content = ClipRRect(borderRadius: radius, child: child);
 

@@ -10,9 +10,9 @@ class UserProfileLocalDataSource {
   final AppDatabase db;
 
   Future<UserProfileCacheTableData?> getByUid(int uid) async {
-    return await (db.select(db.userProfileCacheTable)
-          ..where((tbl) => tbl.uid.equals(uid)))
-        .getSingleOrNull();
+    return await (db.select(
+      db.userProfileCacheTable,
+    )..where((tbl) => tbl.uid.equals(uid))).getSingleOrNull();
   }
 
   Future<void> upsertTyped({
@@ -31,33 +31,34 @@ class UserProfileLocalDataSource {
   }
 
   Future<void> delete(int uid) async {
-    await (db.delete(db.userProfileCacheTable)
-          ..where((tbl) => tbl.uid.equals(uid)))
-        .go();
+    await (db.delete(
+      db.userProfileCacheTable,
+    )..where((tbl) => tbl.uid.equals(uid))).go();
   }
 
   /// 仅保留最近 [maxCount] 条，按 updatedAt 降序；其余删除。
   Future<void> pruneExcess({int maxCount = 500}) async {
     // 统计总数
     final countExp = db.userProfileCacheTable.uid.count();
-    final countRow = await (db.selectOnly(db.userProfileCacheTable)
-          ..addColumns([countExp]))
-        .getSingle();
+    final countRow = await (db.selectOnly(
+      db.userProfileCacheTable,
+    )..addColumns([countExp])).getSingle();
     final int total = countRow.read(countExp) ?? 0;
     if (total <= maxCount) return;
 
     final int toDelete = total - maxCount;
     // 找到最旧的 toDelete 条的 uid
-    final rows = await (db.selectOnly(db.userProfileCacheTable)
-          ..addColumns([db.userProfileCacheTable.uid])
-          ..orderBy([
-            OrderingTerm(
-              expression: db.userProfileCacheTable.updatedAt,
-              mode: OrderingMode.asc,
-            ),
-          ])
-          ..limit(toDelete))
-        .get();
+    final rows =
+        await (db.selectOnly(db.userProfileCacheTable)
+              ..addColumns([db.userProfileCacheTable.uid])
+              ..orderBy([
+                OrderingTerm(
+                  expression: db.userProfileCacheTable.updatedAt,
+                  mode: OrderingMode.asc,
+                ),
+              ])
+              ..limit(toDelete))
+            .get();
     final uids = rows
         .map((r) => r.read(db.userProfileCacheTable.uid))
         .whereType<int>()
@@ -66,10 +67,13 @@ class UserProfileLocalDataSource {
     // 批量删除，避免 in(...) 参数过长
     const int chunk = 200;
     for (int i = 0; i < uids.length; i += chunk) {
-      final part = uids.sublist(i, i + (i + chunk > uids.length ? uids.length - i : chunk));
-      await (db.delete(db.userProfileCacheTable)
-            ..where((tbl) => tbl.uid.isIn(part)))
-          .go();
+      final part = uids.sublist(
+        i,
+        i + (i + chunk > uids.length ? uids.length - i : chunk),
+      );
+      await (db.delete(
+        db.userProfileCacheTable,
+      )..where((tbl) => tbl.uid.isIn(part))).go();
     }
   }
 }

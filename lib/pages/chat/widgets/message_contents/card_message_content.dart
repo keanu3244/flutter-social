@@ -214,7 +214,12 @@ class CardMessageContent extends StatelessWidget {
   }
 
   BorderRadius _buildRadius(BuildContext context) {
-    return ChatDirection.bubbleRadius(context, isMine: isMine, large: 16, small: 4);
+    return ChatDirection.bubbleRadius(
+      context,
+      isMine: isMine,
+      large: 16,
+      small: 4,
+    );
   }
 
   String? _decodeUtf8FromLatin1(String? value) {

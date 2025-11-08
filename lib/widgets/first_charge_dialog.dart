@@ -230,8 +230,7 @@ class _FirstChargeDialogState extends State<FirstChargeDialog> {
     final FirstChargeState state = _feature.state.value;
     final List<ProductItem> items = state.products;
     if (items.isNotEmpty) {
-      _currentIndex =
-          state.selectedIndex.clamp(0, items.length - 1).toInt();
+      _currentIndex = state.selectedIndex.clamp(0, items.length - 1).toInt();
     }
     _pageController = PageController(initialPage: _currentIndex);
   }
@@ -253,8 +252,9 @@ class _FirstChargeDialogState extends State<FirstChargeDialog> {
           if (!state.available || items.isEmpty) {
             return const SizedBox.shrink();
           }
-          final int serviceIndex =
-              state.selectedIndex.clamp(0, items.length - 1).toInt();
+          final int serviceIndex = state.selectedIndex
+              .clamp(0, items.length - 1)
+              .toInt();
           if (_currentIndex != serviceIndex) {
             _currentIndex = serviceIndex;
             if (_pageController.hasClients &&
@@ -836,10 +836,7 @@ class _VideoDialogBodyState extends State<_VideoDialogBody> {
               mainAxisSize: MainAxisSize.min,
               textDirection: isRtl ? TextDirection.rtl : TextDirection.ltr,
               children: [
-                _GraphicTimer(
-                  feature: widget.feature,
-                  scale: layout.scale,
-                ),
+                _GraphicTimer(feature: widget.feature, scale: layout.scale),
                 SizedBox(width: questionSpacing),
                 GestureDetector(
                   onTap: widget.goods.openFirstChargeRule,

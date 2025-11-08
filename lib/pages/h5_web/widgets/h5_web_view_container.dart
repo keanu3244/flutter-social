@@ -33,10 +33,7 @@ class H5WebViewContainer extends StatelessWidget {
         },
         captureWidget: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 3, sigmaY: 3),
-          child: Container(
-            color: Colors.black,
-            alignment: Alignment.center,
-          ),
+          child: Container(color: Colors.black, alignment: Alignment.center),
         ),
         child: InAppWebView(
           initialUrlRequest: URLRequest(url: WebUri(initialUrl)),

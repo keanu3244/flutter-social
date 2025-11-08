@@ -20,18 +20,17 @@ class FirstChargeState {
 
   /// 初始状态：无数据且未展示首充
   factory FirstChargeState.initial() => const FirstChargeState(
-        loading: false,
-        available: false,
-        products: <ProductItem>[],
-        selectedIndex: 0,
-        countdownSeconds: 0,
-      );
+    loading: false,
+    available: false,
+    products: <ProductItem>[],
+    selectedIndex: 0,
+    countdownSeconds: 0,
+  );
 
   /// 当前选中的首充商品，若不存在则返回 null
   ProductItem? get currentProduct {
     if (products.isEmpty) return null;
-    final int safeIndex =
-        selectedIndex.clamp(0, products.length - 1).toInt();
+    final int safeIndex = selectedIndex.clamp(0, products.length - 1).toInt();
     return products[safeIndex];
   }
 

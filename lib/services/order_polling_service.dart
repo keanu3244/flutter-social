@@ -90,10 +90,12 @@ class OrderPollingService extends GetxService {
       if (!_isPolling) {
         _timer?.cancel();
         if (!completer.isCompleted) {
-          completer.complete(const OrderPollingResult(
-            status: OrderPollingStatus.cancelled,
-            errorMessage: '轮询已取消',
-          ));
+          completer.complete(
+            const OrderPollingResult(
+              status: OrderPollingStatus.cancelled,
+              errorMessage: '轮询已取消',
+            ),
+          );
         }
         return;
       }
@@ -106,10 +108,12 @@ class OrderPollingService extends GetxService {
         stopPolling();
         if (!completer.isCompleted) {
           appLogger.w('订单轮询超时: $orderId');
-          completer.complete(const OrderPollingResult(
-            status: OrderPollingStatus.timeout,
-            errorMessage: '订单状态查询超时',
-          ));
+          completer.complete(
+            const OrderPollingResult(
+              status: OrderPollingStatus.timeout,
+              errorMessage: '订单状态查询超时',
+            ),
+          );
         }
         return;
       }
@@ -124,20 +128,24 @@ class OrderPollingService extends GetxService {
           stopPolling();
           if (!completer.isCompleted) {
             appLogger.i('订单支付成功: $orderId');
-            completer.complete(OrderPollingResult(
-              status: OrderPollingStatus.paySuccess,
-              data: orderStatus,
-            ));
+            completer.complete(
+              OrderPollingResult(
+                status: OrderPollingStatus.paySuccess,
+                data: orderStatus,
+              ),
+            );
           }
         } else if (orderStatus.status == OrderStatus.failed) {
           stopPolling();
           if (!completer.isCompleted) {
             appLogger.w('订单支付失败: $orderId');
-            completer.complete(OrderPollingResult(
-              status: OrderPollingStatus.payFailed,
-              data: orderStatus,
-              errorMessage: '支付失败',
-            ));
+            completer.complete(
+              OrderPollingResult(
+                status: OrderPollingStatus.payFailed,
+                data: orderStatus,
+                errorMessage: '支付失败',
+              ),
+            );
           }
         }
         // 其他状态（pending）继续轮询

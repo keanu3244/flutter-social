@@ -262,8 +262,9 @@ class _ChatProfileCard extends StatelessWidget {
                                           ),
                                           decoration: BoxDecoration(
                                             color: peer.gender?.color,
-                                            borderRadius:
-                                                BorderRadius.circular(12.w),
+                                            borderRadius: BorderRadius.circular(
+                                              12.w,
+                                            ),
                                           ),
                                           child: Row(
                                             mainAxisSize: MainAxisSize.min,
@@ -288,8 +289,9 @@ class _ChatProfileCard extends StatelessWidget {
                                         ),
                                       if (peer.countryFlag.isNotEmpty)
                                         ClipRRect(
-                                          borderRadius:
-                                              BorderRadius.circular(4.w),
+                                          borderRadius: BorderRadius.circular(
+                                            4.w,
+                                          ),
                                           child: ExtendedImage.network(
                                             peer.countryFlag,
                                             width: 20.w,
@@ -303,7 +305,8 @@ class _ChatProfileCard extends StatelessWidget {
                                           width: 2.w,
                                           height: 2.w,
                                           decoration: ShapeDecoration(
-                                            color: AppColor.textColorText7.color,
+                                            color:
+                                                AppColor.textColorText7.color,
                                             shape: OvalBorder(),
                                           ),
                                         ),

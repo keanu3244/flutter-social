@@ -196,8 +196,9 @@ class ChatMessageTile extends StatelessWidget {
           ),
           child: Align(
             // 使用绝对对齐，避免 AlignmentDirectional 在 RTL 下反转
-            alignment:
-                alignRight ? Alignment.centerRight : Alignment.centerLeft,
+            alignment: alignRight
+                ? Alignment.centerRight
+                : Alignment.centerLeft,
             child: TextButton.icon(
               onPressed: translating ? null : onTranslateTap,
               style: TextButton.styleFrom(

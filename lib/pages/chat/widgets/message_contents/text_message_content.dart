@@ -225,9 +225,7 @@ class _CopyableText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Widget child =
-        richBuilder?.call() ??
-        Text(text, style: style);
+    final Widget child = richBuilder?.call() ?? Text(text, style: style);
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onLongPress: () async {

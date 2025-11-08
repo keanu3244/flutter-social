@@ -65,7 +65,9 @@ class UserProfileLogic extends GetxController {
 
     // 本地优先：若命中缓存，先回显并标记为 success
     try {
-      final um.UserInfo? cached = await _profileRepository.readCachedUser(targetUid);
+      final um.UserInfo? cached = await _profileRepository.readCachedUser(
+        targetUid,
+      );
       if (cached != null) {
         state.user.value = cached;
         state.userLoading.value = ProfileLoadingStatus.success;
@@ -238,8 +240,9 @@ class UserProfileLogic extends GetxController {
       await AnchorRequest.blockUser(
         from: from,
         targetUidList: <int>[targetUid],
-        userBlackOptStatus:
-            currentlyBlocked ? BlackOptStatusType.unblock : BlackOptStatusType.block,
+        userBlackOptStatus: currentlyBlocked
+            ? BlackOptStatusType.unblock
+            : BlackOptStatusType.block,
       );
       state.isBlocked.value = !currentlyBlocked;
     } on ServerException catch (error, s) {

@@ -12,8 +12,8 @@ class FirstChargeFeature extends GetxService {
     required CoinStoreRepository repository,
     FirstChargeTimer? timer,
     int countdownCycleSeconds = _defaultCountdownCycleSeconds,
-  })  : _repository = repository,
-        _timer = timer ?? FirstChargeTimer(cycleSeconds: countdownCycleSeconds) {
+  }) : _repository = repository,
+       _timer = timer ?? FirstChargeTimer(cycleSeconds: countdownCycleSeconds) {
     _timerWorker = ever<int>(_timer.remainingSeconds, _handleCountdownTick);
   }
 
@@ -57,26 +57,22 @@ class FirstChargeFeature extends GetxService {
     }
 
     _latestRequestKey = requestKey;
-    state.value = state.value.copyWith(
-      loading: true,
-      errorMessage: null,
-    );
+    state.value = state.value.copyWith(loading: true, errorMessage: null);
 
     try {
-      final GetProductsListResponse response =
-          await _repository.fetchFirstChargeProducts(
-        uid: uid,
-        manner: manner,
-        subChannel: channel.subChannel,
-      );
+      final GetProductsListResponse response = await _repository
+          .fetchFirstChargeProducts(
+            uid: uid,
+            manner: manner,
+            subChannel: channel.subChannel,
+          );
 
       if (_latestRequestKey != requestKey) {
         return;
       }
 
       final List<ProductItem> products = response.payments;
-      final bool available =
-          response.isFirstCharge && products.isNotEmpty;
+      final bool available = response.isFirstCharge && products.isNotEmpty;
       final FirstChargeState next = state.value.copyWith(
         loading: false,
         available: available,
@@ -119,7 +115,8 @@ class FirstChargeFeature extends GetxService {
   List<ProductItem> get products => state.value.products;
 
   /// 当前是否具备首充活动
-  bool get isAvailable => state.value.available && state.value.products.isNotEmpty;
+  bool get isAvailable =>
+      state.value.available && state.value.products.isNotEmpty;
 
   /// 触发倒计时跳变
   void _handleCountdownTick(int seconds) {

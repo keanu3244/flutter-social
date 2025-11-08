@@ -75,8 +75,12 @@ class GiftMessageContent extends StatelessWidget {
       ],
     );
 
-    final BorderRadius borderRadius =
-        ChatDirection.bubbleRadius(context, isMine: isMine, large: 16, small: 4);
+    final BorderRadius borderRadius = ChatDirection.bubbleRadius(
+      context,
+      isMine: isMine,
+      large: 16,
+      small: 4,
+    );
 
     final Widget giftBody = Container(
       height: bubbleHeight,
@@ -299,8 +303,7 @@ class GiftMessageContent extends StatelessWidget {
                   WidgetsBinding.instance.addPostFrameCallback((_) {
                     final BuildContext? targetContext =
                         qtyAnchorKey.currentContext;
-                    if (targetContext is! Element ||
-                        !targetContext.mounted) {
+                    if (targetContext is! Element || !targetContext.mounted) {
                       if (showDropdown) {
                         setState(() => showDropdown = false);
                       }
@@ -309,16 +312,15 @@ class GiftMessageContent extends StatelessWidget {
                     SmartDialog.showAttach(
                       targetContext: targetContext,
                       tag: _giftQtyPopupTag,
-                      alignment:
-                          isRtl ? Alignment.topRight : Alignment.topLeft,
+                      alignment: isRtl ? Alignment.topRight : Alignment.topLeft,
                       usePenetrate: false,
                       maskColor: Colors.transparent,
                       onMask: closeDropdown,
                       builder: (BuildContext _) =>
                           buildQuantityPopup((int option) {
-                        setState(() => selected = option);
-                        closeDropdown();
-                      }),
+                            setState(() => selected = option);
+                            closeDropdown();
+                          }),
                     );
                   });
                 }
