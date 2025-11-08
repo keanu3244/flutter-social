@@ -422,7 +422,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
   }
 
   Future<void> _onTapCallAction() async {
-    feedback.showToast(TranslationKeys.call.tr);
+    // TODO：呼叫
   }
 
   /// 调用系统相机拍照并发送图片消息。
@@ -1369,7 +1369,9 @@ class ChatLogic extends GetxController implements ChatHistoryController {
 
     // 本地优先：若有缓存，先回显
     try {
-      final um.UserInfo? cached = await _profileRepository.readCachedUser(_peerUid);
+      final um.UserInfo? cached = await _profileRepository.readCachedUser(
+        _peerUid,
+      );
       if (cached != null) {
         state.peerUser.value = cached;
         state.peerInfoLoading.value = false;
@@ -1395,12 +1397,14 @@ class ChatLogic extends GetxController implements ChatHistoryController {
       final String? nextAvatar = _pickNonEmpty(info.portrait);
       final bool? nextOfficial =
           existing == null || existing.isOfficial != info.isOfficial
-              ? info.isOfficial
-              : null;
+          ? info.isOfficial
+          : null;
       final bool nameChanged =
-          nextName != null && (existing == null || existing.peerName != nextName);
+          nextName != null &&
+          (existing == null || existing.peerName != nextName);
       final bool avatarChanged =
-          nextAvatar != null && (existing == null || existing.peerAvatar != nextAvatar);
+          nextAvatar != null &&
+          (existing == null || existing.peerAvatar != nextAvatar);
       final bool shouldUpdate =
           (existing == null || existing.peerUid != peerUid) ||
           nameChanged ||
@@ -1417,8 +1421,10 @@ class ChatLogic extends GetxController implements ChatHistoryController {
         );
       }
 
-      final req.PeerConversationInfo? currentInfo = state.peerConversationInfo.value;
-      if (currentInfo != null && (currentInfo.isOfficial ?? false) != info.isOfficial) {
+      final req.PeerConversationInfo? currentInfo =
+          state.peerConversationInfo.value;
+      if (currentInfo != null &&
+          (currentInfo.isOfficial ?? false) != info.isOfficial) {
         state.peerConversationInfo.value = req.PeerConversationInfo(
           contactId: currentInfo.contactId,
           lastReadMsgId: currentInfo.lastReadMsgId,
@@ -1445,8 +1451,9 @@ class ChatLogic extends GetxController implements ChatHistoryController {
       // 本地优先
       try {
         final cached = await _profileRepository.readCachedAlbums(_peerUid);
-        final List<um.UserAlbum> approved =
-            cached.where((a) => a.state == 1).toList();
+        final List<um.UserAlbum> approved = cached
+            .where((a) => a.state == 1)
+            .toList();
         if (approved.isNotEmpty) {
           state.peerAlbums.assignAll(approved.take(6));
           state.albumLoading.value = false;
@@ -1462,8 +1469,9 @@ class ChatLogic extends GetxController implements ChatHistoryController {
         _peerUid,
         cancelToken: _peerAlbumCancelToken,
       );
-      final List<um.UserAlbum> approved =
-          latest.where((um.UserAlbum album) => album.state == 1).toList();
+      final List<um.UserAlbum> approved = latest
+          .where((um.UserAlbum album) => album.state == 1)
+          .toList();
       state.peerAlbums.assignAll(approved.take(6));
     } catch (e, s) {
       appLogger.w('加载相册失败: $e', e, s);
