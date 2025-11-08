@@ -77,28 +77,53 @@ class LongLinkService extends GetxService {
   SocketService get _service => SocketService.shared;
 
   final listener = MySocketListener();
+  // 是否已经发起过 start 请求，避免重复触发导致日志噪音
+  bool _startRequested = false;
+  // 节流登录态变化触发重连
+  Worker? _userChangeWorker;
+  // 节制重试的定时器，防止积累多次重试
+  Timer? _retryTimer;
 
   /// 连接 socket
   void _connectSocket() async {
     if (!UserService.to.isLoggedIn) return;
-    var res = await AppRequest.getWsNodes();
-    final config = _service.config;
-    _service.addSocketListener(listener);
-    config.host = res.singleIps.first;
-    config.port = 3101;
-    config.timeoutSeconds = 15;
-    config.heartbeatIntervalSeconds = 5;
+    if (_startRequested || _service.isConnectionAvailable()) {
+      return;
+    }
+    _startRequested = true;
+    try {
+      final res = await AppRequest.getWsNodes();
+      if (res.singleIps.isEmpty) {
+        appLogger.logger.w('长连节点列表为空，延迟重试');
+        _scheduleRetry();
+        return;
+      }
+      final config = _service.config;
+      _service.addSocketListener(listener);
+      // 简化先取第一个，后续可按需做轮询/随机
+      config.host = res.singleIps.first;
+      config.port = 3101;
+      config.timeoutSeconds = 15;
+      config.heartbeatIntervalSeconds = 5;
 
-    await _service.start(
-      userId: UserService.to.uid!,
-      completion: (code, message, _) {
-        if (code == 0) {
-          appLogger.logger.d('连接启动成功');
-        } else {
-          appLogger.logger.d('连接启动失败: code=$code message=${message ?? ''}');
-        }
-      },
-    );
+      await _service.start(
+        userId: UserService.to.uid!,
+        completion: (code, message, _) {
+          _startRequested = false;
+          if (code == 0) {
+            appLogger.logger.d('连接启动成功');
+          } else {
+            appLogger.logger.w(
+              '连接启动失败: code=$code message=${message ?? ''}，将依赖内部重连',
+            );
+          }
+        },
+      );
+    } catch (e, s) {
+      _startRequested = false;
+      appLogger.logger.e('获取长连节点或启动失败，准备重试: $e', error: e, stackTrace: s);
+      _scheduleRetry();
+    }
   }
 
   Future<void> init() async {
@@ -107,6 +132,9 @@ class LongLinkService extends GetxService {
 
   /// 退出socket
   Future<void> logout() async {
+    _retryTimer?.cancel();
+    _retryTimer = null;
+    _startRequested = false;
     await _service.stop(
       completion: (code, message, _) {
         appLogger.logger.d('连接已停止: code=$code message=${message ?? ''}');
@@ -119,12 +147,30 @@ class LongLinkService extends GetxService {
   @override
   void onInit() {
     init();
+    // 登录态变化时自动拉起/关闭长连
+    _userChangeWorker ??= ever<int?>(UserService.to.uidNotifier, (uid) {
+      if (UserService.to.isLoggedIn) {
+        _connectSocket();
+      } else {
+        unawaited(logout());
+      }
+    });
     super.onInit();
   }
 
   @override
   void onClose() {
+    _userChangeWorker?.dispose();
+    _retryTimer?.cancel();
     logout();
     super.onClose();
+  }
+
+  void _scheduleRetry() {
+    _retryTimer?.cancel();
+    _retryTimer = Timer(const Duration(seconds: 3), () {
+      _retryTimer = null;
+      _connectSocket();
+    });
   }
 }

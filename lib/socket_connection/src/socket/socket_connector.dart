@@ -103,8 +103,30 @@ class SocketConnector {
 
   void sendPacket(SocketPacket packet, {SocketPacketCallback? callback}) {
     final socket = _socket;
+    // 启动早期或断连瞬间可能出现未连接即发送的竞态，这里做保护：
+    // 1) 不再抛出异常避免干扰上层；
+    // 2) 若提供了回调，立即以超时形式回调，保持调用方语义一致；
+    // 3) 记录一条 warning 便于后续排查。
     if (socket == null) {
-      throw StateError('Socket is not connected');
+      SocketLogger.shared.log(
+        SocketLogLevel.warning,
+        'SocketConnector',
+        'sendPacket called while socket is not connected, seq=${packet.sequence}',
+      );
+      if (callback != null) {
+        try {
+          callback(SocketPacketTimeout(sequence: packet.sequence));
+        } catch (error, stackTrace) {
+          SocketLogger.shared.log(
+            SocketLogLevel.error,
+            'SocketConnector',
+            'Callback threw on immediate-timeout for seq=${packet.sequence}',
+            error: error,
+            stackTrace: stackTrace,
+          );
+        }
+      }
+      return;
     }
     if (callback != null) {
       _callbackManager.setCallback(packet.sequence, callback);
