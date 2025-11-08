@@ -13,6 +13,7 @@ import 'constants/storage_keys.dart';
 import 'core/utils/device_info/index.dart';
 import 'i18n/index.dart';
 import 'routes/app_pages.dart';
+import 'services/route_visibility_service.dart';
 import 'routes/app_routes.dart';
 import 'core/theme/app_theme.dart';
 
@@ -72,6 +73,24 @@ class MyApp extends StatelessWidget {
         getPages: AppPages.pages,
         builder: FlutterSmartDialog.init(),
         navigatorObservers: [FlutterSmartDialog.observer],
+        // 通过 routingCallback 感知路由变更，更新路由可见性服务
+        routingCallback: (routing) {
+          // 加强健壮性：确保服务已注册，否则现场注册
+          RouteVisibilityService? svc;
+          if (Get.isRegistered<RouteVisibilityService>()) {
+            svc = Get.find<RouteVisibilityService>();
+          } else {
+            try {
+              svc = Get.put<RouteVisibilityService>(
+                RouteVisibilityService(),
+                permanent: true,
+              );
+            } catch (_) {
+              // 在非常早期阶段（理论上不会发生）允许忽略
+            }
+          }
+          svc?.onRouteChanged(routing?.current);
+        },
         defaultTransition: Transition.cupertino,
         navigatorKey: Get.key,
         localizationsDelegates: const [

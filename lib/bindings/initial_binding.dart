@@ -20,6 +20,7 @@ import '../services/first_charge_video_service.dart';
 import '../services/gift_notify_service.dart';
 import '../services/message_notify_service.dart';
 import '../services/login_notify_service.dart';
+import '../services/route_visibility_service.dart';
 import '../pages/coin_store/data/coin_store_repository.dart';
 import '../pages/coin_store/first_charge/first_charge_feature.dart';
 
@@ -84,5 +85,7 @@ class InitialBinding extends Bindings {
       permanent: true,
     );
     Get.put<AppsFlyerService>(AppsFlyerService(), permanent: true);
+    // 路由可见性服务：用于感知 Home 是否在栈顶，便于各页面按可见性启停轮询/动画等
+    Get.put<RouteVisibilityService>(RouteVisibilityService(), permanent: true);
   }
 }

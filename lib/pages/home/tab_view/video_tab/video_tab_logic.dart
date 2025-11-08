@@ -8,6 +8,8 @@ import '../../../../core/http/request/anchor.dart';
 import '../../../../core/http/request/online_status.dart';
 import '../../../../data/models/anchor_models.dart';
 import '../../../home/home_logic.dart';
+import '../../../../routes/app_routes.dart';
+import '../../../../services/route_visibility_service.dart';
 
 /// 视频 Tab 主播列表逻辑：
 /// - 负责推荐主播分页加载；
@@ -37,9 +39,11 @@ class VideoTabLogic extends GetxController with WidgetsBindingObserver {
 
   /// 监听 Home 页签切换的 Worker
   Worker? _tabIndexWorker;
+  Worker? _routeWorker;
 
   /// 便捷引用 HomeLogic（用于判断当前 Tab 是否可见）
   HomeLogic? _homeLogic;
+  RouteVisibilityService? _routeService;
 
   /// 可见即刷的防抖间隔（毫秒）
   static const int _immediateDebounceMs = 250; // 调整为 250ms，提升“可见即刷”的敏捷性
@@ -190,6 +194,8 @@ class VideoTabLogic extends GetxController with WidgetsBindingObserver {
 
   /// 当前视频 Tab 是否处于激活（选中）状态
   bool get _isVideoTabActive => (_homeLogic?.selectedTabIndex.value ?? 0) == 0;
+  bool get _isPageVisible =>
+      _isVideoTabActive && (_routeService?.isHomeOnTop ?? true);
 
   @override
   void onInit() {
@@ -204,13 +210,13 @@ class VideoTabLogic extends GetxController with WidgetsBindingObserver {
     _homeLogic = Get.isRegistered<HomeLogic>() ? Get.find<HomeLogic>() : null;
     if (_homeLogic != null) {
       // 首次根据当前选中状态对齐定时器
-      if (_isVideoTabActive) {
+      if (_isPageVisible) {
         _startOnlineStatusTimer();
       } else {
         _stopOnlineStatusTimer();
       }
       _tabIndexWorker = ever<int>(_homeLogic!.selectedTabIndex, (index) {
-        if (index == 0) {
+        if (index == 0 && _isPageVisible) {
           // 切回视频 Tab：先立即刷新一次，再启动周期
           _refreshOnlineStatus();
           _startOnlineStatusTimer();
@@ -222,6 +228,27 @@ class VideoTabLogic extends GetxController with WidgetsBindingObserver {
       // 兜底：若未能获取到 HomeLogic，维持原行为（直接启动）
       _startOnlineStatusTimer();
     }
+
+    // 监听路由可见性：Home 不在栈顶时暂停轮询；返回时在视频 Tab 下恢复
+    _routeService = Get.isRegistered<RouteVisibilityService>()
+        ? Get.find<RouteVisibilityService>()
+        : RouteVisibilityService.to;
+    if (_routeService != null) {
+      // 首次对齐
+      if (!_routeService!.isHomeOnTop) {
+        _stopOnlineStatusTimer();
+      }
+      _routeWorker = ever<String>(_routeService!.currentRouteRx, (route) {
+        if (route == AppRoute.home.path) {
+          if (_isVideoTabActive) {
+            _refreshOnlineStatus();
+            _startOnlineStatusTimer();
+          }
+        } else {
+          _stopOnlineStatusTimer();
+        }
+      });
+    }
   }
 
   @override
@@ -230,6 +257,7 @@ class VideoTabLogic extends GetxController with WidgetsBindingObserver {
     _immediateRefreshDebounce?.cancel();
     _stopOnlineStatusTimer();
     _tabIndexWorker?.dispose();
+    _routeWorker?.dispose();
     WidgetsBinding.instance.removeObserver(this);
     super.onClose();
   }
@@ -240,7 +268,7 @@ class VideoTabLogic extends GetxController with WidgetsBindingObserver {
     switch (state) {
       case AppLifecycleState.resumed:
         // 回到前台：若视频 Tab 可见，立即刷新并恢复定时器
-        if (_isVideoTabActive) {
+        if (_isPageVisible) {
           _refreshOnlineStatus();
           _startOnlineStatusTimer();
         }
