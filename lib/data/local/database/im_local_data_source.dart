@@ -98,6 +98,58 @@ class ImLocalDataSource {
     return query.watch();
   }
 
+  /// 仅监听最近 [limit] 条消息（按时间倒序取，再在上层反转为升序渲染）。
+  Stream<List<MessageTableData>> watchRecentMessages(
+    String contactId, {
+    int limit = 200,
+  }) {
+    final query = (_db.select(_db.messageTable)
+      ..where((tbl) => tbl.contactId.equals(contactId))
+      ..orderBy([
+        (tbl) => OrderingTerm(
+              expression: tbl.createTimeMs,
+              mode: OrderingMode.desc,
+            ),
+        (tbl) => OrderingTerm(
+              expression: tbl.id,
+              mode: OrderingMode.desc,
+            ),
+      ])
+      ..limit(limit));
+    return query.watch();
+  }
+
+  /// 按远端 msgId 列表读取本地消息（升序返回）。
+  Future<List<MessageTableData>> getMessagesByRemoteIds(
+    String contactId,
+    List<int> msgIds,
+  ) async {
+    if (msgIds.isEmpty) return <MessageTableData>[];
+    final query = (_db.select(_db.messageTable)
+      ..where((tbl) =>
+          tbl.contactId.equals(contactId) & tbl.msgId.isIn(msgIds))
+      ..orderBy([
+        (tbl) => OrderingTerm(
+              expression: tbl.createTimeMs,
+              mode: OrderingMode.asc,
+            ),
+        (tbl) => OrderingTerm(
+              expression: tbl.id,
+              mode: OrderingMode.asc,
+            ),
+      ]));
+    return query.get();
+  }
+
+  /// 按自增 rowId 列表批量读取。
+  Future<List<MessageTableData>> getMessagesByRowIds(List<int> rowIds) async {
+    if (rowIds.isEmpty) return <MessageTableData>[];
+    final query = (_db.select(_db.messageTable)
+      ..where((tbl) => tbl.id.isIn(rowIds))
+      ..orderBy([(tbl) => OrderingTerm(expression: tbl.id)]));
+    return query.get();
+  }
+
   /// 分页读取消息，默认按照时间倒序。
   Future<List<MessageTableData>> fetchMessages(
     String contactId, {
@@ -137,19 +189,25 @@ class ImLocalDataSource {
   /// - 无 msg_id：直接 INSERT（用于本地临时消息等场景）。
   Future<void> insertMessages(List<MessageTableCompanion> messages) async {
     if (messages.isEmpty) return;
-    for (final MessageTableCompanion m in messages) {
-      final String contactId = m.contactId.value;
-      final int? msgId = m.msgId.present ? m.msgId.value : null;
-      if (msgId != null) {
-        // 仅按指定字段更新，避免把 translations_json 等未在 Companion 内的列覆盖
-        final int updated = await updateMessageByRemoteId(contactId, msgId, m);
-        if (updated == 0) {
-          await _db.into(_db.messageTable).insert(m, mode: InsertMode.insert);
+    await _db.transaction(() async {
+      for (final MessageTableCompanion m in messages) {
+        final String contactId = m.contactId.value;
+        final int? msgId = m.msgId.present ? m.msgId.value : null;
+        if (msgId != null) {
+          final int updated =
+              await updateMessageByRemoteId(contactId, msgId, m);
+          if (updated == 0) {
+            await _db
+                .into(_db.messageTable)
+                .insert(m, mode: InsertMode.insert);
+          }
+        } else {
+          await _db
+              .into(_db.messageTable)
+              .insert(m, mode: InsertMode.insert);
         }
-      } else {
-        await _db.into(_db.messageTable).insert(m, mode: InsertMode.insert);
       }
-    }
+    });
   }
 
   /// 通过自增主键更新消息。

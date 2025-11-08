@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:collection';
 
 import 'package:flutter/foundation.dart';
 
@@ -9,6 +8,7 @@ import '../../../core/http/request/app.dart';
 import '../../../core/logger/app_logger.dart';
 import '../../../core/error/app_exceptions.dart';
 import '../../../data/models/im_models.dart' as im;
+import '../../../data/models/im_local_models.dart';
 import '../models/chat_message_bundle.dart';
 import '../../../i18n/translation_service.dart';
 import '../../../services/app_config_service.dart';
@@ -226,6 +226,9 @@ class ChatTranslationManager {
         );
         final List<String> results = response.translates;
         appLogger.d('[Translate] runBatch response count=${results.length}');
+        // 批量回写（事务），提升批处理吞吐
+        final List<({int rowId, String languageCode, String translation})>
+            batchWrites = <({int rowId, String languageCode, String translation})>[];
         for (int i = 0; i < order.length; i++) {
           final ChatMessageBundle b = order[i];
           final String? t = i < results.length ? results[i] : null;
@@ -237,19 +240,27 @@ class ChatTranslationManager {
             );
             continue;
           }
-          final String trimmed = t.trim();
-          final saved = await _imFacade.saveMessageTranslation(
-            rowId: b.local.rowId,
-            languageCode: lang,
-            translation: trimmed,
-          );
-          // DEBUG：核验 DB 持久化是否命中目标语言键
-          final bool dbOk = (saved?.translations[lang]?.isNotEmpty ?? false);
-          appLogger.d('[Translate] saved rowId=${b.local.rowId} lang=$lang ok=$dbOk');
-          _states[b.key] = MessageTranslationState(
-            languageCode: lang,
-            translatedText: trimmed,
-          );
+          batchWrites.add((rowId: b.local.rowId, languageCode: lang, translation: t.trim()));
+        }
+        if (batchWrites.isNotEmpty) {
+          final updated = await _imFacade.saveMessageTranslationsBatch(batchWrites);
+          final Map<int, LocalMessage> updatedMap = { for (final m in updated) m.rowId: m };
+          for (final w in batchWrites) {
+            final updatedMsg = updatedMap[w.rowId];
+            final bool dbOk = (updatedMsg?.translations[lang]?.isNotEmpty ?? false);
+            appLogger.d('[Translate] saved rowId=${w.rowId} lang=$lang ok=$dbOk');
+          }
+          for (final b in order) {
+            final String key = b.key;
+            final String? value =
+                updatedMap[b.local.rowId]?.translations[lang];
+            if (value != null && value.isNotEmpty) {
+              _states[key] = MessageTranslationState(
+                languageCode: lang,
+                translatedText: value,
+              );
+            }
+          }
         }
         return;
       } catch (error, stack) {
@@ -306,14 +317,4 @@ class ChatTranslationManager {
   }
 }
 
-class _TranslationJob {
-  const _TranslationJob({
-    required this.bundle,
-    required this.targetLanguage,
-    required this.manual,
-  });
-
-  final ChatMessageBundle bundle;
-  final String targetLanguage;
-  final bool manual;
-}
+// 旧的串行队列实现已移除。

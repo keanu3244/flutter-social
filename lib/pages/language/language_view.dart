@@ -4,7 +4,6 @@ import 'package:get/get.dart';
 
 import '../../constants/app_colors.dart';
 import '../../i18n/index.dart';
-import '../../i18n/supported_locales.dart';
 import '../../services/app_config_service.dart';
 import 'language_logic.dart';
 
@@ -111,7 +110,7 @@ class _LangItem extends StatelessWidget {
                   shape: BoxShape.circle,
                   color: AppColor.textColorText0.color,
                   border: Border.all(
-                    color: AppColor.textColorText4.color.withOpacity(0.5),
+                    color: AppColor.textColorText4.color.withValues(alpha: 0.5),
                     width: 2,
                   ),
                 ),
@@ -156,7 +155,7 @@ class _AutoTranslateItem extends StatelessWidget {
               child: Switch(
                 value: enabled,
                 onChanged: onChanged,
-                activeColor: AppColor.primaryColorPrimary.color,
+                activeThumbColor: AppColor.primaryColorPrimary.color,
               ),
             ),
           ),

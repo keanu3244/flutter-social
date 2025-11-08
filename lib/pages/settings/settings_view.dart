@@ -5,8 +5,6 @@ import 'package:get/get.dart';
 import '../../constants/app_colors.dart';
 import '../../gen/assets.gen.dart';
 import '../../i18n/index.dart';
-import '../../i18n/translation_service.dart';
-import '../../i18n/supported_locales.dart';
 import '../../routes/app_routes.dart';
 import '../../widgets/app_confirm_dialog.dart';
 import '../../services/user_service.dart';

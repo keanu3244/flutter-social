@@ -190,7 +190,18 @@ class ChatLogic extends GetxController implements ChatHistoryController {
   final UserProfileRepository _profileRepository = UserProfileRepository();
   CancelToken? _peerProfileCancelToken;
   CancelToken? _peerAlbumCancelToken;
+
+  /// 订阅策略：仅监听最近窗口（tail），更早历史按需拉取后放入内存 head。
+  /// 这样能明显降低 DB→VM→UI 的重建成本，并保持上拉加载体验。
+  static const int _recentWindow = 200;
+  /// 内存中的更早历史消息（升序），与 tail 组合渲染。
+  final List<LocalMessage> _olderHeadLocals = <LocalMessage>[];
+  /// 本会话已上报“可见”的消息键，去重用。
   final Set<String> _reportedVisibleKeys = <String>{};
+  /// 同帧聚合可见上报的缓冲区。
+  final Set<String> _visibleBuffer = <String>{};
+  /// 是否已安排本帧 flush 可见上报。
+  bool _visibleFlushScheduled = false;
 
   int? get selfUid => _userProvider.uid;
   String get selfAvatar => _userProvider.portrait ?? '';
@@ -205,11 +216,24 @@ class ChatLogic extends GetxController implements ChatHistoryController {
   @override
   void reportVisibleKeys(List<String> keys) {
     if (keys.isEmpty) return;
-    final List<String> fresh =
-        keys.where((k) => !_reportedVisibleKeys.contains(k)).toList();
-    if (fresh.isEmpty) return;
-    _reportedVisibleKeys.addAll(fresh);
-    _translationManager.markVisible(fresh);
+    for (final k in keys) {
+      if (!_reportedVisibleKeys.contains(k)) {
+        _visibleBuffer.add(k);
+      }
+    }
+    if (_visibleFlushScheduled) return;
+    _visibleFlushScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _visibleFlushScheduled = false;
+      if (_visibleBuffer.isEmpty) return;
+      final List<String> fresh = _visibleBuffer
+          .where((k) => !_reportedVisibleKeys.contains(k))
+          .toList(growable: false);
+      _visibleBuffer.clear();
+      if (fresh.isEmpty) return;
+      _reportedVisibleKeys.addAll(fresh);
+      _translationManager.markVisible(fresh);
+    });
   }
 
   /// 关闭键盘并释放焦点，供页面和列表点击空白时调用。
@@ -1162,15 +1186,27 @@ class ChatLogic extends GetxController implements ChatHistoryController {
   void _subscribeMessages() {
     _messageSubscription?.cancel();
     _messageSubscription = _imFacade
-        .watchMessages(_contactKey)
+        .watchRecentMessages(_contactKey, limit: _recentWindow)
         .listen(
           (List<LocalMessage> locals) {
+            // 记录 tail 的边界（如需扩展可用），当前未使用
+            // 过滤 olderHead 中在 tail 内已存在的项，移除重复
+            final Set<String> tailKeys = locals
+                .map((lm) => _messageKey(_mapLocalMessage(lm)))
+                .toSet();
+            _olderHeadLocals.removeWhere((h) =>
+                tailKeys.contains(_messageKey(_mapLocalMessage(h))));
+
+            final List<LocalMessage> combined =
+                <LocalMessage>[..._olderHeadLocals, ...locals];
+
             // 记录更新前存在的消息 key，帮助判定新增消息。
             final Set<String> previousKeys = state.messages
                 .map((vm) => vm.key)
                 .toSet();
+
             final List<ChatMessageBundle> bundles = <ChatMessageBundle>[];
-            final List<ChatMessageViewModel> viewModels = locals
+            final List<ChatMessageViewModel> viewModels = combined
                 .map((LocalMessage local) {
                   final im.ContactsMessageData msg = _mapLocalMessage(local);
                   final String key = _messageKey(msg);
@@ -1301,6 +1337,21 @@ class ChatLogic extends GetxController implements ChatHistoryController {
         contactId: _contactKey,
         messages: list,
       );
+      // 将插入到 DB 的旧消息读取出来补充到 olderHead（升序）
+      final List<int> ids = list
+          .map((e) => e.msgId)
+          .whereType<int>()
+          .toList(growable: false);
+      if (ids.isNotEmpty) {
+        final fetched = await _imFacade.loadByRemoteIds(_contactKey, ids);
+        // 仅保留早于当前 tail 的消息，避免与 tail 重合
+        final Set<String> tailKeys = state.messages
+            .map((vm) => vm.key)
+            .toSet();
+        final Iterable<LocalMessage> onlyOlder = fetched.where((lm) =>
+            !tailKeys.contains(_messageKey(_mapLocalMessage(lm))));
+        _olderHeadLocals.insertAll(0, onlyOlder);
+      }
       final num? remoteContactId = list.first.contactId;
       if (_updateContactId(remoteContactId)) {
         _syncPeerConversationContactId(remoteContactId);

@@ -68,6 +68,20 @@ class ImRepository {
         .map((rows) => rows.map(_mapMessage).toList(growable: false));
   }
 
+  /// 仅监听最近 [limit] 条消息（倒序取，随后在此转换为升序返回）。
+  Stream<List<LocalMessage>> watchRecentMessages(
+    String contactId, {
+    int limit = 200,
+  }) {
+    return _local
+        .watchRecentMessages(contactId, limit: limit)
+        .map((rows) => rows
+            .map(_mapMessage)
+            .toList(growable: false)
+            .reversed
+            .toList(growable: false));
+  }
+
   Future<List<LocalMessage>> fetchMessages(
     String contactId, {
     int limit = 30,
@@ -78,6 +92,52 @@ class ImRepository {
       limit: limit,
       beforeRowId: beforeRowId,
     );
+    return rows.map(_mapMessage).toList(growable: false);
+  }
+
+  Future<List<LocalMessage>> fetchMessagesByRemoteIds(
+    String contactId,
+    List<int> msgIds,
+  ) async {
+    final rows = await _local.getMessagesByRemoteIds(contactId, msgIds);
+    return rows.map(_mapMessage).toList(growable: false);
+  }
+
+  /// 批量保存翻译结果（事务内合并 JSON）。
+  Future<List<LocalMessage>> saveMessageTranslationsBatch(
+    List<({int rowId, String languageCode, String translation})> items,
+  ) async {
+    if (items.isEmpty) return const <LocalMessage>[];
+    final List<int> rowIds = items.map((e) => e.rowId).toSet().toList();
+    final Map<int, MessageTableData> existing = <int, MessageTableData>{};
+    await _db.transaction(() async {
+      final rows = await _local.getMessagesByRowIds(rowIds);
+      for (final r in rows) {
+        existing[r.id] = r;
+      }
+      for (final item in items) {
+        final MessageTableData? row = existing[item.rowId];
+        if (row == null) continue;
+        Map<String, dynamic> decoded;
+        try {
+          final dynamic raw = jsonDecode(row.translationsJson);
+          decoded = raw is Map<String, dynamic>
+              ? Map<String, dynamic>.from(raw)
+              : <String, dynamic>{};
+        } catch (_) {
+          decoded = <String, dynamic>{};
+        }
+        decoded[item.languageCode] = item.translation.trim();
+        await _local.updateMessageByRowId(
+          item.rowId,
+          MessageTableCompanion(
+            translationsJson: Value(jsonEncode(decoded)),
+          ),
+        );
+      }
+    });
+    // 返回更新后的最新数据快照
+    final rows = await _local.getMessagesByRowIds(rowIds);
     return rows.map(_mapMessage).toList(growable: false);
   }
 

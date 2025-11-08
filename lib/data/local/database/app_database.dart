@@ -231,12 +231,21 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(QueryExecutor executor) : super(executor);
 
   @override
-  int get schemaVersion => 4;
+  /// 数据库 Schema 版本：
+  /// v5 新增：为 message_table 添加联合索引
+  ///   idx_message_contact_time_desc(contact_id, create_time_ms DESC, id DESC)
+  /// 用于加速最近窗口订阅（watchRecentMessages）的倒序 + limit 查询。
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (Migrator m) async {
       await m.createAll();
+      // v5: 建立用于最近窗口查询的联合索引
+      await customStatement(
+        'CREATE INDEX IF NOT EXISTS idx_message_contact_time_desc '
+        'ON message_table (contact_id, create_time_ms DESC, id DESC);',
+      );
     },
     onUpgrade: (Migrator m, int from, int to) async {
       if (from < 2) {
@@ -247,6 +256,13 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 4) {
         await m.createTable(userProfileCacheTable);
+      }
+      if (from < 5) {
+        // v5: 为 message 表建立联合索引以优化 (contact_id, create_time_ms DESC, id DESC) 查询
+        await customStatement(
+          'CREATE INDEX IF NOT EXISTS idx_message_contact_time_desc '
+          'ON message_table (contact_id, create_time_ms DESC, id DESC);',
+        );
       }
     },
   );

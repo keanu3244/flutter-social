@@ -3,7 +3,7 @@ import 'package:get/get.dart';
 
 import 'translation_keys.dart';
 
-/// 使用 Map<code, labelKey> 统一维护语言映射，更易扩展与复用。
+/// 使用 `Map<String, String>` 统一维护语言映射，更易扩展与复用。
 class AppLocales {
   const AppLocales._();
 

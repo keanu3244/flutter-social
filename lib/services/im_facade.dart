@@ -62,6 +62,13 @@ class ImFacade extends GetxService {
     return _repository.watchMessages(contactId);
   }
 
+  Stream<List<LocalMessage>> watchRecentMessages(
+    String contactId, {
+    int limit = 200,
+  }) {
+    return _repository.watchRecentMessages(contactId, limit: limit);
+  }
+
   Future<List<LocalMessage>> loadHistory(
     String contactId, {
     int limit = 30,
@@ -72,6 +79,13 @@ class ImFacade extends GetxService {
       limit: limit,
       beforeRowId: beforeRowId,
     );
+  }
+
+  Future<List<LocalMessage>> loadByRemoteIds(
+    String contactId,
+    List<int> msgIds,
+  ) {
+    return _repository.fetchMessagesByRemoteIds(contactId, msgIds);
   }
 
   Future<LocalMessage> sendTextMessage({
@@ -181,6 +195,12 @@ class ImFacade extends GetxService {
       languageCode: languageCode,
       translation: translation,
     );
+  }
+
+  Future<List<LocalMessage>> saveMessageTranslationsBatch(
+    List<({int rowId, String languageCode, String translation})> items,
+  ) {
+    return _repository.saveMessageTranslationsBatch(items);
   }
 
   Future<ConversationSyncResult> syncConversations({
