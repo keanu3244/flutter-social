@@ -412,10 +412,7 @@ class _ActionButton extends StatelessWidget {
     return InkWell(
       onTap: () {
         if (showCall) {
-          // 预留：后续接入视频通话
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(TranslationKeys.call.tr)),
-          );
+          // TODO: 呼叫
           return;
         }
 
