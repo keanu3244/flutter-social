@@ -56,6 +56,8 @@ import '../../widgets/gift_selection_sheet.dart';
 import '../../widgets/app_confirm_dialog.dart';
 import '../../widgets/coin_store_bottom_sheet.dart';
 import '../../constants/recharge_from.dart';
+import '../../constants/h5_web_link.dart';
+import '../h5_web/h5_web_arguments.dart';
 
 /// 对当前用户信息的最小依赖抽象，便于测试与解耦。
 abstract class ChatUserProvider {
@@ -454,8 +456,15 @@ class ChatLogic extends GetxController implements ChatHistoryController {
         openPeerProfile();
         break;
       case 1:
-        feedback.showToast(TranslationKeys.commonReport.tr);
-        // TODO: 举报
+        // 举报：跳转到 H5 举报页，与资料页入口行为保持一致
+        final Uri reportUri = H5WebLink.report.toUri();
+        AppRoute.h5web.toNamed(
+          arguments: H5WebArguments(
+            url: reportUri.toString(),
+            isAppendedOriginalParams: true,
+          ),
+          preventDuplicates: false,
+        );
         break;
       case 2:
         _showClearChatConfirmDialog();

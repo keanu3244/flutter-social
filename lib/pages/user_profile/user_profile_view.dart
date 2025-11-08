@@ -42,7 +42,7 @@ class _UserProfileViewState extends State<UserProfileView> {
   void _handleMoreActionTap(int index) {
     switch (index) {
       case 0:
-        // 举报：跳转到 H5 举报页，附带原子参数，并显示原生导航栏标题
+        // 举报：跳转到 H5 举报页，附带原子参数
         final Uri uri = H5WebLink.report.toUri();
         AppRoute.h5web.toNamed(
           arguments: H5WebArguments(
