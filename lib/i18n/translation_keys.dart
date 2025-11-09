@@ -189,4 +189,21 @@ class TranslationKeys {
   static const String erFooterFailed = 'EASY_REFRESH_FOOTER_FAILED';
   static const String erFooterNoMore = 'EASY_REFRESH_FOOTER_NO_MORE';
   static const String erFooterMessage = 'EASY_REFRESH_FOOTER_MESSAGE';
+
+  // 通话相关（呼叫/来电/通话中）
+  static const String callCalling = 'CALL_CALLING'; // 呼叫中，请稍后
+  static const String callVideoPrice = 'CALL_VIDEO_PRICE'; // 视频通话：@price 金币/分钟
+  static const String callHangup = 'CALL_HANGUP';
+  static const String callAccept = 'CALL_ACCEPT';
+  static const String callCamera = 'CALL_CAMERA';
+  static const String callMic = 'CALL_MIC';
+  static const String callSpeaker = 'CALL_SPEAKER';
+  static const String callSwitchCamera = 'CALL_SWITCH_CAMERA';
+  static const String callMicOn = 'CALL_MIC_ON';
+  static const String callMicOff = 'CALL_MIC_OFF';
+  static const String callSpeakerOn = 'CALL_SPEAKER_ON';
+  static const String callSpeakerOff = 'CALL_SPEAKER_OFF';
+  static const String callCameraOn = 'CALL_CAMERA_ON';
+  static const String callCameraOff = 'CALL_CAMERA_OFF';
+  static const String recharge = 'RECHARGE';
 }

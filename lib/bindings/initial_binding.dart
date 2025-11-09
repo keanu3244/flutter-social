@@ -21,6 +21,7 @@ import '../services/gift_notify_service.dart';
 import '../services/message_notify_service.dart';
 import '../services/login_notify_service.dart';
 import '../services/route_visibility_service.dart';
+import '../features/call/service/call_service.dart';
 import '../pages/coin_store/data/coin_store_repository.dart';
 import '../pages/coin_store/first_charge/first_charge_feature.dart';
 
@@ -31,8 +32,9 @@ class InitialBinding extends Bindings {
     Get.put<TranslationService>(TranslationService(), permanent: true);
     Get.put<EventBusService>(EventBusService(), permanent: true);
     Get.put<UserService>(UserService(), permanent: true);
-    // 先注册登录事件处理，保证能尽早订阅到长连事件
+    // 先注册登录事件处理与通话服务（通话服务需抢在长连前订阅事件）
     Get.put<LoginNotifyService>(LoginNotifyService(), permanent: true);
+    Get.put<CallService>(CallService(), permanent: true);
     Get.put<LongLinkService>(LongLinkService(), permanent: true);
 
     final AppDatabaseService appDatabaseService = Get.put<AppDatabaseService>(
@@ -87,5 +89,6 @@ class InitialBinding extends Bindings {
     Get.put<AppsFlyerService>(AppsFlyerService(), permanent: true);
     // 路由可见性服务：用于感知 Home 是否在栈顶，便于各页面按可见性启停轮询/动画等
     Get.put<RouteVisibilityService>(RouteVisibilityService(), permanent: true);
+    // 通话服务已在长连之前注册，避免错过早到事件
   }
 }

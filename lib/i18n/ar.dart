@@ -194,4 +194,14 @@ const Map<String, String> ar = {
       'هل أنت متأكد من مسح سجل الدردشة مع هذا المستخدم؟',
   TranslationKeys.chatClearConfirmButton: 'تأكيد',
   TranslationKeys.chatClearCloseButton: 'إغلاق',
+
+  // متعلق بالمكالمات
+  TranslationKeys.callCalling: 'جارٍ الاتصال، يرجى الانتظار',
+  TranslationKeys.callVideoPrice: 'مكالمة فيديو: @price عملات/دقيقة',
+  TranslationKeys.callHangup: 'إنهاء',
+  TranslationKeys.callAccept: 'قبول',
+  TranslationKeys.callCamera: 'الكاميرا',
+  TranslationKeys.callMic: 'الميكروفون',
+  TranslationKeys.callSpeaker: 'مكبر الصوت',
+  TranslationKeys.callSwitchCamera: 'تبديل',
 };

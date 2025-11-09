@@ -18,6 +18,10 @@ import '../pages/login/login_view.dart';
 import '../pages/splash/splash_view.dart';
 import '../pages/video_call/video_call_binding.dart';
 import '../pages/video_call/video_call_view.dart';
+import '../pages/call/call_ringing_binding.dart';
+import '../pages/call/call_ringing_view.dart';
+import '../pages/call/call_incall_binding.dart';
+import '../pages/call/call_incall_view.dart';
 import '../pages/coin_store/coin_store_binding.dart';
 import '../pages/coin_store/coin_store_view.dart';
 import 'app_routes.dart';
@@ -72,6 +76,18 @@ class AppPages {
       name: AppRoute.videoCall.path,
       page: () => const VideoCallView(),
       binding: VideoCallBinding(),
+      transition: Transition.cupertino,
+    ),
+    GetPage(
+      name: AppRoute.callRinging.path,
+      page: () => const CallRingingView(),
+      binding: CallRingingBinding(),
+      transition: Transition.cupertino,
+    ),
+    GetPage(
+      name: AppRoute.callInCall.path,
+      page: () => const CallInCallView(),
+      binding: CallInCallBinding(),
       transition: Transition.cupertino,
     ),
     GetPage(

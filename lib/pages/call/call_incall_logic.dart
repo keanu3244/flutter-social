@@ -1,0 +1,563 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import '../../core/logger/app_logger.dart';
+import 'package:zego_express_engine/zego_express_engine.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
+
+import '../../core/permissions/permission_manager.dart';
+import '../../i18n/index.dart';
+import '../../services/user_service.dart';
+import '../../features/call/service/call_service.dart';
+import '../../features/call/domain/call_state.dart';
+import '../../core/http/request/link.dart';
+import '../../core/http/request/im.dart' as im_req;
+import '../../data/repository/im_repository.dart';
+import '../../services/im_facade.dart';
+import '../../data/models/im_models.dart' as im;
+import '../../data/models/gift_models.dart';
+import '../../core/http/request/gift.dart';
+import '../../features/gift_wall/gift_wall_controller.dart';
+import '../../features/gift_wall/gift_wall_coordinator.dart';
+import '../../widgets/gift_selection_sheet.dart';
+import '../../services/event_bus_service.dart';
+import '../../services/events/im_events.dart';
+import '../chat/chat_state.dart';
+import '../chat/controllers/chat_gift_float_controller.dart';
+
+/// 通话页逻辑（内置 ZEGO 接入，直接在本页完成加入/推拉流/清理）。
+class CallInCallLogic extends GetxController {
+  final CallService _call = CallService.to;
+  CallService get service => _call;
+
+  // ZEGO 相关（由后端下发）
+  int? _zegoAppId;
+  String? _zegoToken;
+  DateTime? _tokenFetchedAt;
+  Timer? _tokenRefreshTimer;
+
+  String get roomID => service.current?.roomId ?? service.current?.liveId ?? 'live_unknown';
+  String get userID => (UserService.to.uid ?? 0).toString();
+  String get publishStreamID {
+    final s = service.current;
+    final sid = s?.selfStreamId;
+    if (sid != null && sid.isNotEmpty) return sid;
+    return 'call_${userID}_${roomID}';
+  }
+
+  final RxBool isEngineCreated = false.obs;
+  final RxBool isInRoom = false.obs;
+  final RxBool isPublishing = false.obs;
+  final RxBool isPlaying = false.obs;
+  final RxBool isCameraOn = false.obs;
+  final RxBool isMicrophoneOn = true.obs;
+  final RxBool isSpeakerOn = true.obs;
+  final RxBool isLoading = false.obs;
+  final RxString connectionStatus = ''.obs;
+
+  final RxList<String> playStreamList = <String>[].obs;
+  final Rxn<Widget> previewViewWidget = Rxn<Widget>();
+  final Rxn<Widget> playViewWidget = Rxn<Widget>();
+  int? previewViewID;
+  int? playViewID;
+
+  // 计时器
+  final RxInt callSeconds = 0.obs;
+  Timer? _timer;
+  StreamSubscription<CallState>? _stateSub;
+
+  final RxBool isHangupLoading = false.obs;
+  // UI 控制
+  final RxBool isToolBarVisible = true.obs;
+  final RxBool isFullMode = true.obs; // full / small 模式
+  final RxList<String> quickMessages = <String>[].obs;
+  final RxInt freeCardCountdown = (-1).obs;
+  // 预览小窗拖动位置
+  final RxDouble previewLeft = 0.0.obs;
+  final RxDouble previewTop = 0.0.obs;
+
+  // 礼物浮窗（复用聊天页的控制器与数据结构）
+  final ChatState _giftState = ChatState();
+  late final ChatGiftFloatController _giftFloatController = ChatGiftFloatController(
+    state: _giftState,
+    maxBubbleCount: 2,
+    displayDuration: const Duration(seconds: 3),
+    exitDuration: const Duration(milliseconds: 300),
+  );
+  StreamSubscription<ImPeerMessageEvent>? _giftSub;
+
+  // 礼物弹窗使用的控制器 tag
+  static const String _giftControllerTag = 'call_incall_gift';
+
+  @override
+  void onInit() {
+    super.onInit();
+    // 保持常亮，避免通话中熄屏
+    try { WakelockPlus.enable(); } catch (_) {}
+    // 初始化摄像头初始状态为呼叫偏好
+    isCameraOn.value = service.current?.cameraOnPreferred ?? true;
+    _initZegoEngine();
+    _bindCallStateTimer();
+    // 定时在 19 分钟时刷新一次 token，确保不过期
+    _tokenRefreshTimer?.cancel();
+    _tokenRefreshTimer = Timer.periodic(const Duration(minutes: 19), (_) async {
+      await _fetchTokenIfNeeded(force: true);
+    });
+    _loadQuickMessages();
+    _subscribeGiftFloat();
+  }
+
+  @override
+  void onClose() {
+    _timer?.cancel();
+    _stateSub?.cancel();
+    _tokenRefreshTimer?.cancel();
+    _cleanupResources();
+    _giftSub?.cancel();
+    _giftFloatController.dispose(clearBubbles: true);
+    try { WakelockPlus.disable(); } catch (_) {}
+    super.onClose();
+  }
+
+  Future<void> openGiftSheet() async {
+    final BuildContext? context = Get.context;
+    final s = service.current;
+    if (context == null || s == null) return;
+    final GiftWallController giftController =
+        GiftWallCoordinator.ensureController(
+      tag: _giftControllerTag,
+      fromType: GiftFromType.audioVideo,
+    );
+    await GiftSelectionSheet.show(
+      context,
+      controller: giftController,
+      onSend: (GiftWallItem gift, int quantity) async {
+        final int? gid = gift.giftId;
+        if (gid == null) return;
+        try {
+          await GiftRequest.payGiftOrder(
+            giftId: gid,
+            num: quantity,
+            receiverUids: <int>[s.peerUid],
+            fromType: GiftFromType.audioVideo,
+            liveId: s.liveId,
+          );
+        } catch (e) {
+          Get.snackbar('错误', '送礼失败: $e');
+        }
+      },
+    );
+  }
+
+  void _bindCallStateTimer() {
+    _stateSub = service.watchState().listen((CallState s) {
+      if (s == CallState.inCall) {
+        _startTimer();
+      } else if (s == CallState.ended) {
+        _stopTimer();
+      }
+    });
+  }
+
+  void _startTimer() {
+    _stopTimer();
+    callSeconds.value = 0;
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      callSeconds.value++;
+    });
+  }
+
+  void _stopTimer() {
+    _timer?.cancel();
+    _timer = null;
+  }
+
+  Future<void> onHangup() async {
+    if (isHangupLoading.value) return;
+    isHangupLoading.value = true;
+    try {
+      await _call.hangup();
+    } finally {
+      if (Get.isRegistered<CallInCallLogic>()) {
+        isHangupLoading.value = false;
+      }
+    }
+  }
+
+  Future<void> _requestPermissions() async {
+    final bool granted = await PermissionManager.ensureUsages(
+      usages: const [PermissionUsage.camera, PermissionUsage.microphone],
+    );
+    if (!granted) {
+      throw Exception(TranslationKeys.permissionDialogMessage.tr);
+    }
+  }
+
+  Future<void> _initZegoEngine() async {
+    if (isEngineCreated.value) return;
+    try {
+      await _requestPermissions();
+      await _fetchTokenIfNeeded(force: true);
+
+      final profile = ZegoEngineProfile(
+        _zegoAppId!,
+        ZegoScenario.StandardVideoCall,
+        enablePlatformView: true,
+      );
+      await ZegoExpressEngine.createEngineWithProfile(profile);
+      _setupCallbacks();
+      isEngineCreated.value = true;
+      connectionStatus.value = '引擎已创建';
+      await joinRoom();
+    } catch (e) {
+      Get.snackbar('错误', '初始化引擎失败: $e');
+    }
+  }
+
+  void _setupCallbacks() {
+    ZegoExpressEngine.onRoomStateUpdate = (
+      String roomID,
+      ZegoRoomState state,
+      int errorCode,
+      Map<String, dynamic> extendedData,
+    ) {
+      appLogger.i('[InCall] onRoomStateUpdate room=$roomID state=$state err=$errorCode');
+      if (state == ZegoRoomState.Connected) {
+        isInRoom.value = true;
+        connectionStatus.value = '已连接房间';
+        // 确保连上房间后有一次补发推流与拉流尝试
+        unawaited(() async {
+          try {
+            if (!isPublishing.value) {
+              await ZegoExpressEngine.instance.enableCamera(isCameraOn.value);
+              await _startPublishing();
+            }
+            final rid = service.current?.remoteStreamId;
+            if (rid != null && rid.isNotEmpty && !playStreamList.contains(rid)) {
+              await _startPlayingStream(rid);
+            }
+          } catch (_) {}
+        }());
+      } else if (state == ZegoRoomState.Disconnected) {
+        isInRoom.value = false;
+        connectionStatus.value = '已断开连接';
+      }
+    };
+
+    ZegoExpressEngine.onRoomStreamUpdate = (
+      String roomID,
+      ZegoUpdateType updateType,
+      List<ZegoStream> streamList,
+      Map<String, dynamic> extendedData,
+    ) {
+      if (updateType == ZegoUpdateType.Add) {
+        for (final ZegoStream stream in streamList) {
+          if (stream.streamID != publishStreamID) {
+            playStreamList.add(stream.streamID);
+            _startPlayingStream(stream.streamID);
+          }
+        }
+      } else if (updateType == ZegoUpdateType.Delete) {
+        for (final ZegoStream stream in streamList) {
+          playStreamList.remove(stream.streamID);
+          _stopPlayingStream(stream.streamID);
+        }
+      }
+    };
+
+    ZegoExpressEngine.onPublisherStateUpdate = (
+      String streamID,
+      ZegoPublisherState state,
+      int errorCode,
+      Map<String, dynamic> extendedData,
+    ) {
+      isPublishing.value = state == ZegoPublisherState.Publishing;
+      appLogger.i('[InCall] onPublisherStateUpdate stream=$streamID state=$state err=$errorCode');
+    };
+
+    ZegoExpressEngine.onPlayerStateUpdate = (
+      String streamID,
+      ZegoPlayerState state,
+      int errorCode,
+      Map<String, dynamic> extendedData,
+    ) {
+      isPlaying.value = state == ZegoPlayerState.Playing;
+      appLogger.i('[InCall] onPlayerStateUpdate stream=$streamID state=$state err=$errorCode');
+    };
+  }
+
+  Future<void> _createVideoViews() async {
+    if (!isEngineCreated.value) return;
+    // 预览视图
+    previewViewWidget.value = await ZegoExpressEngine.instance
+        .createCanvasView((int viewID) async {
+      previewViewID = viewID;
+      final canvas = ZegoCanvas.view(previewViewID!);
+      await ZegoExpressEngine.instance.startPreview(canvas: canvas);
+    });
+  }
+
+  Future<void> joinRoom() async {
+    if (!isEngineCreated.value || isInRoom.value) return;
+    isLoading.value = true;
+    connectionStatus.value = '正在加入房间...';
+    try {
+      final user = ZegoUser.id(userID);
+      final config = ZegoRoomConfig.defaultConfig();
+      config.isUserStatusNotify = true;
+      // 将后端下发的 token 透传到房间登录
+      if (_zegoToken != null && _zegoToken!.isNotEmpty) {
+        config.token = _zegoToken!;
+      }
+      await ZegoExpressEngine.instance.loginRoom(roomID, user, config: config);
+      await _createVideoViews();
+      // 同步本地摄像头首选项
+      await ZegoExpressEngine.instance.enableCamera(isCameraOn.value);
+      // 开始推流
+      await _startPublishing();
+      // 若长链已告知对方流ID，主动拉流
+      final rid = service.current?.remoteStreamId;
+      if (rid != null && rid.isNotEmpty) {
+        await _startPlayingStream(rid);
+      }
+    } catch (e) {
+      Get.snackbar('错误', '加入房间失败: $e');
+      connectionStatus.value = '加入房间失败';
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  Future<void> _fetchTokenIfNeeded({bool force = false}) async {
+    final now = DateTime.now();
+    final bool expired = _tokenFetchedAt == null ||
+        now.difference(_tokenFetchedAt!).inMinutes >= 20;
+    if (!force && !expired && _zegoAppId != null && _zegoToken != null) return;
+    final int selfUid = UserService.to.uid ?? 0;
+    final tokenRes = await LinkRequest.getZegoToken(userId: selfUid);
+    _zegoAppId = tokenRes.appId;
+    _zegoToken = tokenRes.token;
+    _tokenFetchedAt = now;
+  }
+
+  Future<void> leaveRoom() async {
+    if (!isInRoom.value) return;
+    isLoading.value = true;
+    connectionStatus.value = '正在离开房间...';
+    try {
+      await _stopPublishing();
+      for (final sid in playStreamList) {
+        await _stopPlayingStream(sid);
+      }
+      playStreamList.clear();
+      await ZegoExpressEngine.instance.logoutRoom(roomID);
+    } catch (e) {
+      Get.snackbar('错误', '离开房间失败: $e');
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  Future<void> _startPublishing() async {
+    if (isPublishing.value) return;
+    try {
+      // 预览可选：若视图尚未创建，先行推流，创建后再补预览
+      if (previewViewID != null) {
+        final canvas = ZegoCanvas.view(previewViewID!);
+        await ZegoExpressEngine.instance.startPreview(canvas: canvas);
+      }
+      appLogger.i('[InCall] startPublishing stream=${publishStreamID} room=$roomID');
+      await ZegoExpressEngine.instance.startPublishingStream(publishStreamID);
+    } catch (e) {
+      appLogger.e('[InCall] 开始推流失败: $e', e, null);
+      Get.snackbar('错误', '开始推流失败: $e');
+    }
+  }
+
+  Future<void> _stopPublishing() async {
+    if (!isPublishing.value) return;
+    try {
+      await ZegoExpressEngine.instance.stopPublishingStream();
+      await ZegoExpressEngine.instance.stopPreview();
+    } catch (e) {
+      Get.snackbar('错误', '停止推流失败: $e');
+    }
+  }
+
+  Future<void> _startPlayingStream(String streamID) async {
+    try {
+      playViewWidget.value = await ZegoExpressEngine.instance
+          .createCanvasView((int viewID) async {
+        playViewID = viewID;
+        final canvas = ZegoCanvas.view(playViewID!);
+        await ZegoExpressEngine.instance.startPlayingStream(
+          streamID,
+          canvas: canvas,
+        );
+      });
+    } catch (e) {
+      Get.snackbar('错误', '开始拉流失败: $e');
+    }
+  }
+
+  Future<void> _stopPlayingStream(String streamID) async {
+    try {
+      await ZegoExpressEngine.instance.stopPlayingStream(streamID);
+    } catch (e) {
+      Get.snackbar('错误', '停止拉流失败: $e');
+    }
+  }
+
+  Future<void> toggleCamera() async {
+    isCameraOn.value = !isCameraOn.value;
+    try {
+      await ZegoExpressEngine.instance.enableCamera(isCameraOn.value);
+    } catch (e) {
+      Get.snackbar('错误', '切换摄像头失败: $e');
+      isCameraOn.value = !isCameraOn.value;
+    }
+  }
+
+  Future<void> toggleMicrophone() async {
+    isMicrophoneOn.value = !isMicrophoneOn.value;
+    try {
+      await ZegoExpressEngine.instance.muteMicrophone(!isMicrophoneOn.value);
+    } catch (e) {
+      Get.snackbar('错误', '切换麦克风失败: $e');
+      isMicrophoneOn.value = !isMicrophoneOn.value;
+    }
+  }
+
+  Future<void> switchCamera() async {
+    try {
+      await ZegoExpressEngine.instance.useFrontCamera(true);
+    } catch (e) {
+      Get.snackbar('错误', '切换摄像头失败: $e');
+    }
+  }
+
+  Future<void> toggleSpeaker() async {
+    isSpeakerOn.value = !isSpeakerOn.value;
+    try {
+      // 优先使用路由到外放（若 SDK 提供），不同平台名称可能不同
+      await ZegoExpressEngine.instance.setAudioRouteToSpeaker(isSpeakerOn.value);
+    } catch (e) {
+      Get.snackbar('错误', '切换扬声器失败: $e');
+      isSpeakerOn.value = !isSpeakerOn.value;
+    }
+  }
+
+  void toggleToolbar() {
+    if (!isFullMode.value) return;
+    isToolBarVisible.value = !isToolBarVisible.value;
+  }
+
+  void toggleMode() {
+    isFullMode.value = !isFullMode.value;
+    if (!isFullMode.value) {
+      isToolBarVisible.value = false;
+    } else {
+      isToolBarVisible.value = true;
+    }
+  }
+
+  void setQuickMessages(List<String> items) {
+    quickMessages.assignAll(items);
+  }
+
+  void setFreeCardCountdown(int seconds) {
+    freeCardCountdown.value = seconds;
+  }
+
+  // 供视图读取礼物浮层列表
+  List<ChatGiftFloatData> get giftFloatBubbles => _giftState.giftFloatBubbles;
+
+  Future<void> _loadQuickMessages() async {
+    try {
+      final int peerUid = service.current?.peerUid ?? 0;
+      if (peerUid <= 0) return;
+      final im.GetQuickMessageResponseData resp =
+          await im_req.ImRequest.getQuickMessage(peerUid: peerUid, pageType: 1);
+      final List<String> items = resp.showLang;
+      if (items.isNotEmpty) quickMessages.assignAll(items.take(10));
+    } catch (e) {
+      // 静默失败
+    }
+  }
+
+  Future<void> sendQuickMessage(String text) async {
+    final s = service.current;
+    if (s == null) return;
+    final String contactKey = ImRepository.contactKeyFor(peerUid: s.peerUid);
+    try {
+      await ImFacade.to.sendTextMessage(
+        contactId: contactKey,
+        peerUid: s.peerUid,
+        text: text,
+        peerName: s.peerNickname,
+        peerAvatar: s.peerAvatar,
+      );
+    } catch (_) {}
+  }
+
+  void _subscribeGiftFloat() {
+    _giftSub?.cancel();
+    _giftSub = EventBusService.to.on<ImPeerMessageEvent>().listen((event) {
+      final s = service.current;
+      if (s == null) return;
+      final int selfUid = UserService.to.uid ?? -1;
+      final int peerUid = s.peerUid;
+      for (final im.SocketImPeerMessageData m in event.socketMessages) {
+        final im.ContactsMessageData? msg = m.linkMsg?.info;
+        if (msg == null) continue;
+        if (msg.msgType != im.ContactsMessageType.gift) continue;
+        if (msg.senderUid == null) continue;
+        final int sender = (msg.senderUid ?? 0).toInt();
+        if (sender != peerUid) continue; // 只展示对方送礼
+        final im.GiftMessageContentData? gift = msg.content?.giftContent;
+        if (gift == null) continue;
+        final giftItem = GiftWallItem(
+          giftId: gift.giftId,
+          giftNameI18n: gift.giftNameI18N,
+          resUrl: gift.giftPic,
+          iconUrl: gift.giftPic,
+          price: gift.giftPrice,
+        );
+        // 发送人信息来自消息体 info.send_user，而不是 link_msg
+        final String senderName = msg.sendUser?.nick ?? s.peerNickname;
+        final String senderAvatar = msg.sendUser?.portrait ?? s.peerAvatar;
+        _giftFloatController.enqueueLocalGift(
+          gift: giftItem,
+          quantity: gift.num ?? 1,
+          senderName: senderName,
+          senderAvatar: senderAvatar,
+        );
+      }
+    });
+  }
+
+  Future<void> _cleanupResources() async {
+    try {
+      if (isInRoom.value) {
+        await leaveRoom();
+      }
+      if (previewViewID != null) {
+        await ZegoExpressEngine.instance.destroyCanvasView(previewViewID!);
+        previewViewID = null;
+        previewViewWidget.value = null;
+      }
+      if (playViewID != null) {
+        await ZegoExpressEngine.instance.destroyCanvasView(playViewID!);
+        playViewID = null;
+        playViewWidget.value = null;
+      }
+      if (isEngineCreated.value) {
+        await ZegoExpressEngine.destroyEngine();
+        isEngineCreated.value = false;
+      }
+    } catch (e) {
+      debugPrint('清理资源失败: $e');
+    }
+  }
+}

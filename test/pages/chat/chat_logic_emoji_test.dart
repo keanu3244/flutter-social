@@ -10,12 +10,30 @@ import 'package:inke_1v1_demo/pages/chat/chat_logic.dart';
 import 'package:inke_1v1_demo/pages/chat/widgets/chat_emoji_panel.dart';
 import 'package:inke_1v1_demo/pages/chat/chat_voice_recorder_controller.dart';
 import 'package:inke_1v1_demo/services/im_service.dart';
+import 'package:inke_1v1_demo/services/app_config_service.dart';
+import 'package:inke_1v1_demo/i18n/translation_service.dart';
+import 'package:drift/native.dart';
+import 'package:inke_1v1_demo/data/local/database/app_database.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(() {
     Get.testMode = true;
+    Get.reset();
+    // 注入 ChatLogic 依赖的全局服务，避免 Get.find 报错
+    if (!Get.isRegistered<TranslationService>()) {
+      Get.put<TranslationService>(TranslationService(), permanent: true);
+    }
+    // AppConfigService 延迟初始化，不触发网络/存储
+    if (!Get.isRegistered<AppConfigService>()) {
+      Get.put<AppConfigService>(AppConfigService(), permanent: true);
+    }
+    // 提供内存数据库，满足 UserProfileRepository 的依赖
+    if (!Get.isRegistered<AppDatabase>()) {
+      final memoryDb = AppDatabase.forTesting(NativeDatabase.memory());
+      Get.put<AppDatabase>(memoryDb, permanent: true);
+    }
   });
 
   group('ChatLogic emoji interactions', () {

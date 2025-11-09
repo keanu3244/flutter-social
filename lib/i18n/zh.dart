@@ -188,4 +188,21 @@ const Map<String, String> zh = {
   TranslationKeys.chatClearConfirmMessage: '确定要清空与该用户的聊天记录吗？',
   TranslationKeys.chatClearConfirmButton: '确认',
   TranslationKeys.chatClearCloseButton: '关闭',
+
+  // 通话相关
+  TranslationKeys.callCalling: '呼叫中，请稍后',
+  TranslationKeys.callVideoPrice: '视频通话：@price 金币/分钟',
+  TranslationKeys.callHangup: '挂断',
+  TranslationKeys.callAccept: '接听',
+  TranslationKeys.callCamera: '摄像头',
+  TranslationKeys.callMic: '麦克风',
+  TranslationKeys.callSpeaker: '扬声器',
+  TranslationKeys.callSwitchCamera: '切换',
+  TranslationKeys.callMicOn: '麦克风已开',
+  TranslationKeys.callMicOff: '麦克风已关',
+  TranslationKeys.callSpeakerOn: '扬声器已开',
+  TranslationKeys.callSpeakerOff: '扬声器已关',
+  TranslationKeys.callCameraOn: '摄像头已开',
+  TranslationKeys.callCameraOff: '摄像头已关',
+  TranslationKeys.recharge: '充值',
 };

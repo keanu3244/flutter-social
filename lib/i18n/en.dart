@@ -193,4 +193,21 @@ const Map<String, String> en = {
       'Are you sure to clear the chat history with this user?',
   TranslationKeys.chatClearConfirmButton: 'Confirm',
   TranslationKeys.chatClearCloseButton: 'Closed',
+
+  // Call related
+  TranslationKeys.callCalling: 'Calling, please wait',
+  TranslationKeys.callVideoPrice: 'Video call: @price coins/min',
+  TranslationKeys.callHangup: 'Hang up',
+  TranslationKeys.callAccept: 'Accept',
+  TranslationKeys.callCamera: 'Camera',
+  TranslationKeys.callMic: 'Mic',
+  TranslationKeys.callSpeaker: 'Speaker',
+  TranslationKeys.callSwitchCamera: 'Switch',
+  TranslationKeys.callMicOn: 'Mic On',
+  TranslationKeys.callMicOff: 'Mic Off',
+  TranslationKeys.callSpeakerOn: 'Speaker On',
+  TranslationKeys.callSpeakerOff: 'Speaker Off',
+  TranslationKeys.callCameraOn: 'Camera On',
+  TranslationKeys.callCameraOff: 'Camera Off',
+  TranslationKeys.recharge: 'Recharge',
 };

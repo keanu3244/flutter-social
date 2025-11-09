@@ -18,7 +18,8 @@ class ImService extends GetxService {
       ? Get.find()
       : Get.put(ImService(), permanent: true);
 
-  final ImFacade _facade = ImFacade.to;
+  // 使用 getter 延迟获取，避免在构造时立即触发 Get.find 影响单测注入
+  ImFacade get _facade => ImFacade.to;
 
   /// 会话列表（全量缓存）
   final RxList<im.ContactsData> conversations = <im.ContactsData>[].obs;

@@ -105,7 +105,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
          contactId: (args.contactId ?? -args.peerUid.toInt()).toInt(),
        ),
        _imService = imService ?? ImService.to,
-       _imFacade = imFacade ?? ImFacade.to,
+       _imFacade = imFacade,
        _userProvider =
            userProvider ??
            (userService != null
@@ -143,7 +143,8 @@ class ChatLogic extends GetxController implements ChatHistoryController {
   final ChatVoiceRecorder _voiceRecorder;
   final ChatImageRegistry _imageRegistry;
   final ImService _imService;
-  final ImFacade _imFacade;
+  ImFacade? _imFacade;
+  ImFacade get _resolvedImFacade => _imFacade ?? ImFacade.to;
   final ChatUserProvider _userProvider;
   final KeyboardVisibilityController _keyboardVisibilityController =
       KeyboardVisibilityController();
@@ -153,7 +154,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
   final TranslationService _translationService = TranslationService.to;
   late final ChatTranslationManager _translationManager =
       ChatTranslationManager(
-        imFacade: _imFacade,
+        imFacade: _resolvedImFacade,
         appConfigService: _appConfigService,
         translationService: _translationService,
         states: state.translationStates,
@@ -1151,7 +1152,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
           _pickNonEmpty(peerInfo?.nick) ?? _pickNonEmpty(args.peerName);
       final String? resolvedAvatar =
           _pickNonEmpty(peerInfo?.portrait) ?? _pickNonEmpty(args.peerAvatar);
-      await _imFacade.sendMessage(
+      await _resolvedImFacade.sendMessage(
         contactId: _contactKey,
         remoteContactId: _contactId,
         peerUid: _peerUid,
@@ -1185,7 +1186,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
 
   void _subscribeMessages() {
     _messageSubscription?.cancel();
-    _messageSubscription = _imFacade
+    _messageSubscription = _resolvedImFacade
         .watchRecentMessages(_contactKey, limit: _recentWindow)
         .listen(
           (List<LocalMessage> locals) {
@@ -1333,7 +1334,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     final List<im.ContactsMessageData> list =
         res.list ?? <im.ContactsMessageData>[];
     if (list.isNotEmpty) {
-      await _imFacade.cacheRemoteMessages(
+      await _resolvedImFacade.cacheRemoteMessages(
         contactId: _contactKey,
         messages: list,
       );
@@ -1343,7 +1344,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
           .whereType<int>()
           .toList(growable: false);
       if (ids.isNotEmpty) {
-        final fetched = await _imFacade.loadByRemoteIds(_contactKey, ids);
+        final fetched = await _resolvedImFacade.loadByRemoteIds(_contactKey, ids);
         // 仅保留早于当前 tail 的消息，避免与 tail 重合
         final Set<String> tailKeys = state.messages
             .map((vm) => vm.key)
@@ -1403,7 +1404,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
         appLogger.w('清空未读失败: $e', e, s);
       }
     } else {
-      unawaited(_imFacade.markConversationRead(_contactKey));
+      unawaited(_resolvedImFacade.markConversationRead(_contactKey));
     }
   }
 
@@ -1501,7 +1502,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
           nextOfficial != null;
 
       if (shouldUpdate) {
-        await _imFacade.updatePeerProfile(
+        await _resolvedImFacade.updatePeerProfile(
           contactId: _contactKey,
           peerUid: peerUid,
           peerName: nextName,
@@ -1570,7 +1571,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
   }
 
   LocalConversation? _findLocalConversation() {
-    for (final LocalConversation item in _imFacade.conversations) {
+    for (final LocalConversation item in _resolvedImFacade.conversations) {
       if (item.contactId == _contactKey) {
         return item;
       }
@@ -1670,7 +1671,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
       if ((_contactId ?? 0) > 0) {
         await req.ImRequest.clearConversationMessage(contactId: _contactId!);
       }
-      await _imFacade.clearLocalMessages(_contactKey);
+      await _resolvedImFacade.clearLocalMessages(_contactKey);
       _giftFloatController.dispose(clearBubbles: true);
       state.messages.clear();
       state.hasMore.value = false;

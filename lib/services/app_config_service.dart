@@ -20,7 +20,8 @@ class AppConfigService extends GetxService {
 
   /// 是否自动翻译文本消息，默认关闭，由设置页或远端配置控制。
   final RxBool autoTranslateText = false.obs;
-  final StorageService _storage = StorageService();
+  // 使用 late 延迟初始化，避免在测试环境构造服务时立即触发 GetStorage 的平台依赖
+  late final StorageService _storage = StorageService();
 
   AppConfigData? get appConfig => _appConfig.value;
 

@@ -13,6 +13,7 @@ import '../../data/models/anchor_models.dart';
 import '../../data/models/online_status_models.dart' as osm;
 import '../../data/models/user_models.dart' as um;
 import '../../data/models/im_models.dart' as im;
+import '../../data/models/link_models.dart';
 import '../../i18n/index.dart';
 import '../chat/chat_logic.dart';
 import '../../routes/app_routes.dart';
@@ -22,6 +23,7 @@ import '../../services/user_service.dart';
 import '../chat/chat_arguments.dart';
 import 'user_profile_route.dart';
 import 'user_profile_state.dart';
+import '../../features/call/service/call_service.dart';
 // 通话逻辑后续接入时再引入所需依赖
 
 /// 用户资料页控制器，负责拉取数据并维护细粒度状态。
@@ -206,7 +208,32 @@ class UserProfileLogic extends GetxController {
 
   /// 点击“视频通话”按钮（占位方法）
   Future<void> startVideoCall() async {
-    // TODO: 呼叫
+    final um.UserInfo? userInfo = state.user.value;
+    final int peerUid = userInfo?.uid.toInt() ?? args.uid.toInt();
+    if (peerUid <= 0) return;
+
+    // 取展示所需信息
+    final String peerNick = (() {
+      final String? n = userInfo?.nick;
+      if (n != null && n.trim().isNotEmpty) return n.trim();
+      return peerUid.toString();
+    })();
+    final String peerAvatar = userInfo?.portrait ?? '';
+
+    // 从“资料页”发起，callFrom 使用强类型枚举
+    const CallFrom source = CallFrom.profile;
+
+    try {
+      final service = Get.find<CallService>();
+      await service.callUser(
+        peerUid: peerUid,
+        peerNickname: peerNick,
+        peerAvatar: peerAvatar,
+        source: source,
+      );
+    } catch (_) {
+      // 若未注册 CallService（异常场景），忽略
+    }
   }
 
   @override

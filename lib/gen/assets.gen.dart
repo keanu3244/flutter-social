@@ -100,6 +100,46 @@ class $AssetsImagesGen {
   /// File path: assets/images/empty_ico.png
   AssetGenImage get emptyIco => const AssetGenImage('assets/images/empty_ico.png');
 
+  /// File path: assets/images/facetime_call_end.png
+  AssetGenImage get facetimeCallEnd => const AssetGenImage('assets/images/facetime_call_end.png');
+
+  /// File path: assets/images/facetime_camera_switch_outline.png
+  AssetGenImage get facetimeCameraSwitchOutline =>
+      const AssetGenImage('assets/images/facetime_camera_switch_outline.png');
+
+  /// File path: assets/images/facetime_loading_spinner.png
+  AssetGenImage get facetimeLoadingSpinner => const AssetGenImage('assets/images/facetime_loading_spinner.png');
+
+  /// File path: assets/images/facetime_mic_off_outline.png
+  AssetGenImage get facetimeMicOffOutline => const AssetGenImage('assets/images/facetime_mic_off_outline.png');
+
+  /// File path: assets/images/facetime_mic_on_outline.png
+  AssetGenImage get facetimeMicOnOutline => const AssetGenImage('assets/images/facetime_mic_on_outline.png');
+
+  /// File path: assets/images/facetime_pip_enter_outline.png
+  AssetGenImage get facetimePipEnterOutline => const AssetGenImage('assets/images/facetime_pip_enter_outline.png');
+
+  /// File path: assets/images/facetime_pip_exit_outline.png
+  AssetGenImage get facetimePipExitOutline => const AssetGenImage('assets/images/facetime_pip_exit_outline.png');
+
+  /// File path: assets/images/facetime_video_off_filled.png
+  AssetGenImage get facetimeVideoOffFilled => const AssetGenImage('assets/images/facetime_video_off_filled.png');
+
+  /// File path: assets/images/facetime_video_off_outline.png
+  AssetGenImage get facetimeVideoOffOutline => const AssetGenImage('assets/images/facetime_video_off_outline.png');
+
+  /// File path: assets/images/facetime_video_on_filled.png
+  AssetGenImage get facetimeVideoOnFilled => const AssetGenImage('assets/images/facetime_video_on_filled.png');
+
+  /// File path: assets/images/facetime_video_on_outline.png
+  AssetGenImage get facetimeVideoOnOutline => const AssetGenImage('assets/images/facetime_video_on_outline.png');
+
+  /// File path: assets/images/facetime_volume_off_outline.png
+  AssetGenImage get facetimeVolumeOffOutline => const AssetGenImage('assets/images/facetime_volume_off_outline.png');
+
+  /// File path: assets/images/facetime_volume_on_outline.png
+  AssetGenImage get facetimeVolumeOnOutline => const AssetGenImage('assets/images/facetime_volume_on_outline.png');
+
   /// File path: assets/images/female_ico.png
   AssetGenImage get femaleIco => const AssetGenImage('assets/images/female_ico.png');
 
@@ -111,6 +151,9 @@ class $AssetsImagesGen {
 
   /// File path: assets/images/gift-msg-bg@3x.png
   AssetGenImage get giftMsgBg3x => const AssetGenImage('assets/images/gift-msg-bg@3x.png');
+
+  /// File path: assets/images/gift_btn.png
+  AssetGenImage get giftBtn => const AssetGenImage('assets/images/gift_btn.png');
 
   /// File path: assets/images/gift_ico.png
   AssetGenImage get giftIco => const AssetGenImage('assets/images/gift_ico.png');
@@ -219,9 +262,23 @@ class $AssetsImagesGen {
     deleteIco,
     emojiIco,
     emptyIco,
+    facetimeCallEnd,
+    facetimeCameraSwitchOutline,
+    facetimeLoadingSpinner,
+    facetimeMicOffOutline,
+    facetimeMicOnOutline,
+    facetimePipEnterOutline,
+    facetimePipExitOutline,
+    facetimeVideoOffFilled,
+    facetimeVideoOffOutline,
+    facetimeVideoOnFilled,
+    facetimeVideoOnOutline,
+    facetimeVolumeOffOutline,
+    facetimeVolumeOnOutline,
     femaleIco,
     getGiftNotificationBg,
     giftMsgBg3x,
+    giftBtn,
     giftIco,
     headBg,
     helpIco,

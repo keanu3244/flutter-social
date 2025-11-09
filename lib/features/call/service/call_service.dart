@@ -1,0 +1,398 @@
+import 'dart:async';
+import 'dart:collection';
+
+import 'package:get/get.dart';
+import 'package:dio/dio.dart';
+import 'package:inke_1v1_demo/core/logger/app_logger.dart';
+import 'package:inke_1v1_demo/data/models/im_models.dart' as im;
+import 'package:inke_1v1_demo/services/event_bus_service.dart';
+import 'package:inke_1v1_demo/services/events/im_events.dart';
+import 'package:inke_1v1_demo/services/user_service.dart';
+
+import '../../../core/http/request/link.dart';
+import '../../../data/models/link_models.dart';
+import '../../../data/models/user_models.dart' as um;
+import '../../../core/http/request/user.dart' as user_req;
+import '../../call/domain/call_role.dart';
+import '../../../data/models/user_models.dart' show AppI18nShowLangExtension;
+import '../../call/domain/call_session.dart';
+import '../../call/domain/call_state.dart';
+import '../coordinator/call_coordinator.dart';
+
+/// 通话服务：
+/// - 订阅长链媒体事件并维护单会话状态机
+/// - 对外提供呼叫/接听/拒绝/挂断等 API
+class CallService extends GetxService {
+  static CallService get to => Get.find<CallService>();
+
+  final EventBusService _bus = EventBusService.to;
+
+  // 当前会话与状态
+  final Rx<CallSession?> _current = Rx<CallSession?>(null);
+  final Rx<CallState> _state = CallState.idle.obs;
+  final Rx<um.UserInfo?> _peerUser = Rx<um.UserInfo?>(null);
+
+  CallSession? get current => _current.value;
+  CallState get state => _state.value;
+  um.UserInfo? get peerUser => _peerUser.value;
+  Stream<um.UserInfo?> watchPeerUser() => _peerUser.stream;
+  Stream<CallState> watchState() => _state.stream;
+
+  // 呼叫/来电 60s 超时
+  static const Duration _ringingTimeout = Duration(seconds: 60);
+  Timer? _ringingTimer;
+  CancelToken? _peerFetchCancel;
+
+  // 去重：已处理过的 (liveId,tp) 组合 + 时间，便于定期清理
+  final LinkedHashMap<String, DateTime> _handledMarks = LinkedHashMap<String, DateTime>();
+
+  late final StreamSubscription _subscription;
+
+  @override
+  void onInit() {
+    super.onInit();
+    _subscription = _bus.on<ImMediaMessageEvent>().listen(_onMediaEvents);
+  }
+
+  @override
+  void onClose() {
+    _subscription.cancel();
+    _cancelTimeout();
+    super.onClose();
+  }
+
+  /// 发起呼叫（仅在空闲态允许）。
+  /// 成功后立即进入“呼叫页（呼出）”，等待 `media.answer`。
+  Future<void> callUser({
+    required int peerUid,
+    required String peerNickname,
+    required String peerAvatar,
+    im.MediaType mediaType = im.MediaType.video,
+    required CallFrom source,
+  }) async {
+    if (_state.value != CallState.idle) {
+      appLogger.w('Call ignored: state=${_state.value} busy');
+      return;
+    }
+    final int? selfUid = UserService.to.uid;
+    if (selfUid == null || selfUid <= 0) return;
+
+    try {
+      final res = await LinkRequest.call(
+        peerId: peerUid,
+        mediaType: mediaType.value,
+        callFrom: source,
+      );
+      // 以接口返回的 liveId 建立会话；price 优先由 media.call 再覆盖
+      final CallSession session = CallSession(
+        liveId: res.liveId,
+        peerUid: peerUid,
+        peerNickname: peerNickname,
+        peerAvatar: peerAvatar,
+        role: CallRole.caller,
+        mediaType: mediaType,
+        costUnit: res.costUnit.toInt(),
+      );
+      _enterRinging(session, outgoing: true);
+      _loadPeerInfo(peerUid);
+    } catch (e, s) {
+      appLogger.e('callUser failed: $e', e, s);
+    }
+  }
+
+  /// 来电接听/拒绝
+  Future<void> answerIncoming({required bool accepted}) async {
+    final CallSession? s = _current.value;
+    if (s == null) return;
+    if (_state.value != CallState.ringingIncoming) return;
+    try {
+      await LinkRequest.answer(
+        peerId: s.peerUid,
+        liveId: s.liveId,
+        accepted: accepted,
+        mediaType: s.mediaType.value,
+      );
+      if (!accepted) {
+        _endAndClose();
+      }
+    } catch (e, st) {
+      appLogger.e('answerIncoming failed: $e', e, st);
+    }
+  }
+
+  /// 取消呼出（响铃阶段）
+  Future<void> cancelOutgoing() async {
+    final CallSession? s = _current.value;
+    if (s == null) return;
+    if (_state.value != CallState.ringingOutgoing) return;
+    try {
+      await LinkRequest.cancelCall(peerId: s.peerUid, liveId: s.liveId);
+    } catch (e, st) {
+      appLogger.e('cancelOutgoing failed: $e', e, st);
+    } finally {
+      _endAndClose();
+    }
+  }
+
+  /// 通话中挂断
+  Future<void> hangup() async {
+    final CallSession? s = _current.value;
+    if (s == null) return;
+    if (_state.value != CallState.inCall && _state.value != CallState.connecting) {
+      return;
+    }
+    try {
+      await LinkRequest.hangup(liveId: s.liveId);
+    } catch (e, st) {
+      appLogger.e('hangup failed: $e', e, st);
+    } finally {
+      _endAndClose();
+    }
+  }
+
+  /// 切换摄像头偏好（仅记录偏好，真正启用在通话页处理）
+  void toggleCameraPreferred() {
+    final CallSession? s = _current.value;
+    if (s == null) return;
+    s.cameraOnPreferred = !s.cameraOnPreferred;
+    _current.refresh();
+  }
+
+  // ====== 事件处理 ======
+
+  void _onMediaEvents(ImMediaMessageEvent event) {
+    for (final im.SocketMediaMessageData msg in event.messages) {
+      final im.SocketMediaLongLinkMessageData? link = msg.linkMsg;
+      if (link == null) continue;
+      final String liveId = link.liveId ?? msg.liveId ?? '';
+      final String mark = '$liveId#${link.tp?.value ?? 'unknown'}';
+      if (liveId.isEmpty) continue;
+      if (_handledMarks.containsKey(mark)) continue; // 幂等去重
+
+      appLogger.i('[CallService] recv ${link.tp?.value} liveId=$liveId accepted=${link.accepted} costUnit=${link.costUnit}');
+      _handledMarks[mark] = DateTime.now();
+      _shrinkHandledMarks();
+      switch (link.tp) {
+        case im.MediaLongLinkMsgType.mediaCall:
+          _handleMediaCall(liveId: liveId, data: link);
+          break;
+        case im.MediaLongLinkMsgType.mediaAnswer:
+          _handleMediaAnswer(liveId: liveId, data: link);
+          break;
+        case im.MediaLongLinkMsgType.mediaCancel:
+          _handleMediaCancel(liveId: liveId);
+          break;
+        case im.MediaLongLinkMsgType.mediaHungUp:
+          _handleMediaHungUp(liveId: liveId);
+          break;
+        case im.MediaLongLinkMsgType.mediaConnected:
+          _handleMediaConnected(liveId: liveId);
+          break;
+        default:
+          break;
+      }
+    }
+  }
+
+  /// 清理过期/过多的去重标记，防止集合无限增长。
+  void _shrinkHandledMarks() {
+    if (_handledMarks.isEmpty) return;
+    final DateTime now = DateTime.now();
+    // 时间过期清理（>30 分钟）
+    _handledMarks.removeWhere((_, DateTime at) => now.difference(at) > const Duration(minutes: 30));
+    // 容量控制（最多 1000），超出则从最早的开始移除
+    const int maxSize = 1000;
+    while (_handledMarks.length > maxSize) {
+      final String firstKey = _handledMarks.keys.first;
+      _handledMarks.remove(firstKey);
+    }
+  }
+
+  void _handleMediaCall({required String liveId, required im.SocketMediaLongLinkMessageData data}) {
+    // 只有空闲态接收来电；忙线时立即回执拒绝（busy）
+    if (_state.value != CallState.idle) {
+      appLogger.w('[CallService] Ignore media.call: state=${_state.value} (busy), auto reject');
+      final int peer = (data.senderUid ?? 0).toInt();
+      unawaited(LinkRequest.answer(
+        peerId: peer,
+        liveId: liveId,
+        accepted: false,
+        mediaType: (data.mediaType ?? im.MediaType.video).value,
+      ));
+      return;
+    }
+    final int myUid = UserService.to.uid ?? 0;
+    // senderUid 是对方；receiverUid 可能是我
+    final int peerUid = (data.senderUid ?? 0).toInt();
+    final String peerNick = data.sendUser?.nick ?? peerUid.toString();
+    final String peerAvatar = data.sendUser?.portrait ?? '';
+    final im.MediaType mediaType = data.mediaType ?? im.MediaType.video;
+    final CallSession session = CallSession(
+      liveId: liveId,
+      peerUid: peerUid == myUid ? (data.receiverUid ?? 0).toInt() : peerUid,
+      peerNickname: peerNick,
+      peerAvatar: peerAvatar,
+      role: CallRole.callee,
+      mediaType: mediaType,
+      costUnit: data.costUnit,
+    );
+    appLogger.i('[CallService] incoming call → ringingIncoming, liveId=$liveId from=${session.peerUid}');
+    _enterRinging(session, outgoing: false);
+    _loadPeerInfo(session.peerUid);
+  }
+
+  void _handleMediaAnswer({required String liveId, required im.SocketMediaLongLinkMessageData data}) {
+    final CallSession? s = _current.value;
+    if (s == null || s.liveId != liveId) return;
+    // accepted=true -> 进入通话页；否则结束
+    if (data.accepted == true) {
+      // 补充房间与流信息
+      final info = data.liveInfo;
+      if (info != null) {
+        s.roomId = info.roomId ?? s.liveId;
+        final int selfUid = UserService.to.uid ?? -1;
+        final int peerUid = s.peerUid;
+        final streams = info.stream ?? const <im.SocketMediaStreamUser>[];
+        for (final im.SocketMediaStreamUser u in streams) {
+          final int uid = (u.uid ?? 0).toInt();
+          if (uid == selfUid) {
+            s.selfStreamId = u.streamId;
+          } else if (uid == peerUid) {
+            s.remoteStreamId = u.streamId;
+          }
+        }
+        appLogger.i(
+          '[CallService] live_info parsed: liveId=$liveId roomId=${s.roomId} '
+          'selfUid=$selfUid selfStreamId=${s.selfStreamId} peerUid=$peerUid remoteStreamId=${s.remoteStreamId} '
+          'streams=${streams.map((e)=>'${e.uid}:${e.streamId}').toList()}',
+        );
+        // 系统提示文案
+        final tip = data.sysTipsI18n.showLang;
+        if (tip.isNotEmpty) {
+          s.sysTips = tip;
+        }
+        _current.refresh();
+      }
+      _state.value = CallState.connecting;
+      appLogger.i('[CallService] answer accepted → connecting, liveId=$liveId');
+      // 立刻进入通话页面，后续收到 connected 再更新为 inCall
+      CallCoordinator.to.openInCall(s);
+    } else {
+      appLogger.i('[CallService] answer rejected → end, liveId=$liveId');
+      _endAndClose();
+    }
+  }
+
+  void _handleMediaCancel({required String liveId}) {
+    final CallSession? s = _current.value;
+    if (s == null || s.liveId != liveId) return;
+    if (_state.value == CallState.ringingIncoming || _state.value == CallState.ringingOutgoing) {
+      appLogger.i('[CallService] media.cancel → end, liveId=$liveId');
+      _endAndClose();
+    }
+  }
+
+  void _handleMediaHungUp({required String liveId}) {
+    final CallSession? s = _current.value;
+    if (s == null || s.liveId != liveId) return;
+    appLogger.i('[CallService] media.hung-up → end, liveId=$liveId');
+    _endAndClose();
+  }
+
+  void _handleMediaConnected({required String liveId}) {
+    final CallSession? s = _current.value;
+    if (s == null || s.liveId != liveId) return;
+    if (_state.value == CallState.connecting) {
+      _state.value = CallState.inCall;
+      appLogger.i('[CallService] media.connected → inCall, liveId=$liveId');
+      _cancelTimeout();
+    }
+  }
+
+  // ====== 状态流转与超时 ======
+
+  void _enterRinging(CallSession session, {required bool outgoing}) {
+    _current.value = session;
+    _state.value = outgoing ? CallState.ringingOutgoing : CallState.ringingIncoming;
+    _startTimeout();
+    appLogger.i('[CallService] enter ${_state.value} liveId=${session.liveId} peer=${session.peerUid} price=${session.costUnit}');
+    CallCoordinator.to.openRinging(session);
+  }
+
+  void _startTimeout() {
+    _cancelTimeout();
+    _ringingTimer = Timer(_ringingTimeout, () {
+      appLogger.w('[CallService] ringing timeout → auto end');
+      final CallSession? s = _current.value;
+      if (s != null) {
+        if (_state.value == CallState.ringingOutgoing) {
+          // 主叫方：通知后端取消
+          unawaited(LinkRequest.cancelCall(peerId: s.peerUid, liveId: s.liveId));
+        } else if (_state.value == CallState.ringingIncoming) {
+          // 被叫方：超时等同拒绝
+          unawaited(LinkRequest.answer(
+            peerId: s.peerUid,
+            liveId: s.liveId,
+            accepted: false,
+            mediaType: s.mediaType.value,
+          ));
+        }
+      }
+      _endAndClose();
+    });
+  }
+
+  void _cancelTimeout() {
+    _ringingTimer?.cancel();
+    _ringingTimer = null;
+  }
+
+  void _endAndClose() {
+    _cancelTimeout();
+    _state.value = CallState.ended;
+    appLogger.i('[CallService] endAndClose, liveId=${_current.value?.liveId}');
+    CallCoordinator.to.closeAll();
+    // 回到空闲，清掉 session
+    _current.value = null;
+    _peerFetchCancel?.cancel('call ended');
+    _peerFetchCancel = null;
+    _peerUser.value = null;
+    _state.value = CallState.idle;
+  }
+}
+
+/// 将 int 还原为后端定义的 CallFrom（用于发起呼叫的来源打点/路由）
+// 说明：CallFrom 的解析已直接使用 data/models/link_models.dart 中的
+// CallFrom.fromCode，不再需要额外适配类。
+
+extension _CallServicePeer on CallService {
+  Future<void> _loadPeerInfo(int peerUid) async {
+    _peerFetchCancel?.cancel('restart peer fetch');
+    _peerFetchCancel = CancelToken();
+    try {
+      final um.UserInfo info = await user_req.UserRequest.getUserInfo(
+        peerUid,
+        cancelToken: _peerFetchCancel,
+      );
+      _peerUser.value = info;
+      final CallSession? s = _current.value;
+      if (s != null) {
+        final String rawNick = info.nick;
+        final String newNick = rawNick.trim().isNotEmpty
+            ? rawNick.trim()
+            : s.peerNickname;
+        final String rawAvatar = info.portrait;
+        final String newAvatar = rawAvatar.trim().isNotEmpty
+            ? rawAvatar.trim()
+            : s.peerAvatar;
+        if (newNick != s.peerNickname || newAvatar != s.peerAvatar) {
+          s.peerNickname = newNick;
+          s.peerAvatar = newAvatar;
+          _current.refresh();
+        }
+      }
+    } catch (e, st) {
+      appLogger.e('[CallService] load peer user failed: $e', e, st);
+    }
+  }
+}
