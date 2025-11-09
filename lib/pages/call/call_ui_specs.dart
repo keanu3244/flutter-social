@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../constants/app_colors.dart';
 
 /// 通话页 UI 规格（根据 Figma 设计统一管理尺寸/间距/圆角/渐变等）。
 ///
@@ -10,7 +9,7 @@ class CallUISpec {
 
   // 页面级间距
   static const double pageHorizontalPadding = 16; // 左右边距
-  static const double topBarExtraTop = 8; // 顶部信息栏相对安全区额外上边距
+  static const double topBarExtraTop = 0; // 顶部信息栏紧贴安全区（Figma: y=44，高度 48）
 
   // 顶部信息栏
   static const double tipIconBoxSize = 24; // 左侧提示方块尺寸
@@ -26,15 +25,15 @@ class CallUISpec {
   static const double walletDividerAlpha = 0.6; // 分隔线透明度
 
   // 预览小窗
-  static const double previewWidth = 132;
-  static const double previewHeight = 176;
+  static const double previewWidth = 124; // Figma: 124
+  static const double previewHeight = 220; // Figma: 220
   static const double previewRadius = 12;
   static const double previewTopSpacing = 16; // 距离安全区顶部距离
   static const double previewRightSpacing = 16; // 距离右侧距离
 
   // 渐隐蒙层高度
-  static const double topGradientHeight = 120;
-  static const double bottomGradientHeight = 200;
+  static const double topGradientHeight = 180; // Figma: 頂部遮罩 180
+  static const double bottomGradientHeight = 260; // Figma: 底部遮罩 260
 
   // 状态按钮（上排）
   static const double statusCircle = 40; // 圆底直径
@@ -43,10 +42,24 @@ class CallUISpec {
   static const double statusBetween = 28; // 相邻按钮间距
 
   // 操作按钮（下排）
-  static const double actionCircle = 52; // 圆底直径
-  static const double actionIcon = 24; // 图标尺寸
-  static const double actionSpacing = 52; // 横向间距
-  static const double timeText = 12; // 通话时长字号
+  static const double actionCircle = 40; // Figma: 40
+  static const double actionIcon = 24; // 图标尺寸（设计内 21.5，统一用 24 更清晰）
+  static const double actionSpacing = 64; // Figma: gift 与挂断中心距约 64
+  static const double timeText = 10; // Figma: 文本高度 14
+
+  // 底部分组（严格按 Figma 布局）
+  static const double bottomGroupWidth = 343; // Group 9890 宽度
+  static const double bottomGroupBottomMargin = 58; // 距画布底部（不含安全区）
+  static const double topRowHeight = 62; // Frame 9217 高度（含时间+挂断）
+  static const double lowerRowTopOffset = 22; // 第二排相对 topRow 顶部的 Y 偏移
+  static const double quickPillWidth = 105;
+  static const double quickPillHeight = 40;
+  static const double quickPillRadius = 20;
+  // 第二排内元素的局部 X 坐标（相对 Group 左侧）
+  static const double quickLocalLeft = 0; // 输入框在组内最左
+  static const double cameraLocalLeft = 175; // 按钮热区为 48*48，圆底 40
+  static const double giftLocalLeft = 239;
+  static const double hangupLocalLeft = 303; // 顶排右对齐，圆底 40
 
   // 颜色与渐变
   static const List<Color> hangupGradient = <Color>[
@@ -64,4 +77,3 @@ class CallUISpec {
     Color(0xFFFF811C),
   ];
 }
-

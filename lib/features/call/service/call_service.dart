@@ -8,6 +8,7 @@ import 'package:inke_1v1_demo/data/models/im_models.dart' as im;
 import 'package:inke_1v1_demo/services/event_bus_service.dart';
 import 'package:inke_1v1_demo/services/events/im_events.dart';
 import 'package:inke_1v1_demo/services/user_service.dart';
+import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 
 import '../../../core/http/request/link.dart';
 import '../../../data/models/link_models.dart';
@@ -18,6 +19,9 @@ import '../../../data/models/user_models.dart' show AppI18nShowLangExtension;
 import '../../call/domain/call_session.dart';
 import '../../call/domain/call_state.dart';
 import '../coordinator/call_coordinator.dart';
+import '../../../widgets/coin_store_bottom_sheet.dart';
+import '../../../constants/recharge_from.dart';
+import '../../../core/error/app_exceptions.dart';
 
 /// 通话服务：
 /// - 订阅长链媒体事件并维护单会话状态机
@@ -115,6 +119,21 @@ class CallService extends GetxService {
       if (!accepted) {
         _endAndClose();
       }
+    } on ServerException catch (e, st) {
+      appLogger.e('answerIncoming failed: ${e.message}', e, st);
+      // 业务码 20000：余额不足 → 弹 toast 并拉起金币商店弹窗（来源：接听来电）
+      if (e.statusCode == 20000 && accepted) {
+        // 业务要求：toast 先弹，再拉起金币商店
+        SmartDialog.showToast(e.message);
+        // 确保 toast 先渲染一帧；避免与底部弹窗竞争动画层级
+        await Future<void>.delayed(const Duration(milliseconds: 350));
+        if (_state.value == CallState.ringingIncoming) {
+          await CoinStoreBottomSheet.show(from: RechargeFrom.callAnswer);
+        }
+        return; // 保持在响铃页，等待用户处理
+      }
+      // 其他服务端错误：统一 toast
+      SmartDialog.showToast(e.message);
     } catch (e, st) {
       appLogger.e('answerIncoming failed: $e', e, st);
     }

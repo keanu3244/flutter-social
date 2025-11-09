@@ -143,7 +143,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
   final ChatVoiceRecorder _voiceRecorder;
   final ChatImageRegistry _imageRegistry;
   final ImService _imService;
-  ImFacade? _imFacade;
+  final ImFacade? _imFacade;
   ImFacade get _resolvedImFacade => _imFacade ?? ImFacade.to;
   final ChatUserProvider _userProvider;
   final KeyboardVisibilityController _keyboardVisibilityController =

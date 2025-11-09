@@ -107,6 +107,9 @@ class $AssetsImagesGen {
   AssetGenImage get facetimeCameraSwitchOutline =>
       const AssetGenImage('assets/images/facetime_camera_switch_outline.png');
 
+  /// File path: assets/images/facetime_emoji_ico.png
+  AssetGenImage get facetimeEmojiIco => const AssetGenImage('assets/images/facetime_emoji_ico.png');
+
   /// File path: assets/images/facetime_loading_spinner.png
   AssetGenImage get facetimeLoadingSpinner => const AssetGenImage('assets/images/facetime_loading_spinner.png');
 
@@ -264,6 +267,7 @@ class $AssetsImagesGen {
     emptyIco,
     facetimeCallEnd,
     facetimeCameraSwitchOutline,
+    facetimeEmojiIco,
     facetimeLoadingSpinner,
     facetimeMicOffOutline,
     facetimeMicOnOutline,

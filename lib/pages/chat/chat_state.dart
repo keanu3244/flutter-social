@@ -94,6 +94,9 @@ class ChatState {
   /// 礼物浮窗队列
   final RxList<ChatGiftFloatData> giftFloatBubbles = <ChatGiftFloatData>[].obs;
 
+  /// 文本消息浮窗队列（通话页叠加展示）。
+  final RxList<ChatTextFloatData> chatFloatBubbles = <ChatTextFloatData>[].obs;
+
   /// 自动翻译开关状态，用于控制翻译按钮显隐。
   final RxBool autoTranslateEnabled = false.obs;
 
@@ -138,6 +141,35 @@ class ChatGiftFloatData {
       giftName: giftName ?? this.giftName,
       giftImageUrl: giftImageUrl ?? this.giftImageUrl,
       quantity: quantity ?? this.quantity,
+      visible: visible ?? this.visible,
+    );
+  }
+}
+
+/// 文本消息浮窗展示数据（用于通话页左下角叠加）。
+class ChatTextFloatData {
+  const ChatTextFloatData({
+    required this.id,
+    required this.text,
+    required this.isMine,
+    required this.visible,
+  });
+
+  final String id;
+  final String text;
+  final bool isMine;
+  final bool visible;
+
+  ChatTextFloatData copyWith({
+    String? id,
+    String? text,
+    bool? isMine,
+    bool? visible,
+  }) {
+    return ChatTextFloatData(
+      id: id ?? this.id,
+      text: text ?? this.text,
+      isMine: isMine ?? this.isMine,
       visible: visible ?? this.visible,
     );
   }

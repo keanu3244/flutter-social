@@ -23,8 +23,10 @@ import '../../features/gift_wall/gift_wall_coordinator.dart';
 import '../../widgets/gift_selection_sheet.dart';
 import '../../services/event_bus_service.dart';
 import '../../services/events/im_events.dart';
-import '../chat/chat_state.dart';
+import '../chat/chat_state.dart' as chat;
 import '../chat/controllers/chat_gift_float_controller.dart';
+import '../chat/controllers/chat_text_float_controller.dart';
+import 'models/call_public_message.dart';
 
 /// 通话页逻辑（内置 ZEGO 接入，直接在本页完成加入/推拉流/清理）。
 class CallInCallLogic extends GetxController {
@@ -43,7 +45,7 @@ class CallInCallLogic extends GetxController {
     final s = service.current;
     final sid = s?.selfStreamId;
     if (sid != null && sid.isNotEmpty) return sid;
-    return 'call_${userID}_${roomID}';
+    return 'call_${userID}_$roomID';
   }
 
   final RxBool isEngineCreated = false.obs;
@@ -73,12 +75,13 @@ class CallInCallLogic extends GetxController {
   final RxBool isFullMode = true.obs; // full / small 模式
   final RxList<String> quickMessages = <String>[].obs;
   final RxInt freeCardCountdown = (-1).obs;
+  final RxBool quickBarVisible = false.obs; // 底部快捷语栏显隐
   // 预览小窗拖动位置
   final RxDouble previewLeft = 0.0.obs;
   final RxDouble previewTop = 0.0.obs;
 
   // 礼物浮窗（复用聊天页的控制器与数据结构）
-  final ChatState _giftState = ChatState();
+  final chat.ChatState _giftState = chat.ChatState();
   late final ChatGiftFloatController _giftFloatController = ChatGiftFloatController(
     state: _giftState,
     maxBubbleCount: 2,
@@ -86,6 +89,24 @@ class CallInCallLogic extends GetxController {
     exitDuration: const Duration(milliseconds: 300),
   );
   StreamSubscription<ImPeerMessageEvent>? _giftSub;
+
+  // 文本消息浮窗
+  late final ChatTextFloatController _chatFloatController = ChatTextFloatController(
+    state: _giftState,
+    maxBubbleCount: 3,
+    displayDuration: const Duration(seconds: 6),
+    exitDuration: const Duration(milliseconds: 220),
+  );
+  StreamSubscription<ImPeerMessageEvent>? _chatTextSub;
+  StreamSubscription<ImMediaMessageEvent>? _chatMediaSub;
+
+  // 对外只读访问浮层数据（RxList用于触发 Obx 监听）
+  RxList<chat.ChatTextFloatData> get chatFloatBubblesRx => _giftState.chatFloatBubbles;
+
+  // 公屏消息（持久列表）
+  final RxList<CallPublicMessage> publicMessages = <CallPublicMessage>[].obs;
+  // 兼容视图层访问（部分分析器缓存问题）：提供同义 getter
+  RxList<CallPublicMessage> get publicMessagesRx => publicMessages;
 
   // 礼物弹窗使用的控制器 tag
   static const String _giftControllerTag = 'call_incall_gift';
@@ -106,6 +127,8 @@ class CallInCallLogic extends GetxController {
     });
     _loadQuickMessages();
     _subscribeGiftFloat();
+    _subscribeChatFloat();
+    _subscribeChatFloatFromMedia();
   }
 
   @override
@@ -115,7 +138,10 @@ class CallInCallLogic extends GetxController {
     _tokenRefreshTimer?.cancel();
     _cleanupResources();
     _giftSub?.cancel();
+    _chatTextSub?.cancel();
+    _chatMediaSub?.cancel();
     _giftFloatController.dispose(clearBubbles: true);
+    _chatFloatController.dispose(clear: true);
     try { WakelockPlus.disable(); } catch (_) {}
     super.onClose();
   }
@@ -367,7 +393,7 @@ class CallInCallLogic extends GetxController {
         final canvas = ZegoCanvas.view(previewViewID!);
         await ZegoExpressEngine.instance.startPreview(canvas: canvas);
       }
-      appLogger.i('[InCall] startPublishing stream=${publishStreamID} room=$roomID');
+      appLogger.i('[InCall] startPublishing stream=$publishStreamID room=$roomID');
       await ZegoExpressEngine.instance.startPublishingStream(publishStreamID);
     } catch (e) {
       appLogger.e('[InCall] 开始推流失败: $e', e, null);
@@ -469,9 +495,12 @@ class CallInCallLogic extends GetxController {
   void setFreeCardCountdown(int seconds) {
     freeCardCountdown.value = seconds;
   }
+  void toggleQuickBar() {
+    quickBarVisible.value = !quickBarVisible.value;
+  }
 
   // 供视图读取礼物浮层列表
-  List<ChatGiftFloatData> get giftFloatBubbles => _giftState.giftFloatBubbles;
+  List<chat.ChatGiftFloatData> get giftFloatBubbles => _giftState.giftFloatBubbles;
 
   Future<void> _loadQuickMessages() async {
     try {
@@ -498,6 +527,8 @@ class CallInCallLogic extends GetxController {
         peerName: s.peerNickname,
         peerAvatar: s.peerAvatar,
       );
+      final String? selfAvatar = UserService.to.userInfo?.portrait;
+      _appendPublic(text: text, isMine: true, senderName: UserService.to.userInfo?.nick, avatarUrl: selfAvatar);
     } catch (_) {}
   }
 
@@ -506,7 +537,6 @@ class CallInCallLogic extends GetxController {
     _giftSub = EventBusService.to.on<ImPeerMessageEvent>().listen((event) {
       final s = service.current;
       if (s == null) return;
-      final int selfUid = UserService.to.uid ?? -1;
       final int peerUid = s.peerUid;
       for (final im.SocketImPeerMessageData m in event.socketMessages) {
         final im.ContactsMessageData? msg = m.linkMsg?.info;
@@ -535,6 +565,68 @@ class CallInCallLogic extends GetxController {
         );
       }
     });
+  }
+
+  void _subscribeChatFloat() {
+    _chatTextSub?.cancel();
+    _chatTextSub = EventBusService.to.on<ImPeerMessageEvent>().listen((event) {
+      final s = service.current;
+      if (s == null) return;
+      // final int peerUid = s.peerUid; // 不再需要，使用 myUid 判定 isMine
+      for (final im.SocketImPeerMessageData m in event.socketMessages) {
+        final im.ContactsMessageData? msg = m.linkMsg?.info;
+        if (msg == null) continue;
+        if (msg.msgType == im.ContactsMessageType.text) {
+          final int sender = (msg.senderUid ?? 0).toInt();
+          final int myUid = UserService.to.uid ?? 0;
+          final String text = msg.content?.textContent?.content?.trim() ?? '';
+          if (text.isEmpty) continue;
+          _appendPublic(
+            text: text,
+            isMine: sender == myUid,
+            senderName: msg.sendUser?.nick,
+            avatarUrl: msg.sendUser?.portrait,
+          );
+        }
+      }
+    });
+  }
+
+  /// 从多媒体长链事件中抽取通话内文本消息（msg_1v1）并显示到公屏
+  void _subscribeChatFloatFromMedia() {
+    _chatMediaSub?.cancel();
+    _chatMediaSub = EventBusService.to.on<ImMediaMessageEvent>().listen((event) {
+      final s = service.current;
+      if (s == null) return;
+      // no need for peerUid here; using myUid to determine ownership
+      for (final im.SocketMediaMessageData m in event.messages) {
+        final im.SocketMediaLongLinkMessageData? link = m.linkMsg;
+        if (link == null) continue;
+        if (link.tp != im.MediaLongLinkMsgType.msg1v1) continue;
+        final int sender = (link.senderUid ?? 0).toInt();
+        final int myUid = UserService.to.uid ?? 0;
+        final String text = link.content?.textContent?.content?.trim() ?? '';
+        if (text.isEmpty) continue;
+        _appendPublic(
+          text: text,
+          isMine: sender == myUid,
+          senderName: link.sendUser?.nick,
+          avatarUrl: link.sendUser?.portrait,
+        );
+      }
+    });
+  }
+
+  void _appendPublic({required String text, required bool isMine, String? senderName, String? avatarUrl}) {
+    final msg = CallPublicMessage(
+      id: 'cpm_${DateTime.now().microsecondsSinceEpoch}',
+      text: text,
+      isMine: isMine,
+      senderName: senderName,
+      avatarUrl: avatarUrl,
+      timestamp: DateTime.now(),
+    );
+    publicMessages.add(msg);
   }
 
   Future<void> _cleanupResources() async {
