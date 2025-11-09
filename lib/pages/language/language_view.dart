@@ -37,20 +37,22 @@ class LanguageView extends GetView<LanguageLogic> {
         final bool autoTranslate = AppConfigService.to.autoTranslateText.value;
         return SingleChildScrollView(
           child: Padding(
-            padding: EdgeInsets.only(top: 20.w, left: 24.w, right: 24.w),
+            padding: EdgeInsets.only(top: 20.w, left: 0, right: 0),
             child: Column(
               children: [
-                ...codes.map((code) => _LangItem(
-                      name: AppLocales.labelOf(code),
-                      selected: selectedCode == code,
-                      onTap: () {
-                        controller.choose(code);
-                        Get.rawSnackbar(
-                          message: TranslationKeys.languageChanged.tr,
-                          duration: const Duration(milliseconds: 800),
-                        );
-                      },
-                    )),
+                ...codes.map(
+                  (code) => _LangItem(
+                    name: AppLocales.labelOf(code),
+                    selected: selectedCode == code,
+                    onTap: () {
+                      controller.choose(code);
+                      Get.rawSnackbar(
+                        message: TranslationKeys.languageChanged.tr,
+                        duration: const Duration(milliseconds: 800),
+                      );
+                    },
+                  ),
+                ),
                 SizedBox(height: 12.w),
                 _AutoTranslateItem(
                   enabled: autoTranslate,
@@ -83,6 +85,7 @@ class _LangItem extends StatelessWidget {
       child: Container(
         height: 46.w,
         alignment: Alignment.center,
+        padding: EdgeInsets.only(left: 24.w, right: 24.w),
         child: Row(
           children: [
             Expanded(
@@ -123,10 +126,7 @@ class _LangItem extends StatelessWidget {
 }
 
 class _AutoTranslateItem extends StatelessWidget {
-  const _AutoTranslateItem({
-    required this.enabled,
-    required this.onChanged,
-  });
+  const _AutoTranslateItem({required this.enabled, required this.onChanged});
 
   final bool enabled;
   final ValueChanged<bool> onChanged;
@@ -136,6 +136,7 @@ class _AutoTranslateItem extends StatelessWidget {
     return Container(
       height: 46.w,
       alignment: Alignment.center,
+      padding: EdgeInsets.only(left: 24.w, right: 24.w),
       child: Row(
         children: [
           Expanded(
@@ -149,7 +150,7 @@ class _AutoTranslateItem extends StatelessWidget {
             ),
           ),
           Transform.translate(
-            offset: Offset(-15.w, 0),
+            offset: Offset(10.w, 0),
             child: Transform.scale(
               scale: 0.8,
               child: Switch(
