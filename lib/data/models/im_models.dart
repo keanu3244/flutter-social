@@ -1403,9 +1403,12 @@ class SocketMediaLongLinkMessageData {
   final MediaLongLinkMsgType? tp;
   final int? receiverUid;
   final int? senderUid;
+
+  /// 连线id
   final String? liveId;
   final SocketMediaLiveInfo? liveInfo;
   final MediaType? mediaType; // 1:视频, 2:语音
+  /// 接收接听/拒绝接听
   final bool? accepted;
   final int? costUnit;
   final int? closer;
