@@ -182,9 +182,10 @@ class CallRingingView extends GetView<CallRingingLogic> {
                       child: SizedBox(
                         width: 22.r,
                         height: 22.r,
-                        child: const CircularProgressIndicator(
-                          strokeWidth: 2.2,
-                          valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.2.w,
+                          valueColor:
+                              const AlwaysStoppedAnimation<Color>(Colors.white),
                         ),
                       ),
                     )

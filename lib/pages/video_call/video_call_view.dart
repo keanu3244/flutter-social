@@ -63,9 +63,10 @@ class VideoCallView extends GetView<VideoCallLogic> {
                 ? SizedBox(
                     width: 20.w,
                     height: 20.h,
-                    child: const CircularProgressIndicator(
-                      strokeWidth: 2,
-                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.w,
+                      valueColor:
+                          const AlwaysStoppedAnimation<Color>(Colors.white),
                     ),
                   )
                 : const SizedBox.shrink(),

@@ -1,3 +1,4 @@
+import 'package:extended_image/extended_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'dart:ui';
@@ -46,11 +47,8 @@ class CallInCallView extends GetView<CallInCallLogic> {
             final double w = 124.w;
             final double h = 220.h;
             final Size screen = MediaQuery.of(context).size;
-            final double defaultLeft =
-                screen.width - w - 16.w;
-            final double defaultTop =
-                MediaQuery.of(context).padding.top +
-                16.h;
+            final double defaultLeft = screen.width - w - 16.w;
+            final double defaultTop = MediaQuery.of(context).padding.top + 60.h;
             final double left = controller.previewLeft.value == 0
                 ? defaultLeft
                 : controller.previewLeft.value;
@@ -73,65 +71,74 @@ class CallInCallView extends GetView<CallInCallLogic> {
                   width: w,
                   height: h,
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(
-                      12.r,
-                    ),
-                    child: Stack(
-                      children: [
-                        Obx(() {
-                          final pv = controller.previewViewWidget.value;
-                          // 关闭摄像头或预览未就绪时，使用本人头像占位
-                          if (!controller.isCameraOn.value || pv == null) {
-                            final selfAvatar =
-                                UserService.to.userInfo?.portrait ?? '';
-                            if (selfAvatar.isNotEmpty) {
-                              return Image.network(
-                                selfAvatar,
-                                fit: BoxFit.cover,
-                              );
-                            }
-                            return _miniPlaceholder();
-                          }
-                          return DecoratedBox(
-                            decoration: BoxDecoration(
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.2),
-                                  blurRadius: 8,
-                                  offset: Offset(0, 2),
-                                ),
-                              ],
-                            ),
-                            child: IgnorePointer(ignoring: true, child: pv),
+                    borderRadius: BorderRadius.circular(12.r),
+                    child: Obx(() {
+                      final pv = controller.previewViewWidget.value;
+                      // 关闭摄像头或预览未就绪时，使用本人头像占位
+                      if (!controller.isCameraOn.value || pv == null) {
+                        final selfAvatar =
+                            UserService.to.userInfo?.portrait ?? '';
+                        if (selfAvatar.isNotEmpty) {
+                          return ExtendedImage.network(
+                            selfAvatar,
+                            fit: BoxFit.cover,
                           );
-                        }),
-                        Positioned(
-                          left: 8,
-                          bottom: 8,
-                          child: SizedBox(
-                            width: 36,
-                            height: 36,
-                            child: Material(
-                              color: Colors.black45,
-                              shape: const CircleBorder(),
-                              child: InkWell(
-                                customBorder: const CircleBorder(),
-                                onTap: controller.switchCamera,
-                                child: Center(
-                                  child: Assets
-                                      .images
-                                      .facetimeCameraSwitchOutline
-                                      .image(
-                                        width: 22,
-                                        height: 22,
-                                        fit: BoxFit.contain,
-                                      ),
-                                ),
-                              ),
+                        }
+                        return _miniPlaceholder();
+                      }
+                      return DecoratedBox(
+                        decoration: BoxDecoration(
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.2),
+                              blurRadius: 8.r,
+                              offset: Offset(0, 2.h),
                             ),
-                          ),
+                          ],
                         ),
-                      ],
+                        child: IgnorePointer(ignoring: true, child: pv),
+                      );
+                    }),
+                  ),
+                ),
+              ),
+            );
+          }),
+
+          // 翻转摄像头按钮（小窗口外部，与小窗口底部对齐）
+          Obx(() {
+            final double w = 124.w;
+            final double h = 220.h;
+            final Size screen = MediaQuery.of(context).size;
+            final double defaultLeft = screen.width - w - 16.w;
+            final double defaultTop = MediaQuery.of(context).padding.top + 60.h;
+            final double left = controller.previewLeft.value == 0
+                ? defaultLeft
+                : controller.previewLeft.value;
+            final double top = controller.previewTop.value == 0
+                ? defaultTop
+                : controller.previewTop.value;
+            return Positioned(
+              left: left,
+              top: top + h - 30.w,
+              child: SizedBox(
+                width: 30.w,
+                height: 30.w,
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    onTap: controller.switchCamera,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: Colors.black38,
+                        shape: BoxShape.circle,
+                      ),
+                      padding: EdgeInsets.all(4.w),
+                      child: Assets.images.facetimeCameraSwitchOutline.image(
+                        fit: BoxFit.contain,
+                        width: 22.w,
+                        height: 22.w,
+                      ),
                     ),
                   ),
                 ),
@@ -141,9 +148,7 @@ class CallInCallView extends GetView<CallInCallLogic> {
 
           // 顶部信息栏：全屏时显示“切换全屏/小窗 + 提示 + 余额/充值”
           Positioned(
-            top:
-                MediaQuery.of(context).padding.top +
-                0.h,
+            top: MediaQuery.of(context).padding.top + 0.h,
             left: 16.w,
             right: 16.w,
             child: Obx(() {
@@ -161,12 +166,12 @@ class CallInCallView extends GetView<CallInCallLogic> {
                       onTap: controller.toggleMode,
                       behavior: HitTestBehavior.opaque,
                       child: SizedBox(
-                        width: 32.w,
-                        height: 32.w,
+                        width: 24.w,
+                        height: 24.w,
                         child: Center(
                           child: Assets.images.facetimePipEnterOutline.image(
-                            width: 24.w,
-                            height: 24.w,
+                            width: 12.w,
+                            height: 12.w,
                             fit: BoxFit.contain,
                           ),
                         ),
@@ -179,19 +184,17 @@ class CallInCallView extends GetView<CallInCallLogic> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Container(
-                            width: 24.w,
-                            height: 24.w,
+                            width: 18.w,
+                            height: 18.w,
                             decoration: BoxDecoration(
                               color: Colors.black45,
-                              borderRadius: BorderRadius.circular(
-                                6.r,
-                              ),
+                              borderRadius: BorderRadius.circular(6.r),
                             ),
                             alignment: Alignment.center,
                             child: Icon(
                               Icons.campaign,
                               color: Colors.white,
-                              size: 14.sp,
+                              size: 12.sp,
                             ),
                           ),
                           SizedBox(width: 8.w),
@@ -215,11 +218,9 @@ class CallInCallView extends GetView<CallInCallLogic> {
                     InkWell(
                       onTap: () => AppRoute.coinStore.toNamed(),
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(
-                          16.r,
-                        ),
+                        borderRadius: BorderRadius.circular(16.r),
                         child: BackdropFilter(
-                          filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+                          filter: ImageFilter.blur(sigmaX: 5.r, sigmaY: 5.r),
                           child: Container(
                             padding: EdgeInsets.symmetric(
                               horizontal: 10.w,
@@ -246,9 +247,7 @@ class CallInCallView extends GetView<CallInCallLogic> {
                                 Container(
                                   width: 1.w,
                                   height: 12.h,
-                                  color: Colors.white.withValues(
-                                    alpha: 0.6,
-                                  ),
+                                  color: Colors.white.withValues(alpha: 0.6),
                                 ),
                                 SizedBox(width: 6.w),
                                 Text(
@@ -293,11 +292,10 @@ class CallInCallView extends GetView<CallInCallLogic> {
             }),
           ),
 
-          // 底部控制区（两行）：第一行状态按钮（麦克风/扬声器/摄像头），第二行：切相机 / 挂断 / 礼物 + 计时
+          // 底部控制区（使用绝对定位匹配设计稿）
           Positioned(
             left: 0,
             right: 0,
-            // 工具区贴近底部（保留 12 的视觉留白 + 安全区）
             bottom: (12.h + MediaQuery.of(context).padding.bottom),
             child: GestureDetector(
               behavior: HitTestBehavior.translucent,
@@ -306,86 +304,78 @@ class CallInCallView extends GetView<CallInCallLogic> {
                 return AnimatedOpacity(
                   duration: const Duration(milliseconds: 200),
                   opacity: controller.isToolBarVisible.value ? 1.0 : 0.0,
-                  child: Center(
-                    child: SizedBox(
-                      width: 343.w,
-                      // 高度：顶排 62 + 下排 40（偏移 22 只影响 y，不叠加高度）
-                      height:
-                          (62 +
-                                  22 +
-                                  40)
-                              .h,
-                      child: SizedBox(
-                        height:
-                            (62 +
-                                    22 +
-                                    40)
-                                .h,
-                        child: Row(
-                          spacing: 24.w,
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            // 左侧快捷胶囊（底对齐）
-                            Align(
-                              alignment: Alignment.bottomLeft,
-                              child: _quickInputPill(controller),
-                            ),
-                            const Spacer(),
-                            // 切相机（底对齐）
-                            Align(
-                              alignment: Alignment.bottomCenter,
-                              child: _roundImageAction(
-                                image:
-                                    Assets.images.facetimeCameraSwitchOutline,
-                                onTap: controller.switchCamera,
-                              ),
-                            ),
-                            // 礼物（底对齐）
-                            Align(
-                              alignment: Alignment.bottomCenter,
-                              child: _giftButton(
-                                onTap: controller.openGiftSheet,
-                              ),
-                            ),
-                            // 右侧：挂断 + 时长（一个列，底对齐；时长在按钮上方）
-                            Stack(
-                              alignment: AlignmentDirectional.topCenter,
-                              clipBehavior: Clip.none,
-                              children: [
-                                Positioned(
-                                  bottom: 44.w + 8.w,
-                                  child: Obx(() {
-                                    final seconds =
-                                        controller.callSeconds.value;
-                                    final mm = (seconds ~/ 60)
-                                        .toString()
-                                        .padLeft(2, '0');
-                                    final ss = (seconds % 60)
-                                        .toString()
-                                        .padLeft(2, '0');
-                                    return Text(
-                                      '$mm:$ss',
-                                      textAlign: TextAlign.center,
-                                      style: TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 10.sp,
-                                        height: 1.0,
-                                      ),
-                                    );
-                                  }),
-                                ),
-                                _primaryHangup(
-                                  onTap: controller.isHangupLoading.value
-                                      ? null
-                                      : controller.onHangup,
-                                  loading: controller.isHangupLoading.value,
-                                  size: 40,
-                                ),
-                              ],
-                            ),
-                          ],
+                  child: SizedBox(
+                    height: 62.h,
+                    child: Stack(
+                      children: [
+                        // 快捷输入 Say Hi...
+                        Positioned(
+                          left: 16.w,
+                          bottom: 0,
+                          child: _quickInputPill(controller),
                         ),
-                      ),
+                        // 摄像头按钮
+                        Positioned(
+                          left: 191.w,
+                          bottom: 0,
+                          child: Obx(
+                            () => _buildControlButton(
+                              icon: controller.isCameraOn.value
+                                  ? Icons.videocam_outlined
+                                  : Icons.videocam_off_outlined,
+                              onTap: controller.toggleCamera,
+                            ),
+                          ),
+                        ),
+                        // 礼物按钮
+                        Positioned(
+                          left: 255.w,
+                          bottom: 0,
+                          child: _giftButton(onTap: controller.openGiftSheet),
+                        ),
+                        // 挂断按钮 + 时长（Stack 内嵌套）
+                        Positioned(
+                          left: 319.w,
+                          bottom: 0,
+                          child: Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              _primaryHangup(
+                                onTap: controller.isHangupLoading.value
+                                    ? null
+                                    : controller.onHangup,
+                                loading: controller.isHangupLoading.value,
+                                size: 40.w,
+                              ),
+                              Positioned(
+                                top: -18.h,
+                                left: 0,
+                                right: 0,
+                                child: Obx(() {
+                                  final seconds = controller.callSeconds.value;
+                                  final mm = (seconds ~/ 60).toString().padLeft(
+                                    2,
+                                    '0',
+                                  );
+                                  final ss = (seconds % 60).toString().padLeft(
+                                    2,
+                                    '0',
+                                  );
+                                  return Text(
+                                    '$mm:$ss',
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 10.sp,
+                                      height: 1.0,
+                                    ),
+                                  );
+                                }),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 );
@@ -440,22 +430,17 @@ class CallInCallView extends GetView<CallInCallLogic> {
             );
           }),
 
-          // 左下角公屏消息（持久列表，靠上于底部控制区）
+          // 左下角公屏消息（持久列表，按设计稿固定位置）
           PositionedDirectional(
-            start: 16,
-            bottom:
-                ((62 + 22 + 40)
-                    .h +
-                12.h +
-                MediaQuery.of(context).padding.bottom +
-                8.h),
+            start: 16.w,
+            top: 490.h,
             child: Obx(() {
               final list = controller.publicMessagesRx.toList(growable: false);
               if (list.isEmpty) return const SizedBox.shrink();
               return CallPublicChatOverlay(
                 messages: list,
-                maxWidth: 280,
-                maxHeight: 240,
+                maxWidth: 280.w,
+                maxHeight: 200.h,
               );
             }),
           ),
@@ -470,7 +455,7 @@ class CallInCallView extends GetView<CallInCallLogic> {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(20.r),
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+          filter: ImageFilter.blur(sigmaX: 5.r, sigmaY: 5.r),
           child: Container(
             width: 105.w,
             height: 40.h,
@@ -523,7 +508,7 @@ class CallInCallView extends GetView<CallInCallLogic> {
   Widget _primaryHangup({
     required VoidCallback? onTap,
     bool loading = false,
-    double size = 48,
+    double size = 48.0,
   }) {
     final List<Color> colors = [
       AppColor.themeColorSecondary.color,
@@ -555,9 +540,9 @@ class CallInCallView extends GetView<CallInCallLogic> {
                             child: SizedBox(
                               width: 24.w - 6.w,
                               height: 24.w - 6.w,
-                              child: const CircularProgressIndicator(
-                                strokeWidth: 2.2,
-                                valueColor: AlwaysStoppedAnimation<Color>(
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2.2.w,
+                                valueColor: const AlwaysStoppedAnimation<Color>(
                                   Colors.white,
                                 ),
                               ),
@@ -580,31 +565,23 @@ class CallInCallView extends GetView<CallInCallLogic> {
     );
   }
 
-  Widget _roundImageAction({
-    required AssetGenImage image,
-    required VoidCallback onTap,
-  }) {
-    // 命中热区 48×48，圆底 40，图标 24
+  Widget _giftButton({required VoidCallback onTap}) {
     return SizedBox(
-      width: 48.w,
-      height: 48.w,
-      child: Center(
-        child: Material(
-          color: Colors.black45,
-          shape: const CircleBorder(),
-          child: InkWell(
-            customBorder: const CircleBorder(),
-            onTap: onTap,
-            child: SizedBox(
+      width: 40.w,
+      height: 40.w,
+      child: Material(
+        color: Colors.transparent,
+        shape: const CircleBorder(),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onTap,
+          child: Ink(
+            decoration: const BoxDecoration(shape: BoxShape.circle),
+            child: Assets.images.giftBtn.image(
               width: 40.w,
               height: 40.w,
-              child: Center(
-                child: image.image(
-                  width: 24.w,
-                  height: 24.w,
-                  fit: BoxFit.contain,
-                ),
-              ),
+              fit: BoxFit.contain,
             ),
           ),
         ),
@@ -612,25 +589,31 @@ class CallInCallView extends GetView<CallInCallLogic> {
     );
   }
 
-  Widget _giftButton({required VoidCallback onTap}) {
-    // 设计为 40 圆按钮，但礼物使用整图贴合视觉（若需小些可改为 36）
+  Widget _buildControlButton({
+    required IconData icon,
+    required VoidCallback? onTap,
+    Color? backgroundColor,
+    Color? iconColor,
+  }) {
     return SizedBox(
-      width: 48.w,
-      height: 48.w,
-      child: Center(
-        child: Material(
-          color: Colors.transparent,
-          shape: const CircleBorder(),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            customBorder: const CircleBorder(),
-            onTap: onTap,
-            child: Ink(
-              decoration: const BoxDecoration(shape: BoxShape.circle),
-              child: Assets.images.giftBtn.image(
-                width: 40.w,
-                height: 40.w,
-                fit: BoxFit.contain,
+      width: 40.w,
+      height: 40.w,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(20.r),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 5.r, sigmaY: 5.r),
+          child: Material(
+            color: backgroundColor ?? Colors.black.withValues(alpha: 0.5),
+            shape: const CircleBorder(),
+            child: InkWell(
+              customBorder: const CircleBorder(),
+              onTap: onTap,
+              child: Center(
+                child: Icon(
+                  icon,
+                  color: iconColor ?? Colors.white,
+                  size: 24.sp,
+                ),
               ),
             ),
           ),
