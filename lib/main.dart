@@ -16,6 +16,7 @@ import 'routes/app_pages.dart';
 import 'services/route_visibility_service.dart';
 import 'routes/app_routes.dart';
 import 'core/theme/app_theme.dart';
+import 'features/pip/global_pip_host.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -71,7 +72,12 @@ class MyApp extends StatelessWidget {
         initialBinding: InitialBinding(),
         initialRoute: AppRoute.splash.path,
         getPages: AppPages.pages,
-        builder: FlutterSmartDialog.init(),
+        builder: (context, navigatorChild) {
+          final smart = FlutterSmartDialog.init();
+          // 先构建通话全局浮层，再交给 SmartDialog 包裹，确保业务弹窗在最上层
+          final pipHost = GlobalPipHost(child: navigatorChild ?? const SizedBox.shrink());
+          return smart(context, pipHost);
+        },
         navigatorObservers: [FlutterSmartDialog.observer],
         // 通过 routingCallback 感知路由变更，更新路由可见性服务
         routingCallback: (routing) {

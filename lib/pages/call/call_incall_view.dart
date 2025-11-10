@@ -1,4 +1,3 @@
-import 'package:extended_image/extended_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/services.dart';
@@ -12,8 +11,12 @@ import 'call_incall_logic.dart';
 import '../chat/chat_state.dart';
 import '../chat/widgets/chat_gift_float_overlay.dart';
 import 'widgets/call_public_chat_overlay.dart';
+import 'widgets/remote_canvas_view.dart';
+import 'widgets/preview_canvas_view.dart';
 import '../../routes/app_routes.dart';
 import '../../gen/assets.gen.dart';
+import '../../features/pip/pip_service.dart';
+import '../../features/pip/call_overlay_controller.dart';
 
 import '../../services/user_service.dart';
 
@@ -23,7 +26,6 @@ class CallInCallView extends GetView<CallInCallLogic> {
 
   @override
   Widget build(BuildContext context) {
-    final CallService service = controller.service;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       // 说明：通话页为深色背景，需将状态栏图标/文字设置为白色
       value: const SystemUiOverlayStyle(
@@ -31,16 +33,29 @@ class CallInCallView extends GetView<CallInCallLogic> {
         statusBarIconBrightness: Brightness.light, // Android 白色图标
         statusBarBrightness: Brightness.dark, // iOS 白色内容
       ),
-      child: Scaffold(
+      child: const CallInCallContent(),
+    );
+  }
+
+  // 本类已仅作为 PIP 宿主与调度，具体 UI 在 CallInCallContent 内实现。
+}
+
+/// 通话页主体内容（可作为独立页面或作为 PIP 的 below 页面复用）。
+class CallInCallContent extends GetView<CallInCallLogic> {
+  const CallInCallContent({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final CallService service = controller.service;
+    return Scaffold(
       backgroundColor: Colors.black,
       body: Stack(
         children: [
           // 远端视频（全屏）
-          Obx(() {
-            final Widget content =
-                controller.playViewWidget.value ?? _placeholder();
-            return IgnorePointer(ignoring: true, child: content);
-          }),
+          IgnorePointer(
+            ignoring: true,
+            child: const RemoteCanvasView(host: CanvasHost.full),
+          ),
 
           // 全屏点击切换工具栏显隐（覆盖在视频之上、控件之下）
           Positioned.fill(
@@ -80,33 +95,10 @@ class CallInCallView extends GetView<CallInCallLogic> {
                   height: h,
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(12.r),
-                    child: Obx(() {
-                      final pv = controller.previewViewWidget.value;
-                      // 关闭摄像头或预览未就绪时，使用本人头像占位
-                      if (!controller.isCameraOn.value || pv == null) {
-                        final selfAvatar =
-                            UserService.to.userInfo?.portrait ?? '';
-                        if (selfAvatar.isNotEmpty) {
-                          return ExtendedImage.network(
-                            selfAvatar,
-                            fit: BoxFit.cover,
-                          );
-                        }
-                        return _miniPlaceholder();
-                      }
-                      return DecoratedBox(
-                        decoration: BoxDecoration(
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.2),
-                              blurRadius: 8.r,
-                              offset: Offset(0, 2.h),
-                            ),
-                          ],
-                        ),
-                        child: IgnorePointer(ignoring: true, child: pv),
-                      );
-                    }),
+                    child: IgnorePointer(
+                      ignoring: true,
+                      child: const PreviewCanvasView(host: CanvasHost.full),
+                    ),
                   ),
                 ),
               ),
@@ -169,9 +161,12 @@ class CallInCallView extends GetView<CallInCallLogic> {
                 opacity: controller.isToolBarVisible.value ? 1.0 : 0.0,
                 child: Row(
                   children: [
-                    // 最左：进入小窗（PiP）图标
+                    // 最左：进入应用内画中画（全局宿主）
                     GestureDetector(
-                      onTap: controller.toggleMode,
+                      onTap: () {
+                        CallPipService.to.present();
+                        CallUiOverlayController.to.toPipMini();
+                      },
                       behavior: HitTestBehavior.opaque,
                       child: Assets.images.facetimePipEnterOutline.image(
                         width: 24.w,
@@ -201,7 +196,7 @@ class CallInCallView extends GetView<CallInCallLogic> {
                         ],
                       ),
                     ),
-                    // 余额充值胶囊（使用项目金币图标以贴近设计）
+                    // 余额充值胶囊
                     InkWell(
                       onTap: () => AppRoute.coinStore.toNamed(),
                       child: ClipRRect(
@@ -280,7 +275,7 @@ class CallInCallView extends GetView<CallInCallLogic> {
             }),
           ),
 
-          // 底部控制区（改用 Row 布局，保持原有视觉）
+          // 底部控制区
           Positioned(
             left: 0,
             right: 0,
@@ -293,14 +288,11 @@ class CallInCallView extends GetView<CallInCallLogic> {
                   duration: const Duration(milliseconds: 200),
                   opacity: controller.isToolBarVisible.value ? 1.0 : 0.0,
                   child: SizedBox(
-                    // 工具条高度固定为 40.w（需求）
                     height: 40.w,
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        // 左边距
                         SizedBox(width: 16.w),
-                        // 左侧：快捷输入
                         _quickInputPill(controller),
                         Spacer(),
                         Obx(
@@ -320,7 +312,6 @@ class CallInCallView extends GetView<CallInCallLogic> {
                           ),
                         ),
                         SizedBox(width: 24.w),
-                        // 居中三按钮组（gift - camera - hangup），间距一致
                         _giftButton(onTap: controller.openGiftSheet),
                         SizedBox(width: 24.w),
                         Stack(
@@ -340,14 +331,8 @@ class CallInCallView extends GetView<CallInCallLogic> {
                               right: 0,
                               child: Obx(() {
                                 final seconds = controller.callSeconds.value;
-                                final mm = (seconds ~/ 60).toString().padLeft(
-                                  2,
-                                  '0',
-                                );
-                                final ss = (seconds % 60).toString().padLeft(
-                                  2,
-                                  '0',
-                                );
+                                final mm = (seconds ~/ 60).toString().padLeft(2, '0');
+                                final ss = (seconds % 60).toString().padLeft(2, '0');
                                 return Text(
                                   '$mm:$ss',
                                   textAlign: TextAlign.center,
@@ -361,7 +346,6 @@ class CallInCallView extends GetView<CallInCallLogic> {
                             ),
                           ],
                         ),
-                        // 右边距
                         SizedBox(width: 16.w),
                       ],
                     ),
@@ -371,13 +355,12 @@ class CallInCallView extends GetView<CallInCallLogic> {
             ),
           ),
 
-          // 顶部/底部蒙层（全屏模式才显示）
+          // 顶/底蒙层与礼物浮层
           Obx(() {
             if (!controller.isFullMode.value) return const SizedBox.shrink();
             return IgnorePointer(
               child: Column(
                 children: [
-                  // 顶部渐隐
                   Container(
                     height: 180.h,
                     decoration: const BoxDecoration(
@@ -388,7 +371,6 @@ class CallInCallView extends GetView<CallInCallLogic> {
                       ),
                     ),
                   ),
-                  // 左侧礼物浮层区域（与聊天一致靠左显示）
                   Align(
                     alignment: AlignmentDirectional.centerStart,
                     child: Padding(
@@ -418,7 +400,7 @@ class CallInCallView extends GetView<CallInCallLogic> {
             );
           }),
 
-          // 左下角公屏消息（持久列表，按设计稿固定位置）
+          // 左下角公屏消息
           PositionedDirectional(
             start: 16.w,
             top: 490.h,
@@ -434,10 +416,10 @@ class CallInCallView extends GetView<CallInCallLogic> {
           ),
         ],
       ),
-    ),
     );
   }
 
+  // 以下为本页所需的私有方法（从 CallInCallView 拆出，保持独立复用）。
   Widget _quickInputPill(CallInCallLogic controller) {
     return GestureDetector(
       onTap: controller.toggleQuickBar,
@@ -473,21 +455,6 @@ class CallInCallView extends GetView<CallInCallLogic> {
         ),
       ),
     );
-  }
-
-  Widget _placeholder() {
-    return Container(
-      color: Colors.black,
-      alignment: Alignment.center,
-      child: Text(
-        TranslationKeys.waitingOpponent.tr,
-        style: const TextStyle(color: Colors.white54),
-      ),
-    );
-  }
-
-  Widget _miniPlaceholder() {
-    return Container(color: Colors.black26);
   }
 
   Widget _primaryHangup({
@@ -600,3 +567,5 @@ class CallInCallView extends GetView<CallInCallLogic> {
     );
   }
 }
+
+// 已移除本页内的 PIP 小窗实现，改为全局宿主（GlobalPipHost）渲染。

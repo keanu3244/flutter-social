@@ -11,6 +11,9 @@ import '../../widgets/rtl_mirror.dart';
 import '../../features/call/service/call_service.dart';
 import '../../features/call/domain/call_state.dart';
 import 'call_ringing_logic.dart';
+import '../../features/pip/pip_service.dart';
+import '../../features/pip/call_overlay_controller.dart';
+import '../../gen/assets.gen.dart';
 
 class CallRingingView extends GetView<CallRingingLogic> {
   const CallRingingView({super.key});
@@ -20,59 +23,79 @@ class CallRingingView extends GetView<CallRingingLogic> {
     final CallService service = controller.service;
     return KeepAliveWrapper(
       child: AnnotatedRegion<SystemUiOverlayStyle>(
-        // 说明：响铃页背景为深色，需统一白色状态栏内容
         value: const SystemUiOverlayStyle(
           statusBarColor: Colors.transparent,
-          statusBarIconBrightness: Brightness.light, // Android 白色图标
-          statusBarBrightness: Brightness.dark, // iOS 白色内容
+          statusBarIconBrightness: Brightness.light,
+          statusBarBrightness: Brightness.dark,
         ),
         child: Scaffold(
-        backgroundColor: Colors.black,
-        body: Stack(
-          fit: StackFit.expand,
-          children: [
-            // 背景：对方头像填充全屏
-            Obx(() {
-              final ses = service.current;
-              final avatar = ses?.peerAvatar ?? '';
-              if (avatar.isEmpty) return const SizedBox.shrink();
-              return ExtendedImage(
-                image: ExtendedNetworkImageProvider(avatar, cache: true),
-                fit: BoxFit.cover,
-              );
-            }),
-            // 蒙层
-            Container(color: AppColor.opacityColorBlack50.color),
-
-            // 内容
-            SafeArea(
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 24.w),
-                child: Column(
-                  children: [
-                    SizedBox(height: 48.h),
-                    Obx(() {
-                      final ses = service.current;
-                      final nick = ses?.peerNickname ?? '';
-                      final avatar = ses?.peerAvatar ?? '';
-                      return _buildHeader(avatar, nick, service.state);
-                    }),
-                    const Spacer(),
-                    _buildControls(controller),
-                    SizedBox(height: 16.h),
-                    Obx(() {
-                      final ses = service.current;
-                      final price = ses?.costUnit ?? 0;
-                      return _buildPrice(price);
-                    }),
-                    SizedBox(height: 24.h),
-                  ],
+          backgroundColor: Colors.black,
+          body: Stack(
+            fit: StackFit.expand,
+            children: [
+              Obx(() {
+                final ses = service.current;
+                final avatar = ses?.peerAvatar ?? '';
+                if (avatar.isEmpty) return const SizedBox.shrink();
+                return ExtendedImage(
+                  image: ExtendedNetworkImageProvider(avatar, cache: true),
+                  fit: BoxFit.cover,
+                );
+              }),
+              Container(color: AppColor.opacityColorBlack50.color),
+              SafeArea(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 24.w),
+                  child: Column(
+                    children: [
+                      SizedBox(height: 48.h),
+                      Obx(() {
+                        final ses = service.current;
+                        final nick = ses?.peerNickname ?? '';
+                        final avatar = ses?.peerAvatar ?? '';
+                        return _buildHeader(avatar, nick, service.state);
+                      }),
+                      const Spacer(),
+                      _buildControls(controller),
+                      SizedBox(height: 16.h),
+                      Obx(() {
+                        final ses = service.current;
+                        final price = ses?.costUnit ?? 0;
+                        return _buildPrice(price);
+                      }),
+                      SizedBox(height: 24.h),
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ],
+              Positioned(
+                top: MediaQuery.of(context).padding.top + 8.h,
+                left: 12.w,
+                child: SafeArea(
+                  minimum: EdgeInsets.only(top: 4.h),
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      onTap: () {
+                        CallPipService.to.present();
+                        CallUiOverlayController.to.toPipMini();
+                      },
+                      borderRadius: BorderRadius.circular(16.r),
+                      child: Padding(
+                        padding: EdgeInsets.all(8.w),
+                        child: Assets.images.facetimePipEnterOutline.image(
+                          width: 24.w,
+                          height: 24.w,
+                          fit: BoxFit.contain,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
-      ),
       ),
     );
   }

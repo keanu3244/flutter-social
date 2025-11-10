@@ -1,7 +1,12 @@
 import 'package:get/get.dart';
 
-import '../../../routes/app_routes.dart';
+// import '../../../routes/app_routes.dart';
+import '../../pip/pip_service.dart';
+import '../../pip/call_overlay_controller.dart';
+import '../../../services/route_visibility_service.dart';
+// 保持常规路由行为；全局 PIP 宿主确保小窗不受影响
 import '../domain/call_session.dart';
+import '../../../pages/call/call_incall_logic.dart';
 
 /// 负责通话相关页面的编排与收口，确保同一时刻只有一个通话相关页面在栈顶。
 class CallCoordinator {
@@ -12,33 +17,45 @@ class CallCoordinator {
   Future<void> openRinging(CallSession session) async {
     // 去重：若已在呼叫或通话页面，避免重复跳转
     if (_isInCallStacks()) return;
-    await AppRoute.callRinging.toNamed(arguments: session, preventDuplicates: false);
+    // 记录进入通话前的路由，供进入 PIP 时作为 below 页面
+    if (Get.isRegistered<RouteVisibilityService>()) {
+      final vis = RouteVisibilityService.to;
+      // currentRoute 即进入呼叫前的路由
+      if (Get.isRegistered<CallPipService>()) {
+        CallPipService.to.markLastNonCallRoute(
+          vis.currentRoute,
+          arguments: Get.arguments,
+        );
+      }
+    }
+    // 改为全局浮层展示，不影响底层路由
+    CallUiOverlayController.to.showRinging();
   }
 
   /// 进入通话页
   Future<void> openInCall(CallSession session) async {
-    // 如果当前就在呼叫页，使用 replace 方式更顺滑
-    if (Get.currentRoute == AppRoute.callRinging.path) {
-      await AppRoute.callInCall.offAndToNamed(arguments: session);
+    // 若小窗已激活：避免切换底页为通话页，但需要确保通话逻辑已创建
+    if (Get.isRegistered<CallPipService>() && CallPipService.to.isActive.value) {
+      // 仅注册逻辑（引擎初始化等不依赖页面 UI）
+      if (!Get.isRegistered<CallInCallLogic>()) {
+        try {
+          Get.put<CallInCallLogic>(CallInCallLogic());
+        } catch (_) {}
+      }
       return;
     }
-    await AppRoute.callInCall.toNamed(arguments: session, preventDuplicates: false);
+    // 无小窗：全屏通话浮层
+    CallUiOverlayController.to.showInCallFull();
   }
 
   /// 关闭所有通话相关页面
   void closeAll() {
-    // 精准回退到非通话相关路由
-    Get.until((route) {
-      final String? name = route.settings.name;
-      return name != AppRoute.callRinging.path &&
-          name != AppRoute.callInCall.path &&
-          name != AppRoute.videoCall.path;
-    });
+    // 仅关闭浮层，不动业务路由
+    CallUiOverlayController.to.hide();
   }
 
   bool _isInCallStacks() {
-    return Get.currentRoute == AppRoute.callRinging.path ||
-        Get.currentRoute == AppRoute.callInCall.path ||
-        Get.currentRoute == AppRoute.videoCall.path; // 兼容已有视频通话页
+    // 全局浮层模式下不再依赖路由栈
+    return CallUiOverlayController.to.isVisible;
   }
 }

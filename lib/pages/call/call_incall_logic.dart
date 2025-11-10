@@ -28,6 +28,9 @@ import '../chat/controllers/chat_gift_float_controller.dart';
 import '../chat/controllers/chat_text_float_controller.dart';
 import 'models/call_public_message.dart';
 
+/// 远端画布宿主位置（全屏/小窗/无）
+enum CanvasHost { none, full, pip }
+
 /// 通话页逻辑（内置 ZEGO 接入，直接在本页完成加入/推拉流/清理）。
 class CallInCallLogic extends GetxController {
   final CallService _call = CallService.to;
@@ -59,10 +62,31 @@ class CallInCallLogic extends GetxController {
   final RxString connectionStatus = ''.obs;
 
   final RxList<String> playStreamList = <String>[].obs;
-  final Rxn<Widget> previewViewWidget = Rxn<Widget>();
-  final Rxn<Widget> playViewWidget = Rxn<Widget>();
-  int? previewViewID;
-  int? playViewID;
+  final Rxn<Widget> previewViewWidget = Rxn<Widget>(); // 兼容旧代码，不再使用
+  final Rxn<Widget> playViewWidget = Rxn<Widget>(); // 兼容旧代码，不再使用
+  int? previewViewID; // 旧预览 ID，向后兼容清理
+  int? playViewID; // 旧远端 ID，向后兼容清理
+  // 统一远端画布迁移：仅保持一个播放画布
+  CanvasHost _remoteHost = CanvasHost.none;
+  CanvasHost? _desiredRemoteHost;
+  int? _remoteViewID;
+  Widget? _remoteWidget;
+  final RxInt remoteCanvasTick = 0.obs;
+
+  CanvasHost get currentRemoteHost => _remoteHost;
+  Widget? get remoteCanvasWidget => _remoteWidget;
+
+  void _notifyRemoteChanged() {
+    remoteCanvasTick.value++;
+  }
+
+  // 统一本地预览画布迁移（仅在全屏宿主展示）
+  CanvasHost _previewHost = CanvasHost.none;
+  int? _previewViewID2;
+  Widget? _previewWidget;
+  final RxInt previewCanvasTick = 0.obs;
+  void _notifyPreviewChanged() => previewCanvasTick.value++;
+  Widget? get previewCanvasWidget => _previewWidget;
 
   // 计时器
   final RxInt callSeconds = 0.obs;
@@ -259,10 +283,7 @@ class CallInCallLogic extends GetxController {
               await ZegoExpressEngine.instance.enableCamera(isCameraOn.value);
               await _startPublishing();
             }
-            final rid = service.current?.remoteStreamId;
-            if (rid != null && rid.isNotEmpty && !playStreamList.contains(rid)) {
-              await _startPlayingStream(rid);
-            }
+            _rebindRemoteIfNeeded();
           } catch (_) {}
         }());
       } else if (state == ZegoRoomState.Disconnected) {
@@ -281,13 +302,18 @@ class CallInCallLogic extends GetxController {
         for (final ZegoStream stream in streamList) {
           if (stream.streamID != publishStreamID) {
             playStreamList.add(stream.streamID);
-            _startPlayingStream(stream.streamID);
           }
         }
+        _rebindRemoteIfNeeded();
       } else if (updateType == ZegoUpdateType.Delete) {
         for (final ZegoStream stream in streamList) {
           playStreamList.remove(stream.streamID);
           _stopPlayingStream(stream.streamID);
+        }
+        // 若移除的是当前画布对应流，则清空并按需重绑定
+        if (_remoteHost != CanvasHost.none) {
+          _detachRemote();
+          _rebindRemoteIfNeeded();
         }
       }
     };
@@ -313,16 +339,7 @@ class CallInCallLogic extends GetxController {
     };
   }
 
-  Future<void> _createVideoViews() async {
-    if (!isEngineCreated.value) return;
-    // 预览视图
-    previewViewWidget.value = await ZegoExpressEngine.instance
-        .createCanvasView((int viewID) async {
-      previewViewID = viewID;
-      final canvas = ZegoCanvas.view(previewViewID!);
-      await ZegoExpressEngine.instance.startPreview(canvas: canvas);
-    });
-  }
+  // 旧创建预览/播放视图的逻辑已被统一画布迁移替代。
 
   Future<void> joinRoom() async {
     if (!isEngineCreated.value || isInRoom.value) return;
@@ -337,16 +354,13 @@ class CallInCallLogic extends GetxController {
         config.token = _zegoToken!;
       }
       await ZegoExpressEngine.instance.loginRoom(roomID, user, config: config);
-      await _createVideoViews();
-      // 同步本地摄像头首选项
+      // 同步本地摄像头首选项 + 绑定预览（全屏宿主），等待 UI 可见时即渲染
       await ZegoExpressEngine.instance.enableCamera(isCameraOn.value);
+      unawaited(attachPreviewTo(CanvasHost.full));
       // 开始推流
       await _startPublishing();
-      // 若长链已告知对方流ID，主动拉流
-      final rid = service.current?.remoteStreamId;
-      if (rid != null && rid.isNotEmpty) {
-        await _startPlayingStream(rid);
-      }
+      // 按需绑定远端画布
+      _rebindRemoteIfNeeded();
     } catch (e) {
       Get.snackbar('错误', '加入房间失败: $e');
       connectionStatus.value = '加入房间失败';
@@ -388,11 +402,6 @@ class CallInCallLogic extends GetxController {
   Future<void> _startPublishing() async {
     if (isPublishing.value) return;
     try {
-      // 预览可选：若视图尚未创建，先行推流，创建后再补预览
-      if (previewViewID != null) {
-        final canvas = ZegoCanvas.view(previewViewID!);
-        await ZegoExpressEngine.instance.startPreview(canvas: canvas);
-      }
       appLogger.i('[InCall] startPublishing stream=$publishStreamID room=$roomID');
       await ZegoExpressEngine.instance.startPublishingStream(publishStreamID);
     } catch (e) {
@@ -411,20 +420,105 @@ class CallInCallLogic extends GetxController {
     }
   }
 
-  Future<void> _startPlayingStream(String streamID) async {
+  // 旧的“每处创建一块播放画布”逻辑已废弃，统一迁移到 attachRemoteTo()
+
+  /// 将远端播放画布挂载到指定宿主（全屏/小窗），保证同一时刻只有一个画布。
+  Future<Widget?> attachRemoteTo(CanvasHost host) async {
     try {
-      playViewWidget.value = await ZegoExpressEngine.instance
-          .createCanvasView((int viewID) async {
-        playViewID = viewID;
-        final canvas = ZegoCanvas.view(playViewID!);
-        await ZegoExpressEngine.instance.startPlayingStream(
-          streamID,
-          canvas: canvas,
-        );
+      _desiredRemoteHost = host;
+      if (!isEngineCreated.value) return null;
+      final String? streamID = service.current?.remoteStreamId;
+      if (streamID == null || streamID.isEmpty) {
+        return null; // 等待流信息到达，由 _rebindRemoteIfNeeded 处理
+      }
+      if (_remoteHost == host && _remoteWidget != null) {
+        return _remoteWidget;
+      }
+      // 先卸载旧画布
+      await _detachRemote();
+      // 创建新画布并开始拉流
+      _remoteWidget = await ZegoExpressEngine.instance.createCanvasView((int viewID) async {
+        _remoteViewID = viewID;
+        final canvas = ZegoCanvas.view(_remoteViewID!);
+        await ZegoExpressEngine.instance.startPlayingStream(streamID, canvas: canvas);
       });
-    } catch (e) {
-      Get.snackbar('错误', '开始拉流失败: $e');
+      _remoteHost = host;
+      _notifyRemoteChanged();
+      return _remoteWidget;
+    } catch (_) {
+      return null;
     }
+  }
+
+  Future<void> _detachRemote() async {
+    try {
+      final String? streamID = service.current?.remoteStreamId;
+      if (_remoteViewID != null) {
+        if (streamID != null && streamID.isNotEmpty) {
+          await ZegoExpressEngine.instance.stopPlayingStream(streamID);
+        }
+        await ZegoExpressEngine.instance.destroyCanvasView(_remoteViewID!);
+      }
+    } catch (_) {}
+    _remoteViewID = null;
+    _remoteWidget = null;
+    _remoteHost = CanvasHost.none;
+    _notifyRemoteChanged();
+  }
+
+  void _rebindRemoteIfNeeded() {
+    if (_remoteWidget != null) return;
+    if (_desiredRemoteHost == null) return;
+    final String? streamID = service.current?.remoteStreamId;
+    if (!isEngineCreated.value) return;
+    String? sid = streamID;
+    if (sid == null || sid.isEmpty) {
+      // 回退到已知的对方流列表
+      if (playStreamList.isNotEmpty) {
+        try {
+          final candidate = playStreamList.firstWhere((e) => e != publishStreamID, orElse: () => '');
+          if (candidate.isNotEmpty) sid = candidate;
+        } catch (_) {}
+      }
+    }
+    if (sid == null || sid.isEmpty) return;
+    unawaited(attachRemoteTo(_desiredRemoteHost!));
+  }
+
+  // 预览画布：仅在全屏宿主展示；PiP 不展示本地预览
+  Future<Widget?> attachPreviewTo(CanvasHost host) async {
+    try {
+      if (host == CanvasHost.pip) {
+        // 小窗不展示预览，直接释放
+        await _detachPreview();
+        return null;
+      }
+      if (_previewHost == host && _previewWidget != null) return _previewWidget;
+      await _detachPreview();
+      _previewWidget = await ZegoExpressEngine.instance.createCanvasView((int viewID) async {
+        _previewViewID2 = viewID;
+        final canvas = ZegoCanvas.view(_previewViewID2!);
+        await ZegoExpressEngine.instance.startPreview(canvas: canvas);
+      });
+      _previewHost = host;
+      _notifyPreviewChanged();
+      return _previewWidget;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> _detachPreview() async {
+    try {
+      if (_previewViewID2 != null) {
+        await ZegoExpressEngine.instance.stopPreview();
+        await ZegoExpressEngine.instance.destroyCanvasView(_previewViewID2!);
+      }
+    } catch (_) {}
+    _previewViewID2 = null;
+    _previewWidget = null;
+    _previewHost = CanvasHost.none;
+    _notifyPreviewChanged();
   }
 
   Future<void> _stopPlayingStream(String streamID) async {
@@ -486,6 +580,12 @@ class CallInCallLogic extends GetxController {
     } else {
       isToolBarVisible.value = true;
     }
+  }
+
+  // 第三方 Flutter 画中画（in-app）方案接入后，这里将改为触发插件。
+  // 目前先保留站内小窗切换逻辑，待插件选型确定后替换。
+  Future<void> onEnterInAppPipFallback() async {
+    toggleMode();
   }
 
   void setQuickMessages(List<String> items) {

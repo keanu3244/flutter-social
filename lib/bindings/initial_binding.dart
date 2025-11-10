@@ -21,7 +21,9 @@ import '../services/gift_notify_service.dart';
 import '../services/message_notify_service.dart';
 import '../services/login_notify_service.dart';
 import '../services/route_visibility_service.dart';
+import '../features/pip/pip_service.dart';
 import '../features/call/service/call_service.dart';
+import '../features/pip/call_overlay_controller.dart';
 import '../pages/coin_store/data/coin_store_repository.dart';
 import '../pages/coin_store/first_charge/first_charge_feature.dart';
 
@@ -89,6 +91,10 @@ class InitialBinding extends Bindings {
     Get.put<AppsFlyerService>(AppsFlyerService(), permanent: true);
     // 路由可见性服务：用于感知 Home 是否在栈顶，便于各页面按可见性启停轮询/动画等
     Get.put<RouteVisibilityService>(RouteVisibilityService(), permanent: true);
+    // 应用内画中画服务
+    Get.put<CallPipService>(CallPipService(), permanent: true);
+    // 通话 UI 全局浮层控制器
+    Get.put<CallUiOverlayController>(CallUiOverlayController(), permanent: true);
     // 通话服务已在长连之前注册，避免错过早到事件
   }
 }

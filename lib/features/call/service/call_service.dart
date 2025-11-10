@@ -22,6 +22,9 @@ import '../coordinator/call_coordinator.dart';
 import '../../../widgets/coin_store_bottom_sheet.dart';
 import '../../../constants/recharge_from.dart';
 import '../../../core/error/app_exceptions.dart';
+import '../../pip/pip_service.dart';
+import 'package:inke_1v1_demo/pages/call/call_incall_logic.dart';
+import 'package:inke_1v1_demo/pages/call/call_ringing_logic.dart';
 
 /// 通话服务：
 /// - 订阅长链媒体事件并维护单会话状态机
@@ -370,7 +373,22 @@ class CallService extends GetxService {
     _cancelTimeout();
     _state.value = CallState.ended;
     appLogger.i('[CallService] endAndClose, liveId=${_current.value?.liveId}');
+    // 关闭小窗（如已激活）
+    if (Get.isRegistered<CallPipService>()) {
+      try { CallPipService.to.dismiss(); } catch (_) {}
+    }
     CallCoordinator.to.closeAll();
+    // 主动释放通话相关逻辑与引擎资源（在浮层模式下不再依赖页面 onClose）
+    try {
+      if (Get.isRegistered<CallInCallLogic>()) {
+        Get.delete<CallInCallLogic>();
+      }
+    } catch (_) {}
+    try {
+      if (Get.isRegistered<CallRingingLogic>()) {
+        Get.delete<CallRingingLogic>();
+      }
+    } catch (_) {}
     // 回到空闲，清掉 session
     _current.value = null;
     _peerFetchCancel?.cancel('call ended');
