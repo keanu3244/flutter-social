@@ -292,7 +292,7 @@ class CallInCallView extends GetView<CallInCallLogic> {
             }),
           ),
 
-          // 底部控制区（使用绝对定位匹配设计稿）
+          // 底部控制区（改用 Row 布局，保持原有视觉）
           Positioned(
             left: 0,
             right: 0,
@@ -305,76 +305,73 @@ class CallInCallView extends GetView<CallInCallLogic> {
                   duration: const Duration(milliseconds: 200),
                   opacity: controller.isToolBarVisible.value ? 1.0 : 0.0,
                   child: SizedBox(
-                    height: 62.h,
-                    child: Stack(
+                    height: 40.w,
+                    child: Row(
+                      spacing: 24.w,
+                      crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        // 快捷输入 Say Hi...
-                        Positioned(
-                          left: 16.w,
-                          bottom: 0,
-                          child: _quickInputPill(controller),
-                        ),
-                            // 摄像头开关
-                            Align(
-                              alignment: Alignment.bottomCenter,
-                              child: Obx(
-                                () => _buildControlButton(
-                                  iconWidget: controller.isCameraOn.value
-                                      ? Assets.images.facetimeVideoOnOutline.image(width: 24.w, height: 24.h, fit: BoxFit.contain)
-                                      : Assets.images.facetimeVideoOffOutline.image(width: 24.w, height: 24.h, fit: BoxFit.contain),
-                                  onTap: controller.toggleCamera,
-                                ),
-                              ),
-                            ),
+                        // 左侧：快捷输入 Say Hi...
+                        _quickInputPill(controller),
 
-                        // 礼物按钮
-                        Positioned(
-                          left: 255.w,
-                          bottom: 0,
-                          child: _giftButton(onTap: controller.openGiftSheet),
-                        ),
-                        // 挂断按钮 + 时长（Stack 内嵌套）
-                        Positioned(
-                          left: 319.w,
-                          bottom: 0,
-                          child: Stack(
-                            clipBehavior: Clip.none,
-                            children: [
-                              _primaryHangup(
-                                onTap: controller.isHangupLoading.value
-                                    ? null
-                                    : controller.onHangup,
-                                loading: controller.isHangupLoading.value,
-                                size: 40.w,
-                              ),
-                              Positioned(
-                                top: -18.h,
-                                left: 0,
-                                right: 0,
-                                child: Obx(() {
-                                  final seconds = controller.callSeconds.value;
-                                  final mm = (seconds ~/ 60).toString().padLeft(
-                                    2,
-                                    '0',
-                                  );
-                                  final ss = (seconds % 60).toString().padLeft(
-                                    2,
-                                    '0',
-                                  );
-                                  return Text(
-                                    '$mm:$ss',
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 10.sp,
-                                      height: 1.0,
-                                    ),
-                                  );
-                                }),
-                              ),
-                            ],
+                        Spacer(),
+                        Obx(
+                          () => _buildControlButton(
+                            iconWidget: controller.isCameraOn.value
+                                ? Assets.images.facetimeVideoOnOutline.image(
+                                    width: 24.w,
+                                    height: 24.w,
+                                    fit: BoxFit.contain,
+                                  )
+                                : Assets.images.facetimeVideoOffOutline.image(
+                                    width: 24.w,
+                                    height: 24.w,
+                                    fit: BoxFit.contain,
+                                  ),
+                            onTap: controller.toggleCamera,
                           ),
                         ),
+
+                        // 右侧：礼物按钮 + 间距 + 挂断（上方计时）
+                        _giftButton(onTap: controller.openGiftSheet),
+                        Stack(
+                          alignment: AlignmentGeometry.topCenter,
+                          clipBehavior: Clip.none,
+                          children: [
+                            _primaryHangup(
+                              onTap: controller.isHangupLoading.value
+                                  ? null
+                                  : controller.onHangup,
+                              loading: controller.isHangupLoading.value,
+                              size: 40.w,
+                            ),
+                            Positioned(
+                              top: -18.h,
+                              left: 0,
+                              right: 0,
+                              child: Obx(() {
+                                final seconds = controller.callSeconds.value;
+                                final mm = (seconds ~/ 60).toString().padLeft(
+                                  2,
+                                  '0',
+                                );
+                                final ss = (seconds % 60).toString().padLeft(
+                                  2,
+                                  '0',
+                                );
+                                return Text(
+                                  '$mm:$ss',
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 10.sp,
+                                    height: 1.0,
+                                  ),
+                                );
+                              }),
+                            ),
+                          ],
+                        ),
+                        SizedBox(width: 16.w),
                       ],
                     ),
                   ),
@@ -452,35 +449,32 @@ class CallInCallView extends GetView<CallInCallLogic> {
   Widget _quickInputPill(CallInCallLogic controller) {
     return GestureDetector(
       onTap: controller.toggleQuickBar,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(20.r),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 5.r, sigmaY: 5.r),
-          child: Container(
-            width: 105.w,
-            height: 40.h,
-            padding: EdgeInsets.symmetric(horizontal: 12.w),
-            color: Colors.black.withValues(alpha: 0.4),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Text(
-                    TranslationKeys.chatHintSayHello.tr,
-                    style: TextStyle(color: Colors.white70, fontSize: 12.sp),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                SizedBox(width: 8.w),
-                Assets.images.facetimeEmojiIco.image(
-                  width: 20.w,
-                  height: 20.w,
-                  fit: BoxFit.contain,
-                ),
-              ],
+      child: Container(
+        width: 105.w,
+        height: 40.w,
+        padding: EdgeInsets.symmetric(horizontal: 12.w),
+        decoration: BoxDecoration(
+          color: Colors.black.withValues(alpha: 0.4),
+          borderRadius: BorderRadius.all(Radius.circular(20.w)),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Text(
+                TranslationKeys.chatHintSayHello.tr,
+                style: TextStyle(color: Colors.white70, fontSize: 12.sp),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
-          ),
+            SizedBox(width: 8.w),
+            Assets.images.facetimeEmojiIco.image(
+              width: 20.w,
+              height: 20.w,
+              fit: BoxFit.contain,
+            ),
+          ],
         ),
       ),
     );
@@ -501,14 +495,10 @@ class CallInCallView extends GetView<CallInCallLogic> {
     return Container(color: Colors.black26);
   }
 
-  // 已根据设计稿移除“上排状态按钮（麦克风/扬声器/摄像头）”，保留占位说明以便后续回滚。
-
-  // 已替换为图片版本按钮，保留代码移除以避免未引用告警。
-
   Widget _primaryHangup({
     required VoidCallback? onTap,
     bool loading = false,
-    double size = 48.0,
+    required double size,
   }) {
     final List<Color> colors = [
       AppColor.themeColorSecondary.color,
@@ -607,9 +597,7 @@ class CallInCallView extends GetView<CallInCallLogic> {
             child: SizedBox(
               width: 40.w,
               height: 40.w,
-              child: Center(
-                child: iconWidget,
-              ),
+              child: Center(child: iconWidget),
             ),
           ),
         ),
