@@ -165,16 +165,10 @@ class CallInCallView extends GetView<CallInCallLogic> {
                     GestureDetector(
                       onTap: controller.toggleMode,
                       behavior: HitTestBehavior.opaque,
-                      child: SizedBox(
+                      child: Assets.images.facetimePipEnterOutline.image(
                         width: 24.w,
                         height: 24.w,
-                        child: Center(
-                          child: Assets.images.facetimePipEnterOutline.image(
-                            width: 12.w,
-                            height: 12.w,
-                            fit: BoxFit.contain,
-                          ),
-                        ),
+                        fit: BoxFit.contain,
                       ),
                     ),
                     SizedBox(width: 8.w),
@@ -183,21 +177,6 @@ class CallInCallView extends GetView<CallInCallLogic> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Container(
-                            width: 18.w,
-                            height: 18.w,
-                            decoration: BoxDecoration(
-                              color: Colors.black45,
-                              borderRadius: BorderRadius.circular(6.r),
-                            ),
-                            alignment: Alignment.center,
-                            child: Icon(
-                              Icons.campaign,
-                              color: Colors.white,
-                              size: 12.sp,
-                            ),
-                          ),
-                          SizedBox(width: 8.w),
                           Expanded(
                             child: Text(
                               tip.isNotEmpty
@@ -228,6 +207,7 @@ class CallInCallView extends GetView<CallInCallLogic> {
                             ),
                             color: Colors.black.withValues(alpha: 0.4),
                             child: Row(
+                              spacing: 4.w,
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Assets.images.coinsIco.image(
@@ -235,26 +215,26 @@ class CallInCallView extends GetView<CallInCallLogic> {
                                   height: 16.w,
                                   fit: BoxFit.contain,
                                 ),
-                                SizedBox(width: 4.w),
                                 Text(
                                   walletGold,
                                   style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 12.sp,
+                                    color: AppColor.textColorText2.color,
+                                    fontSize: 14.sp,
+                                    fontWeight: FontWeight.w600,
+                                    height: 1,
                                   ),
                                 ),
-                                SizedBox(width: 6.w),
                                 Container(
                                   width: 1.w,
-                                  height: 12.h,
+                                  height: 6.w,
                                   color: Colors.white.withValues(alpha: 0.6),
                                 ),
-                                SizedBox(width: 6.w),
                                 Text(
                                   TranslationKeys.recharge.tr,
                                   style: TextStyle(
-                                    color: Colors.white,
+                                    color: const Color(0xFFFF5454),
                                     fontSize: 12.sp,
+                                    fontWeight: FontWeight.w600,
                                   ),
                                 ),
                               ],
