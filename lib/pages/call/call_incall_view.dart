@@ -314,19 +314,19 @@ class CallInCallView extends GetView<CallInCallLogic> {
                           bottom: 0,
                           child: _quickInputPill(controller),
                         ),
-                        // 摄像头按钮
-                        Positioned(
-                          left: 191.w,
-                          bottom: 0,
-                          child: Obx(
-                            () => _buildControlButton(
-                              icon: controller.isCameraOn.value
-                                  ? Icons.videocam_outlined
-                                  : Icons.videocam_off_outlined,
-                              onTap: controller.toggleCamera,
+                            // 摄像头开关
+                            Align(
+                              alignment: Alignment.bottomCenter,
+                              child: Obx(
+                                () => _buildControlButton(
+                                  iconWidget: controller.isCameraOn.value
+                                      ? Assets.images.facetimeVideoOnOutline.image(width: 24.w, height: 24.h, fit: BoxFit.contain)
+                                      : Assets.images.facetimeVideoOffOutline.image(width: 24.w, height: 24.h, fit: BoxFit.contain),
+                                  onTap: controller.toggleCamera,
+                                ),
+                              ),
                             ),
-                          ),
-                        ),
+
                         // 礼物按钮
                         Positioned(
                           left: 255.w,
@@ -590,30 +590,25 @@ class CallInCallView extends GetView<CallInCallLogic> {
   }
 
   Widget _buildControlButton({
-    required IconData icon,
+    required Widget iconWidget,
     required VoidCallback? onTap,
     Color? backgroundColor,
-    Color? iconColor,
   }) {
     return SizedBox(
-      width: 40.w,
-      height: 40.w,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(20.r),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 5.r, sigmaY: 5.r),
-          child: Material(
-            color: backgroundColor ?? Colors.black.withValues(alpha: 0.5),
-            shape: const CircleBorder(),
-            child: InkWell(
-              customBorder: const CircleBorder(),
-              onTap: onTap,
+      width: 48.w,
+      height: 48.w,
+      child: Center(
+        child: Material(
+          color: backgroundColor ?? Colors.black45,
+          shape: const CircleBorder(),
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: onTap,
+            child: SizedBox(
+              width: 40.w,
+              height: 40.w,
               child: Center(
-                child: Icon(
-                  icon,
-                  color: iconColor ?? Colors.white,
-                  size: 24.sp,
-                ),
+                child: iconWidget,
               ),
             ),
           ),
