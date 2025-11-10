@@ -12,7 +12,7 @@ import '../chat/widgets/chat_gift_float_overlay.dart';
 import 'widgets/call_public_chat_overlay.dart';
 import '../../routes/app_routes.dart';
 import '../../gen/assets.gen.dart';
-import 'call_ui_specs.dart';
+
 import '../../services/user_service.dart';
 
 /// 通话页（集成 ZEGO 推拉流）。
@@ -43,14 +43,14 @@ class CallInCallView extends GetView<CallInCallLogic> {
 
           // 本地预览（可拖动小窗，默认右上角）
           Obx(() {
-            final double w = CallUISpec.previewWidth.w;
-            final double h = CallUISpec.previewHeight.h;
+            final double w = 124.w;
+            final double h = 220.h;
             final Size screen = MediaQuery.of(context).size;
             final double defaultLeft =
-                screen.width - w - CallUISpec.previewRightSpacing.w;
+                screen.width - w - 16.w;
             final double defaultTop =
                 MediaQuery.of(context).padding.top +
-                CallUISpec.previewTopSpacing.h;
+                16.h;
             final double left = controller.previewLeft.value == 0
                 ? defaultLeft
                 : controller.previewLeft.value;
@@ -74,7 +74,7 @@ class CallInCallView extends GetView<CallInCallLogic> {
                   height: h,
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(
-                      CallUISpec.previewRadius.r,
+                      12.r,
                     ),
                     child: Stack(
                       children: [
@@ -143,9 +143,9 @@ class CallInCallView extends GetView<CallInCallLogic> {
           Positioned(
             top:
                 MediaQuery.of(context).padding.top +
-                CallUISpec.topBarExtraTop.h,
-            left: CallUISpec.pageHorizontalPadding.w,
-            right: CallUISpec.pageHorizontalPadding.w,
+                0.h,
+            left: 16.w,
+            right: 16.w,
             child: Obx(() {
               if (!controller.isFullMode.value) return const SizedBox.shrink();
               // 顶部栏无需使用昵称与计时，避免未使用变量告警
@@ -179,12 +179,12 @@ class CallInCallView extends GetView<CallInCallLogic> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Container(
-                            width: CallUISpec.tipIconBoxSize.w,
-                            height: CallUISpec.tipIconBoxSize.w,
+                            width: 24.w,
+                            height: 24.w,
                             decoration: BoxDecoration(
                               color: Colors.black45,
                               borderRadius: BorderRadius.circular(
-                                CallUISpec.tipIconRadius.r,
+                                6.r,
                               ),
                             ),
                             alignment: Alignment.center,
@@ -194,7 +194,7 @@ class CallInCallView extends GetView<CallInCallLogic> {
                               size: 14.sp,
                             ),
                           ),
-                          SizedBox(width: CallUISpec.tipSpacing.w),
+                          SizedBox(width: 8.w),
                           Expanded(
                             child: Text(
                               tip.isNotEmpty
@@ -202,7 +202,7 @@ class CallInCallView extends GetView<CallInCallLogic> {
                                   : TranslationKeys.preparing.tr,
                               style: TextStyle(
                                 color: Colors.white,
-                                fontSize: CallUISpec.tipTextSize.sp,
+                                fontSize: 12.sp,
                               ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -216,22 +216,22 @@ class CallInCallView extends GetView<CallInCallLogic> {
                       onTap: () => AppRoute.coinStore.toNamed(),
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(
-                          CallUISpec.walletCapsuleRadius.r,
+                          16.r,
                         ),
                         child: BackdropFilter(
                           filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
                           child: Container(
                             padding: EdgeInsets.symmetric(
-                              horizontal: CallUISpec.walletCapsuleHPadding.w,
-                              vertical: CallUISpec.walletCapsuleVPadding.h,
+                              horizontal: 10.w,
+                              vertical: 6.h,
                             ),
                             color: Colors.black.withValues(alpha: 0.4),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Assets.images.coinsIco.image(
-                                  width: CallUISpec.walletIconSize.w,
-                                  height: CallUISpec.walletIconSize.w,
+                                  width: 16.w,
+                                  height: 16.w,
                                   fit: BoxFit.contain,
                                 ),
                                 SizedBox(width: 4.w),
@@ -239,15 +239,15 @@ class CallInCallView extends GetView<CallInCallLogic> {
                                   walletGold,
                                   style: TextStyle(
                                     color: Colors.white,
-                                    fontSize: CallUISpec.walletTextSize.sp,
+                                    fontSize: 12.sp,
                                   ),
                                 ),
                                 SizedBox(width: 6.w),
                                 Container(
                                   width: 1.w,
-                                  height: CallUISpec.walletDividerHeight.h,
+                                  height: 12.h,
                                   color: Colors.white.withValues(
-                                    alpha: CallUISpec.walletDividerAlpha,
+                                    alpha: 0.6,
                                   ),
                                 ),
                                 SizedBox(width: 6.w),
@@ -255,7 +255,7 @@ class CallInCallView extends GetView<CallInCallLogic> {
                                   TranslationKeys.recharge.tr,
                                   style: TextStyle(
                                     color: Colors.white,
-                                    fontSize: CallUISpec.walletTextSize.sp,
+                                    fontSize: 12.sp,
                                   ),
                                 ),
                               ],
@@ -273,7 +273,7 @@ class CallInCallView extends GetView<CallInCallLogic> {
           // 小窗模式：右上角时间
           Positioned(
             top: MediaQuery.of(context).padding.top + 4.h,
-            right: CallUISpec.pageHorizontalPadding.w,
+            right: 16.w,
             child: Obx(() {
               if (controller.isFullMode.value) return const SizedBox.shrink();
               final seconds = controller.callSeconds.value;
@@ -308,17 +308,17 @@ class CallInCallView extends GetView<CallInCallLogic> {
                   opacity: controller.isToolBarVisible.value ? 1.0 : 0.0,
                   child: Center(
                     child: SizedBox(
-                      width: CallUISpec.bottomGroupWidth.w,
+                      width: 343.w,
                       // 高度：顶排 62 + 下排 40（偏移 22 只影响 y，不叠加高度）
                       height:
-                          (CallUISpec.topRowHeight +
-                                  CallUISpec.lowerRowTopOffset +
+                          (62 +
+                                  22 +
                                   40)
                               .h,
                       child: SizedBox(
                         height:
-                            (CallUISpec.topRowHeight +
-                                    CallUISpec.lowerRowTopOffset +
+                            (62 +
+                                    22 +
                                     40)
                                 .h,
                         child: Row(
@@ -368,7 +368,7 @@ class CallInCallView extends GetView<CallInCallLogic> {
                                       textAlign: TextAlign.center,
                                       style: TextStyle(
                                         color: Colors.white,
-                                        fontSize: CallUISpec.timeText.sp,
+                                        fontSize: 10.sp,
                                         height: 1.0,
                                       ),
                                     );
@@ -379,7 +379,7 @@ class CallInCallView extends GetView<CallInCallLogic> {
                                       ? null
                                       : controller.onHangup,
                                   loading: controller.isHangupLoading.value,
-                                  size: CallUISpec.actionCircle,
+                                  size: 40,
                                 ),
                               ],
                             ),
@@ -401,7 +401,7 @@ class CallInCallView extends GetView<CallInCallLogic> {
                 children: [
                   // 顶部渐隐
                   Container(
-                    height: CallUISpec.topGradientHeight.h,
+                    height: 180.h,
                     decoration: const BoxDecoration(
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
@@ -426,7 +426,7 @@ class CallInCallView extends GetView<CallInCallLogic> {
                   ),
                   const Spacer(),
                   Container(
-                    height: CallUISpec.bottomGradientHeight.h,
+                    height: 260.h,
                     decoration: const BoxDecoration(
                       gradient: LinearGradient(
                         begin: Alignment.bottomCenter,
@@ -444,7 +444,7 @@ class CallInCallView extends GetView<CallInCallLogic> {
           PositionedDirectional(
             start: 16,
             bottom:
-                ((CallUISpec.topRowHeight + CallUISpec.lowerRowTopOffset + 40)
+                ((62 + 22 + 40)
                     .h +
                 12.h +
                 MediaQuery.of(context).padding.bottom +
@@ -548,13 +548,13 @@ class CallInCallView extends GetView<CallInCallLogic> {
                   customBorder: const CircleBorder(),
                   onTap: onTap,
                   child: SizedBox(
-                    width: CallUISpec.actionCircle.w,
-                    height: CallUISpec.actionCircle.w,
+                    width: 40.w,
+                    height: 40.w,
                     child: loading
                         ? Center(
                             child: SizedBox(
-                              width: CallUISpec.actionIcon.w - 6.w,
-                              height: CallUISpec.actionIcon.w - 6.w,
+                              width: 24.w - 6.w,
+                              height: 24.w - 6.w,
                               child: const CircularProgressIndicator(
                                 strokeWidth: 2.2,
                                 valueColor: AlwaysStoppedAnimation<Color>(
@@ -565,8 +565,8 @@ class CallInCallView extends GetView<CallInCallLogic> {
                           )
                         : Center(
                             child: Assets.images.facetimeCallEnd.image(
-                              width: CallUISpec.actionIcon.w,
-                              height: CallUISpec.actionIcon.w,
+                              width: 24.w,
+                              height: 24.w,
                               fit: BoxFit.contain,
                             ),
                           ),
@@ -596,12 +596,12 @@ class CallInCallView extends GetView<CallInCallLogic> {
             customBorder: const CircleBorder(),
             onTap: onTap,
             child: SizedBox(
-              width: CallUISpec.actionCircle.w,
-              height: CallUISpec.actionCircle.w,
+              width: 40.w,
+              height: 40.w,
               child: Center(
                 child: image.image(
-                  width: CallUISpec.actionIcon.w,
-                  height: CallUISpec.actionIcon.w,
+                  width: 24.w,
+                  height: 24.w,
                   fit: BoxFit.contain,
                 ),
               ),
@@ -628,8 +628,8 @@ class CallInCallView extends GetView<CallInCallLogic> {
             child: Ink(
               decoration: const BoxDecoration(shape: BoxShape.circle),
               child: Assets.images.giftBtn.image(
-                width: CallUISpec.actionCircle.w,
-                height: CallUISpec.actionCircle.w,
+                width: 40.w,
+                height: 40.w,
                 fit: BoxFit.contain,
               ),
             ),
