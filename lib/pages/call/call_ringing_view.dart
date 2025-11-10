@@ -1,6 +1,7 @@
 import 'package:extended_image/extended_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
 import '../../i18n/index.dart';
@@ -18,7 +19,14 @@ class CallRingingView extends GetView<CallRingingLogic> {
   Widget build(BuildContext context) {
     final CallService service = controller.service;
     return KeepAliveWrapper(
-      child: Scaffold(
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        // 说明：响铃页背景为深色，需统一白色状态栏内容
+        value: const SystemUiOverlayStyle(
+          statusBarColor: Colors.transparent,
+          statusBarIconBrightness: Brightness.light, // Android 白色图标
+          statusBarBrightness: Brightness.dark, // iOS 白色内容
+        ),
+        child: Scaffold(
         backgroundColor: Colors.black,
         body: Stack(
           fit: StackFit.expand,
@@ -64,6 +72,7 @@ class CallRingingView extends GetView<CallRingingLogic> {
             ),
           ],
         ),
+      ),
       ),
     );
   }

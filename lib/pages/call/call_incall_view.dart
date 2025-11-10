@@ -1,6 +1,7 @@
 import 'package:extended_image/extended_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter/services.dart';
 import 'dart:ui';
 import 'package:get/get.dart';
 
@@ -23,7 +24,14 @@ class CallInCallView extends GetView<CallInCallLogic> {
   @override
   Widget build(BuildContext context) {
     final CallService service = controller.service;
-    return Scaffold(
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      // 说明：通话页为深色背景，需将状态栏图标/文字设置为白色
+      value: const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.light, // Android 白色图标
+        statusBarBrightness: Brightness.dark, // iOS 白色内容
+      ),
+      child: Scaffold(
       backgroundColor: Colors.black,
       body: Stack(
         children: [
@@ -426,6 +434,7 @@ class CallInCallView extends GetView<CallInCallLogic> {
           ),
         ],
       ),
+    ),
     );
   }
 
