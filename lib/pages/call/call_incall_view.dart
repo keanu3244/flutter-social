@@ -305,14 +305,15 @@ class CallInCallView extends GetView<CallInCallLogic> {
                   duration: const Duration(milliseconds: 200),
                   opacity: controller.isToolBarVisible.value ? 1.0 : 0.0,
                   child: SizedBox(
+                    // 工具条高度固定为 40.w（需求）
                     height: 40.w,
                     child: Row(
-                      spacing: 24.w,
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        // 左侧：快捷输入 Say Hi...
+                        // 左边距
+                        SizedBox(width: 16.w),
+                        // 左侧：快捷输入
                         _quickInputPill(controller),
-
                         Spacer(),
                         Obx(
                           () => _buildControlButton(
@@ -330,19 +331,20 @@ class CallInCallView extends GetView<CallInCallLogic> {
                             onTap: controller.toggleCamera,
                           ),
                         ),
-
-                        // 右侧：礼物按钮 + 间距 + 挂断（上方计时）
+                        SizedBox(width: 24.w),
+                        // 居中三按钮组（gift - camera - hangup），间距一致
                         _giftButton(onTap: controller.openGiftSheet),
+                        SizedBox(width: 24.w),
                         Stack(
-                          alignment: AlignmentGeometry.topCenter,
                           clipBehavior: Clip.none,
+                          alignment: Alignment.topCenter,
                           children: [
                             _primaryHangup(
                               onTap: controller.isHangupLoading.value
                                   ? null
                                   : controller.onHangup,
                               loading: controller.isHangupLoading.value,
-                              size: 40.w,
+                              size: 40,
                             ),
                             Positioned(
                               top: -18.h,
@@ -371,6 +373,7 @@ class CallInCallView extends GetView<CallInCallLogic> {
                             ),
                           ],
                         ),
+                        // 右边距
                         SizedBox(width: 16.w),
                       ],
                     ),
@@ -449,32 +452,35 @@ class CallInCallView extends GetView<CallInCallLogic> {
   Widget _quickInputPill(CallInCallLogic controller) {
     return GestureDetector(
       onTap: controller.toggleQuickBar,
-      child: Container(
-        width: 105.w,
-        height: 40.w,
-        padding: EdgeInsets.symmetric(horizontal: 12.w),
-        decoration: BoxDecoration(
-          color: Colors.black.withValues(alpha: 0.4),
-          borderRadius: BorderRadius.all(Radius.circular(20.w)),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Text(
-                TranslationKeys.chatHintSayHello.tr,
-                style: TextStyle(color: Colors.white70, fontSize: 12.sp),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(20.r),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 5.r, sigmaY: 5.r),
+          child: Container(
+            width: 105.w,
+            height: 40.w,
+            padding: EdgeInsets.symmetric(horizontal: 12.w),
+            color: Colors.black.withValues(alpha: 0.4),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Text(
+                    TranslationKeys.chatHintSayHello.tr,
+                    style: TextStyle(color: Colors.white70, fontSize: 12.sp),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                SizedBox(width: 8.w),
+                Assets.images.facetimeEmojiIco.image(
+                  width: 20.w,
+                  height: 20.w,
+                  fit: BoxFit.contain,
+                ),
+              ],
             ),
-            SizedBox(width: 8.w),
-            Assets.images.facetimeEmojiIco.image(
-              width: 20.w,
-              height: 20.w,
-              fit: BoxFit.contain,
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -585,8 +591,8 @@ class CallInCallView extends GetView<CallInCallLogic> {
     Color? backgroundColor,
   }) {
     return SizedBox(
-      width: 48.w,
-      height: 48.w,
+      width: 40.w,
+      height: 40.w,
       child: Center(
         child: Material(
           color: backgroundColor ?? Colors.black45,
