@@ -100,8 +100,21 @@ class CallService extends GetxService {
         mediaType: mediaType,
         costUnit: res.costUnit.toInt(),
       );
+      // 先尝试获取对方资料，确保 UI 有可用头像与年龄/性别
+      try {
+        await _loadPeerInfo(peerUid).timeout(const Duration(milliseconds: 1200));
+        final u = _peerUser.value;
+        if (u != null) {
+          final String newNick = (u.nick.trim().isNotEmpty) ? u.nick.trim() : session.peerNickname;
+          final String newAvatar = (u.portrait.trim().isNotEmpty) ? u.portrait.trim() : session.peerAvatar;
+          session.peerNickname = newNick;
+          session.peerAvatar = newAvatar;
+        }
+      } catch (_) {
+        // 弱网下允许继续，后续到达再刷新
+        unawaited(_loadPeerInfo(peerUid));
+      }
       _enterRinging(session, outgoing: true);
-      _loadPeerInfo(peerUid);
     } catch (e, s) {
       appLogger.e('callUser failed: $e', e, s);
     }
@@ -196,7 +209,8 @@ class CallService extends GetxService {
       _shrinkHandledMarks();
       switch (link.tp) {
         case im.MediaLongLinkMsgType.mediaCall:
-          _handleMediaCall(liveId: liveId, data: link);
+          // 先拉取用户信息，再展示来电 UI（避免小窗中信息不全）
+          unawaited(_handleMediaCall(liveId: liveId, data: link));
           break;
         case im.MediaLongLinkMsgType.mediaAnswer:
           _handleMediaAnswer(liveId: liveId, data: link);
@@ -230,7 +244,7 @@ class CallService extends GetxService {
     }
   }
 
-  void _handleMediaCall({required String liveId, required im.SocketMediaLongLinkMessageData data}) {
+  Future<void> _handleMediaCall({required String liveId, required im.SocketMediaLongLinkMessageData data}) async {
     // 只有空闲态接收来电；忙线时立即回执拒绝（busy）
     if (_state.value != CallState.idle) {
       appLogger.w('[CallService] Ignore media.call: state=${_state.value} (busy), auto reject');
@@ -258,9 +272,14 @@ class CallService extends GetxService {
       mediaType: mediaType,
       costUnit: data.costUnit,
     );
-    appLogger.i('[CallService] incoming call → ringingIncoming, liveId=$liveId from=${session.peerUid}');
+    appLogger.i('[CallService] incoming call → prepare ringing (fetch peer), liveId=$liveId from=${session.peerUid}');
+    // 先拉取对方资料（带超时兜底），再展示来电 UI
+    try {
+      await _loadPeerInfo(session.peerUid).timeout(const Duration(milliseconds: 1200));
+    } catch (e) {
+      appLogger.w('peer info fetch timeout/fail before ringing: $e');
+    }
     _enterRinging(session, outgoing: false);
-    _loadPeerInfo(session.peerUid);
   }
 
   void _handleMediaAnswer({required String liveId, required im.SocketMediaLongLinkMessageData data}) {
@@ -367,6 +386,17 @@ class CallService extends GetxService {
   void _cancelTimeout() {
     _ringingTimer?.cancel();
     _ringingTimer = null;
+  }
+
+  /// 主动刷新对方用户资料（用于进入小窗/展示前确保资料完整）。
+  Future<void> refreshPeerInfo({int? peerUid, Duration timeout = const Duration(milliseconds: 1500)}) async {
+    final int uid = peerUid ?? _current.value?.peerUid ?? 0;
+    if (uid <= 0) return;
+    try {
+      await _loadPeerInfo(uid).timeout(timeout);
+    } catch (_) {
+      // 忽略失败，UI 将使用已有的 session 兜底字段
+    }
   }
 
   void _endAndClose() {

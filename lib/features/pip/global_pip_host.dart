@@ -9,12 +9,15 @@ import '../../features/call/domain/call_state.dart';
 import '../../features/pip/pip_service.dart';
 import '../../features/pip/call_overlay_controller.dart';
 import '../../constants/app_colors.dart';
+import '../../data/models/user_models.dart';
+import '../../gen/assets.gen.dart';
 import '../../pages/call/call_incall_logic.dart';
 import '../../pages/call/call_ringing_logic.dart';
 import '../../pages/call/call_ringing_view.dart';
 import '../../pages/call/call_incall_view.dart';
 import '../../pages/call/widgets/remote_canvas_view.dart';
 import 'package:extended_image/extended_image.dart';
+import 'dart:ui';
 import 'package:pip_view/pip_view.dart';
 // import '../../routes/app_routes.dart';
 
@@ -37,17 +40,10 @@ class GlobalPipHost extends StatelessWidget {
           RawPIPView(
             initialCorner: PIPViewCorner.topRight,
             floatingWidth: 124.w,
-            floatingHeight: 220.h,
+            floatingHeight: 220.w,
             avoidKeyboard: true,
             topWidget: floating ? const _PipMini() : null,
             bottomWidget: child,
-            onTapTopWidget: floating
-                ? () {
-                    // 小窗点击：回到进入小窗前的全屏来源（呼叫/连接中/通话）
-                    svc.dismiss();
-                    CallUiOverlayController.to.backFromPip();
-                  }
-                : null,
           ),
           AnimatedSwitcher(
             duration: const Duration(milliseconds: 240),
@@ -128,65 +124,176 @@ class _PipMini extends StatelessWidget {
     final state = call.state;
     final ses = call.current;
     if (state == CallState.ringingIncoming || state == CallState.ringingOutgoing) {
-      final String nick = ses?.peerNickname ?? '';
-      final String avatar = ses?.peerAvatar ?? '';
+      final String avatar = (ses != null && ses.peerAvatar.isNotEmpty)
+          ? ses.peerAvatar
+          : (call.peerUser?.portrait ?? '');
+      final String sessionNick = ses?.peerNickname ?? '';
       final bool isIncoming = state == CallState.ringingIncoming;
-      return Container(
-        decoration: BoxDecoration(
-          color: Colors.black,
-          borderRadius: BorderRadius.circular(12.r),
-        ),
-        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
-        child: Row(
+      final Size screen = MediaQuery.of(context).size;
+      final double floatingW = 124.w;
+      // 仅按宽度比计算补偿，确保 .w 尺寸与设计一致，避免过补偿
+      final double scale = floatingW / screen.width;
+      final double inv = scale == 0 ? 1.0 : (1.0 / scale);
+
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(12.r),
+        child: Stack(
+          fit: StackFit.expand,
           children: [
-            CircleAvatar(
-              radius: 18.r,
-              backgroundColor: Colors.white24,
-              backgroundImage: avatar.isNotEmpty
-                  ? ExtendedNetworkImageProvider(avatar, cache: true)
-                  : null,
-            ),
-            SizedBox(width: 8.w),
-            Expanded(
-              child: Text(
-                nick,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: Colors.white, fontSize: 13.sp),
-              ),
-            ),
-            SizedBox(width: 8.w),
-            if (isIncoming) ...[
-              _miniAction(
-                icon: Icons.call,
-                color: Colors.greenAccent.shade400,
-                onTap: () async {
-                  if (Get.isRegistered<CallRingingLogic>()) {
-                    await Get.find<CallRingingLogic>().onAccept();
-                  } else {
-                    await CallService.to.answerIncoming(accepted: true);
-                  }
-                },
-              ),
-              SizedBox(width: 8.w),
-            ],
-            _miniAction(
-              icon: Icons.call_end,
-              color: AppColor.dangerColorDanger.color,
-              onTap: () async {
-                if (Get.isRegistered<CallRingingLogic>()) {
-                  await Get.find<CallRingingLogic>().onRejectOrHangup();
-                } else {
-                  final s = CallService.to.state;
-                  if (s == CallState.ringingIncoming) {
-                    await CallService.to.answerIncoming(accepted: false);
-                  } else if (s == CallState.ringingOutgoing) {
-                    await CallService.to.cancelOutgoing();
-                  } else {
-                    await CallService.to.hangup();
-                  }
-                }
+            // 背景：头像高斯模糊 + 轻遮罩（缓存）
+            if (avatar.isNotEmpty)
+              ImageFiltered(
+                imageFilter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+                child: ExtendedImage.network(
+                  avatar,
+                  cache: true,
+                  fit: BoxFit.cover,
+                ),
+              )
+            else
+              const ColoredBox(color: Colors.black),
+            Container(color: const Color(0x33000000)),
+
+            // 背景点击：除按钮区域外点击整体进入全屏（放在内容之下，避免遮挡按钮点击）
+            GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              onTap: () {
+                CallPipService.to.dismiss();
+                CallUiOverlayController.to.backFromPip();
               },
+              child: const SizedBox.expand(),
+            ),
+
+            // 内容（整体居中）：上-头像（12.w 间距），中-昵称（单行省略 3.w 间距）+ 性别年龄，
+            //      下-按钮（与中部间距 20.w）
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 10.h),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  // 顶部头像
+                  CircleAvatar(
+                    radius: 36.w * inv,
+                    backgroundColor: Colors.white24,
+                    backgroundImage: avatar.isNotEmpty
+                        ? ExtendedNetworkImageProvider(avatar, cache: true)
+                        : null,
+                  ),
+                  SizedBox(height: 12.w * inv),
+                  // 中部：昵称（12.sp） + 性别年龄（10.sp）。呼出仅显示“拨打中...”
+                  Center(
+                    child: isIncoming
+                        ? StreamBuilder(
+                            stream: CallService.to.watchPeerUser(),
+                            builder: (context, snapshot) {
+                              final u = snapshot.data ?? CallService.to.peerUser;
+                              final g = u?.gender; // 1:女 2:男
+                              final int age = (u?.age ?? 0).toInt();
+                              // 优先展示接口返回的昵称；若 session 内是纯数字（uid），则隐藏避免误显示 uid
+                              String nick = '';
+                              if (u != null && u.nick.trim().isNotEmpty) {
+                                nick = u.nick.trim();
+                              } else if (sessionNick.trim().isNotEmpty &&
+                                  !RegExp(r'^\d+$').hasMatch(sessionNick.trim())) {
+                                nick = sessionNick.trim();
+                              }
+                              return Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  // 昵称 12.sp
+                                  Text(
+                                    nick,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(color: Colors.white, fontSize: 12.sp * inv),
+                                  ),
+                                  SizedBox(height: 3.w * inv),
+                                  // 性别 + 年龄 10.sp
+                                  Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      if (g != null) ...[
+                                        (g == Gender.female
+                                                ? Assets.images.femaleIco
+                                                : Assets.images.maleIco)
+                                            .image(width: 12.w * inv, height: 12.w * inv, fit: BoxFit.contain),
+                                        SizedBox(width: 4.w * inv),
+                                      ],
+                                      if (age > 0)
+                                        Text('$age', style: TextStyle(color: Colors.white70, fontSize: 10.sp * inv))
+                                      else
+                                        const SizedBox.shrink(),
+                                    ],
+                                  ),
+                                ],
+                              );
+                            },
+                          )
+                        : Builder(builder: (context) {
+                            final u = CallService.to.peerUser;
+                            // 主叫小窗也优先用接口昵称；否则使用 session 昵称（若为纯 uid 则隐藏）
+                            String nick = '';
+                            if (u != null && u.nick.trim().isNotEmpty) {
+                              nick = u.nick.trim();
+                            } else if (sessionNick.trim().isNotEmpty &&
+                                !RegExp(r'^\d+$').hasMatch(sessionNick.trim())) {
+                              nick = sessionNick.trim();
+                            }
+                            return Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                nick,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(color: Colors.white, fontSize: 12.sp * inv),
+                              ),
+                              SizedBox(height: 3.w * inv),
+                              Text(
+                                '拨打中，请稍等...',
+                                style: TextStyle(color: Colors.white70, fontSize: 11.sp * inv),
+                              ),
+                            ],
+                          );
+                        }),
+                  ),
+                  SizedBox(height: 20.w * inv),
+                  // 底部：来电显示“挂断/接听”，呼出不显示
+                  isIncoming
+                      ? Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          children: [
+                            // 挂断 40.w 圆形
+                            _miniHangup(
+                              size: 40.w * inv,
+                              iconSize: 18.sp * inv,
+                              onTap: () async {
+                                if (Get.isRegistered<CallRingingLogic>()) {
+                                  await Get.find<CallRingingLogic>().onRejectOrHangup();
+                                } else {
+                                  await CallService.to.answerIncoming(accepted: false);
+                                }
+                              },
+                            ),
+                            // 接听 52x40 矩形圆角
+                            _miniAccept(
+                              width: 52.w * inv,
+                              height: 40.w * inv,
+                              iconSize: 18.sp * inv,
+                              onTap: () async {
+                                if (Get.isRegistered<CallRingingLogic>()) {
+                                  await Get.find<CallRingingLogic>().onAccept();
+                                } else {
+                                  await CallService.to.answerIncoming(accepted: true);
+                                }
+                              },
+                            ),
+                          ],
+                        )
+                      : const SizedBox(height: 28),
+                ],
+              ),
             ),
           ],
         ),
@@ -223,17 +330,35 @@ class _PipMini extends StatelessWidget {
   }
 }
 
-Widget _miniAction({required IconData icon, required Color color, required VoidCallback onTap}) {
+Widget _miniHangup({required double size, required double iconSize, required VoidCallback onTap}) {
   return SizedBox(
-    width: 32.w,
-    height: 32.w,
+    width: size,
+    height: size,
     child: Material(
-      color: color,
+      color: AppColor.dangerColorDanger.color,
       shape: const CircleBorder(),
       child: InkWell(
         customBorder: const CircleBorder(),
         onTap: onTap,
-        child: Icon(icon, color: Colors.white, size: 18.sp),
+        child: Center(
+          child: Icon(Icons.call_end, color: Colors.white, size: iconSize),
+        ),
+      ),
+    ),
+  );
+}
+
+Widget _miniAccept({required double width, required double height, required double iconSize, required VoidCallback onTap}) {
+  return SizedBox(
+    width: width,
+    height: height,
+    child: Material(
+      color: Colors.greenAccent.shade400,
+      borderRadius: BorderRadius.circular(20.r),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20.r),
+        onTap: onTap,
+        child: Center(child: Icon(Icons.call, color: Colors.white, size: iconSize)),
       ),
     ),
   );

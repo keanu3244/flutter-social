@@ -10,10 +10,11 @@ import '../../widgets/keep_alive_wrapper.dart';
 import '../../widgets/rtl_mirror.dart';
 import '../../features/call/service/call_service.dart';
 import '../../features/call/domain/call_state.dart';
+import '../../data/models/user_models.dart';
+import '../../gen/assets.gen.dart';
 import 'call_ringing_logic.dart';
 import '../../features/pip/pip_service.dart';
 import '../../features/pip/call_overlay_controller.dart';
-import '../../gen/assets.gen.dart';
 
 class CallRingingView extends GetView<CallRingingLogic> {
   const CallRingingView({super.key});
@@ -35,10 +36,22 @@ class CallRingingView extends GetView<CallRingingLogic> {
             children: [
               Obx(() {
                 final ses = service.current;
-                final avatar = ses?.peerAvatar ?? '';
-                if (avatar.isEmpty) return const SizedBox.shrink();
+                final avatarSes = ses?.peerAvatar ?? '';
+                final avatarUser = service.peerUser?.portrait ?? '';
+                final bg = avatarSes.isNotEmpty ? avatarSes : avatarUser;
+                if (bg.isEmpty) {
+                  return const DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0xFF202020), Color(0xFF000000)],
+                      ),
+                    ),
+                  );
+                }
                 return ExtendedImage(
-                  image: ExtendedNetworkImageProvider(avatar, cache: true),
+                  image: ExtendedNetworkImageProvider(bg, cache: true),
                   fit: BoxFit.cover,
                 );
               }),
@@ -49,12 +62,7 @@ class CallRingingView extends GetView<CallRingingLogic> {
                   child: Column(
                     children: [
                       SizedBox(height: 48.h),
-                      Obx(() {
-                        final ses = service.current;
-                        final nick = ses?.peerNickname ?? '';
-                        final avatar = ses?.peerAvatar ?? '';
-                        return _buildHeader(avatar, nick, service.state);
-                      }),
+                    _buildHeader(service),
                       const Spacer(),
                       _buildControls(controller),
                       SizedBox(height: 16.h),
@@ -77,8 +85,10 @@ class CallRingingView extends GetView<CallRingingLogic> {
                     color: Colors.transparent,
                     child: InkWell(
                       onTap: () {
-                        CallPipService.to.present();
+                        // 异步刷新资料，避免阻塞切小窗动画
+                        CallService.to.refreshPeerInfo();
                         CallUiOverlayController.to.toPipMini();
+                        CallPipService.to.present();
                       },
                       borderRadius: BorderRadius.circular(16.r),
                       child: Padding(
@@ -100,32 +110,61 @@ class CallRingingView extends GetView<CallRingingLogic> {
     );
   }
 
-  Widget _buildHeader(String avatar, String nickname, CallState state) {
-    return Column(
-      children: [
-        CircleAvatar(
-          radius: 44.r,
-          backgroundColor: Colors.white24,
-          backgroundImage:
-              avatar.isNotEmpty ? ExtendedNetworkImageProvider(avatar, cache: true) : null,
-        ),
-        SizedBox(height: 12.h),
-        Text(
-          nickname,
-          style: TextStyle(
-            fontSize: 20.sp,
-            fontWeight: FontWeight.w600,
-            color: Colors.white,
-          ),
-        ),
-        if (state == CallState.ringingOutgoing) ...[
-          SizedBox(height: 6.h),
-          Text(
-            TranslationKeys.callCalling.tr,
-            style: TextStyle(fontSize: 14.sp, color: Colors.white70),
-          ),
-        ],
-      ],
+  Widget _buildHeader(CallService service) {
+    return StreamBuilder(
+      stream: service.watchPeerUser(),
+      builder: (context, snapshot) {
+        final ses = service.current;
+        final user = snapshot.data ?? service.peerUser;
+        final String avatar = (user != null && user.portrait.isNotEmpty)
+            ? user.portrait
+            : (ses?.peerAvatar ?? '');
+        final String nickname = (user != null && user.nick.trim().isNotEmpty)
+            ? user.nick.trim()
+            : (ses?.peerNickname ?? '');
+        final Gender? gender = user?.gender;
+        final int age = (user?.age ?? 0).toInt();
+
+        return Column(
+          children: [
+            CircleAvatar(
+              radius: 44.r,
+              backgroundColor: Colors.white24,
+              backgroundImage: avatar.isNotEmpty
+                  ? ExtendedNetworkImageProvider(avatar, cache: true)
+                  : null,
+            ),
+            SizedBox(height: 12.h),
+            Text(
+              nickname,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 20.sp,
+                fontWeight: FontWeight.w600,
+                color: Colors.white,
+              ),
+            ),
+            SizedBox(height: 6.h),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (gender != null) ...[
+                  (gender == Gender.female
+                          ? Assets.images.femaleIco
+                          : Assets.images.maleIco)
+                      .image(width: 16.w, height: 16.w, fit: BoxFit.contain),
+                  SizedBox(width: 6.w),
+                ],
+                if (age > 0)
+                  Text('$age', style: TextStyle(color: Colors.white, fontSize: 14.sp))
+                else
+                  const SizedBox.shrink(),
+              ],
+            ),
+          ],
+        );
+      },
     );
   }
 
