@@ -41,6 +41,9 @@ class CallInCallLogic extends GetxController {
   String? _zegoToken;
   DateTime? _tokenFetchedAt;
   Timer? _tokenRefreshTimer;
+  // 断线自动重入房的节流与尝试计数
+  DateTime? _lastRejoinAt;
+  int _rejoinAttempts = 0;
 
   String get roomID => service.current?.roomId ?? service.current?.liveId ?? 'live_unknown';
   String get userID => (UserService.to.uid ?? 0).toString();
@@ -290,6 +293,21 @@ class CallInCallLogic extends GetxController {
       } else if (state == ZegoRoomState.Disconnected) {
         isInRoom.value = false;
         connectionStatus.value = '已断开连接';
+        // 兜底：通话过程中断线，尝试拉新 token 并重登房间（限次）
+        final now = DateTime.now();
+        if (_lastRejoinAt == null || now.difference(_lastRejoinAt!) > const Duration(seconds: 10)) {
+          _rejoinAttempts = 0;
+        }
+        if (_rejoinAttempts < 3) {
+          _rejoinAttempts += 1;
+          _lastRejoinAt = now;
+          unawaited(() async {
+            try {
+              await _fetchTokenIfNeeded(force: true);
+              await joinRoom();
+            } catch (_) {}
+          }());
+        }
       }
     };
 
@@ -338,6 +356,31 @@ class CallInCallLogic extends GetxController {
       isPlaying.value = state == ZegoPlayerState.Playing;
       appLogger.i('[InCall] onPlayerStateUpdate stream=$streamID state=$state err=$errorCode');
     };
+
+    // 可选：SDK 支持时监听房间 token 将过期，动态续期
+    try {
+      // ignore: avoid_dynamic_calls
+      (ZegoExpressEngine as dynamic).onRoomTokenWillExpire = (
+        String roomID,
+        int remainTimeInSecond,
+      ) async {
+        try {
+          await _fetchTokenIfNeeded(force: true);
+          final String? tk = _zegoToken;
+          if (tk != null && tk.isNotEmpty) {
+            try {
+              // ignore: avoid_dynamic_calls
+              await (ZegoExpressEngine.instance as dynamic).renewToken(roomID, tk);
+              appLogger.i('[InCall] renewToken success for room=$roomID');
+            } catch (e) {
+              appLogger.w('[InCall] renewToken not available or failed: $e');
+            }
+          }
+        } catch (_) {}
+      };
+    } catch (_) {
+      // 当前插件版本可能不支持该回调，忽略
+    }
   }
 
   // 旧创建预览/播放视图的逻辑已被统一画布迁移替代。
@@ -351,6 +394,8 @@ class CallInCallLogic extends GetxController {
       final config = ZegoRoomConfig.defaultConfig();
       config.isUserStatusNotify = true;
       // 将后端下发的 token 透传到房间登录
+      // 加入前尽量刷新一次 token（如已接近过期 `_fetchTokenIfNeeded` 会返回已有）
+      await _fetchTokenIfNeeded();
       if (_zegoToken != null && _zegoToken!.isNotEmpty) {
         config.token = _zegoToken!;
       }

@@ -9,7 +9,6 @@ enum AppRoute<T> {
   detail('/detail'),
   chat('/chat'),
   userProfile('/user_profile'),
-  videoCall('/video_call'),
   callRinging('/call_ringing'),
   callInCall('/call_in_call'),
   coinStore('/coin_store'),

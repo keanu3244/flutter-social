@@ -16,8 +16,6 @@ import '../pages/language/language_view.dart';
 import '../pages/login/login_binding.dart';
 import '../pages/login/login_view.dart';
 import '../pages/splash/splash_view.dart';
-import '../pages/video_call/video_call_binding.dart';
-import '../pages/video_call/video_call_view.dart';
 import '../pages/call/call_ringing_binding.dart';
 import '../pages/call/call_ringing_view.dart';
 import '../pages/call/call_incall_binding.dart';
@@ -70,12 +68,6 @@ class AppPages {
       name: AppRoute.userProfile.path,
       page: () => const UserProfileView(),
       binding: UserProfileBinding(),
-      transition: Transition.cupertino,
-    ),
-    GetPage(
-      name: AppRoute.videoCall.path,
-      page: () => const VideoCallView(),
-      binding: VideoCallBinding(),
       transition: Transition.cupertino,
     ),
     GetPage(

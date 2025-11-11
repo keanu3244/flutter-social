@@ -58,7 +58,7 @@ class CallCoordinator {
     // 关闭小窗（如有）
     try { CallPipService.to.stopFloating(); } catch (_) {}
     // 若历史上仍存在基于路由的通话页，安全关闭之
-    const callRoutes = <String>{'/call_ringing', '/call_in_call', '/video_call'};
+    const callRoutes = <String>{'/call_ringing', '/call_in_call'};
     int guard = 0;
     while (callRoutes.contains(Get.currentRoute) && Get.key.currentState?.canPop() == true && guard++ < 5) {
       Get.back<void>();

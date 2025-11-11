@@ -18,8 +18,7 @@ class CallPipService extends GetxService {
   void markLastNonCallRoute(String? route, {dynamic arguments}) {
     if (route == null || route.isEmpty) return;
     if (route == AppRoute.callRinging.path ||
-        route == AppRoute.callInCall.path ||
-        route == AppRoute.videoCall.path) {
+        route == AppRoute.callInCall.path) {
       return;
     }
     _lastNonCallRoute = route;

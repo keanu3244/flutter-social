@@ -24,13 +24,11 @@ class RouteVisibilityService extends GetxService {
     final String r = route ?? '';
     // 进入通话相关路由前，记录“上一页”作为 PIP 的默认 below
     if (r == AppRoute.callRinging.path ||
-        r == AppRoute.callInCall.path ||
-        r == AppRoute.videoCall.path) {
+        r == AppRoute.callInCall.path) {
       // 仅当当前记录不是通话页时更新
       if (currentRouteRx.value.isNotEmpty &&
           currentRouteRx.value != AppRoute.callRinging.path &&
-          currentRouteRx.value != AppRoute.callInCall.path &&
-          currentRouteRx.value != AppRoute.videoCall.path) {
+          currentRouteRx.value != AppRoute.callInCall.path) {
         lastNonCallRouteRx.value = currentRouteRx.value;
         // Get.arguments 只能在路由时刻读取，保存一份弱引用
         try {
