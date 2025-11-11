@@ -373,10 +373,30 @@ class _IncomingMiniActions extends StatelessWidget {
       return Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
-          _btn(color: AppColor.dangerColorDanger.color, icon: Icons.call_end, loading: false, onTap: () async {
+          _btn(
+              color: AppColor.dangerColorDanger.color,
+              icon: Icons.call_end,
+              iconWidget: Assets.images.facetimeCallEnd.image(
+                width: 24.w,
+                height: 24.w,
+                fit: BoxFit.contain,
+              ),
+              boxWidth: 40.w,
+              boxHeight: 40.w,
+              loading: false, onTap: () async {
             await CallService.to.rejectIncoming();
           }),
-          _btn(color: Colors.greenAccent.shade400, icon: Icons.call, loading: false, onTap: () async {
+          _btn(
+              color: Colors.greenAccent.shade400,
+              icon: Icons.call,
+              iconWidget: Assets.images.facetimeVideoOnFilled.image(
+                width: 24.w,
+                height: 24.w,
+                fit: BoxFit.contain,
+              ),
+              boxWidth: 52.w,
+              boxHeight: 40.w,
+              loading: false, onTap: () async {
             await CallService.to.answerIncoming(accepted: true);
           }),
         ],
@@ -389,28 +409,50 @@ class _IncomingMiniActions extends StatelessWidget {
         Obx(() {
           final loading = logic.isHangupLoading.value;
           final disabling = loading || logic.isAcceptLoading.value;
-          return _btn(
-              color: AppColor.dangerColorDanger.color,
-              icon: Icons.call_end,
-              loading: loading,
-              onTap: disabling ? null : () => logic.onRejectOrHangup(),
-          );
-        }),
-        Obx(() {
-          final loading = logic.isAcceptLoading.value;
-          final disabling = loading || logic.isHangupLoading.value;
-          return _btn(
-              color: Colors.greenAccent.shade400,
-              icon: Icons.call,
-              loading: loading,
-              onTap: disabling ? null : () => logic.onAccept(),
-          );
-        }),
-      ],
+      return _btn(
+        color: AppColor.dangerColorDanger.color,
+        icon: Icons.call_end,
+        iconWidget: Assets.images.facetimeCallEnd.image(
+          width: 24.w,
+          height: 24.w,
+          fit: BoxFit.contain,
+        ),
+        boxWidth: 40.w,
+        boxHeight: 40.w,
+        loading: loading,
+        onTap: disabling ? null : () => logic.onRejectOrHangup(),
+      );
+    }),
+    Obx(() {
+      final loading = logic.isAcceptLoading.value;
+      final disabling = loading || logic.isHangupLoading.value;
+      return _btn(
+        color: Colors.greenAccent.shade400,
+        icon: Icons.call,
+        iconWidget: Assets.images.facetimeVideoOnFilled.image(
+          width: 24.w,
+          height: 24.w,
+          fit: BoxFit.contain,
+        ),
+        boxWidth: 52.w,
+        boxHeight: 40.w,
+        loading: loading,
+        onTap: disabling ? null : () => logic.onAccept(),
+      );
+    }),
+  ],
     );
   }
 
-  Widget _btn({required Color color, required IconData icon, required bool loading, required VoidCallback? onTap}) {
+  Widget _btn({
+    required Color color,
+    required IconData icon,
+    Widget? iconWidget,
+    required bool loading,
+    required VoidCallback? onTap,
+    double? boxWidth,
+    double? boxHeight,
+  }) {
     return Material(
       color: color,
       borderRadius: BorderRadius.circular(20.r),
@@ -418,8 +460,8 @@ class _IncomingMiniActions extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(20.r),
         child: SizedBox(
-          width: 52.w,
-          height: 40.w,
+          width: boxWidth ?? 52.w,
+          height: boxHeight ?? 40.w,
           child: Center(
             child: loading
                 ? SizedBox(
@@ -430,7 +472,7 @@ class _IncomingMiniActions extends StatelessWidget {
                       valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
                     ),
                   )
-                : Icon(icon, color: Colors.white, size: 18.sp),
+                : (iconWidget ?? Icon(icon, color: Colors.white, size: 18.sp)),
           ),
         ),
       ),

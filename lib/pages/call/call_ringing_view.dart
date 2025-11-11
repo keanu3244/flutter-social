@@ -213,14 +213,19 @@ class CallRingingView extends GetView<CallRingingLogic> {
 
       buttons.add(
         Obx(
-          () => _roundAction(
-            icon: Icons.call,
+          () => _roundActionImage(
+            iconWidget: Assets.images.facetimeVideoOnFilled.image(
+              width: 36.w,
+              height: 36.w,
+              fit: BoxFit.contain,
+            ),
             label: TranslationKeys.callAccept.tr,
             color: Colors.greenAccent.shade400,
             onTap: (logic.isAcceptLoading.value || logic.isHangupLoading.value)
                 ? null
                 : logic.onAccept,
             loading: logic.isAcceptLoading.value,
+            textColor: Colors.white,
           ),
         ),
       );
