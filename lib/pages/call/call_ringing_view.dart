@@ -187,7 +187,6 @@ class CallRingingView extends GetView<CallRingingLogic> {
   Widget _buildControls(CallRingingLogic logic) {
     final CallService service = logic.service;
     final bool isIncoming = service.state == CallState.ringingIncoming;
-    final bool cameraOn = service.current?.cameraOnPreferred ?? true;
     final List<Widget> buttons = [];
 
     if (isIncoming) {
@@ -235,15 +234,25 @@ class CallRingingView extends GetView<CallRingingLogic> {
       );
       buttons.add(SizedBox(width: 20.w));
 
+      // 摄像头开关：改用项目资产图标，并与逻辑层偏好联动
       buttons.add(
-        _roundAction(
-          icon: cameraOn ? Icons.videocam : Icons.videocam_off,
-          label: TranslationKeys.callCamera.tr,
-          color: Colors.white24,
-          onTap: logic.onToggleCamera,
-          iconColor: Colors.white,
-          textColor: Colors.white,
-        ),
+        Obx(() {
+          final bool on = logic.cameraOnPreferred.value;
+          final Widget iconWidget = on
+              ? Assets.images.facetimeVideoOnOutline.image(
+                  width: 36.w, height: 36.w, fit: BoxFit.contain)
+              : Assets.images.facetimeVideoOffOutline.image(
+                  width: 36.w, height: 36.w, fit: BoxFit.contain);
+          return _roundActionImage(
+            iconWidget: iconWidget,
+            label: on
+                ? TranslationKeys.callCameraOn.tr
+                : TranslationKeys.callCameraOff.tr,
+            color: Colors.white24,
+            onTap: logic.onToggleCamera,
+            textColor: Colors.white,
+          );
+        }),
       );
     }
 
@@ -290,6 +299,53 @@ class CallRingingView extends GetView<CallRingingLogic> {
                       ),
                     )
                   : Icon(icon, size: 28.r, color: iconColor ?? Colors.white),
+            ),
+          ),
+        ),
+        SizedBox(height: 8.h),
+        Text(
+          label,
+          style: TextStyle(fontSize: 12.sp, color: textColor ?? Colors.white),
+        ),
+      ],
+    );
+  }
+
+  /// 与 _roundAction 一致的外观，但允许自定义图标 Widget（用于资产图片）
+  Widget _roundActionImage({
+    required Widget iconWidget,
+    required String label,
+    required Color color,
+    required VoidCallback? onTap,
+    Color? textColor,
+    bool loading = false,
+  }) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Material(
+          color: onTap == null ? color.withValues(alpha: 0.6) : color,
+          shape: const CircleBorder(),
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: onTap,
+            child: SizedBox(
+              width: 64.r,
+              height: 64.r,
+              child: loading
+                  ? Center(
+                      child: SizedBox(
+                        width: 22.r,
+                        height: 22.r,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.2.w,
+                          valueColor: const AlwaysStoppedAnimation<Color>(
+                            Colors.white,
+                          ),
+                        ),
+                      ),
+                    )
+                  : Center(child: iconWidget),
             ),
           ),
         ),

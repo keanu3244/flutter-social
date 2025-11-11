@@ -65,7 +65,6 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
   final RxBool isPlaying = false.obs;
   final RxBool isCameraOn = false.obs;
   final RxBool isFrontCamera = true.obs; // 前后摄像头状态
-  final RxBool isMicrophoneOn = true.obs;
   final RxBool isSpeakerOn = true.obs;
   final RxBool isLoading = false.obs;
   final RxString connectionStatus = ''.obs;
@@ -156,8 +155,8 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
     try { WakelockPlus.enable(); } catch (_) {}
     // 监听应用生命周期
     try { WidgetsBinding.instance.addObserver(this); } catch (_) {}
-    // 初始化摄像头初始状态为呼叫偏好
-    isCameraOn.value = service.current?.cameraOnPreferred ?? true;
+    // 初始化摄像头初始状态为呼叫/全局偏好
+    isCameraOn.value = service.current?.cameraOnPreferred ?? service.cameraPreferredDefault;
     isFrontCamera.value = true;
     // 配置音频会话（通话首选项）
     unawaited(_configureAudioSession());
@@ -709,6 +708,8 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
     isCameraOn.value = !isCameraOn.value;
     try {
       await ZegoExpressEngine.instance.enableCamera(isCameraOn.value);
+      // 同步全局偏好，确保下次通话沿用
+      unawaited(service.setCameraPreferred(isCameraOn.value));
       // 为降低 GPU 占用：关闭摄像头时停止预览渲染；开启时恢复预览
       if (!isCameraOn.value) {
         // 再次确保占位图路径已配置（防语言切换/早期初始化失败）
@@ -725,16 +726,6 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
     }
   }
 
-  Future<void> toggleMicrophone() async {
-    isMicrophoneOn.value = !isMicrophoneOn.value;
-    try {
-      await ZegoExpressEngine.instance.muteMicrophone(!isMicrophoneOn.value);
-    } catch (e) {
-      SmartDialog.showToast(TranslationKeys.requestFailed.tr);
-      appLogger.e('muteMicrophone failed: $e');
-      isMicrophoneOn.value = !isMicrophoneOn.value;
-    }
-  }
 
   Future<void> switchCamera() async {
     try {

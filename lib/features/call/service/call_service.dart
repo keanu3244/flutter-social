@@ -28,6 +28,8 @@ import 'package:inke_1v1_demo/pages/call/call_incall_logic.dart';
 import 'package:inke_1v1_demo/pages/call/call_ringing_logic.dart';
 import '../../../i18n/translation_keys.dart';
 import '../../../core/permissions/permission_manager.dart';
+import '../../../core/storage/storage_service.dart';
+import '../../../constants/storage_keys.dart';
 // permission handling is unified in PermissionManager
 
 /// 通话服务：
@@ -58,6 +60,25 @@ class CallService extends GetxService {
   final LinkedHashMap<String, DateTime> _handledMarks = LinkedHashMap<String, DateTime>();
 
   late final StreamSubscription _subscription;
+
+  // 全局摄像头偏好（默认开），用于没有会话时的初始值与会话默认值；持久化到本地
+  bool get cameraPreferredDefault =>
+      StorageService().read<bool>(StorageKey.cameraPreferredOn) ?? true;
+
+  Future<void> setCameraPreferred(bool on) async {
+    await StorageService().write(StorageKey.cameraPreferredOn, on);
+    final CallSession? s = _current.value;
+    if (s != null) {
+      s.cameraOnPreferred = on;
+      _current.refresh();
+    }
+  }
+
+  /// 切换摄像头偏好：优先以当前会话值为基准，否则以全局默认为基准
+  void toggleCameraPreferred() {
+    final bool base = _current.value?.cameraOnPreferred ?? cameraPreferredDefault;
+    unawaited(setCameraPreferred(!base));
+  }
 
   @override
   void onInit() {
@@ -110,6 +131,7 @@ class CallService extends GetxService {
         role: CallRole.caller,
         mediaType: mediaType,
         costUnit: res.costUnit.toInt(),
+        cameraOnPreferred: cameraPreferredDefault,
       );
       _peerUser.value = info;
       _enterRinging(session, outgoing: true);
@@ -254,13 +276,6 @@ class CallService extends GetxService {
     }
   }
 
-  /// 切换摄像头偏好（仅记录偏好，真正启用在通话页处理）
-  void toggleCameraPreferred() {
-    final CallSession? s = _current.value;
-    if (s == null) return;
-    s.cameraOnPreferred = !s.cameraOnPreferred;
-    _current.refresh();
-  }
 
   // ====== 事件处理 ======
 
@@ -346,6 +361,7 @@ class CallService extends GetxService {
       role: CallRole.callee,
       mediaType: mediaType,
       costUnit: data.costUnit,
+      cameraOnPreferred: cameraPreferredDefault,
     );
     appLogger.i('[CallService] incoming call → prepare ringing (fetch peer), liveId=$liveId from=${session.peerUid}');
     // 先拉取对方资料（带超时兜底），再展示来电 UI

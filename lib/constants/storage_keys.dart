@@ -14,6 +14,9 @@ enum StorageKey {
   /// 自动翻译开关
   autoTranslateText('auto_translate_text'),
 
+  /// 通话默认摄像头开关偏好（true=开，false=关）
+  cameraPreferredOn('camera_preferred_on'),
+
   /// AF邀请uid
   appsFlyerInviteUid('appsFlyerInviteUid'),
 

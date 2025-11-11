@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'dart:async' show unawaited;
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 // 引入 ScrollDirection 枚举定义
@@ -17,6 +18,8 @@ import '../../../user_profile/user_profile_route.dart';
 import '../../../../data/models/anchor_models.dart';
 import '../../../chat/chat_arguments.dart';
 import '../../../../data/models/im_models.dart' as im;
+import '../../../../features/call/service/call_service.dart';
+import '../../../../data/models/link_models.dart' show CallFrom;
 import 'video_tab_logic.dart';
 import 'widgets/banner_carousel.dart';
 import '../../../../i18n/index.dart';
@@ -382,7 +385,14 @@ class _ActionButton extends StatelessWidget {
             item.clientShow?.status;
         final bool canCall = status == ClientShowStatus.online;
         if (canCall) {
-          // TODO: 呼叫
+          final int peerUid = item.uid.toInt();
+          try {
+            final service = Get.find<CallService>();
+            // 从“视频推荐Tab”发起，来源标记为 home
+            unawaited(service.callUser(peerUid: peerUid, source: CallFrom.home));
+          } catch (_) {
+            // 若服务未注册（极端场景），忽略
+          }
           return;
         }
 
