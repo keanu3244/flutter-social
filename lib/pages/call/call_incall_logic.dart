@@ -27,6 +27,7 @@ import '../../features/gift_wall/gift_wall_coordinator.dart';
 import '../../widgets/gift_selection_sheet.dart';
 import '../../services/event_bus_service.dart';
 import '../../services/events/im_events.dart';
+import '../../gen/assets.gen.dart';
 import '../chat/chat_state.dart' as chat;
 import '../chat/controllers/chat_gift_float_controller.dart';
 import '../chat/controllers/chat_text_float_controller.dart';
@@ -363,8 +364,8 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
     try {
       final String lang = (Get.locale?.languageCode ?? '').toLowerCase();
       final String assetPath = lang == 'ar'
-          ? 'assets/images/no_video_bg_ar.png'
-          : 'assets/images/no_video_bg.png';
+          ? Assets.images.noVideoBgAr.path
+          : Assets.images.noVideoBg.path;
       // Flutter 侧使用 flutter-asset:// 前缀
       final String filePath = 'flutter-asset://$assetPath';
       final params = ZegoDummyCaptureImageParams(

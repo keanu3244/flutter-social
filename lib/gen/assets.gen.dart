@@ -185,6 +185,12 @@ class $AssetsImagesGen {
   /// File path: assets/images/more_ico.png
   AssetGenImage get moreIco => const AssetGenImage('assets/images/more_ico.png');
 
+  /// File path: assets/images/no_video_bg.png
+  AssetGenImage get noVideoBg => const AssetGenImage('assets/images/no_video_bg.png');
+
+  /// File path: assets/images/no_video_bg_ar.png
+  AssetGenImage get noVideoBgAr => const AssetGenImage('assets/images/no_video_bg_ar.png');
+
   /// File path: assets/images/other_sound_wave_animation.svga
   String get otherSoundWaveAnimation => 'assets/images/other_sound_wave_animation.svga';
 
@@ -292,6 +298,8 @@ class $AssetsImagesGen {
     maleIco,
     microphoneIco,
     moreIco,
+    noVideoBg,
+    noVideoBgAr,
     otherSoundWaveAnimation,
     otherSoundWaveIco,
     personalizedSignatureBackground,
