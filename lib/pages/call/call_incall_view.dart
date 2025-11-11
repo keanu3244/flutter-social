@@ -68,11 +68,12 @@ class CallInCallContent extends GetView<CallInCallLogic> {
             ),
           ),
 
-          // 本地预览（可拖动小窗，默认右上角）
+          // 本地预览（可拖动小窗，默认右上角，缩放为原来的 2/3）
           Obx(() {
             if (!Get.isRegistered<CallInCallLogic>()) return const SizedBox.shrink();
-            final double w = 124.w;
-            final double h = 220.h;
+            const double scale = 2 / 3;
+            final double w = 124.w * scale;
+            final double h = 220.h * scale;
             final Size screen = MediaQuery.of(context).size;
             final double defaultLeft = screen.width - w - 16.w;
             final double defaultTop = MediaQuery.of(context).padding.top + 60.h;
@@ -82,17 +83,44 @@ class CallInCallContent extends GetView<CallInCallLogic> {
             final double top = controller.previewTop.value == 0
                 ? defaultTop
                 : controller.previewTop.value;
-            return Positioned(
+            final Duration animDur = controller.previewDragging.value
+                ? Duration.zero
+                : const Duration(milliseconds: 180);
+            return AnimatedPositioned(
+              duration: animDur,
+              curve: Curves.easeOutCubic,
               left: left,
               top: top,
               child: GestureDetector(
+                onPanStart: (_) => controller.previewDragging.value = true,
+                behavior: HitTestBehavior.opaque,
                 onPanUpdate: (details) {
-                  double nl = left + details.delta.dx;
-                  double nt = top + details.delta.dy;
+                  // 使用最新位置作为基准，避免基于旧值累计误差
+                  final Size screenNow = MediaQuery.of(context).size;
+                  final double baseLeft = controller.previewLeft.value == 0 ?
+                      (screenNow.width - w - 16.w) : controller.previewLeft.value;
+                  final double baseTop = controller.previewTop.value == 0 ?
+                      (MediaQuery.of(context).padding.top + 60.h) : controller.previewTop.value;
+                  double nl = baseLeft + details.delta.dx;
+                  double nt = baseTop + details.delta.dy;
                   nl = nl.clamp(8.w, screen.width - w - 8.w);
                   nt = nt.clamp(8.h, screen.height - h - 8.h);
                   controller.previewLeft.value = nl;
                   controller.previewTop.value = nt;
+                },
+                onPanEnd: (_) {
+                  // 吸附左右边缘：与小窗拖拽逻辑一致
+                  final Size screenNow = MediaQuery.of(context).size;
+                  final double minX = 8.w;
+                  final double maxX = screenNow.width - w - 8.w;
+                  final double centerX = controller.previewLeft.value + w / 2;
+                  controller.previewDragging.value = false;
+                  controller.previewLeft.value = centerX < screenNow.width / 2 ? minX : maxX;
+                  // 竖直方向保持当前位置，但确保不越界
+                  final double minY = 8.h;
+                  final double maxY = screenNow.height - h - 8.h;
+                  controller.previewTop.value =
+                      controller.previewTop.value.clamp(minY, maxY);
                 },
                 child: SizedBox(
                   width: w,
@@ -109,11 +137,12 @@ class CallInCallContent extends GetView<CallInCallLogic> {
             );
           }),
 
-          // 翻转摄像头按钮（小窗口外部，与小窗口底部对齐）
+          // 翻转摄像头按钮（小窗口外部，与小窗口底部对齐，尺寸与预览同步缩放）
           Obx(() {
             if (!Get.isRegistered<CallInCallLogic>()) return const SizedBox.shrink();
-            final double w = 124.w;
-            final double h = 220.h;
+            const double scale = 2 / 3;
+            final double w = 124.w * scale;
+            final double h = 220.h * scale;
             final Size screen = MediaQuery.of(context).size;
             final double defaultLeft = screen.width - w - 16.w;
             final double defaultTop = MediaQuery.of(context).padding.top + 60.h;

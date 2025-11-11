@@ -116,6 +116,7 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
   // 预览小窗拖动位置
   final RxDouble previewLeft = 0.0.obs;
   final RxDouble previewTop = 0.0.obs;
+  final RxBool previewDragging = false.obs;
 
   // 礼物浮窗（复用聊天页的控制器与数据结构）
   final chat.ChatState _giftState = chat.ChatState();
