@@ -62,8 +62,8 @@ class CallRingingView extends GetView<CallRingingLogic> {
                   padding: EdgeInsets.symmetric(horizontal: 24.w),
                   child: Column(
                     children: [
-                      SizedBox(height: 48.h),
-                    _buildHeader(service),
+                      SizedBox(height: 84.h),
+                      _buildHeader(service),
                       const Spacer(),
                       _buildControls(controller),
                       SizedBox(height: 16.h),
@@ -80,26 +80,25 @@ class CallRingingView extends GetView<CallRingingLogic> {
               Positioned(
                 top: MediaQuery.of(context).padding.top + 8.h,
                 left: 12.w,
-                child: SafeArea(
-                  minimum: EdgeInsets.only(top: 4.h),
-                  child: Material(
-                    color: Colors.transparent,
-                    child: InkWell(
-                      onTap: () {
-                        // 异步刷新资料，避免阻塞切小窗动画
-                        CallService.to.refreshPeerInfo();
-                        try { InAppPipController.to.beginShrinkToMini(); } catch (_) {}
-                        CallUiOverlayController.to.toPipMini();
-                        CallPipService.to.present();
-                      },
-                      borderRadius: BorderRadius.circular(16.r),
-                      child: Padding(
-                        padding: EdgeInsets.all(8.w),
-                        child: Assets.images.facetimePipEnterOutline.image(
-                          width: 24.w,
-                          height: 24.w,
-                          fit: BoxFit.contain,
-                        ),
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    onTap: () {
+                      // 异步刷新资料，避免阻塞切小窗动画
+                      CallService.to.refreshPeerInfo();
+                      try {
+                        InAppPipController.to.beginShrinkToMini();
+                      } catch (_) {}
+                      CallUiOverlayController.to.toPipMini();
+                      CallPipService.to.present();
+                    },
+                    borderRadius: BorderRadius.circular(16.r),
+                    child: Padding(
+                      padding: EdgeInsets.all(8.w),
+                      child: Assets.images.facetimePipEnterOutline.image(
+                        width: 24.w,
+                        height: 24.w,
+                        fit: BoxFit.contain,
                       ),
                     ),
                   ),
@@ -157,11 +156,21 @@ class CallRingingView extends GetView<CallRingingLogic> {
                         (gender == Gender.female
                                 ? Assets.images.femaleIco
                                 : Assets.images.maleIco)
-                            .image(width: 16.w, height: 16.w, fit: BoxFit.contain),
+                            .image(
+                              width: 16.w,
+                              height: 16.w,
+                              fit: BoxFit.contain,
+                            ),
                         SizedBox(width: 6.w),
                       ],
                       if (age > 0)
-                        Text('$age', style: TextStyle(color: Colors.white, fontSize: 14.sp))
+                        Text(
+                          '$age',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 14.sp,
+                          ),
+                        )
                       else
                         const SizedBox.shrink(),
                     ],
@@ -184,7 +193,9 @@ class CallRingingView extends GetView<CallRingingLogic> {
 
     if (isIncoming) {
       // 来电：仅显示【挂断】【接听】（从左到右：挂断在左，接听在右）
-      buttons.add(Obx(() => _roundAction(
+      buttons.add(
+        Obx(
+          () => _roundAction(
             icon: Icons.call_end,
             label: TranslationKeys.callHangup.tr,
             color: AppColor.dangerColorDanger.color,
@@ -192,10 +203,14 @@ class CallRingingView extends GetView<CallRingingLogic> {
                 ? null
                 : logic.onRejectOrHangup,
             loading: logic.isHangupLoading.value,
-          )));
+          ),
+        ),
+      );
       buttons.add(SizedBox(width: 20.w));
 
-      buttons.add(Obx(() => _roundAction(
+      buttons.add(
+        Obx(
+          () => _roundAction(
             icon: Icons.call,
             label: TranslationKeys.callAccept.tr,
             color: Colors.greenAccent.shade400,
@@ -203,28 +218,34 @@ class CallRingingView extends GetView<CallRingingLogic> {
                 ? null
                 : logic.onAccept,
             loading: logic.isAcceptLoading.value,
-          )));
+          ),
+        ),
+      );
     } else {
       // 我方呼出：显示【挂断】【摄像头】
-      buttons.add(Obx(() => _roundAction(
+      buttons.add(
+        Obx(
+          () => _roundAction(
             icon: Icons.call_end,
             label: TranslationKeys.callHangup.tr,
             color: AppColor.dangerColorDanger.color,
-            onTap: logic.isHangupLoading.value
-                ? null
-                : logic.onRejectOrHangup,
+            onTap: logic.isHangupLoading.value ? null : logic.onRejectOrHangup,
             loading: logic.isHangupLoading.value,
-          )));
+          ),
+        ),
+      );
       buttons.add(SizedBox(width: 20.w));
 
-      buttons.add(_roundAction(
-        icon: cameraOn ? Icons.videocam : Icons.videocam_off,
-        label: TranslationKeys.callCamera.tr,
-        color: Colors.white24,
-        onTap: logic.onToggleCamera,
-        iconColor: Colors.white,
-        textColor: Colors.white,
-      ));
+      buttons.add(
+        _roundAction(
+          icon: cameraOn ? Icons.videocam : Icons.videocam_off,
+          label: TranslationKeys.callCamera.tr,
+          color: Colors.white24,
+          onTap: logic.onToggleCamera,
+          iconColor: Colors.white,
+          textColor: Colors.white,
+        ),
+      );
     }
 
     return RtlMirror(
@@ -263,8 +284,9 @@ class CallRingingView extends GetView<CallRingingLogic> {
                         height: 22.r,
                         child: CircularProgressIndicator(
                           strokeWidth: 2.2.w,
-                          valueColor:
-                              const AlwaysStoppedAnimation<Color>(Colors.white),
+                          valueColor: const AlwaysStoppedAnimation<Color>(
+                            Colors.white,
+                          ),
                         ),
                       ),
                     )
@@ -275,10 +297,7 @@ class CallRingingView extends GetView<CallRingingLogic> {
         SizedBox(height: 8.h),
         Text(
           label,
-          style: TextStyle(
-            fontSize: 12.sp,
-            color: textColor ?? Colors.white,
-          ),
+          style: TextStyle(fontSize: 12.sp, color: textColor ?? Colors.white),
         ),
       ],
     );

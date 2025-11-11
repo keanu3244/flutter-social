@@ -32,6 +32,7 @@ class CallSurface extends StatefulWidget {
 class _CallSurfaceState extends State<CallSurface> with TickerProviderStateMixin {
   // 小窗位置
   Offset? _offset;
+  bool _dragging = false; // 拖拽中标记：避免 AnimatedPositioned 慢半拍
 
   @override
   Widget build(BuildContext context) {
@@ -99,16 +100,56 @@ class _CallSurfaceState extends State<CallSurface> with TickerProviderStateMixin
           final bool pendingAccept = Get.isRegistered<CallRingingLogic>()
               ? (Get.find<CallRingingLogic>().isAcceptLoading.value)
               : false;
-          if (rs == CallState.ringingIncoming || rs == CallState.ringingOutgoing || (rs == CallState.connecting && pendingAccept)) {
-            return _RingingMini(forceIncomingActions: (rs == CallState.connecting && pendingAccept));
-          } else {
-            // 为彻底消除切换黑屏：小窗与全屏都复用同一宿主（full）的视频画布，
-            // 仅改变容器大小/位置；避免 host 切换导致的 stop/destroy 重绑。
-            return ClipRRect(
-              borderRadius: radius,
-              child: const IgnorePointer(ignoring: true, child: RemoteCanvasView(host: CanvasHost.full)),
-            );
-          }
+          // 主体内容（来电/呼叫小窗 或 通话小窗视频）
+          final Widget body = (rs == CallState.ringingIncoming || rs == CallState.ringingOutgoing || (rs == CallState.connecting && pendingAccept))
+              ? _RingingMini(forceIncomingActions: (rs == CallState.connecting && pendingAccept))
+              : ClipRRect(
+                  borderRadius: radius,
+                  child: const IgnorePointer(ignoring: true, child: RemoteCanvasView(host: CanvasHost.full)),
+                );
+
+          // 左上角：退出小窗（回全屏）按钮
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              body,
+              Positioned(
+                left: 0,
+                top: 0,
+                child: SizedBox(
+                  width: 60.w,
+                  height: 60.w,
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      onTap: () {
+                        // 回全屏：根据当前业务状态决定全屏呈现的页面
+                        final s = service.state;
+                        final target = s == CallState.inCall
+                            ? CallUiOverlayState.inCallFull
+                            : (s == CallState.connecting
+                                ? CallUiOverlayState.connecting
+                                : CallUiOverlayState.ringingFull);
+                        CallUiOverlayController.to.setFullStateHint(target);
+                        CallUiOverlayController.to.state.value = target;
+                      },
+                      child: Align(
+                        alignment: Alignment.topLeft,
+                        child: Padding(
+                          padding: EdgeInsets.all(8.w),
+                          child: Assets.images.facetimePipExitOutline.image(
+                            width: 20.w,
+                            height: 20.w,
+                            fit: BoxFit.contain,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          );
         });
       } else {
         // 全屏：底层渲染远端画面，上层叠加通话 UI（不再由 CallInCallContent 渲染远端画布）
@@ -124,30 +165,50 @@ class _CallSurfaceState extends State<CallSurface> with TickerProviderStateMixin
         );
       }
 
+      // 方案B：保留过渡动效；拖拽过程中禁用动画，避免“跟手延迟”
+      final Duration posDur = (toMini && _dragging)
+          ? Duration.zero
+          : const Duration(milliseconds: 200);
+      final Duration sizeDur = (toMini && _dragging)
+          ? Duration.zero
+          : const Duration(milliseconds: 200);
       return AnimatedPositioned(
-        duration: const Duration(milliseconds: 260),
+        duration: posDur,
         curve: Curves.easeOutCubic,
         left: left,
         top: top,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 260),
+          duration: sizeDur,
           curve: Curves.easeOutCubic,
           width: width,
           height: height,
           child: ClipRRect(
             borderRadius: radius,
             child: GestureDetector(
-              behavior: HitTestBehavior.translucent,
+              // 使用 opaque 确保小窗区域的手势优先于底层页面（修复：竖直拖动被底层 ScrollView 抢占）
+              behavior: HitTestBehavior.opaque,
               onPanDown: toMini ? (_) {} : null,
               // 小窗时可拖拽，左右侧吸附
-              onPanStart: toMini ? (_) => setState(() => _offset = clamped) : null,
-              onPanUpdate: toMini ? (d) => setState(() => _offset = _clamp(_offset! + d.delta, screen, padding, spacing, wMini, hMini)) : null,
+              onPanStart: toMini
+                  ? (_) => setState(() {
+                        _dragging = true;
+                        _offset = clamped;
+                      })
+                  : null,
+              onPanUpdate: toMini
+                  ? (d) => setState(() {
+                        _offset = _clamp(_offset! + d.delta, screen, padding, spacing, wMini, hMini);
+                      })
+                  : null,
               onPanEnd: toMini
                   ? (_) {
                       final minX = spacing.left + padding.left;
                       final maxX = screen.width - wMini - spacing.right - padding.right;
                       final centerX = _offset!.dx + wMini / 2;
-                      setState(() => _offset = Offset(centerX < screen.width / 2 ? minX : maxX, _offset!.dy));
+                      setState(() {
+                        _dragging = false; // 结束拖拽，恢复动画用于吸附过渡
+                        _offset = Offset(centerX < screen.width / 2 ? minX : maxX, _offset!.dy);
+                      });
                     }
                   : null,
               onTap: toMini

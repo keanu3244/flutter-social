@@ -22,6 +22,9 @@ import 'coin_store_bottom_sheet.dart';
 class GiftSelectionSheet {
   GiftSelectionSheet._();
 
+  // 统一 SmartDialog tag，保证礼物弹窗总在通话浮层之上
+  static const String _sheetTag = 'gift-selection-sheet';
+
   static Future<void> show(
     BuildContext context, {
     required GiftWallController controller,
@@ -43,20 +46,24 @@ class GiftSelectionSheet {
     BuildContext context, {
     required GiftWallController controller,
     required void Function(GiftWallItem gift, int quantity) onSend,
-  }) {
+  }) async {
     _close();
-    final Future<void> future = showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      barrierColor: Colors.transparent,
-      backgroundColor: Colors.transparent,
+    // 使用 SmartDialog 作为底部弹层，确保叠放在通话浮层之上
+    final Future<void> future = SmartDialog.show(
+      tag: _sheetTag,
+      alignment: Alignment.bottomCenter,
+      keepSingle: true,
+      maskColor: Colors.black.withValues(alpha: 0.35),
+      useAnimation: true,
+      clickMaskDismiss: true,
       builder: (_) => _GiftSheetContent(
         controller: controller,
         onSend: onSend,
         registerClose: _registerClose,
         onClosed: _handleClosed,
+        sheetTag: _sheetTag,
       ),
-    );
+    ).then((_) {});
     _currentFuture = future;
     future.whenComplete(() {
       if (_currentFuture == future) {
@@ -100,12 +107,14 @@ class _GiftSheetContent extends StatefulWidget {
     required this.onSend,
     required this.registerClose,
     required this.onClosed,
+    required this.sheetTag,
   });
 
   final GiftWallController controller;
   final void Function(GiftWallItem gift, int quantity) onSend;
   final void Function(VoidCallback closeAction) registerClose;
   final VoidCallback onClosed;
+  final String sheetTag;
 
   @override
   State<_GiftSheetContent> createState() => _GiftSheetContentState();
@@ -134,21 +143,11 @@ class _GiftSheetContentState extends State<_GiftSheetContent>
       _handleStateChanged,
     );
     _controller.ensureLoaded();
+    // SmartDialog 模式：注册关闭动作为 dismiss 指定 tag
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      final NavigatorState navigator = Navigator.of(context);
-      final ModalRoute<dynamic>? route = ModalRoute.of(context);
-      widget.registerClose(() {
-        if (route == null || !route.isActive) {
-          _notifyClosed();
-          return;
-        }
-        if (!route.isCurrent) {
-          navigator.removeRoute(route);
-          _notifyClosed();
-          return;
-        }
-        navigator.pop();
+      widget.registerClose(() async {
+        await SmartDialog.dismiss(tag: widget.sheetTag);
         _notifyClosed();
       });
     });

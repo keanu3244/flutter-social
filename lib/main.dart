@@ -17,6 +17,7 @@ import 'services/route_visibility_service.dart';
 import 'routes/app_routes.dart';
 import 'core/theme/app_theme.dart';
 import 'features/pip/global_pip_host.dart';
+import 'features/pip/overlay/call_overlay_nav_observer.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -78,7 +79,10 @@ class MyApp extends StatelessWidget {
           final pipHost = GlobalPipHost(child: navigatorChild ?? const SizedBox.shrink());
           return smart(context, pipHost);
         },
-        navigatorObservers: [FlutterSmartDialog.observer],
+        navigatorObservers: [
+          FlutterSmartDialog.observer,
+          CallOverlayNavObserver.instance,
+        ],
         // 通过 routingCallback 感知路由变更，更新路由可见性服务
         routingCallback: (routing) {
           // 加强健壮性：确保服务已注册，否则现场注册

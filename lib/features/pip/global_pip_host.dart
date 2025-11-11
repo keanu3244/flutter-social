@@ -23,19 +23,76 @@ import 'dart:ui';
 // 自研应用内 PiP 视图
 // 单容器通话表层
 import 'call_surface.dart';
+
+/// 对外提供将通话浮层置顶的入口（供 NavigatorObserver 调用）。
+class GlobalPipHostPortal {
+  static void Function()? bringToTop;
+}
 // import '../../routes/app_routes.dart';
 
-/// 全局 PIP 宿主：包裹整个 App 的 Navigator，确保页面跳转不影响小窗显示。
-class GlobalPipHost extends StatelessWidget {
+/// 全局 PIP 宿主：将通话表层以 OverlayEntry 的形式插入到 Navigator 的 Overlay。
+/// 这样路由跳转不会影响小窗/全屏的存在；而对话框/系统弹窗（PopupRoute）仍可叠在其上方。
+class GlobalPipHost extends StatefulWidget {
   const GlobalPipHost({super.key, required this.child});
   final Widget child;
 
   @override
+  State<GlobalPipHost> createState() => _GlobalPipHostState();
+}
+
+class _GlobalPipHostState extends State<GlobalPipHost> {
+  OverlayEntry? _entry;
+  OverlayState? _overlay;
+
+  @override
+  void didChangeDependencies() {
+    // 方案B：不再插入到根 Overlay，改回全局 Stack 盖层
+    super.didChangeDependencies();
+  }
+
+  void _ensureInserted() {
+    final overlayState = Get.key.currentState?.overlay;
+    if (overlayState == null) return;
+    if (_entry != null && _overlay == overlayState) return;
+    _overlay = overlayState;
+    _entry?.remove();
+    _entry = OverlayEntry(
+      maintainState: true,
+      builder: (_) => const CallSurface(),
+    );
+    _overlay!.insert(_entry!);
+    // 插入后暴露置顶能力
+    GlobalPipHostPortal.bringToTop = bringToTop;
+  }
+
+  /// 提供给外部（NavigatorObserver）在 PageRoute 切换后将浮层置顶
+  void bringToTop() {
+    if (_overlay == null || _entry == null) return;
+    try {
+      final e = _entry!;
+      e.remove();
+      _overlay!.insert(e);
+    } catch (_) {}
+  }
+
+  @override
+  void dispose() {
+    try { _entry?.remove(); } catch (_) {}
+    _entry = null;
+    _overlay = null;
+    GlobalPipHostPortal.bringToTop = null;
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Stack(children: [
-      child,
-      const CallSurface(),
-    ]);
+    // 方案B：全局 Stack（Navigator 下方是页面，上方是通话层）
+    return Stack(
+      children: [
+        widget.child,
+        const CallSurface(),
+      ],
+    );
   }
 }
 

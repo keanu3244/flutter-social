@@ -17,6 +17,8 @@ class InAppPipController extends GetxService {
   final Rxn<Widget> _belowOverride = Rxn<Widget>();
   final RxBool expandToFull = false.obs; // 小窗→全屏 动效开关
   final RxBool shrinkToMini = false.obs; // 全屏→小窗 动效开关
+  // 下一次收缩为小窗是否“瞬时完成”（用于路由跳转时避免新页面被全屏遮挡）
+  final RxBool instantShrinkOnce = false.obs;
 
   Widget? get belowOverride => _belowOverride.value;
 
@@ -43,4 +45,5 @@ class InAppPipController extends GetxService {
   void finishExpandToFull() => expandToFull.value = false;
   void beginShrinkToMini() => shrinkToMini.value = true;
   void finishShrinkToMini() => shrinkToMini.value = false;
+  void markInstantShrinkOnce() => instantShrinkOnce.value = true;
 }
