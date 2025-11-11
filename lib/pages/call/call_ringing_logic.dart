@@ -17,14 +17,7 @@ class CallRingingLogic extends GetxController {
   /// 接听操作的 loading 状态
   final RxBool isAcceptLoading = false.obs;
 
-  /// 摄像头偏好（在响铃页中切换，进入通话后由通话页读取该偏好）
-  final RxBool cameraOnPreferred = true.obs;
-
-  @override
-  void onInit() {
-    super.onInit();
-    cameraOnPreferred.value = _call.current?.cameraOnPreferred ?? _call.cameraPreferredDefault;
-  }
+  // 摄像头偏好改由 CallService 统一维护与持久化；本 Logic 不再单独维护状态
 
   Future<void> onAccept() async {
     if (isAcceptLoading.value) return;
@@ -57,6 +50,5 @@ class CallRingingLogic extends GetxController {
 
   void onToggleCamera() {
     _call.toggleCameraPreferred();
-    cameraOnPreferred.value = _call.current?.cameraOnPreferred ?? cameraOnPreferred.value;
   }
 }

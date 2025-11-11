@@ -62,11 +62,13 @@ class CallService extends GetxService {
   late final StreamSubscription _subscription;
 
   // 全局摄像头偏好（默认开），用于没有会话时的初始值与会话默认值；持久化到本地
-  bool get cameraPreferredDefault =>
-      StorageService().read<bool>(StorageKey.cameraPreferredOn) ?? true;
+  final RxBool cameraPreferredOn =
+      (StorageService().read<bool>(StorageKey.cameraPreferredOn) ?? true).obs;
+  bool get cameraPreferredDefault => cameraPreferredOn.value;
 
   Future<void> setCameraPreferred(bool on) async {
     await StorageService().write(StorageKey.cameraPreferredOn, on);
+    cameraPreferredOn.value = on;
     final CallSession? s = _current.value;
     if (s != null) {
       s.cameraOnPreferred = on;
@@ -76,7 +78,7 @@ class CallService extends GetxService {
 
   /// 切换摄像头偏好：优先以当前会话值为基准，否则以全局默认为基准
   void toggleCameraPreferred() {
-    final bool base = _current.value?.cameraOnPreferred ?? cameraPreferredDefault;
+    final bool base = _current.value?.cameraOnPreferred ?? cameraPreferredOn.value;
     unawaited(setCameraPreferred(!base));
   }
 
@@ -84,6 +86,9 @@ class CallService extends GetxService {
   void onInit() {
     super.onInit();
     _subscription = _bus.on<ImMediaMessageEvent>().listen(_onMediaEvents);
+    // 启动时从本地恢复一次全局偏好
+    cameraPreferredOn.value =
+        StorageService().read<bool>(StorageKey.cameraPreferredOn) ?? true;
   }
 
   @override

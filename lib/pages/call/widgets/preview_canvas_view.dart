@@ -5,6 +5,7 @@ import 'package:extended_image/extended_image.dart';
 import 'dart:ui' as ui;
 
 import '../call_incall_logic.dart';
+import '../../../features/call/service/call_service.dart';
 import '../../../services/user_service.dart';
 import '../../../i18n/translation_keys.dart';
 import '../../../constants/app_colors.dart';
@@ -42,7 +43,7 @@ class _PreviewCanvasViewState extends State<PreviewCanvasView> {
     final logic = Get.find<CallInCallLogic>();
     return Obx(() {
       logic.previewCanvasTick.value;
-      final bool cameraOn = logic.isCameraOn.value;
+      final bool cameraOn = CallService.to.cameraPreferredOn.value;
       if (!cameraOn) {
         return _buildCameraOffPlaceholder();
       }

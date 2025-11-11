@@ -237,7 +237,7 @@ class CallRingingView extends GetView<CallRingingLogic> {
       // 摄像头开关：改用项目资产图标，并与逻辑层偏好联动
       buttons.add(
         Obx(() {
-          final bool on = logic.cameraOnPreferred.value;
+          final bool on = CallService.to.cameraPreferredOn.value;
           final Widget iconWidget = on
               ? Assets.images.facetimeVideoOnOutline.image(
                   width: 36.w, height: 36.w, fit: BoxFit.contain)

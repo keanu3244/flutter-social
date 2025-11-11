@@ -313,7 +313,7 @@ class CallInCallContent extends GetView<CallInCallLogic> {
                         Spacer(),
                         Obx(
                           () => _buildControlButton(
-                            iconWidget: controller.isCameraOn.value
+                            iconWidget: CallService.to.cameraPreferredOn.value
                                 ? Assets.images.facetimeVideoOnOutline.image(
                                     width: 24.w,
                                     height: 24.w,

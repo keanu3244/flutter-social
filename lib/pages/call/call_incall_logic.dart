@@ -155,8 +155,22 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
     try { WakelockPlus.enable(); } catch (_) {}
     // 监听应用生命周期
     try { WidgetsBinding.instance.addObserver(this); } catch (_) {}
-    // 初始化摄像头初始状态为呼叫/全局偏好
+    // 初始化摄像头初始状态为呼叫/全局偏好，并与全局偏好保持同步
     isCameraOn.value = service.current?.cameraOnPreferred ?? service.cameraPreferredDefault;
+    ever<bool>(service.cameraPreferredOn, (bool on) async {
+      isCameraOn.value = on;
+      try {
+        await ZegoExpressEngine.instance.enableCamera(on);
+        if (on) {
+          unawaited(attachPreviewTo(CanvasHost.full));
+        } else {
+          unawaited(_applyDummyImagePath());
+          await _detachPreview();
+        }
+      } catch (e) {
+        appLogger.e('sync camera on=$on failed: $e');
+      }
+    });
     isFrontCamera.value = true;
     // 配置音频会话（通话首选项）
     unawaited(_configureAudioSession());
@@ -394,7 +408,7 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
         unawaited(() async {
           try {
             if (!isPublishing.value) {
-              await ZegoExpressEngine.instance.enableCamera(isCameraOn.value);
+              await ZegoExpressEngine.instance.enableCamera(service.cameraPreferredOn.value);
               await _startPublishing();
             }
             _rebindRemoteIfNeeded();
@@ -521,7 +535,7 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
       // 入房后统一设置外放路由为当前偏好
       try { await ZegoExpressEngine.instance.setAudioRouteToSpeaker(isSpeakerOn.value); } catch (_) {}
       // 同步本地摄像头首选项 + 绑定预览（全屏宿主），等待 UI 可见时即渲染
-      await ZegoExpressEngine.instance.enableCamera(isCameraOn.value);
+      await ZegoExpressEngine.instance.enableCamera(service.cameraPreferredOn.value);
       unawaited(attachPreviewTo(CanvasHost.full));
       // 开始推流
       await _startPublishing();
@@ -705,25 +719,8 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
   }
 
   Future<void> toggleCamera() async {
-    isCameraOn.value = !isCameraOn.value;
-    try {
-      await ZegoExpressEngine.instance.enableCamera(isCameraOn.value);
-      // 同步全局偏好，确保下次通话沿用
-      unawaited(service.setCameraPreferred(isCameraOn.value));
-      // 为降低 GPU 占用：关闭摄像头时停止预览渲染；开启时恢复预览
-      if (!isCameraOn.value) {
-        // 再次确保占位图路径已配置（防语言切换/早期初始化失败）
-        unawaited(_applyDummyImagePath());
-        await _detachPreview();
-      } else {
-        // 重新挂载本地预览
-        unawaited(attachPreviewTo(CanvasHost.full));
-      }
-    } catch (e) {
-      SmartDialog.showToast(TranslationKeys.requestFailed.tr);
-      appLogger.e('enableCamera failed: $e');
-      isCameraOn.value = !isCameraOn.value;
-    }
+    final bool next = !service.cameraPreferredOn.value;
+    await service.setCameraPreferred(next);
   }
 
 
