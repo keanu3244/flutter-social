@@ -58,6 +58,10 @@ import '../../widgets/coin_store_bottom_sheet.dart';
 import '../../constants/recharge_from.dart';
 import '../../constants/h5_web_link.dart';
 import '../h5_web/h5_web_arguments.dart';
+import '../../features/call/service/call_service.dart';
+import '../../data/models/link_models.dart' as link_models;
+import 'package:permission_handler/permission_handler.dart';
+import '../../widgets/app_confirm_dialog.dart';
 
 /// 对当前用户信息的最小依赖抽象，便于测试与解耦。
 abstract class ChatUserProvider {
@@ -339,10 +343,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
         type: ChatQuickActionType.videoCall,
         titleKey: TranslationKeys.chatActionVideo,
         iconBuilder: _assetIconBuilder(Assets.images.chatFaceTimeIco),
-        permissionUsages: const <PermissionUsage>[
-          PermissionUsage.camera,
-          PermissionUsage.microphone,
-        ],
+        // 权限由 CallService.callUser 内部统一处理
         concurrencyKey: 'video-call',
         onExecute: _onTapCallAction,
       ),
@@ -460,7 +461,20 @@ class ChatLogic extends GetxController implements ChatHistoryController {
   }
 
   Future<void> _onTapCallAction() async {
-    // TODO：呼叫
+    // 实际呼叫接入：从聊天页发起视频通话
+    final int peerUid = _peerUid;
+    final String peerName = args.peerName;
+    final String peerAvatar = args.peerAvatar;
+    try {
+      await CallService.to.callUser(
+        peerUid: peerUid,
+        // 来源标记：IM 会话
+        source: link_models.CallFrom.imChat,
+      );
+    } catch (e, s) {
+      appLogger.e('发起通话失败: $e', e, s);
+      feedback.showToast(TranslationKeys.requestFailed.tr);
+    }
   }
 
   /// 调用系统相机拍照并发送图片消息。
@@ -1641,16 +1655,26 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     return trimmed.isEmpty ? null : trimmed;
   }
 
-  /// 检查并申请所需权限，失败时统一弹 Toast。
+  /// 检查并申请所需权限；失败时用 AppConfirmDialog 引导打开系统设置。
   Future<bool> _ensureUsages(
     List<PermissionUsage> usages, {
     String? failureMessage,
   }) async {
-    final bool granted = await PermissionManager.ensureUsages(usages: usages);
+    final bool granted = await PermissionManager.ensureUsages(
+      usages: usages,
+      showSettingsDialog: false, // 统一使用自定义弹窗
+    );
     if (granted) return true;
 
-    feedback.showToast(
-      failureMessage ?? TranslationKeys.permissionDialogMessage.tr,
+    await AppConfirmDialog.show(
+      title: TranslationKeys.permissionDialogTitle.tr,
+      message: failureMessage ?? TranslationKeys.permissionDialogMessage.tr,
+      confirmText: TranslationKeys.permissionDialogSettings.tr,
+      closeText: TranslationKeys.commonCancel.tr,
+      onConfirm: () async {
+        try { await openAppSettings(); } catch (_) {}
+      },
+      barrierDismissible: true,
     );
     return false;
   }

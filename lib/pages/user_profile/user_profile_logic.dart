@@ -212,25 +212,12 @@ class UserProfileLogic extends GetxController {
     final int peerUid = userInfo?.uid.toInt() ?? args.uid.toInt();
     if (peerUid <= 0) return;
 
-    // 取展示所需信息
-    final String peerNick = (() {
-      final String? n = userInfo?.nick;
-      if (n != null && n.trim().isNotEmpty) return n.trim();
-      return peerUid.toString();
-    })();
-    final String peerAvatar = userInfo?.portrait ?? '';
-
     // 从“资料页”发起，callFrom 使用强类型枚举
     const CallFrom source = CallFrom.profile;
 
     try {
       final service = Get.find<CallService>();
-      await service.callUser(
-        peerUid: peerUid,
-        peerNickname: peerNick,
-        peerAvatar: peerAvatar,
-        source: source,
-      );
+      await service.callUser(peerUid: peerUid, source: source);
     } catch (_) {
       // 若未注册 CallService（异常场景），忽略
     }

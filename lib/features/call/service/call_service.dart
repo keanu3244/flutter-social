@@ -77,8 +77,6 @@ class CallService extends GetxService {
   /// 成功后立即进入“呼叫页（呼出）”，等待 `media.answer`。
   Future<void> callUser({
     required int peerUid,
-    required String peerNickname,
-    required String peerAvatar,
     im.MediaType mediaType = im.MediaType.video,
     required CallFrom source,
   }) async {
@@ -124,8 +122,8 @@ class CallService extends GetxService {
       final CallSession session = CallSession(
         liveId: res.liveId,
         peerUid: peerUid,
-        peerNickname: (info.nick.trim().isNotEmpty ? info.nick.trim() : peerNickname),
-        peerAvatar: (info.portrait.trim().isNotEmpty ? info.portrait.trim() : peerAvatar),
+        peerNickname: (info.nick.trim().isNotEmpty ? info.nick.trim() : peerUid.toString()),
+        peerAvatar: (info.portrait.trim().isNotEmpty ? info.portrait.trim() : ''),
         role: CallRole.caller,
         mediaType: mediaType,
         costUnit: res.costUnit.toInt(),
