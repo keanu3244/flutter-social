@@ -628,6 +628,8 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
       _remoteWidget = await ZegoExpressEngine.instance.createCanvasView((int viewID) async {
         _remoteViewID = viewID;
         final canvas = ZegoCanvas.view(_remoteViewID!);
+        // 远端画面填充父容器，避免留黑边
+        canvas.viewMode = ZegoViewMode.AspectFill;
         await ZegoExpressEngine.instance.startPlayingStream(streamID, canvas: canvas);
       });
       _remoteHost = host;
@@ -686,6 +688,8 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
       _previewWidget = await ZegoExpressEngine.instance.createCanvasView((int viewID) async {
         _previewViewID2 = viewID;
         final canvas = ZegoCanvas.view(_previewViewID2!);
+        // 本地预览也使用填充模式，在小窗/全屏都保持铺满
+        canvas.viewMode = ZegoViewMode.AspectFill;
         await ZegoExpressEngine.instance.startPreview(canvas: canvas);
       });
       _previewHost = host;

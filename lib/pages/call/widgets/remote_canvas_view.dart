@@ -47,16 +47,16 @@ class _RemoteCanvasViewState extends State<RemoteCanvasView> {
     return Obx(() {
       overlay.state.value; // 订阅状态变化（ringing→connecting→inCall）
       if (!Get.isRegistered<CallInCallLogic>()) {
-        return _buildPlaceholder();
+        return const SizedBox.expand(child: ColoredBox(color: Colors.black));
       }
       final logic = Get.find<CallInCallLogic>();
       logic.remoteCanvasTick.value; // 订阅画布变更
       final bool playing = logic.isPlaying.value;
       // 仅当宿主匹配且在播放状态下展示远端画布；否则用头像占位，避免黑屏/双挂载
       if (playing && logic.currentRemoteHost == widget.host && logic.remoteCanvasWidget != null) {
-        return logic.remoteCanvasWidget!;
+        return SizedBox.expand(child: logic.remoteCanvasWidget!);
       }
-      return _buildPlaceholder();
+      return SizedBox.expand(child: _buildPlaceholder());
     });
   }
 
