@@ -299,7 +299,7 @@ class _PipMiniState extends State<_PipMini> with TickerProviderStateMixin {
                                 if (Get.isRegistered<CallRingingLogic>()) {
                                   await Get.find<CallRingingLogic>().onRejectOrHangup();
                                 } else {
-                                  await CallService.to.answerIncoming(accepted: false);
+                                  await CallService.to.rejectIncoming();
                                 }
                               },
                             ),

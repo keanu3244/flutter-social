@@ -314,24 +314,28 @@ class _RingingMini extends StatelessWidget {
                 backgroundImage: avatar.isNotEmpty ? NetworkImage(avatar) : null,
               ),
               SizedBox(height: 8.w),
-              // 昵称
-              Text(
-                nick,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: Colors.white, fontSize: 12.sp),
+              // 昵称（左右各 8.w 间距，单行省略）
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 8.w),
+                child: Text(
+                  nick,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: Colors.white, fontSize: 12.sp),
+                  textAlign: TextAlign.center,
+                ),
               ),
               SizedBox(height: 3.w),
-              // 来电：展示性别+年龄；呼叫：展示“拨打中，请稍后...”
+              // 来电：展示性别文本 + 年龄；呼叫：展示“拨打中，请稍后...”
               showIncomingInfo
                   ? Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         if (gender != null) ...[
-                          (gender == Gender.female
-                                  ? Assets.images.femaleIco
-                                  : Assets.images.maleIco)
-                              .image(width: 12.w, height: 12.w, fit: BoxFit.contain),
+                          Text(
+                            gender.label,
+                            style: TextStyle(color: Colors.white70, fontSize: 10.sp),
+                          ),
                           SizedBox(width: 4.w),
                         ],
                         if (age > 0)
@@ -366,7 +370,7 @@ class _IncomingMiniActions extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
           _btn(color: AppColor.dangerColorDanger.color, icon: Icons.call_end, loading: false, onTap: () async {
-            await CallService.to.answerIncoming(accepted: false);
+            await CallService.to.rejectIncoming();
           }),
           _btn(color: Colors.greenAccent.shade400, icon: Icons.call, loading: false, onTap: () async {
             await CallService.to.answerIncoming(accepted: true);

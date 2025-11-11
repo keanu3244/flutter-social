@@ -1,10 +1,11 @@
 // 用户相关模型（由 TS 类型转换）
 
 import 'package:flutter/widgets.dart';
+import 'package:get/get.dart';
 
 import '../../constants/app_colors.dart';
 import '../../gen/assets.gen.dart';
-import '../../i18n/translation_service.dart';
+import '../../i18n/index.dart';
 
 /// 性别（1:女 2:男）
 enum Gender {
@@ -39,6 +40,19 @@ extension GenderIconExtension on Gender {
         return Assets.images.femaleIco;
       case Gender.male:
         return Assets.images.maleIco;
+    }
+  }
+}
+
+/// 扩展性别本地化显示文本
+extension GenderLabelI18nExtension on Gender {
+  /// 返回当前语言下性别的显示文本
+  String get label {
+    switch (this) {
+      case Gender.female:
+        return TranslationKeys.genderFemale.tr;
+      case Gender.male:
+        return TranslationKeys.genderMale.tr;
     }
   }
 }

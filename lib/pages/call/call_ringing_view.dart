@@ -153,14 +153,13 @@ class CallRingingView extends GetView<CallRingingLogic> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       if (gender != null) ...[
-                        (gender == Gender.female
-                                ? Assets.images.femaleIco
-                                : Assets.images.maleIco)
-                            .image(
-                              width: 16.w,
-                              height: 16.w,
-                              fit: BoxFit.contain,
-                            ),
+                        Text(
+                          gender.label,
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 14.sp,
+                          ),
+                        ),
                         SizedBox(width: 6.w),
                       ],
                       if (age > 0)

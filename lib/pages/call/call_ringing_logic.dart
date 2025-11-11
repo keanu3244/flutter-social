@@ -35,7 +35,7 @@ class CallRingingLogic extends GetxController {
     isHangupLoading.value = true;
     try {
       if (isIncoming) {
-        await _call.answerIncoming(accepted: false);
+        await _call.rejectIncoming();
       } else {
         await _call.cancelOutgoing();
       }

@@ -204,5 +204,10 @@ const Map<String, String> zh = {
   TranslationKeys.callSpeakerOff: '扬声器已关',
   TranslationKeys.callCameraOn: '摄像头已开',
   TranslationKeys.callCameraOff: '摄像头已关',
+  TranslationKeys.callEnded: '通话已结束',
   TranslationKeys.recharge: '充值',
+
+  // 性别
+  TranslationKeys.genderMale: '男',
+  TranslationKeys.genderFemale: '女',
 };

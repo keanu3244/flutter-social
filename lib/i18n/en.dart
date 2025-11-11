@@ -209,5 +209,10 @@ const Map<String, String> en = {
   TranslationKeys.callSpeakerOff: 'Speaker Off',
   TranslationKeys.callCameraOn: 'Camera On',
   TranslationKeys.callCameraOff: 'Camera Off',
+  TranslationKeys.callEnded: 'The call has ended',
   TranslationKeys.recharge: 'Recharge',
+
+  // Gender
+  TranslationKeys.genderMale: 'Male',
+  TranslationKeys.genderFemale: 'Female',
 };

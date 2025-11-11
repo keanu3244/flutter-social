@@ -204,4 +204,8 @@ const Map<String, String> ar = {
   TranslationKeys.callMic: 'الميكروفون',
   TranslationKeys.callSpeaker: 'مكبر الصوت',
   TranslationKeys.callSwitchCamera: 'تبديل',
+  TranslationKeys.callEnded: 'تم إنهاء المكالمة',
+  // الجنس
+  TranslationKeys.genderMale: 'ذكر',
+  TranslationKeys.genderFemale: 'أنثى',
 };

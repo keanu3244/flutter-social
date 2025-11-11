@@ -205,5 +205,10 @@ class TranslationKeys {
   static const String callSpeakerOff = 'CALL_SPEAKER_OFF';
   static const String callCameraOn = 'CALL_CAMERA_ON';
   static const String callCameraOff = 'CALL_CAMERA_OFF';
+  static const String callEnded = 'CALL_ENDED';
   static const String recharge = 'RECHARGE';
+
+  // 性别显示
+  static const String genderMale = 'GENDER_MALE';
+  static const String genderFemale = 'GENDER_FEMALE';
 }
