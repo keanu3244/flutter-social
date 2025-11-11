@@ -50,7 +50,8 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
   DateTime? _lastRejoinAt;
   int _rejoinAttempts = 0;
 
-  String get roomID => service.current?.roomId ?? service.current?.liveId ?? 'live_unknown';
+  String get roomID =>
+      service.current?.roomId ?? service.current?.liveId ?? 'live_unknown';
   String get userID => (UserService.to.uid ?? 0).toString();
   String get publishStreamID {
     final s = service.current;
@@ -120,26 +121,29 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
 
   // 礼物浮窗（复用聊天页的控制器与数据结构）
   final chat.ChatState _giftState = chat.ChatState();
-  late final ChatGiftFloatController _giftFloatController = ChatGiftFloatController(
-    state: _giftState,
-    maxBubbleCount: 2,
-    displayDuration: const Duration(seconds: 3),
-    exitDuration: const Duration(milliseconds: 300),
-  );
+  late final ChatGiftFloatController _giftFloatController =
+      ChatGiftFloatController(
+        state: _giftState,
+        maxBubbleCount: 2,
+        displayDuration: const Duration(seconds: 3),
+        exitDuration: const Duration(milliseconds: 300),
+      );
   StreamSubscription<ImPeerMessageEvent>? _giftSub;
 
   // 文本消息浮窗
-  late final ChatTextFloatController _chatFloatController = ChatTextFloatController(
-    state: _giftState,
-    maxBubbleCount: 3,
-    displayDuration: const Duration(seconds: 6),
-    exitDuration: const Duration(milliseconds: 220),
-  );
+  late final ChatTextFloatController _chatFloatController =
+      ChatTextFloatController(
+        state: _giftState,
+        maxBubbleCount: 3,
+        displayDuration: const Duration(seconds: 6),
+        exitDuration: const Duration(milliseconds: 220),
+      );
   StreamSubscription<ImPeerMessageEvent>? _chatTextSub;
   StreamSubscription<ImMediaMessageEvent>? _chatMediaSub;
 
   // 对外只读访问浮层数据（RxList用于触发 Obx 监听）
-  RxList<chat.ChatTextFloatData> get chatFloatBubblesRx => _giftState.chatFloatBubbles;
+  RxList<chat.ChatTextFloatData> get chatFloatBubblesRx =>
+      _giftState.chatFloatBubbles;
 
   // 公屏消息（持久列表）
   final RxList<CallPublicMessage> publicMessages = <CallPublicMessage>[].obs;
@@ -153,11 +157,16 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
   void onInit() {
     super.onInit();
     // 保持常亮，避免通话中熄屏
-    try { WakelockPlus.enable(); } catch (_) {}
+    try {
+      WakelockPlus.enable();
+    } catch (_) {}
     // 监听应用生命周期
-    try { WidgetsBinding.instance.addObserver(this); } catch (_) {}
+    try {
+      WidgetsBinding.instance.addObserver(this);
+    } catch (_) {}
     // 初始化摄像头初始状态为呼叫/全局偏好，并与全局偏好保持同步
-    isCameraOn.value = service.current?.cameraOnPreferred ?? service.cameraPreferredDefault;
+    isCameraOn.value =
+        service.current?.cameraOnPreferred ?? service.cameraPreferredDefault;
     ever<bool>(service.cameraPreferredOn, (bool on) async {
       isCameraOn.value = on;
       try {
@@ -199,10 +208,18 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
     _chatMediaSub?.cancel();
     _giftFloatController.dispose(clearBubbles: true);
     _chatFloatController.dispose(clear: true);
-    try { WakelockPlus.disable(); } catch (_) {}
-    try { WidgetsBinding.instance.removeObserver(this); } catch (_) {}
-    try { _audioInterruptSub?.cancel(); } catch (_) {}
-    try { _audioDevicesSub?.cancel(); } catch (_) {}
+    try {
+      WakelockPlus.disable();
+    } catch (_) {}
+    try {
+      WidgetsBinding.instance.removeObserver(this);
+    } catch (_) {}
+    try {
+      _audioInterruptSub?.cancel();
+    } catch (_) {}
+    try {
+      _audioDevicesSub?.cancel();
+    } catch (_) {}
     super.onClose();
   }
 
@@ -228,7 +245,9 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
       await session.setActive(true);
       // 订阅中断（来电/系统打断等）与设备变更（耳机插拔）
       _audioInterruptSub?.cancel();
-      _audioInterruptSub = session.interruptionEventStream.listen((event) async {
+      _audioInterruptSub = session.interruptionEventStream.listen((
+        event,
+      ) async {
         if (event.begin) {
           // 系统中断开始：可按需暂时隐藏工具栏/停止预览以省电
           unawaited(_detachPreview());
@@ -240,10 +259,14 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
         }
       });
       _audioDevicesSub?.cancel();
-      _audioDevicesSub = session.devicesChangedEventStream.listen((event) async {
+      _audioDevicesSub = session.devicesChangedEventStream.listen((
+        event,
+      ) async {
         // 设备输出变更（耳机/蓝牙）时，重置扬声器路由偏好
         try {
-          await ZegoExpressEngine.instance.setAudioRouteToSpeaker(isSpeakerOn.value);
+          await ZegoExpressEngine.instance.setAudioRouteToSpeaker(
+            isSpeakerOn.value,
+          );
         } catch (_) {}
       });
     } catch (e) {
@@ -279,9 +302,9 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
     if (context == null || s == null) return;
     final GiftWallController giftController =
         GiftWallCoordinator.ensureController(
-      tag: _giftControllerTag,
-      fromType: GiftFromType.audioVideo,
-    );
+          tag: _giftControllerTag,
+          fromType: GiftFromType.im,
+        );
     await GiftSelectionSheet.show(
       context,
       controller: giftController,
@@ -386,8 +409,10 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
         filePath,
         ZegoDummyCaptureImageMode.Manual,
       );
-      await ZegoExpressEngine.instance
-          .setDummyCaptureImageParams(params, ZegoPublishChannel.Main);
+      await ZegoExpressEngine.instance.setDummyCaptureImageParams(
+        params,
+        ZegoPublishChannel.Main,
+      );
       appLogger.i('[InCall] dummy image configured: $filePath');
     } catch (e) {
       appLogger.w('setDummyCaptureImagePath failed: $e');
@@ -395,122 +420,137 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
   }
 
   void _setupCallbacks() {
-    ZegoExpressEngine.onRoomStateUpdate = (
-      String roomID,
-      ZegoRoomState state,
-      int errorCode,
-      Map<String, dynamic> extendedData,
-    ) {
-      appLogger.i('[InCall] onRoomStateUpdate room=$roomID state=$state err=$errorCode');
-      if (state == ZegoRoomState.Connected) {
-        isInRoom.value = true;
-        connectionStatus.value = '已连接房间';
-        // 确保连上房间后有一次补发推流与拉流尝试
-        unawaited(() async {
-          try {
-            if (!isPublishing.value) {
-              await ZegoExpressEngine.instance.enableCamera(service.cameraPreferredOn.value);
-              await _startPublishing();
+    ZegoExpressEngine.onRoomStateUpdate =
+        (
+          String roomID,
+          ZegoRoomState state,
+          int errorCode,
+          Map<String, dynamic> extendedData,
+        ) {
+          appLogger.i(
+            '[InCall] onRoomStateUpdate room=$roomID state=$state err=$errorCode',
+          );
+          if (state == ZegoRoomState.Connected) {
+            isInRoom.value = true;
+            connectionStatus.value = '已连接房间';
+            // 确保连上房间后有一次补发推流与拉流尝试
+            unawaited(() async {
+              try {
+                if (!isPublishing.value) {
+                  await ZegoExpressEngine.instance.enableCamera(
+                    service.cameraPreferredOn.value,
+                  );
+                  await _startPublishing();
+                }
+                _rebindRemoteIfNeeded();
+              } catch (_) {}
+            }());
+          } else if (state == ZegoRoomState.Disconnected) {
+            isInRoom.value = false;
+            connectionStatus.value = '已断开连接';
+            // 兜底：通话过程中断线，尝试拉新 token 并重登房间（限次）
+            final now = DateTime.now();
+            if (_lastRejoinAt == null ||
+                now.difference(_lastRejoinAt!) > const Duration(seconds: 10)) {
+              _rejoinAttempts = 0;
+            }
+            if (_rejoinAttempts < 3) {
+              _rejoinAttempts += 1;
+              _lastRejoinAt = now;
+              unawaited(() async {
+                try {
+                  await _fetchTokenIfNeeded(force: true);
+                  await joinRoom();
+                } catch (_) {}
+              }());
+            }
+          }
+        };
+
+    ZegoExpressEngine.onRoomStreamUpdate =
+        (
+          String roomID,
+          ZegoUpdateType updateType,
+          List<ZegoStream> streamList,
+          Map<String, dynamic> extendedData,
+        ) {
+          if (updateType == ZegoUpdateType.Add) {
+            for (final ZegoStream stream in streamList) {
+              if (stream.streamID != publishStreamID) {
+                playStreamList.add(stream.streamID);
+              }
             }
             _rebindRemoteIfNeeded();
-          } catch (_) {}
-        }());
-      } else if (state == ZegoRoomState.Disconnected) {
-        isInRoom.value = false;
-        connectionStatus.value = '已断开连接';
-        // 兜底：通话过程中断线，尝试拉新 token 并重登房间（限次）
-        final now = DateTime.now();
-        if (_lastRejoinAt == null || now.difference(_lastRejoinAt!) > const Duration(seconds: 10)) {
-          _rejoinAttempts = 0;
-        }
-        if (_rejoinAttempts < 3) {
-          _rejoinAttempts += 1;
-          _lastRejoinAt = now;
-          unawaited(() async {
-            try {
-              await _fetchTokenIfNeeded(force: true);
-              await joinRoom();
-            } catch (_) {}
-          }());
-        }
-      }
-    };
-
-    ZegoExpressEngine.onRoomStreamUpdate = (
-      String roomID,
-      ZegoUpdateType updateType,
-      List<ZegoStream> streamList,
-      Map<String, dynamic> extendedData,
-    ) {
-      if (updateType == ZegoUpdateType.Add) {
-        for (final ZegoStream stream in streamList) {
-          if (stream.streamID != publishStreamID) {
-            playStreamList.add(stream.streamID);
+          } else if (updateType == ZegoUpdateType.Delete) {
+            for (final ZegoStream stream in streamList) {
+              playStreamList.remove(stream.streamID);
+              _stopPlayingStream(stream.streamID);
+            }
+            // 若移除的是当前画布对应流，则清空并按需重绑定
+            if (_remoteHost != CanvasHost.none) {
+              _detachRemote();
+              _rebindRemoteIfNeeded();
+            }
           }
-        }
-        _rebindRemoteIfNeeded();
-      } else if (updateType == ZegoUpdateType.Delete) {
-        for (final ZegoStream stream in streamList) {
-          playStreamList.remove(stream.streamID);
-          _stopPlayingStream(stream.streamID);
-        }
-        // 若移除的是当前画布对应流，则清空并按需重绑定
-        if (_remoteHost != CanvasHost.none) {
-          _detachRemote();
-          _rebindRemoteIfNeeded();
-        }
-      }
-    };
+        };
 
-    ZegoExpressEngine.onPublisherStateUpdate = (
-      String streamID,
-      ZegoPublisherState state,
-      int errorCode,
-      Map<String, dynamic> extendedData,
-    ) {
-      isPublishing.value = state == ZegoPublisherState.Publishing;
-      appLogger.i('[InCall] onPublisherStateUpdate stream=$streamID state=$state err=$errorCode');
-    };
+    ZegoExpressEngine.onPublisherStateUpdate =
+        (
+          String streamID,
+          ZegoPublisherState state,
+          int errorCode,
+          Map<String, dynamic> extendedData,
+        ) {
+          isPublishing.value = state == ZegoPublisherState.Publishing;
+          appLogger.i(
+            '[InCall] onPublisherStateUpdate stream=$streamID state=$state err=$errorCode',
+          );
+        };
 
-    ZegoExpressEngine.onPlayerStateUpdate = (
-      String streamID,
-      ZegoPlayerState state,
-      int errorCode,
-      Map<String, dynamic> extendedData,
-    ) {
-      isPlaying.value = state == ZegoPlayerState.Playing;
-      appLogger.i('[InCall] onPlayerStateUpdate stream=$streamID state=$state err=$errorCode');
-    };
+    ZegoExpressEngine.onPlayerStateUpdate =
+        (
+          String streamID,
+          ZegoPlayerState state,
+          int errorCode,
+          Map<String, dynamic> extendedData,
+        ) {
+          isPlaying.value = state == ZegoPlayerState.Playing;
+          appLogger.i(
+            '[InCall] onPlayerStateUpdate stream=$streamID state=$state err=$errorCode',
+          );
+        };
 
-    ZegoExpressEngine.onPublisherDummyCaptureImagePathError = (
-      int errorCode,
-      String path,
-      ZegoPublishChannel channel,
-    ) {
-      appLogger.w('[InCall] dummy image path error, code=$errorCode path=$path channel=$channel');
-    };
+    ZegoExpressEngine.onPublisherDummyCaptureImagePathError =
+        (int errorCode, String path, ZegoPublishChannel channel) {
+          appLogger.w(
+            '[InCall] dummy image path error, code=$errorCode path=$path channel=$channel',
+          );
+        };
 
     // 可选：SDK 支持时监听房间 token 将过期，动态续期
     try {
       // ignore: avoid_dynamic_calls
-      (ZegoExpressEngine as dynamic).onRoomTokenWillExpire = (
-        String roomID,
-        int remainTimeInSecond,
-      ) async {
-        try {
-          await _fetchTokenIfNeeded(force: true);
-          final String? tk = _zegoToken;
-          if (tk != null && tk.isNotEmpty) {
+      (ZegoExpressEngine as dynamic).onRoomTokenWillExpire =
+          (String roomID, int remainTimeInSecond) async {
             try {
-              // ignore: avoid_dynamic_calls
-              await (ZegoExpressEngine.instance as dynamic).renewToken(roomID, tk);
-              appLogger.i('[InCall] renewToken success for room=$roomID');
-            } catch (e) {
-              appLogger.w('[InCall] renewToken not available or failed: $e');
-            }
-          }
-        } catch (_) {}
-      };
+              await _fetchTokenIfNeeded(force: true);
+              final String? tk = _zegoToken;
+              if (tk != null && tk.isNotEmpty) {
+                try {
+                  // ignore: avoid_dynamic_calls
+                  await (ZegoExpressEngine.instance as dynamic).renewToken(
+                    roomID,
+                    tk,
+                  );
+                  appLogger.i('[InCall] renewToken success for room=$roomID');
+                } catch (e) {
+                  appLogger.w(
+                    '[InCall] renewToken not available or failed: $e',
+                  );
+                }
+              }
+            } catch (_) {}
+          };
     } catch (_) {
       // 当前插件版本可能不支持该回调，忽略
     }
@@ -534,9 +574,15 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
       }
       await ZegoExpressEngine.instance.loginRoom(roomID, user, config: config);
       // 入房后统一设置外放路由为当前偏好
-      try { await ZegoExpressEngine.instance.setAudioRouteToSpeaker(isSpeakerOn.value); } catch (_) {}
+      try {
+        await ZegoExpressEngine.instance.setAudioRouteToSpeaker(
+          isSpeakerOn.value,
+        );
+      } catch (_) {}
       // 同步本地摄像头首选项 + 绑定预览（全屏宿主），等待 UI 可见时即渲染
-      await ZegoExpressEngine.instance.enableCamera(service.cameraPreferredOn.value);
+      await ZegoExpressEngine.instance.enableCamera(
+        service.cameraPreferredOn.value,
+      );
       unawaited(attachPreviewTo(CanvasHost.full));
       // 开始推流
       await _startPublishing();
@@ -553,7 +599,8 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
 
   Future<void> _fetchTokenIfNeeded({bool force = false}) async {
     final now = DateTime.now();
-    final bool expired = _tokenFetchedAt == null ||
+    final bool expired =
+        _tokenFetchedAt == null ||
         now.difference(_tokenFetchedAt!).inMinutes >= 20;
     if (!force && !expired && _zegoAppId != null && _zegoToken != null) return;
     final int selfUid = UserService.to.uid ?? 0;
@@ -585,7 +632,9 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
   Future<void> _startPublishing() async {
     if (isPublishing.value) return;
     try {
-      appLogger.i('[InCall] startPublishing stream=$publishStreamID room=$roomID');
+      appLogger.i(
+        '[InCall] startPublishing stream=$publishStreamID room=$roomID',
+      );
       await ZegoExpressEngine.instance.startPublishingStream(publishStreamID);
     } catch (e) {
       appLogger.e('[InCall] 开始推流失败: $e', e, null);
@@ -626,12 +675,17 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
         return _remoteWidget;
       }
       // 不存在则创建新画布并开始拉流
-      _remoteWidget = await ZegoExpressEngine.instance.createCanvasView((int viewID) async {
+      _remoteWidget = await ZegoExpressEngine.instance.createCanvasView((
+        int viewID,
+      ) async {
         _remoteViewID = viewID;
         final canvas = ZegoCanvas.view(_remoteViewID!);
         // 远端画面填充父容器，避免留黑边
         canvas.viewMode = ZegoViewMode.AspectFill;
-        await ZegoExpressEngine.instance.startPlayingStream(streamID, canvas: canvas);
+        await ZegoExpressEngine.instance.startPlayingStream(
+          streamID,
+          canvas: canvas,
+        );
       });
       _remoteHost = host;
       _notifyRemoteChanged();
@@ -667,7 +721,10 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
       // 回退到已知的对方流列表
       if (playStreamList.isNotEmpty) {
         try {
-          final candidate = playStreamList.firstWhere((e) => e != publishStreamID, orElse: () => '');
+          final candidate = playStreamList.firstWhere(
+            (e) => e != publishStreamID,
+            orElse: () => '',
+          );
           if (candidate.isNotEmpty) sid = candidate;
         } catch (_) {}
       }
@@ -686,7 +743,9 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
       }
       if (_previewHost == host && _previewWidget != null) return _previewWidget;
       await _detachPreview();
-      _previewWidget = await ZegoExpressEngine.instance.createCanvasView((int viewID) async {
+      _previewWidget = await ZegoExpressEngine.instance.createCanvasView((
+        int viewID,
+      ) async {
         _previewViewID2 = viewID;
         final canvas = ZegoCanvas.view(_previewViewID2!);
         // 本地预览也使用填充模式，在小窗/全屏都保持铺满
@@ -728,7 +787,6 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
     await service.setCameraPreferred(next);
   }
 
-
   Future<void> switchCamera() async {
     try {
       final bool next = !isFrontCamera.value;
@@ -744,7 +802,9 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
     isSpeakerOn.value = !isSpeakerOn.value;
     try {
       // 优先使用路由到外放（若 SDK 提供），不同平台名称可能不同
-      await ZegoExpressEngine.instance.setAudioRouteToSpeaker(isSpeakerOn.value);
+      await ZegoExpressEngine.instance.setAudioRouteToSpeaker(
+        isSpeakerOn.value,
+      );
     } catch (e) {
       SmartDialog.showToast(TranslationKeys.requestFailed.tr);
       appLogger.e('setAudioRouteToSpeaker failed: $e');
@@ -779,12 +839,14 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
   void setFreeCardCountdown(int seconds) {
     freeCardCountdown.value = seconds;
   }
+
   void toggleQuickBar() {
     quickBarVisible.value = !quickBarVisible.value;
   }
 
   // 供视图读取礼物浮层列表
-  List<chat.ChatGiftFloatData> get giftFloatBubbles => _giftState.giftFloatBubbles;
+  List<chat.ChatGiftFloatData> get giftFloatBubbles =>
+      _giftState.giftFloatBubbles;
 
   Future<void> _loadQuickMessages() async {
     try {
@@ -812,7 +874,12 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
         peerAvatar: s.peerAvatar,
       );
       final String? selfAvatar = UserService.to.userInfo?.portrait;
-      _appendPublic(text: text, isMine: true, senderName: UserService.to.userInfo?.nick, avatarUrl: selfAvatar);
+      _appendPublic(
+        text: text,
+        isMine: true,
+        senderName: UserService.to.userInfo?.nick,
+        avatarUrl: selfAvatar,
+      );
     } catch (_) {}
   }
 
@@ -879,7 +946,9 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
   /// 从多媒体长链事件中抽取通话内文本消息（msg_1v1）并显示到公屏
   void _subscribeChatFloatFromMedia() {
     _chatMediaSub?.cancel();
-    _chatMediaSub = EventBusService.to.on<ImMediaMessageEvent>().listen((event) {
+    _chatMediaSub = EventBusService.to.on<ImMediaMessageEvent>().listen((
+      event,
+    ) {
       final s = service.current;
       if (s == null) return;
       // no need for peerUid here; using myUid to determine ownership
@@ -901,7 +970,12 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
     });
   }
 
-  void _appendPublic({required String text, required bool isMine, String? senderName, String? avatarUrl}) {
+  void _appendPublic({
+    required String text,
+    required bool isMine,
+    String? senderName,
+    String? avatarUrl,
+  }) {
     final msg = CallPublicMessage(
       id: 'cpm_${DateTime.now().microsecondsSinceEpoch}',
       text: text,
