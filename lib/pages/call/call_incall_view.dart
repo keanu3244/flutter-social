@@ -17,6 +17,8 @@ import '../../routes/app_routes.dart';
 import '../../gen/assets.gen.dart';
 import '../../features/pip/pip_service.dart';
 import '../../features/pip/call_overlay_controller.dart';
+import '../../features/pip/runtime/pip_controller.dart';
+import '../../features/call/domain/call_state.dart';
 
 import '../../services/user_service.dart';
 
@@ -42,20 +44,28 @@ class CallInCallView extends GetView<CallInCallLogic> {
 
 /// 通话页主体内容（可作为独立页面或作为 PIP 的 below 页面复用）。
 class CallInCallContent extends GetView<CallInCallLogic> {
-  const CallInCallContent({super.key});
+  const CallInCallContent({super.key, this.externalRemote = false});
+  /// 当为 true 时，不在本组件内渲染远端画布（由 CallSurface 统一渲染），
+  /// 背景使用透明，便于叠加到单容器画布之上。
+  final bool externalRemote;
 
   @override
   Widget build(BuildContext context) {
+    // 结束通话或关闭浮层时，CallInCallLogic 可能已被释放；
+    // 此时直接不渲染内容，避免 Obx/Get.find 抛异常。
+    if (!Get.isRegistered<CallInCallLogic>()) {
+      return const SizedBox.shrink();
+    }
     final CallService service = controller.service;
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: externalRemote ? Colors.transparent : Colors.black,
       body: Stack(
         children: [
-          // 远端视频（全屏）
-          IgnorePointer(
-            ignoring: true,
-            child: const RemoteCanvasView(host: CanvasHost.full),
-          ),
+          if (!externalRemote)
+            IgnorePointer(
+              ignoring: true,
+              child: const RemoteCanvasView(host: CanvasHost.full),
+            ),
 
           // 全屏点击切换工具栏显隐（覆盖在视频之上、控件之下）
           Positioned.fill(
@@ -67,6 +77,7 @@ class CallInCallContent extends GetView<CallInCallLogic> {
 
           // 本地预览（可拖动小窗，默认右上角）
           Obx(() {
+            if (!Get.isRegistered<CallInCallLogic>()) return const SizedBox.shrink();
             final double w = 124.w;
             final double h = 220.h;
             final Size screen = MediaQuery.of(context).size;
@@ -107,6 +118,7 @@ class CallInCallContent extends GetView<CallInCallLogic> {
 
           // 翻转摄像头按钮（小窗口外部，与小窗口底部对齐）
           Obx(() {
+            if (!Get.isRegistered<CallInCallLogic>()) return const SizedBox.shrink();
             final double w = 124.w;
             final double h = 220.h;
             final Size screen = MediaQuery.of(context).size;
@@ -152,6 +164,7 @@ class CallInCallContent extends GetView<CallInCallLogic> {
             left: 16.w,
             right: 16.w,
             child: Obx(() {
+              if (!Get.isRegistered<CallInCallLogic>()) return const SizedBox.shrink();
               if (!controller.isFullMode.value) return const SizedBox.shrink();
               // 顶部栏无需使用昵称与计时，避免未使用变量告警
               final tip = service.current?.sysTips ?? '';
@@ -164,6 +177,7 @@ class CallInCallContent extends GetView<CallInCallLogic> {
                     // 最左：进入应用内画中画（全局宿主）
                     GestureDetector(
                       onTap: () {
+                        try { InAppPipController.to.beginShrinkToMini(); } catch (_) {}
                         CallPipService.to.present();
                         CallUiOverlayController.to.toPipMini();
                       },
@@ -257,6 +271,7 @@ class CallInCallContent extends GetView<CallInCallLogic> {
             top: MediaQuery.of(context).padding.top + 4.h,
             right: 16.w,
             child: Obx(() {
+              if (!Get.isRegistered<CallInCallLogic>()) return const SizedBox.shrink();
               if (controller.isFullMode.value) return const SizedBox.shrink();
               final seconds = controller.callSeconds.value;
               final mm = (seconds ~/ 60).toString().padLeft(2, '0');
@@ -284,6 +299,7 @@ class CallInCallContent extends GetView<CallInCallLogic> {
               behavior: HitTestBehavior.translucent,
               onTap: () {},
               child: Obx(() {
+                if (!Get.isRegistered<CallInCallLogic>()) return const SizedBox.shrink();
                 return AnimatedOpacity(
                   duration: const Duration(milliseconds: 200),
                   opacity: controller.isToolBarVisible.value ? 1.0 : 0.0,
@@ -330,6 +346,7 @@ class CallInCallContent extends GetView<CallInCallLogic> {
                               left: 0,
                               right: 0,
                               child: Obx(() {
+                                if (!Get.isRegistered<CallInCallLogic>()) return const SizedBox.shrink();
                                 final seconds = controller.callSeconds.value;
                                 final mm = (seconds ~/ 60).toString().padLeft(2, '0');
                                 final ss = (seconds % 60).toString().padLeft(2, '0');
@@ -355,12 +372,18 @@ class CallInCallContent extends GetView<CallInCallLogic> {
             ),
           ),
 
-          // 顶/底蒙层与礼物浮层
+          // 顶/底蒙层与礼物浮层（仅通话中/连接中且全屏时显示）
           Obx(() {
+            if (!Get.isRegistered<CallInCallLogic>()) return const SizedBox.shrink();
             if (!controller.isFullMode.value) return const SizedBox.shrink();
+            final cs = CallService.to.state;
+            if (cs != CallState.inCall && cs != CallState.connecting) {
+              return const SizedBox.shrink();
+            }
             return IgnorePointer(
-              child: Column(
-                children: [
+              child: SizedBox.expand(
+                child: Column(
+                  children: [
                   Container(
                     height: 180.h,
                     decoration: const BoxDecoration(
@@ -376,6 +399,7 @@ class CallInCallContent extends GetView<CallInCallLogic> {
                     child: Padding(
                       padding: EdgeInsetsDirectional.only(start: 16.w),
                       child: Obx(() {
+                        if (!Get.isRegistered<CallInCallLogic>()) return const SizedBox.shrink();
                         final List<ChatGiftFloatData> bubbles = controller
                             .giftFloatBubbles
                             .toList(growable: false);
@@ -396,6 +420,7 @@ class CallInCallContent extends GetView<CallInCallLogic> {
                     ),
                   ),
                 ],
+                ),
               ),
             );
           }),
@@ -405,6 +430,7 @@ class CallInCallContent extends GetView<CallInCallLogic> {
             start: 16.w,
             top: 490.h,
             child: Obx(() {
+              if (!Get.isRegistered<CallInCallLogic>()) return const SizedBox.shrink();
               final list = controller.publicMessagesRx.toList(growable: false);
               if (list.isEmpty) return const SizedBox.shrink();
               return CallPublicChatOverlay(

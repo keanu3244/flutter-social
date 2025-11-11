@@ -250,10 +250,11 @@ class CallInCallLogic extends GetxController {
       await _requestPermissions();
       await _fetchTokenIfNeeded(force: true);
 
+      // 重要：使用 Texture 渲染而非 PlatformView，以便小窗层（手势/按钮）可叠加与可点击
       final profile = ZegoEngineProfile(
         _zegoAppId!,
         ZegoScenario.StandardVideoCall,
-        enablePlatformView: true,
+        enablePlatformView: false,
       );
       await ZegoExpressEngine.createEngineWithProfile(profile);
       _setupCallbacks();
@@ -431,12 +432,17 @@ class CallInCallLogic extends GetxController {
       if (streamID == null || streamID.isEmpty) {
         return null; // 等待流信息到达，由 _rebindRemoteIfNeeded 处理
       }
+      // 幂等：如已存在并宿主一致，直接返回
       if (_remoteHost == host && _remoteWidget != null) {
         return _remoteWidget;
       }
-      // 先卸载旧画布
-      await _detachRemote();
-      // 创建新画布并开始拉流
+      // 如已存在但宿主不同，为避免闪烁，不销毁画布，仅更新宿主标记
+      if (_remoteWidget != null && _remoteViewID != null) {
+        _remoteHost = host;
+        _notifyRemoteChanged();
+        return _remoteWidget;
+      }
+      // 不存在则创建新画布并开始拉流
       _remoteWidget = await ZegoExpressEngine.instance.createCanvasView((int viewID) async {
         _remoteViewID = viewID;
         final canvas = ZegoCanvas.view(_remoteViewID!);

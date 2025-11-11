@@ -15,6 +15,7 @@ import '../../gen/assets.gen.dart';
 import 'call_ringing_logic.dart';
 import '../../features/pip/pip_service.dart';
 import '../../features/pip/call_overlay_controller.dart';
+import '../../features/pip/runtime/pip_controller.dart';
 
 class CallRingingView extends GetView<CallRingingLogic> {
   const CallRingingView({super.key});
@@ -87,6 +88,7 @@ class CallRingingView extends GetView<CallRingingLogic> {
                       onTap: () {
                         // 异步刷新资料，避免阻塞切小窗动画
                         CallService.to.refreshPeerInfo();
+                        try { InAppPipController.to.beginShrinkToMini(); } catch (_) {}
                         CallUiOverlayController.to.toPipMini();
                         CallPipService.to.present();
                       },
@@ -125,6 +127,7 @@ class CallRingingView extends GetView<CallRingingLogic> {
         final Gender? gender = user?.gender;
         final int age = (user?.age ?? 0).toInt();
 
+        final bool isIncoming = service.state == CallState.ringingIncoming;
         return Column(
           children: [
             CircleAvatar(
@@ -146,22 +149,27 @@ class CallRingingView extends GetView<CallRingingLogic> {
               ),
             ),
             SizedBox(height: 6.h),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (gender != null) ...[
-                  (gender == Gender.female
-                          ? Assets.images.femaleIco
-                          : Assets.images.maleIco)
-                      .image(width: 16.w, height: 16.w, fit: BoxFit.contain),
-                  SizedBox(width: 6.w),
-                ],
-                if (age > 0)
-                  Text('$age', style: TextStyle(color: Colors.white, fontSize: 14.sp))
-                else
-                  const SizedBox.shrink(),
-              ],
-            ),
+            isIncoming
+                ? Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (gender != null) ...[
+                        (gender == Gender.female
+                                ? Assets.images.femaleIco
+                                : Assets.images.maleIco)
+                            .image(width: 16.w, height: 16.w, fit: BoxFit.contain),
+                        SizedBox(width: 6.w),
+                      ],
+                      if (age > 0)
+                        Text('$age', style: TextStyle(color: Colors.white, fontSize: 14.sp))
+                      else
+                        const SizedBox.shrink(),
+                    ],
+                  )
+                : Text(
+                    TranslationKeys.callCalling.tr,
+                    style: TextStyle(color: Colors.white70, fontSize: 14.sp),
+                  ),
           ],
         );
       },

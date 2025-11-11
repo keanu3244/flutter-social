@@ -6,8 +6,9 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../features/call/service/call_service.dart';
 import '../../features/call/domain/call_state.dart';
-import '../../features/pip/pip_service.dart';
+// import '../../features/pip/pip_service.dart';
 import '../../features/pip/call_overlay_controller.dart';
+import 'runtime/pip_controller.dart';
 import '../../constants/app_colors.dart';
 import '../../data/models/user_models.dart';
 import '../../gen/assets.gen.dart';
@@ -15,10 +16,13 @@ import '../../pages/call/call_incall_logic.dart';
 import '../../pages/call/call_ringing_logic.dart';
 import '../../pages/call/call_ringing_view.dart';
 import '../../pages/call/call_incall_view.dart';
+// import 'incall_full_surface.dart';
 import '../../pages/call/widgets/remote_canvas_view.dart';
 import 'package:extended_image/extended_image.dart';
 import 'dart:ui';
-import 'package:pip_view/pip_view.dart';
+// 自研应用内 PiP 视图
+// 单容器通话表层
+import 'call_surface.dart';
 // import '../../routes/app_routes.dart';
 
 /// 全局 PIP 宿主：包裹整个 App 的 Navigator，确保页面跳转不影响小窗显示。
@@ -28,116 +32,72 @@ class GlobalPipHost extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final CallPipService svc = CallPipService.to;
-    return Obx(() {
-      final bool floating = svc.isActive.value;
-      final overlayState = CallUiOverlayController.to.state.value;
-      final showFullOverlay = overlayState == CallUiOverlayState.ringingFull ||
-          overlayState == CallUiOverlayState.inCallFull ||
-          overlayState == CallUiOverlayState.connecting;
-      return Stack(
-        children: [
-          RawPIPView(
-            initialCorner: PIPViewCorner.topRight,
-            floatingWidth: 124.w,
-            floatingHeight: 220.w,
-            avoidKeyboard: true,
-            topWidget: floating ? const _PipMini() : null,
-            bottomWidget: child,
-          ),
-          AnimatedSwitcher(
-            duration: const Duration(milliseconds: 240),
-            switchInCurve: Curves.easeOut,
-            switchOutCurve: Curves.easeIn,
-            transitionBuilder: (child, animation) {
-              final fade = FadeTransition(opacity: animation, child: child);
-              return ScaleTransition(
-                scale: Tween<double>(begin: 0.96, end: 1.0).animate(animation),
-                child: fade,
-              );
-            },
-            child: showFullOverlay
-                ? PopScope(
-                    key: ValueKey(overlayState),
-                    canPop: false,
-                    onPopInvokedWithResult: (didPop, result) {
-                      // Android 物理返回：先退到小窗，不关闭通话
-                      svc.present();
-                      CallUiOverlayController.to.toPipMini();
-                    },
-                    child: _FullScreenCallOverlay(state: overlayState),
-                  )
-                : const SizedBox.shrink(key: ValueKey('hidden')),
-          ),
-        ],
-      );
-    });
+    return Stack(children: [
+      child,
+      const CallSurface(),
+    ]);
   }
 }
 
-class _FullScreenCallOverlay extends StatelessWidget {
-  const _FullScreenCallOverlay({required this.state});
-  final CallUiOverlayState state;
-
-  @override
-  Widget build(BuildContext context) {
-    Widget content;
-    // 确保对应逻辑已注册（避免通过路由 Binding 注入的依赖缺失）
-    switch (state) {
-      case CallUiOverlayState.ringingFull:
-        if (!Get.isRegistered<CallRingingLogic>()) {
-          Get.put<CallRingingLogic>(CallRingingLogic());
-        }
-        break;
-      case CallUiOverlayState.inCallFull:
-      case CallUiOverlayState.connecting:
-        if (!Get.isRegistered<CallInCallLogic>()) {
-          Get.put<CallInCallLogic>(CallInCallLogic());
-        }
-        break;
-      default:
-        break;
-    }
-    switch (state) {
-      case CallUiOverlayState.ringingFull:
-        content = const CallRingingView();
-        break;
-      case CallUiOverlayState.inCallFull:
-      case CallUiOverlayState.connecting:
-        content = const CallInCallContent();
-        break;
-      default:
-        content = const SizedBox.shrink();
-    }
-    return Positioned.fill(child: content);
-  }
-}
+// 旧的全屏浮层已被 CallSurface 取代，保留空壳以便回退
 
 /// 小窗内容：
 /// - 呼叫中：头像/昵称 + 接听/挂断
 /// - 通话中：远端视频 + 右下角时长
-class _PipMini extends StatelessWidget {
+class _PipMini extends StatefulWidget {
   const _PipMini();
+  @override
+  State<_PipMini> createState() => _PipMiniState();
+}
+
+class _PipMiniState extends State<_PipMini> with TickerProviderStateMixin {
+  final GlobalKey _pipKey = GlobalKey();
+
   @override
   Widget build(BuildContext context) {
     final CallService call = CallService.to;
-    final state = call.state;
     final ses = call.current;
-    if (state == CallState.ringingIncoming || state == CallState.ringingOutgoing) {
+    // 修复：小窗内容对通话状态响应式刷新（来电→接听→连接中/通话）
+    return StreamBuilder<CallState>(
+      stream: call.watchState(),
+      initialData: call.state,
+      builder: (context, snapshot) {
+        final state = snapshot.data ?? call.state;
+        final expanding = Get.isRegistered<InAppPipController>()
+            ? InAppPipController.to.expandToFull.value
+            : false;
+        if (expanding) {
+          // 为了获得与 pip_view 一致的“同体放大”效果：
+          // 动画期间将小窗内容切换为与全屏一致的内容（根据状态选择），
+          // 随着 InAppPipView 的 AnimatedPositioned/AnimatedContainer 放大至全屏，
+          // 动画完成后真正切换到全屏浮层，视觉无闪烁。
+          if (state == CallState.inCall || state == CallState.connecting) {
+            return ClipRRect(
+              key: _pipKey,
+              borderRadius: BorderRadius.circular(12.r),
+              child: const CallInCallContent(),
+            );
+          } else {
+            return ClipRRect(
+              key: _pipKey,
+              borderRadius: BorderRadius.circular(12.r),
+              child: const CallRingingView(),
+            );
+          }
+        }
+        if (state == CallState.ringingIncoming || state == CallState.ringingOutgoing) {
       final String avatar = (ses != null && ses.peerAvatar.isNotEmpty)
           ? ses.peerAvatar
           : (call.peerUser?.portrait ?? '');
       final String sessionNick = ses?.peerNickname ?? '';
       final bool isIncoming = state == CallState.ringingIncoming;
-      final Size screen = MediaQuery.of(context).size;
-      final double floatingW = 124.w;
-      // 仅按宽度比计算补偿，确保 .w 尺寸与设计一致，避免过补偿
-      final double scale = floatingW / screen.width;
-      final double inv = scale == 0 ? 1.0 : (1.0 / scale);
+      // 自研 InAppPipView 不再对 top 内容做缩放，
+      // 直接按 .w/.sp 尺寸渲染，因此不需要历史的“逆向补偿”。
+      const double inv = 1.0;
 
       return ClipRRect(
         borderRadius: BorderRadius.circular(12.r),
-        child: Stack(
+        child: Stack(key: _pipKey,
           fit: StackFit.expand,
           children: [
             // 背景：头像高斯模糊 + 轻遮罩（缓存）
@@ -158,8 +118,18 @@ class _PipMini extends StatelessWidget {
             GestureDetector(
               behavior: HitTestBehavior.translucent,
               onTap: () {
-                CallPipService.to.dismiss();
-                CallUiOverlayController.to.backFromPip();
+                // 根据当前通话状态，预先指定回全屏应呈现的目标态，避免回到呼叫页
+                try {
+                  final s = CallService.to.state;
+                  if (s == CallState.inCall) {
+                    CallUiOverlayController.to.setFullStateHint(CallUiOverlayState.inCallFull);
+                  } else if (s == CallState.connecting) {
+                    CallUiOverlayController.to.setFullStateHint(CallUiOverlayState.connecting);
+                  } else {
+                    CallUiOverlayController.to.setFullStateHint(CallUiOverlayState.ringingFull);
+                  }
+                } catch (_) {}
+                try { InAppPipController.to.beginExpandToFull(); } catch (_) {}
               },
               child: const SizedBox.expand(),
             ),
@@ -282,6 +252,8 @@ class _PipMini extends StatelessWidget {
                               height: 40.w * inv,
                               iconSize: 18.sp * inv,
                               onTap: () async {
+                                // 先本地 UI 乐观切到“连接中”，并创建通话逻辑
+                                try { CallService.to.beginConnectingUiOptimistic(); } catch (_) {}
                                 if (Get.isRegistered<CallRingingLogic>()) {
                                   await Get.find<CallRingingLogic>().onAccept();
                                 } else {
@@ -298,13 +270,32 @@ class _PipMini extends StatelessWidget {
           ],
         ),
       );
-    }
-    // 通话中：远端画面 + 时长
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(12.r),
-      child: Stack(
-        children: [
-          const RemoteCanvasView(host: CanvasHost.pip),
+        }
+        // 连接中/通话中：远端画面 + 时长（连接中时计时为 00:00）
+        return ClipRRect(
+          borderRadius: BorderRadius.circular(12.r),
+          child: Stack(key: _pipKey,
+            children: [
+              const RemoteCanvasView(host: CanvasHost.pip),
+              // 通话中：点击小窗空白区域回全屏
+              Positioned.fill(
+            child: GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              onTap: () {
+                try {
+                  final s = CallService.to.state;
+                  if (s == CallState.inCall) {
+                    CallUiOverlayController.to.setFullStateHint(CallUiOverlayState.inCallFull);
+                  } else if (s == CallState.connecting) {
+                    CallUiOverlayController.to.setFullStateHint(CallUiOverlayState.connecting);
+                  } else {
+                    CallUiOverlayController.to.setFullStateHint(CallUiOverlayState.ringingFull);
+                  }
+                } catch (_) {}
+                try { InAppPipController.to.beginExpandToFull(); } catch (_) {}
+              },
+            ),
+          ),
           Positioned(
             bottom: 4.h,
             right: 6.w,
@@ -326,6 +317,8 @@ class _PipMini extends StatelessWidget {
           )
         ],
       ),
+    );
+      },
     );
   }
 }

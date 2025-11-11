@@ -4,6 +4,7 @@ import '../call_incall_logic.dart';
 import 'package:extended_image/extended_image.dart';
 import 'dart:ui';
 import '../../../features/call/service/call_service.dart';
+import '../../../features/pip/call_overlay_controller.dart';
 
 /// 用于在不同宿主（全屏/小窗）之间迁移 ZEGO 远端画布，确保同一时刻只有一个画布实例。
 class RemoteCanvasView extends StatefulWidget {
@@ -31,44 +32,85 @@ class _RemoteCanvasViewState extends State<RemoteCanvasView> {
   }
 
   Future<void> _attach() async {
+    // 结束通话或关闭浮层时，CallInCallLogic 可能已被释放；此处需判空
+    if (!Get.isRegistered<CallInCallLogic>()) return;
     final logic = Get.find<CallInCallLogic>();
     await logic.attachRemoteTo(widget.host);
   }
 
   @override
   Widget build(BuildContext context) {
-    final logic = Get.find<CallInCallLogic>();
+    // 使用 Overlay 控制器的状态作为重建触发源，避免“首次注册逻辑后不重建”的问题
+    final CallUiOverlayController overlay = Get.isRegistered<CallUiOverlayController>()
+        ? Get.find<CallUiOverlayController>()
+        : Get.put<CallUiOverlayController>(CallUiOverlayController(), permanent: true);
     return Obx(() {
-      logic.remoteCanvasTick.value; // 触发重建
-      if (logic.currentRemoteHost == widget.host && logic.remoteCanvasWidget != null) {
+      overlay.state.value; // 订阅状态变化（ringing→connecting→inCall）
+      if (!Get.isRegistered<CallInCallLogic>()) {
+        return _buildPlaceholder();
+      }
+      final logic = Get.find<CallInCallLogic>();
+      logic.remoteCanvasTick.value; // 订阅画布变更
+      final bool playing = logic.isPlaying.value;
+      // 仅在播放状态下展示远端画布；否则用头像占位，避免黑屏
+      if (playing && logic.remoteCanvasWidget != null) {
         return logic.remoteCanvasWidget!;
       }
-      // 占位：使用对方头像做模糊背景；不叠加前景头像，不影响其他 UI/预览层显示
-      final avatar = CallService.to.current?.peerAvatar ?? '';
-      Widget placeholder;
-      if (avatar.isNotEmpty) {
-        placeholder = ClipRRect(
-          borderRadius: BorderRadius.circular(widget.host == CanvasHost.pip ? 12 : 0),
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              ImageFiltered(
-                imageFilter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-                child: ExtendedImage.network(
-                  avatar,
-                  cache: true,
-                  fit: BoxFit.cover,
-                ),
-              ),
-              Container(color: const Color(0x33000000)),
-            ],
-          ),
-        );
-      } else {
-        placeholder = const SizedBox.expand(child: ColoredBox(color: Colors.black));
+      // 兼容旧逻辑：宿主匹配也可返回
+      if (playing && logic.currentRemoteHost == widget.host && logic.remoteCanvasWidget != null) {
+        return logic.remoteCanvasWidget!;
       }
-      // 不拦截手势，确保底层 UI 与预览不受影响
-      return IgnorePointer(ignoring: true, child: placeholder);
+      return _buildPlaceholder();
     });
+  }
+
+  Widget _buildPlaceholder() {
+    final service = CallService.to;
+    final avatar = (service.peerUser?.portrait?.trim().isNotEmpty == true)
+        ? service.peerUser!.portrait
+        : (service.current?.peerAvatar ?? '');
+    Widget placeholder;
+    if (avatar.isNotEmpty) {
+      placeholder = ClipRRect(
+        borderRadius: BorderRadius.circular(widget.host == CanvasHost.pip ? 12 : 0),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            ExtendedImage.network(
+              avatar,
+              cache: true,
+              fit: BoxFit.cover,
+              loadStateChanged: (state) {
+                if (state.extendedImageLoadState == LoadState.completed) {
+                  return ClipRect(
+                    child: ImageFiltered(
+                      imageFilter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+                      child: Transform.scale(
+                        scale: 1.08,
+                        alignment: Alignment.center,
+                        child: state.completedWidget,
+                      ),
+                    ),
+                  );
+                }
+                return const DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Color(0xFF202020), Color(0xFF000000)],
+                    ),
+                  ),
+                );
+              },
+            ),
+            Container(color: const Color(0x33000000)),
+          ],
+        ),
+      );
+    } else {
+      placeholder = const SizedBox.expand(child: ColoredBox(color: Colors.black));
+    }
+    return IgnorePointer(ignoring: true, child: placeholder);
   }
 }

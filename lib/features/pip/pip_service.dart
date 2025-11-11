@@ -1,6 +1,7 @@
 import 'package:get/get.dart';
 import '../../routes/app_routes.dart';
 import '../../pages/home/home_logic.dart';
+import 'runtime/pip_controller.dart';
 
 /// 全局 PIP（应用内画中画）服务
 /// - 维护 PIPView 的 GlobalKey，便于跨层调用 presentBelow/dismiss
@@ -28,6 +29,8 @@ class CallPipService extends GetxService {
   /// 切换 PIP并把底页导航回进入通话前的页面（以 push 方式，保留通话路由）
   void present() {
     isActive.value = true;
+    // 同步自研控制器（不指定 below，默认使用全局路由树）
+    try { InAppPipController.to.present(); } catch (_) {}
     final String route = _lastNonCallRoute ?? AppRoute.home.path;
     if (Get.currentRoute == route) return;
     if (route == AppRoute.chat.path) {
@@ -41,7 +44,19 @@ class CallPipService extends GetxService {
       Get.toNamed(route, arguments: _lastArguments, preventDuplicates: false);
     }
   }
-  void dismiss() => isActive.value = false;
+  void dismiss() {
+    isActive.value = false;
+    try { InAppPipController.to.stopFloating(); } catch (_) {}
+  }
+  void stopFloating() {
+    isActive.value = false;
+    try {
+      final ctrl = InAppPipController.to;
+      ctrl.stopFloating();
+      // 在小窗被移除后再复位“展开到全屏”标记，避免回弹到小窗尺寸
+      Future.microtask(() => ctrl.finishExpandToFull());
+    } catch (_) {}
+  }
 
   // 全局宿主使用当前路由树作为 below，因此无需构造默认 below。
 }

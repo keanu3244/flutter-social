@@ -158,3 +158,5 @@ flutter_gen:
 dependency_overrides:
   frontend_server_client: 4.0.0
   firebase_core_platform_interface: 4.5.1
+  pip_view:
+    path: third_party/pip_view_fix

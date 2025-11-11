@@ -23,6 +23,7 @@ import '../../../widgets/coin_store_bottom_sheet.dart';
 import '../../../constants/recharge_from.dart';
 import '../../../core/error/app_exceptions.dart';
 import '../../pip/pip_service.dart';
+import '../../pip/call_overlay_controller.dart';
 import 'package:inke_1v1_demo/pages/call/call_incall_logic.dart';
 import 'package:inke_1v1_demo/pages/call/call_ringing_logic.dart';
 
@@ -121,9 +122,11 @@ class CallService extends GetxService {
   }
 
   /// 来电接听/拒绝
+  /// 约定：不再乐观切到通话页面，等待服务端成功（media.answer/connected）再切。
   Future<void> answerIncoming({required bool accepted}) async {
     final CallSession? s = _current.value;
     if (s == null) return;
+    // 接听/拒接仅允许在响铃态触发（避免 UI 乐观后重复触发）
     if (_state.value != CallState.ringingIncoming) return;
     try {
       await LinkRequest.answer(
@@ -146,12 +149,25 @@ class CallService extends GetxService {
         if (_state.value == CallState.ringingIncoming) {
           await CoinStoreBottomSheet.show(from: RechargeFrom.callAnswer);
         }
+        // 回滚乐观更新：仍保持在响铃页
+        _state.value = CallState.ringingIncoming;
+        try { CallUiOverlayController.to.showRinging(); } catch (_) {}
         return; // 保持在响铃页，等待用户处理
       }
       // 其他服务端错误：统一 toast
       SmartDialog.showToast(e.message);
+      // 回滚到响铃
+      if (accepted) {
+        _state.value = CallState.ringingIncoming;
+        try { CallUiOverlayController.to.showRinging(); } catch (_) {}
+      }
     } catch (e, st) {
       appLogger.e('answerIncoming failed: $e', e, st);
+      // 回滚到响铃
+      if (accepted) {
+        _state.value = CallState.ringingIncoming;
+        try { CallUiOverlayController.to.showRinging(); } catch (_) {}
+      }
     }
   }
 
@@ -228,6 +244,18 @@ class CallService extends GetxService {
           break;
       }
     }
+  }
+
+  /// 在 UI 端需要立刻进入“连接中”表现时调用（例如小窗点击接听）。
+  /// 无论当前是否已处于响铃态，都会尝试创建通话逻辑与界面，提升主观响应速度。
+  void beginConnectingUiOptimistic() {
+    final CallSession? s = _current.value;
+    if (s == null) return;
+    if (_state.value == CallState.ringingIncoming) {
+      _state.value = CallState.connecting;
+    }
+    try { CallCoordinator.to.openInCall(s); } catch (_) {}
+    try { CallUiOverlayController.to.setFullStateHint(CallUiOverlayState.connecting); } catch (_) {}
   }
 
   /// 清理过期/过多的去重标记，防止集合无限增长。
@@ -316,8 +344,23 @@ class CallService extends GetxService {
       }
       _state.value = CallState.connecting;
       appLogger.i('[CallService] answer accepted → connecting, liveId=$liveId');
-      // 立刻进入通话页面，后续收到 connected 再更新为 inCall
-      CallCoordinator.to.openInCall(s);
+      // 确保通话逻辑已创建
+      if (!Get.isRegistered<CallInCallLogic>()) {
+        try { Get.put<CallInCallLogic>(CallInCallLogic()); } catch (_) {}
+      }
+      // 切 UI 为“连接中”（由单容器 CallSurface 渲染）
+      try { CallUiOverlayController.to.state.value = CallUiOverlayState.connecting; } catch (_) {}
+      // 绑定远端画布（重试几次以应对引擎尚未就绪）
+      Future<void>(() async {
+        for (int i = 0; i < 5; i++) {
+          await Future<void>.delayed(Duration(milliseconds: i == 0 ? 0 : 120));
+          if (!Get.isRegistered<CallInCallLogic>()) continue;
+          final l = Get.find<CallInCallLogic>();
+          if (l.remoteCanvasWidget != null) break;
+          try { await l.attachRemoteTo(CanvasHost.full); } catch (_) {}
+          if (l.remoteCanvasWidget != null) break;
+        }
+      });
     } else {
       appLogger.i('[CallService] answer rejected → end, liveId=$liveId');
       _endAndClose();
@@ -347,6 +390,27 @@ class CallService extends GetxService {
       _state.value = CallState.inCall;
       appLogger.i('[CallService] media.connected → inCall, liveId=$liveId');
       _cancelTimeout();
+      // 根据是否在小窗更新全屏提示状态
+      try {
+        if (CallPipService.to.isActive.value) {
+          CallUiOverlayController.to.setFullStateHint(CallUiOverlayState.inCallFull);
+        } else {
+          CallUiOverlayController.to.showInCallFull();
+        }
+      } catch (_) {}
+      // 确保远端画布已绑定并开始播放
+      Future<void>(() async {
+        try {
+          if (!Get.isRegistered<CallInCallLogic>()) return;
+          final logic = Get.find<CallInCallLogic>();
+          for (int i = 0; i < 5; i++) {
+            if (logic.remoteCanvasWidget != null) break;
+            await logic.attachRemoteTo(CanvasHost.full);
+            if (logic.remoteCanvasWidget != null) break;
+            await Future<void>.delayed(const Duration(milliseconds: 120));
+          }
+        } catch (_) {}
+      });
     }
   }
 

@@ -42,4 +42,15 @@ class CallUiOverlayController extends GetxService {
         break;
     }
   }
+
+  /// 当处于小窗时，用于提示“返回全屏后应呈现的状态”（连接中/通话中等）。
+  /// - 若当前在小窗：仅刷新 `_lastFullState`，不改变可见状态。
+  /// - 若当前不在小窗：直接切换到传入的全屏状态。
+  void setFullStateHint(CallUiOverlayState fullState) {
+    if (state.value == CallUiOverlayState.pipMini) {
+      _lastFullState = fullState;
+    } else {
+      state.value = fullState;
+    }
+  }
 }
