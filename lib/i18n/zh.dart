@@ -197,6 +197,7 @@ const Map<String, String> zh = {
   TranslationKeys.callCamera: '摄像头',
   TranslationKeys.callMic: '麦克风',
   TranslationKeys.callSpeaker: '扬声器',
+  TranslationKeys.callCameraOffHint: '您已关闭摄像头',
   TranslationKeys.callSwitchCamera: '切换',
   TranslationKeys.callMicOn: '麦克风已开',
   TranslationKeys.callMicOff: '麦克风已关',

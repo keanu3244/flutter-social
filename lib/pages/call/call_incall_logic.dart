@@ -5,6 +5,10 @@ import 'package:get/get.dart';
 import '../../core/logger/app_logger.dart';
 import 'package:zego_express_engine/zego_express_engine.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
+import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+import 'package:audio_session/audio_session.dart';
+import 'package:flutter/foundation.dart';
+// 无需 rootBundle 与原始 RGBA 送帧（Flutter 3.22.1 暂未公开发送 API）
 
 import '../../core/permissions/permission_manager.dart';
 import '../../i18n/index.dart';
@@ -32,7 +36,7 @@ import 'models/call_public_message.dart';
 enum CanvasHost { none, full, pip }
 
 /// 通话页逻辑（内置 ZEGO 接入，直接在本页完成加入/推拉流/清理）。
-class CallInCallLogic extends GetxController {
+class CallInCallLogic extends GetxController with WidgetsBindingObserver {
   final CallService _call = CallService.to;
   CallService get service => _call;
 
@@ -59,6 +63,7 @@ class CallInCallLogic extends GetxController {
   final RxBool isPublishing = false.obs;
   final RxBool isPlaying = false.obs;
   final RxBool isCameraOn = false.obs;
+  final RxBool isFrontCamera = true.obs; // 前后摄像头状态
   final RxBool isMicrophoneOn = true.obs;
   final RxBool isSpeakerOn = true.obs;
   final RxBool isLoading = false.obs;
@@ -95,6 +100,11 @@ class CallInCallLogic extends GetxController {
   final RxInt callSeconds = 0.obs;
   Timer? _timer;
   StreamSubscription<CallState>? _stateSub;
+  StreamSubscription<AudioInterruptionEvent>? _audioInterruptSub;
+  StreamSubscription<AudioDevicesChangedEvent>? _audioDevicesSub;
+
+  // 关闭摄像头时的占位图（由 SDK 在推流端自动下发静态图片）
+  // 通过 setDummyCaptureImagePath 配置资源路径，enableCamera(false) 后由 SDK 推送该图片。
 
   final RxBool isHangupLoading = false.obs;
   // UI 控制
@@ -143,8 +153,13 @@ class CallInCallLogic extends GetxController {
     super.onInit();
     // 保持常亮，避免通话中熄屏
     try { WakelockPlus.enable(); } catch (_) {}
+    // 监听应用生命周期
+    try { WidgetsBinding.instance.addObserver(this); } catch (_) {}
     // 初始化摄像头初始状态为呼叫偏好
     isCameraOn.value = service.current?.cameraOnPreferred ?? true;
+    isFrontCamera.value = true;
+    // 配置音频会话（通话首选项）
+    unawaited(_configureAudioSession());
     _initZegoEngine();
     _bindCallStateTimer();
     // 定时在 19 分钟时刷新一次 token，确保不过期
@@ -170,7 +185,77 @@ class CallInCallLogic extends GetxController {
     _giftFloatController.dispose(clearBubbles: true);
     _chatFloatController.dispose(clear: true);
     try { WakelockPlus.disable(); } catch (_) {}
+    try { WidgetsBinding.instance.removeObserver(this); } catch (_) {}
+    try { _audioInterruptSub?.cancel(); } catch (_) {}
+    try { _audioDevicesSub?.cancel(); } catch (_) {}
     super.onClose();
+  }
+
+  /// 配置音频会话，确保获得语音通信的音频焦点与外放首选项。
+  Future<void> _configureAudioSession() async {
+    try {
+      final session = await AudioSession.instance;
+      await session.configure(
+        AudioSessionConfiguration(
+          avAudioSessionCategory: AVAudioSessionCategory.playAndRecord,
+          avAudioSessionCategoryOptions:
+              AVAudioSessionCategoryOptions.allowBluetooth |
+              AVAudioSessionCategoryOptions.defaultToSpeaker,
+          avAudioSessionMode: AVAudioSessionMode.voiceChat,
+          androidAudioAttributes: const AndroidAudioAttributes(
+            contentType: AndroidAudioContentType.speech,
+            usage: AndroidAudioUsage.voiceCommunication,
+          ),
+          androidAudioFocusGainType: AndroidAudioFocusGainType.gain,
+          androidWillPauseWhenDucked: false,
+        ),
+      );
+      await session.setActive(true);
+      // 订阅中断（来电/系统打断等）与设备变更（耳机插拔）
+      _audioInterruptSub?.cancel();
+      _audioInterruptSub = session.interruptionEventStream.listen((event) async {
+        if (event.begin) {
+          // 系统中断开始：可按需暂时隐藏工具栏/停止预览以省电
+          unawaited(_detachPreview());
+        } else {
+          // 中断结束：尽量恢复预览
+          if (isInRoom.value) {
+            unawaited(attachPreviewTo(CanvasHost.full));
+          }
+        }
+      });
+      _audioDevicesSub?.cancel();
+      _audioDevicesSub = session.devicesChangedEventStream.listen((event) async {
+        // 设备输出变更（耳机/蓝牙）时，重置扬声器路由偏好
+        try {
+          await ZegoExpressEngine.instance.setAudioRouteToSpeaker(isSpeakerOn.value);
+        } catch (_) {}
+      });
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('AudioSession configure failed: $e');
+      }
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    switch (state) {
+      case AppLifecycleState.resumed:
+        // 回到前台：如在房间，恢复预览画布
+        if (isInRoom.value) {
+          unawaited(attachPreviewTo(CanvasHost.full));
+        }
+        break;
+      case AppLifecycleState.inactive:
+      case AppLifecycleState.paused:
+      case AppLifecycleState.hidden:
+        // 退到后台：释放预览画布以降低 GPU 消耗（不影响推流）
+        unawaited(_detachPreview());
+        break;
+      case AppLifecycleState.detached:
+        break;
+    }
   }
 
   Future<void> openGiftSheet() async {
@@ -197,7 +282,8 @@ class CallInCallLogic extends GetxController {
             liveId: s.liveId,
           );
         } catch (e) {
-          Get.snackbar('错误', '送礼失败: $e');
+          SmartDialog.showToast(TranslationKeys.requestFailed.tr);
+          appLogger.e('payGiftOrder failed: $e');
         }
       },
     );
@@ -263,9 +349,33 @@ class CallInCallLogic extends GetxController {
       _setupCallbacks();
       isEngineCreated.value = true;
       connectionStatus.value = '引擎已创建';
+      // 配置“关闭摄像头时推送的静态图片”路径（根据语言选择阿语或默认）
+      unawaited(_applyDummyImagePath());
       await joinRoom();
     } catch (e) {
-      Get.snackbar('错误', '初始化引擎失败: $e');
+      SmartDialog.showToast(TranslationKeys.requestFailed.tr);
+      appLogger.e('init zego engine failed: $e');
+    }
+  }
+
+  /// 设置关闭摄像头时所推送的静态图片路径
+  Future<void> _applyDummyImagePath() async {
+    try {
+      final String lang = (Get.locale?.languageCode ?? '').toLowerCase();
+      final String assetPath = lang == 'ar'
+          ? 'assets/images/no_video_bg_ar.png'
+          : 'assets/images/no_video_bg.png';
+      // Flutter 侧使用 flutter-asset:// 前缀
+      final String filePath = 'flutter-asset://$assetPath';
+      final params = ZegoDummyCaptureImageParams(
+        filePath,
+        ZegoDummyCaptureImageMode.Manual,
+      );
+      await ZegoExpressEngine.instance
+          .setDummyCaptureImageParams(params, ZegoPublishChannel.Main);
+      appLogger.i('[InCall] dummy image configured: $filePath');
+    } catch (e) {
+      appLogger.w('setDummyCaptureImagePath failed: $e');
     }
   }
 
@@ -357,6 +467,14 @@ class CallInCallLogic extends GetxController {
       appLogger.i('[InCall] onPlayerStateUpdate stream=$streamID state=$state err=$errorCode');
     };
 
+    ZegoExpressEngine.onPublisherDummyCaptureImagePathError = (
+      int errorCode,
+      String path,
+      ZegoPublishChannel channel,
+    ) {
+      appLogger.w('[InCall] dummy image path error, code=$errorCode path=$path channel=$channel');
+    };
+
     // 可选：SDK 支持时监听房间 token 将过期，动态续期
     try {
       // ignore: avoid_dynamic_calls
@@ -400,6 +518,8 @@ class CallInCallLogic extends GetxController {
         config.token = _zegoToken!;
       }
       await ZegoExpressEngine.instance.loginRoom(roomID, user, config: config);
+      // 入房后统一设置外放路由为当前偏好
+      try { await ZegoExpressEngine.instance.setAudioRouteToSpeaker(isSpeakerOn.value); } catch (_) {}
       // 同步本地摄像头首选项 + 绑定预览（全屏宿主），等待 UI 可见时即渲染
       await ZegoExpressEngine.instance.enableCamera(isCameraOn.value);
       unawaited(attachPreviewTo(CanvasHost.full));
@@ -408,7 +528,8 @@ class CallInCallLogic extends GetxController {
       // 按需绑定远端画布
       _rebindRemoteIfNeeded();
     } catch (e) {
-      Get.snackbar('错误', '加入房间失败: $e');
+      SmartDialog.showToast(TranslationKeys.requestFailed.tr);
+      appLogger.e('loginRoom failed: $e');
       connectionStatus.value = '加入房间失败';
     } finally {
       isLoading.value = false;
@@ -439,7 +560,8 @@ class CallInCallLogic extends GetxController {
       playStreamList.clear();
       await ZegoExpressEngine.instance.logoutRoom(roomID);
     } catch (e) {
-      Get.snackbar('错误', '离开房间失败: $e');
+      SmartDialog.showToast(TranslationKeys.requestFailed.tr);
+      appLogger.e('logoutRoom failed: $e');
     } finally {
       isLoading.value = false;
     }
@@ -452,7 +574,7 @@ class CallInCallLogic extends GetxController {
       await ZegoExpressEngine.instance.startPublishingStream(publishStreamID);
     } catch (e) {
       appLogger.e('[InCall] 开始推流失败: $e', e, null);
-      Get.snackbar('错误', '开始推流失败: $e');
+      SmartDialog.showToast(TranslationKeys.requestFailed.tr);
     }
   }
 
@@ -462,7 +584,8 @@ class CallInCallLogic extends GetxController {
       await ZegoExpressEngine.instance.stopPublishingStream();
       await ZegoExpressEngine.instance.stopPreview();
     } catch (e) {
-      Get.snackbar('错误', '停止推流失败: $e');
+      SmartDialog.showToast(TranslationKeys.requestFailed.tr);
+      appLogger.e('stopPublishing/stopPreview failed: $e');
     }
   }
 
@@ -576,7 +699,8 @@ class CallInCallLogic extends GetxController {
     try {
       await ZegoExpressEngine.instance.stopPlayingStream(streamID);
     } catch (e) {
-      Get.snackbar('错误', '停止拉流失败: $e');
+      SmartDialog.showToast(TranslationKeys.requestFailed.tr);
+      appLogger.e('stopPlayingStream failed: $e');
     }
   }
 
@@ -584,8 +708,18 @@ class CallInCallLogic extends GetxController {
     isCameraOn.value = !isCameraOn.value;
     try {
       await ZegoExpressEngine.instance.enableCamera(isCameraOn.value);
+      // 为降低 GPU 占用：关闭摄像头时停止预览渲染；开启时恢复预览
+      if (!isCameraOn.value) {
+        // 再次确保占位图路径已配置（防语言切换/早期初始化失败）
+        unawaited(_applyDummyImagePath());
+        await _detachPreview();
+      } else {
+        // 重新挂载本地预览
+        unawaited(attachPreviewTo(CanvasHost.full));
+      }
     } catch (e) {
-      Get.snackbar('错误', '切换摄像头失败: $e');
+      SmartDialog.showToast(TranslationKeys.requestFailed.tr);
+      appLogger.e('enableCamera failed: $e');
       isCameraOn.value = !isCameraOn.value;
     }
   }
@@ -595,16 +729,20 @@ class CallInCallLogic extends GetxController {
     try {
       await ZegoExpressEngine.instance.muteMicrophone(!isMicrophoneOn.value);
     } catch (e) {
-      Get.snackbar('错误', '切换麦克风失败: $e');
+      SmartDialog.showToast(TranslationKeys.requestFailed.tr);
+      appLogger.e('muteMicrophone failed: $e');
       isMicrophoneOn.value = !isMicrophoneOn.value;
     }
   }
 
   Future<void> switchCamera() async {
     try {
-      await ZegoExpressEngine.instance.useFrontCamera(true);
+      final bool next = !isFrontCamera.value;
+      await ZegoExpressEngine.instance.useFrontCamera(next);
+      isFrontCamera.value = next;
     } catch (e) {
-      Get.snackbar('错误', '切换摄像头失败: $e');
+      SmartDialog.showToast(TranslationKeys.requestFailed.tr);
+      appLogger.e('useFrontCamera failed: $e');
     }
   }
 
@@ -614,7 +752,8 @@ class CallInCallLogic extends GetxController {
       // 优先使用路由到外放（若 SDK 提供），不同平台名称可能不同
       await ZegoExpressEngine.instance.setAudioRouteToSpeaker(isSpeakerOn.value);
     } catch (e) {
-      Get.snackbar('错误', '切换扬声器失败: $e');
+      SmartDialog.showToast(TranslationKeys.requestFailed.tr);
+      appLogger.e('setAudioRouteToSpeaker failed: $e');
       isSpeakerOn.value = !isSpeakerOn.value;
     }
   }

@@ -203,6 +203,7 @@ const Map<String, String> ar = {
   TranslationKeys.callCamera: 'الكاميرا',
   TranslationKeys.callMic: 'الميكروفون',
   TranslationKeys.callSpeaker: 'مكبر الصوت',
+  TranslationKeys.callCameraOffHint: 'لقد أوقفت تشغيل الكاميرا',
   TranslationKeys.callSwitchCamera: 'تبديل',
   TranslationKeys.callEnded: 'تم إنهاء المكالمة',
   // الجنس

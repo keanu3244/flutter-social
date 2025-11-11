@@ -198,6 +198,7 @@ class TranslationKeys {
   static const String callCamera = 'CALL_CAMERA';
   static const String callMic = 'CALL_MIC';
   static const String callSpeaker = 'CALL_SPEAKER';
+  static const String callCameraOffHint = 'CALL_CAMERA_OFF_HINT';
   static const String callSwitchCamera = 'CALL_SWITCH_CAMERA';
   static const String callMicOn = 'CALL_MIC_ON';
   static const String callMicOff = 'CALL_MIC_OFF';

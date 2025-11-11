@@ -202,6 +202,7 @@ const Map<String, String> en = {
   TranslationKeys.callCamera: 'Camera',
   TranslationKeys.callMic: 'Mic',
   TranslationKeys.callSpeaker: 'Speaker',
+  TranslationKeys.callCameraOffHint: 'You have turned off the camera',
   TranslationKeys.callSwitchCamera: 'Switch',
   TranslationKeys.callMicOn: 'Mic On',
   TranslationKeys.callMicOff: 'Mic Off',

@@ -52,11 +52,7 @@ class _RemoteCanvasViewState extends State<RemoteCanvasView> {
       final logic = Get.find<CallInCallLogic>();
       logic.remoteCanvasTick.value; // 订阅画布变更
       final bool playing = logic.isPlaying.value;
-      // 仅在播放状态下展示远端画布；否则用头像占位，避免黑屏
-      if (playing && logic.remoteCanvasWidget != null) {
-        return logic.remoteCanvasWidget!;
-      }
-      // 兼容旧逻辑：宿主匹配也可返回
+      // 仅当宿主匹配且在播放状态下展示远端画布；否则用头像占位，避免黑屏/双挂载
       if (playing && logic.currentRemoteHost == widget.host && logic.remoteCanvasWidget != null) {
         return logic.remoteCanvasWidget!;
       }
