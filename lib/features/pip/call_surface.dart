@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:flutter/services.dart';
 
 import 'call_overlay_controller.dart';
 import 'runtime/pip_controller.dart';
@@ -44,6 +45,10 @@ class _CallSurfaceState extends State<CallSurface> with TickerProviderStateMixin
       final state = overlay.state.value;
       final bool visible = state != CallUiOverlayState.hidden;
       if (!visible) return const SizedBox.shrink();
+      // 根据通话浮层当前形态动态设置系统状态栏样式（仅通过 AnnotatedRegion 生效，避免重复设置）
+      final bool isFullOverlay = state == CallUiOverlayState.ringingFull ||
+          state == CallUiOverlayState.connecting ||
+          state == CallUiOverlayState.inCallFull;
 
       // 目标矩形：小窗 or 全屏
       final Size screen = MediaQuery.of(context).size;
@@ -172,19 +177,33 @@ class _CallSurfaceState extends State<CallSurface> with TickerProviderStateMixin
       final Duration sizeDur = (toMini && _dragging)
           ? Duration.zero
           : const Duration(milliseconds: 200);
+      final SystemUiOverlayStyle style = isFullOverlay
+          ? const SystemUiOverlayStyle(
+              statusBarColor: Colors.transparent,
+              statusBarIconBrightness: Brightness.light,
+              statusBarBrightness: Brightness.dark,
+            )
+          : const SystemUiOverlayStyle(
+              statusBarColor: Colors.transparent,
+              statusBarIconBrightness: Brightness.dark,
+              statusBarBrightness: Brightness.light,
+            );
+
       return AnimatedPositioned(
         duration: posDur,
         curve: Curves.easeOutCubic,
         left: left,
         top: top,
-        child: AnimatedContainer(
-          duration: sizeDur,
-          curve: Curves.easeOutCubic,
-          width: width,
-          height: height,
-          child: ClipRRect(
-            borderRadius: radius,
-            child: GestureDetector(
+        child: AnnotatedRegion<SystemUiOverlayStyle>(
+          value: style,
+          child: AnimatedContainer(
+            duration: sizeDur,
+            curve: Curves.easeOutCubic,
+            width: width,
+            height: height,
+            child: ClipRRect(
+              borderRadius: radius,
+              child: GestureDetector(
               // 使用 opaque 确保小窗区域的手势优先于底层页面（修复：竖直拖动被底层 ScrollView 抢占）
               behavior: HitTestBehavior.opaque,
               onPanDown: toMini ? (_) {} : null,
@@ -225,6 +244,7 @@ class _CallSurfaceState extends State<CallSurface> with TickerProviderStateMixin
                     }
                   : null,
               child: content,
+              ),
             ),
           ),
         ),

@@ -24,13 +24,7 @@ class CallRingingView extends GetView<CallRingingLogic> {
   Widget build(BuildContext context) {
     final CallService service = controller.service;
     return KeepAliveWrapper(
-      child: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: const SystemUiOverlayStyle(
-          statusBarColor: Colors.transparent,
-          statusBarIconBrightness: Brightness.light,
-          statusBarBrightness: Brightness.dark,
-        ),
-        child: Scaffold(
+      child: Scaffold(
           backgroundColor: Colors.black,
           body: Stack(
             fit: StackFit.expand,
@@ -105,7 +99,6 @@ class CallRingingView extends GetView<CallRingingLogic> {
                 ),
               ),
             ],
-          ),
         ),
       ),
     );

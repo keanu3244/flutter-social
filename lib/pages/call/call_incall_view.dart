@@ -28,15 +28,8 @@ class CallInCallView extends GetView<CallInCallLogic> {
 
   @override
   Widget build(BuildContext context) {
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      // 说明：通话页为深色背景，需将状态栏图标/文字设置为白色
-      value: const SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.light, // Android 白色图标
-        statusBarBrightness: Brightness.dark, // iOS 白色内容
-      ),
-      child: const CallInCallContent(),
-    );
+    // 状态栏样式由全局浮层 CallSurface 统一控制，这里不再重复设置
+    return const CallInCallContent();
   }
 
   // 本类已仅作为 PIP 宿主与调度，具体 UI 在 CallInCallContent 内实现。
