@@ -21,6 +21,8 @@ import '../../features/pip/runtime/pip_controller.dart';
 import '../../features/call/domain/call_state.dart';
 
 import '../../services/user_service.dart';
+import '../../widgets/coin_store_bottom_sheet.dart';
+import '../../constants/recharge_from.dart';
 
 /// 通话页（集成 ZEGO 推拉流）。
 class CallInCallView extends GetView<CallInCallLogic> {
@@ -232,9 +234,13 @@ class CallInCallContent extends GetView<CallInCallLogic> {
                         ],
                       ),
                     ),
-                    // 余额充值胶囊
+                    // 余额充值胶囊：弹出金币商店弹窗
                     InkWell(
-                      onTap: () => AppRoute.coinStore.toNamed(),
+                      onTap: () async {
+                        try {
+                          await CoinStoreBottomSheet.show(from: RechargeFrom.videoCallingButton);
+                        } catch (_) {}
+                      },
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(16.r),
                         child: BackdropFilter(
