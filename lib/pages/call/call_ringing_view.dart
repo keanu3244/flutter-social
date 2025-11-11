@@ -66,7 +66,7 @@ class CallRingingView extends GetView<CallRingingLogic> {
                       _buildHeader(service),
                       const Spacer(),
                       _buildControls(controller),
-                      SizedBox(height: 16.h),
+                      SizedBox(height: 84.h),
                       Obx(() {
                         final ses = service.current;
                         final price = ses?.costUnit ?? 0;
@@ -193,18 +193,23 @@ class CallRingingView extends GetView<CallRingingLogic> {
       // 来电：仅显示【挂断】【接听】（从左到右：挂断在左，接听在右）
       buttons.add(
         Obx(
-          () => _roundAction(
-            icon: Icons.call_end,
+          () => _roundActionImage(
+            iconWidget: Assets.images.facetimeCallEnd.image(
+              width: 36.w,
+              height: 36.w,
+              fit: BoxFit.contain,
+            ),
             label: TranslationKeys.callHangup.tr,
             color: AppColor.dangerColorDanger.color,
             onTap: (logic.isHangupLoading.value || logic.isAcceptLoading.value)
                 ? null
                 : logic.onRejectOrHangup,
             loading: logic.isHangupLoading.value,
+            textColor: Colors.white,
           ),
         ),
       );
-      buttons.add(SizedBox(width: 20.w));
+      buttons.add(SizedBox(width: 88.w));
 
       buttons.add(
         Obx(
@@ -223,16 +228,21 @@ class CallRingingView extends GetView<CallRingingLogic> {
       // 我方呼出：显示【挂断】【摄像头】
       buttons.add(
         Obx(
-          () => _roundAction(
-            icon: Icons.call_end,
+          () => _roundActionImage(
+            iconWidget: Assets.images.facetimeCallEnd.image(
+              width: 36.w,
+              height: 36.w,
+              fit: BoxFit.contain,
+            ),
             label: TranslationKeys.callHangup.tr,
             color: AppColor.dangerColorDanger.color,
             onTap: logic.isHangupLoading.value ? null : logic.onRejectOrHangup,
             loading: logic.isHangupLoading.value,
+            textColor: Colors.white,
           ),
         ),
       );
-      buttons.add(SizedBox(width: 20.w));
+      buttons.add(SizedBox(width: 88.w));
 
       // 摄像头开关：改用项目资产图标，并与逻辑层偏好联动
       buttons.add(
