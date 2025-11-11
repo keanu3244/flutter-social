@@ -1,8 +1,8 @@
 // 加密工具使用示例
 // 此文件演示如何使用加密工具，对应JavaScript版本的功能
-// ignore_for_file: avoid_print
 
 import 'index.dart';
+import '../../logger/app_logger.dart';
 
 /// 演示加密工具的使用
 void demonstrateEncryptUtils() {
@@ -11,17 +11,17 @@ void demonstrateEncryptUtils() {
 
   // 1. 生成AES密钥并用RSA加密
   final encryptedAesKey = encryptWithRSA();
-  print('RSA加密的AES密钥: $encryptedAesKey');
+  appLogger.i('RSA加密的AES密钥: $encryptedAesKey');
 
   // 2. AES加密文本
   const testData = 'Hello, 这是测试数据';
   final encryptedData = aesEncrypt(testData);
-  print('AES加密后: $encryptedData');
+  appLogger.i('AES加密后: $encryptedData');
 
   // 3. AES解密
   final decryptedData = aesDecrypt(encryptedData);
-  print('AES解密后: $decryptedData');
-  print('解密是否正确: ${testData == decryptedData}');
+  appLogger.i('AES解密后: $decryptedData');
+  appLogger.i('解密是否正确: ${testData == decryptedData}');
 
   // 4. AES加密JSON数据
   final jsonData = {
@@ -30,17 +30,17 @@ void demonstrateEncryptUtils() {
     'timestamp': DateTime.now().millisecondsSinceEpoch,
   };
   final encryptedJson = aesEncrypt(jsonData);
-  print('JSON加密后: $encryptedJson');
+  appLogger.i('JSON加密后: $encryptedJson');
 
   // 5. 金融RSA加密
   const financeData = 'sensitive financial data';
   final encryptedFinanceData = encryptDataWithRSA(financeData);
-  print('金融RSA加密后: $encryptedFinanceData');
+  appLogger.i('金融RSA加密后: $encryptedFinanceData');
 
   // 6. Base64编码
   const originalText = '需要编码的文本';
   final encodedText = toBase64Encode(originalText);
-  print('Base64编码: $encodedText');
+  appLogger.i('Base64编码: $encodedText');
 
   // 7. 大数字JSON处理示例
   // final bigNumber = BigInt.parse('123456789012345678901234567890');

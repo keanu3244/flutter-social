@@ -1,7 +1,6 @@
 import 'package:flutter/widgets.dart';
 // 方案B：使用全局 Stack 覆盖的通话层，不再需要 bringToTop 能力
 import '../call_overlay_controller.dart';
-import '../runtime/pip_controller.dart';
 
 /// 路由观察者：
 /// - PageRoute（页面切换）：把通话浮层置顶，确保小窗/全屏不被页面遮挡；

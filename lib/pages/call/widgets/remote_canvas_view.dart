@@ -66,9 +66,11 @@ class _RemoteCanvasViewState extends State<RemoteCanvasView> {
 
   Widget _buildPlaceholder() {
     final service = CallService.to;
-    final avatar = (service.peerUser?.portrait?.trim().isNotEmpty == true)
-        ? service.peerUser!.portrait
-        : (service.current?.peerAvatar ?? '');
+    final avatar = (() {
+      final p = service.peerUser?.portrait;
+      if (p != null && p.trim().isNotEmpty) return p;
+      return service.current?.peerAvatar ?? '';
+    })();
     Widget placeholder;
     if (avatar.isNotEmpty) {
       placeholder = ClipRRect(

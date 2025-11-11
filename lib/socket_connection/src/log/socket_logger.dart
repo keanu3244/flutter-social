@@ -1,3 +1,5 @@
+import '../../../core/logger/app_logger.dart';
+
 enum SocketLogLevel { debug, info, warning, error }
 
 typedef SocketLogSink =
@@ -25,8 +27,20 @@ class SocketLogger {
         ? message
         : '$message | error=$error stack=$stackTrace';
     delegate?.call(level, tag, rendered);
-    // 保底输出到控制台，便于 Flutter 调试。
-    // ignore: avoid_print
-    print('[${level.name.toUpperCase()}][$tag] $rendered');
+    // 统一使用 appLogger 输出，避免直接使用 print
+    switch (level) {
+      case SocketLogLevel.debug:
+        appLogger.d('[$tag] $rendered');
+        break;
+      case SocketLogLevel.info:
+        appLogger.i('[$tag] $rendered');
+        break;
+      case SocketLogLevel.warning:
+        appLogger.w('[$tag] $rendered');
+        break;
+      case SocketLogLevel.error:
+        appLogger.e('[$tag] $rendered');
+        break;
+    }
   }
 }

@@ -28,8 +28,7 @@ import 'package:inke_1v1_demo/pages/call/call_incall_logic.dart';
 import 'package:inke_1v1_demo/pages/call/call_ringing_logic.dart';
 import '../../../i18n/translation_keys.dart';
 import '../../../core/permissions/permission_manager.dart';
-import 'package:permission_handler/permission_handler.dart';
-import '../../../widgets/app_confirm_dialog.dart';
+// permission handling is unified in PermissionManager
 
 /// 通话服务：
 /// - 订阅长链媒体事件并维护单会话状态机
@@ -152,7 +151,6 @@ class CallService extends GetxService {
       case CallFrom.intimate:
         return RechargeFrom.intimacyList;
       case CallFrom.other:
-      default:
         return RechargeFrom.videoHome;
     }
   }

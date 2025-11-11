@@ -252,12 +252,16 @@ class _RingingMini extends StatelessWidget {
     final showIncomingActions = isIncoming || forceIncomingActions;
     final showIncomingInfo = isIncoming || forceIncomingActions; // 来电或接听中：展示性别+年龄；呼叫中：展示提示文案
     final peer = CallService.to.peerUser;
-    final avatar = (peer?.portrait?.trim().isNotEmpty == true)
-        ? (CallService.to.peerUser!.portrait)
-        : (s?.peerAvatar ?? '');
-    final nick = (peer?.nick?.trim().isNotEmpty == true)
-        ? (CallService.to.peerUser!.nick)
-        : (s?.peerNickname ?? '');
+    final String avatar = (() {
+      final p = peer?.portrait;
+      if (p != null && p.trim().isNotEmpty) return p;
+      return s?.peerAvatar ?? '';
+    })();
+    final String nick = (() {
+      final n = peer?.nick;
+      if (n != null && n.trim().isNotEmpty) return n.trim();
+      return s?.peerNickname ?? '';
+    })();
     final Gender? gender = peer?.gender;
     final int age = (peer?.age ?? 0).toInt();
     return Stack(
