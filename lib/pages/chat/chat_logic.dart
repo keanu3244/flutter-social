@@ -1660,23 +1660,9 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     List<PermissionUsage> usages, {
     String? failureMessage,
   }) async {
-    final bool granted = await PermissionManager.ensureUsages(
+    return PermissionManager.ensureUsagesWithAppDialog(
       usages: usages,
-      showSettingsDialog: false, // 统一使用自定义弹窗
     );
-    if (granted) return true;
-
-    await AppConfirmDialog.show(
-      title: TranslationKeys.permissionDialogTitle.tr,
-      message: failureMessage ?? TranslationKeys.permissionDialogMessage.tr,
-      confirmText: TranslationKeys.permissionDialogSettings.tr,
-      closeText: TranslationKeys.commonCancel.tr,
-      onConfirm: () async {
-        try { await openAppSettings(); } catch (_) {}
-      },
-      barrierDismissible: true,
-    );
-    return false;
   }
 
   void _showClearChatConfirmDialog() {

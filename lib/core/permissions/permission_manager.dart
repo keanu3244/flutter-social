@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import '../../i18n/index.dart';
+import '../../widgets/app_confirm_dialog.dart';
 
 /// 权限使用场景，统一抽象常见的权限组合。
 enum PermissionUsage { camera, microphone, mediaLibrary }
@@ -100,6 +101,37 @@ class PermissionManager {
     }
 
     return false;
+  }
+
+  /// 复用型：申请多个权限，失败时使用 AppConfirmDialog 引导去系统设置。
+  /// - 默认不使用内部 AlertDialog，而是统一走项目弹窗样式。
+  static Future<bool> ensureUsagesWithAppDialog({
+    required List<PermissionUsage> usages,
+    BuildContext? context,
+  }) async {
+    final bool granted = await ensureUsages(
+      usages: usages,
+      context: context,
+      showSettingsDialog: false,
+    );
+    if (granted) return true;
+    await AppConfirmDialog.show(
+      title: TranslationKeys.permissionDialogTitle.tr,
+      message: TranslationKeys.permissionDialogMessage.tr,
+      confirmText: TranslationKeys.permissionDialogSettings.tr,
+      closeText: TranslationKeys.commonCancel.tr,
+      onConfirm: () async { try { await openAppSettings(); } catch (_) {} },
+      barrierDismissible: true,
+    );
+    return false;
+  }
+
+  /// 复用型：专用于“视频通话”场景的相机+麦克风权限申请。
+  static Future<bool> ensureCallPermissions({BuildContext? context}) {
+    return ensureUsagesWithAppDialog(
+      usages: const [PermissionUsage.camera, PermissionUsage.microphone],
+      context: context,
+    );
   }
 
   static List<Permission> _mergePermissions(List<PermissionUsage> usages) {

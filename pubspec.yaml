@@ -51,7 +51,6 @@ dependencies:
   url_launcher: 6.3.2
   flutter_udid: 4.0.0 # 获取设备udid
   flutter_smart_dialog: 4.9.8+9 # 弹窗
-  pip_view: 0.9.7 # 应用内画中画
   extended_tabs: 5.0.0 # tab扩展
   shimmer: 3.0.0 # 骨架动画
   flutter_sound: 9.28.0 # 录音
@@ -158,5 +157,3 @@ flutter_gen:
 dependency_overrides:
   frontend_server_client: 4.0.0
   firebase_core_platform_interface: 4.5.1
-  pip_view:
-    path: third_party/pip_view_fix

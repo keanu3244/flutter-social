@@ -89,24 +89,8 @@ class CallService extends GetxService {
 
     try {
       // 1) 申请权限（相机+麦克风），未通过则中断
-      final bool granted = await PermissionManager.ensureUsages(
-        usages: const [PermissionUsage.camera, PermissionUsage.microphone],
-        showSettingsDialog: false, // 自己用 SmartDialog 弹窗
-      );
-      if (!granted) {
-        // 使用项目统一弹窗样式引导用户前往系统设置
-        await AppConfirmDialog.show(
-          title: TranslationKeys.permissionDialogTitle.tr,
-          message: TranslationKeys.permissionDialogMessage.tr,
-          confirmText: TranslationKeys.permissionDialogSettings.tr,
-          closeText: TranslationKeys.commonCancel.tr,
-          onConfirm: () async {
-            try { await openAppSettings(); } catch (_) {}
-          },
-          barrierDismissible: true,
-        );
-        return;
-      }
+      final bool granted = await PermissionManager.ensureCallPermissions();
+      if (!granted) return;
       // 2) 显示 loading，直到“呼叫成功 + 用户资料获取成功”
       SmartDialog.showLoading();
 
@@ -181,6 +165,11 @@ class CallService extends GetxService {
     // 接听/拒接仅允许在响铃态触发（避免 UI 乐观后重复触发）
     if (_state.value != CallState.ringingIncoming) return;
     try {
+      // 接听前必须申请摄像头+麦克风权限
+      if (accepted) {
+        final bool granted = await PermissionManager.ensureCallPermissions();
+        if (!granted) return;
+      }
       await LinkRequest.answer(
         peerId: s.peerUid,
         liveId: s.liveId,
