@@ -64,7 +64,6 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
   final RxBool isInRoom = false.obs;
   final RxBool isPublishing = false.obs;
   final RxBool isPlaying = false.obs;
-  final RxBool isCameraOn = false.obs;
   final RxBool isFrontCamera = true.obs; // 前后摄像头状态
   final RxBool isSpeakerOn = true.obs;
   final RxBool isLoading = false.obs;
@@ -164,11 +163,8 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
     try {
       WidgetsBinding.instance.addObserver(this);
     } catch (_) {}
-    // 初始化摄像头初始状态为呼叫/全局偏好，并与全局偏好保持同步
-    isCameraOn.value =
-        service.current?.cameraOnPreferred ?? service.cameraPreferredDefault;
+    // 初始化摄像头状态按全局偏好，并与之保持同步
     ever<bool>(service.cameraPreferredOn, (bool on) async {
-      isCameraOn.value = on;
       try {
         await ZegoExpressEngine.instance.enableCamera(on);
         if (on) {

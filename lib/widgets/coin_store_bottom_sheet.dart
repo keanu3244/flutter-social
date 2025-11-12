@@ -43,8 +43,6 @@ class CoinStoreBottomSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final GoodsService goods = GoodsService.to;
     final double sheetHeight = 558.h;
-    // 仅为底部操作栏预留空间（操作栏内部已处理安全区），不再额外适配安全区
-    final double bottomReserved = 44.w + 36.w + 12.w;
 
     return Material(
       color: Colors.transparent,
@@ -60,32 +58,31 @@ class CoinStoreBottomSheet extends StatelessWidget {
         child: Column(
           children: [
             _SheetHeader(onClose: dismiss),
+            // 中间内容用 Expanded 承载可滚动列表
             Expanded(
-              child: Stack(
+              child: ListView(
+                padding: EdgeInsets.zero,
                 children: [
-                  ListView(
-                    padding: EdgeInsets.fromLTRB(0, 0, 0, bottomReserved),
-                    children: [
-                      // 弹窗模式下不再展示列表顶部的“支付渠道”标题，已移动到头部栏左侧
-                      PaymentChannelsContainer(
-                        child: ChannelGrid(controller: goods),
-                      ),
-                      SizedBox(height: 12.w),
-                      Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 16.w),
-                        child: FirstChargeBanner(goods: goods),
-                      ),
-                      SizedBox(height: 18.w),
-                      Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 16.w),
-                        child: ProductGrid(controller: goods),
-                      ),
-                    ],
+                  // 支付渠道区域
+                  PaymentChannelsContainer(
+                    child: ChannelGrid(controller: goods),
                   ),
-                  BottomActionBar(controller: goods, fullWidth: true),
+                  SizedBox(height: 12.w),
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 16.w),
+                    child: FirstChargeBanner(goods: goods),
+                  ),
+                  SizedBox(height: 18.w),
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 16.w),
+                    child: ProductGrid(controller: goods),
+                  ),
+                  SizedBox(height: 12.w),
                 ],
               ),
             ),
+            // 底部确认栏，固定在下方
+            BottomActionBar(controller: goods, fullWidth: true),
           ],
         ),
       ),
