@@ -319,6 +319,17 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
             fromType: GiftFromType.audioVideo,
             liveId: s.liveId,
           );
+          // 本地即时弹出礼物浮窗（对端礼物由长链事件驱动）
+          final String senderName = UserService.to.userInfo?.nick ?? '';
+          final String senderAvatar = UserService.to.userInfo?.portrait ?? '';
+          _giftFloatController.enqueueLocalGift(
+            gift: gift,
+            quantity: quantity,
+            senderName: senderName,
+            senderAvatar: senderAvatar,
+          );
+          // 发送成功后关闭礼物弹窗
+          GiftSelectionSheet.close();
         } catch (e) {
           SmartDialog.showToast(TranslationKeys.requestFailed.tr);
           appLogger.e('payGiftOrder failed: $e');
