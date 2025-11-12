@@ -106,7 +106,7 @@ class _PreviewCanvasViewState extends State<PreviewCanvasView> {
             mainAxisSize: MainAxisSize.min,
             children: [
               CircleAvatar(
-                radius: 36.w, // 直径 72.w
+                radius: 20.w, // 直径 40.w（按需求）
                 backgroundColor: Colors.white24,
                 backgroundImage: avatar.isNotEmpty
                     ? ExtendedNetworkImageProvider(avatar, cache: true)
