@@ -3,16 +3,18 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:extended_image/extended_image.dart';
 import 'package:get/get.dart';
 
-import '../../../i18n/translation_keys.dart';
-import '../models/call_public_message.dart';
-import '../../../constants/app_colors.dart';
-import '../call_incall_logic.dart';
+import '../../constants/app_colors.dart';
+import '../../i18n/translation_keys.dart';
+import 'public_chat_models.dart';
 
-/// 通话页左下角公屏列表：持久存在、可滚动显示历史消息。
+/// 通话页左下角公屏列表（可复用组件）：
+/// - 仅负责展示与交互，不持有业务状态
+/// - 翻译动作通过 onTranslate 回调下放到上层
 class CallPublicChatOverlay extends StatelessWidget {
   const CallPublicChatOverlay({
     super.key,
     required this.messages,
+    required this.onTranslate,
     this.maxWidth = 280.0,
     this.maxHeight = 220.0,
   });
@@ -20,6 +22,7 @@ class CallPublicChatOverlay extends StatelessWidget {
   final List<CallPublicMessage> messages;
   final double maxWidth;
   final double maxHeight;
+  final Future<void> Function(CallPublicMessage) onTranslate;
 
   @override
   Widget build(BuildContext context) {
@@ -29,15 +32,24 @@ class CallPublicChatOverlay extends StatelessWidget {
         maxWidth: maxWidth.w,
         maxHeight: maxHeight.h,
       ),
-      child: _ListView(messages: messages, maxWidth: maxWidth.w),
+      child: _ListView(
+        messages: messages,
+        maxWidth: maxWidth.w,
+        onTranslate: onTranslate,
+      ),
     );
   }
 }
 
 class _ListView extends StatelessWidget {
-  const _ListView({required this.messages, required this.maxWidth});
+  const _ListView({
+    required this.messages,
+    required this.maxWidth,
+    required this.onTranslate,
+  });
   final List<CallPublicMessage> messages;
   final double maxWidth;
+  final Future<void> Function(CallPublicMessage) onTranslate;
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +59,7 @@ class _ListView extends StatelessWidget {
       padding: EdgeInsets.zero,
       itemBuilder: (context, index) {
         final CallPublicMessage m = messages[messages.length - 1 - index];
-        return _Bubble(message: m, maxWidth: maxWidth);
+        return _Bubble(message: m, maxWidth: maxWidth, onTranslate: onTranslate);
       },
       separatorBuilder: (c, i) => SizedBox(height: 6.w),
       itemCount: messages.length,
@@ -56,9 +68,14 @@ class _ListView extends StatelessWidget {
 }
 
 class _Bubble extends StatelessWidget {
-  const _Bubble({required this.message, required this.maxWidth});
+  const _Bubble({
+    required this.message,
+    required this.maxWidth,
+    required this.onTranslate,
+  });
   final CallPublicMessage message;
   final double maxWidth;
+  final Future<void> Function(CallPublicMessage) onTranslate;
 
   @override
   Widget build(BuildContext context) {
@@ -153,12 +170,7 @@ class _Bubble extends StatelessWidget {
                   TextButton.icon(
                     onPressed: message.isTranslating
                         ? null
-                        : () {
-                            try {
-                              Get.find<CallInCallLogic>()
-                                  .translatePublicMessage(message);
-                            } catch (_) {}
-                          },
+                        : () => onTranslate(message),
                     style: TextButton.styleFrom(
                       padding: EdgeInsets.zero,
                       visualDensity: const VisualDensity(

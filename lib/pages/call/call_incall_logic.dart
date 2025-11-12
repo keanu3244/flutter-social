@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:collection';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -28,15 +27,12 @@ import '../../features/gift_wall/gift_wall_coordinator.dart';
 import '../../widgets/gift_selection_sheet.dart';
 import '../../services/event_bus_service.dart';
 import '../../services/events/im_events.dart';
-import '../../services/app_config_service.dart';
-// TranslationService 已由 i18n/index.dart 导出，无需重复导入
-import '../../data/local/database/translation_cache_local_data_source.dart';
-import '../../core/http/request/app.dart';
+// 翻译与缓存逻辑已迁移至 PublicChatController
+import '../../features/public_chat/public_chat_controller.dart';
 import '../../gen/assets.gen.dart';
 import '../chat/chat_state.dart' as chat;
 import '../chat/controllers/chat_gift_float_controller.dart';
 import '../chat/controllers/chat_text_float_controller.dart';
-import 'models/call_public_message.dart';
 
 /// 远端画布宿主位置（全屏/小窗/无）
 enum CanvasHost { none, full, pip }
@@ -149,34 +145,10 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
   RxList<chat.ChatTextFloatData> get chatFloatBubblesRx =>
       _giftState.chatFloatBubbles;
 
-  // 公屏消息（持久列表）
-  final RxList<CallPublicMessage> publicMessages = <CallPublicMessage>[].obs;
-  // 兼容视图层访问（部分分析器缓存问题）：提供同义 getter
-  RxList<CallPublicMessage> get publicMessagesRx => publicMessages;
+  // 公屏控制器（管理消息与翻译）
+  late final PublicChatController publicChat =
+      Get.put(PublicChatController(), tag: 'call_public_chat');
 
-  // 文本翻译缓存（原文 + 目标语言 → 译文），避免重复请求
-  static final LinkedHashMap<String, String> _translationCache =
-      LinkedHashMap<String, String>();
-  static const int _translationCacheMax = 500; // 简易 LRU 上限
-
-  String? _getCachedTranslation(String lang, String text) {
-    final String key = '$lang|$text';
-    final String? val = _translationCache.remove(key);
-    if (val != null) {
-      // 触发最近使用：移除再插入末尾
-      _translationCache[key] = val;
-    }
-    return val;
-  }
-
-  void _saveTranslationCache(String lang, String text, String translated) {
-    final String key = '$lang|$text';
-    _translationCache.remove(key);
-    _translationCache[key] = translated;
-    while (_translationCache.length > _translationCacheMax) {
-      _translationCache.remove(_translationCache.keys.first);
-    }
-  }
 
   // 礼物弹窗使用的控制器 tag
   static const String _giftControllerTag = 'call_incall_gift';
@@ -218,25 +190,7 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
     });
     _loadQuickMessages();
     _subscribeGiftFloat();
-    _subscribeChatFloat();
-    _subscribeChatFloatFromMedia();
-
-    // 监听自动翻译开关变化：打开后对最近消息尝试补翻译；关闭后恢复“翻译”按钮。
-    ever<bool>(AppConfigService.to.autoTranslateText, (bool enabled) {
-      if (enabled) {
-        int processed = 0;
-        for (final CallPublicMessage m in publicMessages.reversed) {
-          if (processed >= 20) break; // 限制批量请求数量，避免瞬时压力
-          if (!m.isMine && (m.translatedText == null || m.translatedText!.isEmpty) && !m.isTranslating) {
-            processed++;
-            unawaited(_translatePublicMessage(m));
-          }
-        }
-      } else {
-        // 关闭自动翻译后，不做批量操作；按钮显隐由视图根据翻译状态计算
-        publicMessages.refresh();
-      }
-    });
+    try { publicChat.attach(); } catch (_) {}
   }
 
   @override
@@ -248,6 +202,7 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
     _giftSub?.cancel();
     _chatTextSub?.cancel();
     _chatMediaSub?.cancel();
+    try { publicChat.detach(); } catch (_) {}
     _giftFloatController.dispose(clearBubbles: true);
     _chatFloatController.dispose(clear: true);
     try {
@@ -927,7 +882,7 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
         peerAvatar: s.peerAvatar,
       );
       final String? selfAvatar = UserService.to.userInfo?.portrait;
-      _appendPublic(
+      publicChat.addMessage(
         text: text,
         isMine: true,
         senderName: UserService.to.userInfo?.nick,
@@ -971,155 +926,9 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
     });
   }
 
-  void _subscribeChatFloat() {
-    _chatTextSub?.cancel();
-    _chatTextSub = EventBusService.to.on<ImPeerMessageEvent>().listen((event) {
-      final s = service.current;
-      if (s == null) return;
-      // final int peerUid = s.peerUid; // 不再需要，使用 myUid 判定 isMine
-      for (final im.SocketImPeerMessageData m in event.socketMessages) {
-        final im.ContactsMessageData? msg = m.linkMsg?.info;
-        if (msg == null) continue;
-        if (msg.msgType == im.ContactsMessageType.text) {
-          final int sender = (msg.senderUid ?? 0).toInt();
-          final int myUid = UserService.to.uid ?? 0;
-          final String text = msg.content?.textContent?.content?.trim() ?? '';
-          if (text.isEmpty) continue;
-          _appendPublic(
-            text: text,
-            isMine: sender == myUid,
-            senderName: msg.sendUser?.nick,
-            avatarUrl: msg.sendUser?.portrait,
-          );
-        }
-      }
-    });
-  }
+  // 公屏监听由 PublicChatController.attach/detach 负责
 
-  /// 从多媒体长链事件中抽取通话内文本消息（msg_1v1）并显示到公屏
-  void _subscribeChatFloatFromMedia() {
-    _chatMediaSub?.cancel();
-    _chatMediaSub = EventBusService.to.on<ImMediaMessageEvent>().listen((
-      event,
-    ) {
-      final s = service.current;
-      if (s == null) return;
-      // no need for peerUid here; using myUid to determine ownership
-      for (final im.SocketMediaMessageData m in event.messages) {
-        final im.SocketMediaLongLinkMessageData? link = m.linkMsg;
-        if (link == null) continue;
-        if (link.tp != im.MediaLongLinkMsgType.msg1v1) continue;
-        final int sender = (link.senderUid ?? 0).toInt();
-        final int myUid = UserService.to.uid ?? 0;
-        final String text = link.content?.textContent?.content?.trim() ?? '';
-        if (text.isEmpty) continue;
-        _appendPublic(
-          text: text,
-          isMine: sender == myUid,
-          senderName: link.sendUser?.nick,
-          avatarUrl: link.sendUser?.portrait,
-        );
-      }
-    });
-  }
-
-  void _appendPublic({
-    required String text,
-    required bool isMine,
-    String? senderName,
-    String? avatarUrl,
-  }) {
-    final msg = CallPublicMessage(
-      id: 'cpm_${DateTime.now().microsecondsSinceEpoch}',
-      text: text,
-      isMine: isMine,
-      senderName: senderName,
-      avatarUrl: avatarUrl,
-      timestamp: DateTime.now(),
-    );
-    publicMessages.add(msg);
-    // 自动翻译：对非本人消息先查缓存，命中则直接展示，否则请求
-    if (!isMine && AppConfigService.to.autoTranslateText.value) {
-      final String lang = TranslationService.to.currentLanguage.toLowerCase();
-      final String? mem = _getCachedTranslation(lang, msg.text);
-      if (mem != null && mem.isNotEmpty) {
-        msg.translatedText = mem;
-        publicMessages.refresh();
-      } else {
-        // 尝试命中本地持久化缓存
-        unawaited(() async {
-          try {
-            final ds = Get.find<TranslationCacheLocalDataSource>();
-            final String? local = await ds.getTranslation(lang: lang, text: msg.text);
-            if (local != null && local.isNotEmpty) {
-              _saveTranslationCache(lang, msg.text, local);
-              msg.translatedText = local;
-              publicMessages.refresh();
-            } else {
-              // 未命中再走网络
-              await _translatePublicMessage(msg);
-            }
-          } catch (_) {
-            await _translatePublicMessage(msg);
-          }
-        }());
-      }
-    }
-  }
-
-  /// 翻译通话公屏消息（最小干扰：失败只记日志，不弹 Toast）。
-  Future<void> _translatePublicMessage(CallPublicMessage msg) async {
-    if (msg.isTranslating || (msg.translatedText != null && msg.translatedText!.isNotEmpty)) {
-      return;
-    }
-    msg.isTranslating = true;
-    publicMessages.refresh();
-    try {
-      final String target = TranslationService.to.currentLanguage.toLowerCase();
-      if (target.isEmpty) {
-        return;
-      }
-      // 先查缓存
-      final String? mem = _getCachedTranslation(target, msg.text);
-      if (mem != null && mem.isNotEmpty) {
-        msg.translatedText = mem;
-        return;
-      }
-      // Drift 命中直接返回
-      try {
-        final ds = Get.find<TranslationCacheLocalDataSource>();
-        final String? local = await ds.getTranslation(lang: target, text: msg.text);
-        if (local != null && local.isNotEmpty) {
-          _saveTranslationCache(target, msg.text, local);
-          msg.translatedText = local;
-          return;
-        }
-      } catch (_) {}
-      final resp = await AppRequest.translate(texts: <String>[msg.text], targetLang: target);
-      if (resp.translates.isNotEmpty) {
-        final String t = resp.translates.first.trim();
-        if (t.isNotEmpty) {
-          msg.translatedText = t;
-          _saveTranslationCache(target, msg.text, t);
-          // 写入持久化缓存
-          try {
-            final ds = Get.find<TranslationCacheLocalDataSource>();
-            await ds.putTranslation(lang: target, text: msg.text, translation: t);
-          } catch (_) {}
-        }
-      }
-    } catch (e, s) {
-      // 仅打印日志，遵循“最小干扰”
-      appLogger.e('[InCall] translate public msg failed: $e', e, s);
-    } finally {
-      msg.isTranslating = false;
-      publicMessages.refresh();
-    }
-  }
-
-  // 提供给视图调用的公开方法（避免跨文件访问私有方法）。
-  Future<void> translatePublicMessage(CallPublicMessage msg) =>
-      _translatePublicMessage(msg);
+  // 旧的公屏与翻译逻辑已迁移到 PublicChatController
 
   Future<void> _cleanupResources() async {
     try {

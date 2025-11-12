@@ -9,7 +9,7 @@ import '../../features/call/service/call_service.dart';
 import 'call_incall_logic.dart';
 import '../chat/chat_state.dart';
 import '../chat/widgets/chat_gift_float_overlay.dart';
-import 'widgets/call_public_chat_overlay.dart';
+import '../../features/public_chat/public_chat_overlay.dart';
 import 'widgets/remote_canvas_view.dart';
 import 'widgets/preview_canvas_view.dart';
 import '../../gen/assets.gen.dart';
@@ -457,12 +457,13 @@ class CallInCallContent extends GetView<CallInCallLogic> {
             top: 490.h,
             child: Obx(() {
               if (!Get.isRegistered<CallInCallLogic>()) return const SizedBox.shrink();
-              final list = controller.publicMessagesRx.toList(growable: false);
+              final list = controller.publicChat.messagesRx.toList(growable: false);
               if (list.isEmpty) return const SizedBox.shrink();
               return CallPublicChatOverlay(
                 messages: list,
                 maxWidth: 280.w,
                 maxHeight: 200.h,
+                onTranslate: controller.publicChat.translate,
               );
             }),
           ),
