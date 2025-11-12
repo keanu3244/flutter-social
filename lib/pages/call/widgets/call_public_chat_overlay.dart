@@ -5,6 +5,8 @@ import 'package:get/get.dart';
 
 import '../../../i18n/translation_keys.dart';
 import '../models/call_public_message.dart';
+import '../../../constants/app_colors.dart';
+import '../call_incall_logic.dart';
 
 /// 通话页左下角公屏列表：持久存在、可滚动显示历史消息。
 class CallPublicChatOverlay extends StatelessWidget {
@@ -27,14 +29,15 @@ class CallPublicChatOverlay extends StatelessWidget {
         maxWidth: maxWidth.w,
         maxHeight: maxHeight.h,
       ),
-      child: _ListView(messages: messages),
+      child: _ListView(messages: messages, maxWidth: maxWidth.w),
     );
   }
 }
 
 class _ListView extends StatelessWidget {
-  const _ListView({required this.messages});
+  const _ListView({required this.messages, required this.maxWidth});
   final List<CallPublicMessage> messages;
+  final double maxWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -44,7 +47,7 @@ class _ListView extends StatelessWidget {
       padding: EdgeInsets.zero,
       itemBuilder: (context, index) {
         final CallPublicMessage m = messages[messages.length - 1 - index];
-        return _Bubble(message: m);
+        return _Bubble(message: m, maxWidth: maxWidth);
       },
       separatorBuilder: (c, i) => SizedBox(height: 6.w),
       itemCount: messages.length,
@@ -53,8 +56,9 @@ class _ListView extends StatelessWidget {
 }
 
 class _Bubble extends StatelessWidget {
-  const _Bubble({required this.message});
+  const _Bubble({required this.message, required this.maxWidth});
   final CallPublicMessage message;
+  final double maxWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -71,39 +75,26 @@ class _Bubble extends StatelessWidget {
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.w),
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(message.text, style: style),
             if (message.translatedText != null)
               Padding(
-                padding: EdgeInsets.only(top: 4.h),
-                child: Text(
-                  message.translatedText!,
-                  style: style.copyWith(color: Colors.white70),
-                ),
-              ),
-            if (message.isTranslating)
-              Padding(
-                padding: EdgeInsets.only(top: 4.h),
-                child: SizedBox(
-                  width: 12.w,
-                  height: 12.w,
-                  child: const CircularProgressIndicator(strokeWidth: 1.5),
-                ),
-              ),
-            if (message.showTranslateButton)
-              Padding(
-                padding: EdgeInsets.only(top: 4.h),
-                child: GestureDetector(
-                  onTap: () {
-                    // TODO: Implement translation logic
-                  },
-                  child: Text(
-                    TranslationKeys.chatTranslate.tr,
-                    style: style.copyWith(
-                      color: Colors.blue,
-                      decoration: TextDecoration.underline,
+                padding: EdgeInsets.only(top: 2.w),
+                child: Container(
+                  padding: EdgeInsets.only(top: 2.w),
+                  decoration: BoxDecoration(
+                    border: Border(
+                      top: BorderSide(
+                        color: Colors.white.withValues(alpha: 0.10),
+                        width: 1,
+                      ),
                     ),
+                  ),
+                  child: Text(
+                    message.translatedText!,
+                    style: style.copyWith(color: Colors.white70),
                   ),
                 ),
               ),
@@ -113,9 +104,14 @@ class _Bubble extends StatelessWidget {
     );
 
     if (message.isMine) {
+      // 自己的消息：仅限制最大宽度，宽度随内容自适应
       return Align(
         alignment: Alignment.centerRight,
-        child: bubble,
+        widthFactor: 1.0,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: maxWidth),
+          child: bubble,
+        ),
       );
     }
 
@@ -130,15 +126,68 @@ class _Bubble extends StatelessWidget {
           )
         : CircleAvatar(radius: 14.w, backgroundColor: Colors.white24);
 
+    final bool showTranslateButton =
+        (!message.isMine && (message.translatedText == null || message.translatedText!.isEmpty));
+
     return Align(
       alignment: Alignment.centerLeft,
+      widthFactor: 1.0,
       child: Row(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           avatarWidget,
           SizedBox(width: 6.w),
-          Flexible(child: bubble),
+          // 计算非本人消息可用气泡最大宽度 = 总最大宽度 - 头像直径 - 间距
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: (maxWidth - (28.w + 6.w)).clamp(80.w, maxWidth),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                bubble,
+                if (showTranslateButton) SizedBox(height: 2.w),
+                if (showTranslateButton)
+                  TextButton.icon(
+                    onPressed: message.isTranslating
+                        ? null
+                        : () {
+                            try {
+                              Get.find<CallInCallLogic>()
+                                  .translatePublicMessage(message);
+                            } catch (_) {}
+                          },
+                    style: TextButton.styleFrom(
+                      padding: EdgeInsets.zero,
+                      visualDensity: const VisualDensity(
+                        horizontal: -4,
+                        vertical: -4,
+                      ),
+                      foregroundColor:
+                          AppColor.secondaryColorSecondaryBule.color,
+                      textStyle: TextStyle(
+                        fontSize: 12.sp,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    icon: message.isTranslating
+                        ? SizedBox(
+                            width: 12.w,
+                            height: 12.w,
+                            child: CircularProgressIndicator(strokeWidth: 2.w),
+                          )
+                        : Icon(Icons.g_translate, size: 14.w),
+                    label: Text(
+                      message.isTranslating
+                          ? TranslationKeys.chatTranslating.tr
+                          : TranslationKeys.chatTranslate.tr,
+                    ),
+                  ),
+              ],
+            ),
+          ),
         ],
       ),
     );

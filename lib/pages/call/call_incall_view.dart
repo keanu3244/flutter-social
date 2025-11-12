@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter/services.dart';
 import 'dart:ui';
 import 'package:get/get.dart';
 
@@ -13,7 +12,6 @@ import '../chat/widgets/chat_gift_float_overlay.dart';
 import 'widgets/call_public_chat_overlay.dart';
 import 'widgets/remote_canvas_view.dart';
 import 'widgets/preview_canvas_view.dart';
-import '../../routes/app_routes.dart';
 import '../../gen/assets.gen.dart';
 import '../../features/pip/pip_service.dart';
 import '../../features/pip/call_overlay_controller.dart';

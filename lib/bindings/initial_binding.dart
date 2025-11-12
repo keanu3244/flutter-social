@@ -7,6 +7,7 @@ import '../services/long_link_service.dart';
 import '../services/push_notification_service.dart';
 import '../services/user_service.dart';
 import '../data/local/database/app_database.dart';
+import '../data/local/database/translation_cache_local_data_source.dart';
 import '../data/local/database/app_database_service.dart';
 import '../data/local/database/im_local_data_source.dart';
 import '../data/remote/im_remote_data_source.dart';
@@ -52,6 +53,12 @@ class InitialBinding extends Bindings {
       local: imLocal,
       remote: imRemote,
       userService: UserService.to,
+    );
+
+    // 翻译缓存（通话公屏用）
+    Get.lazyPut<TranslationCacheLocalDataSource>(
+      () => TranslationCacheLocalDataSource(appDatabase, maxEntries: 1000),
+      fenix: true,
     );
 
     Get.put<AppDatabase>(appDatabase, permanent: true);

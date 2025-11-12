@@ -202,6 +202,27 @@ class PendingOperationTable extends Table {
   TextColumn get lastError => text().nullable()();
 }
 
+/// 通话公屏文本翻译持久化缓存表：以 (lang, text) 作为复合主键
+class TextTranslationCacheTable extends Table {
+  /// 目标语言（小写简码，例如 en / zh / ar）
+  TextColumn get lang => text()();
+
+  /// 原文
+  TextColumn get sourceText => text()();
+
+  /// 翻译结果
+  TextColumn get translation => text()();
+
+  /// 创建时间（ms）
+  IntColumn get createdAt => integer().withDefault(const Constant(0))();
+
+  /// 最近一次写入时间（ms）
+  IntColumn get updatedAt => integer().withDefault(const Constant(0))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {lang, sourceText};
+}
+
 LazyDatabase _openConnection() {
   return LazyDatabase(() async {
     final Directory appDir = await getApplicationDocumentsDirectory();
@@ -222,6 +243,7 @@ LazyDatabase _openConnection() {
     SyncStateTable,
     PendingOperationTable,
     UserProfileCacheTable,
+    TextTranslationCacheTable,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -235,7 +257,8 @@ class AppDatabase extends _$AppDatabase {
   /// v5 新增：为 message_table 添加联合索引
   ///   idx_message_contact_time_desc(contact_id, create_time_ms DESC, id DESC)
   /// 用于加速最近窗口订阅（watchRecentMessages）的倒序 + limit 查询。
-  int get schemaVersion => 5;
+  /// v6 新增：通话公屏文本翻译缓存表 text_translation_cache_table
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -245,6 +268,11 @@ class AppDatabase extends _$AppDatabase {
       await customStatement(
         'CREATE INDEX IF NOT EXISTS idx_message_contact_time_desc '
         'ON message_table (contact_id, create_time_ms DESC, id DESC);',
+      );
+      // v6: 为翻译缓存添加按更新时间的索引，便于淘汰最旧记录
+      await customStatement(
+        'CREATE INDEX IF NOT EXISTS idx_ttc_updated_at '
+        'ON text_translation_cache_table (updated_at ASC);',
       );
     },
     onUpgrade: (Migrator m, int from, int to) async {
@@ -262,6 +290,13 @@ class AppDatabase extends _$AppDatabase {
         await customStatement(
           'CREATE INDEX IF NOT EXISTS idx_message_contact_time_desc '
           'ON message_table (contact_id, create_time_ms DESC, id DESC);',
+        );
+      }
+      if (from < 6) {
+        await m.createTable(textTranslationCacheTable);
+        await customStatement(
+          'CREATE INDEX IF NOT EXISTS idx_ttc_updated_at '
+          'ON text_translation_cache_table (updated_at ASC);',
         );
       }
     },

@@ -3720,6 +3720,395 @@ class UserProfileCacheTableCompanion
   }
 }
 
+class $TextTranslationCacheTableTable extends TextTranslationCacheTable
+    with
+        TableInfo<
+          $TextTranslationCacheTableTable,
+          TextTranslationCacheTableData
+        > {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $TextTranslationCacheTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _langMeta = const VerificationMeta('lang');
+  @override
+  late final GeneratedColumn<String> lang = GeneratedColumn<String>(
+    'lang',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sourceTextMeta = const VerificationMeta(
+    'sourceText',
+  );
+  @override
+  late final GeneratedColumn<String> sourceText = GeneratedColumn<String>(
+    'source_text',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _translationMeta = const VerificationMeta(
+    'translation',
+  );
+  @override
+  late final GeneratedColumn<String> translation = GeneratedColumn<String>(
+    'translation',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    lang,
+    sourceText,
+    translation,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'text_translation_cache_table';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<TextTranslationCacheTableData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('lang')) {
+      context.handle(
+        _langMeta,
+        lang.isAcceptableOrUnknown(data['lang']!, _langMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_langMeta);
+    }
+    if (data.containsKey('source_text')) {
+      context.handle(
+        _sourceTextMeta,
+        sourceText.isAcceptableOrUnknown(data['source_text']!, _sourceTextMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceTextMeta);
+    }
+    if (data.containsKey('translation')) {
+      context.handle(
+        _translationMeta,
+        translation.isAcceptableOrUnknown(
+          data['translation']!,
+          _translationMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_translationMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {lang, sourceText};
+  @override
+  TextTranslationCacheTableData map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TextTranslationCacheTableData(
+      lang: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}lang'],
+      )!,
+      sourceText: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_text'],
+      )!,
+      translation: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}translation'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $TextTranslationCacheTableTable createAlias(String alias) {
+    return $TextTranslationCacheTableTable(attachedDatabase, alias);
+  }
+}
+
+class TextTranslationCacheTableData extends DataClass
+    implements Insertable<TextTranslationCacheTableData> {
+  /// 目标语言（小写简码，例如 en / zh / ar）
+  final String lang;
+
+  /// 原文
+  final String sourceText;
+
+  /// 翻译结果
+  final String translation;
+
+  /// 创建时间（ms）
+  final int createdAt;
+
+  /// 最近一次写入时间（ms）
+  final int updatedAt;
+  const TextTranslationCacheTableData({
+    required this.lang,
+    required this.sourceText,
+    required this.translation,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['lang'] = Variable<String>(lang);
+    map['source_text'] = Variable<String>(sourceText);
+    map['translation'] = Variable<String>(translation);
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    return map;
+  }
+
+  TextTranslationCacheTableCompanion toCompanion(bool nullToAbsent) {
+    return TextTranslationCacheTableCompanion(
+      lang: Value(lang),
+      sourceText: Value(sourceText),
+      translation: Value(translation),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory TextTranslationCacheTableData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TextTranslationCacheTableData(
+      lang: serializer.fromJson<String>(json['lang']),
+      sourceText: serializer.fromJson<String>(json['sourceText']),
+      translation: serializer.fromJson<String>(json['translation']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'lang': serializer.toJson<String>(lang),
+      'sourceText': serializer.toJson<String>(sourceText),
+      'translation': serializer.toJson<String>(translation),
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+    };
+  }
+
+  TextTranslationCacheTableData copyWith({
+    String? lang,
+    String? sourceText,
+    String? translation,
+    int? createdAt,
+    int? updatedAt,
+  }) => TextTranslationCacheTableData(
+    lang: lang ?? this.lang,
+    sourceText: sourceText ?? this.sourceText,
+    translation: translation ?? this.translation,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  TextTranslationCacheTableData copyWithCompanion(
+    TextTranslationCacheTableCompanion data,
+  ) {
+    return TextTranslationCacheTableData(
+      lang: data.lang.present ? data.lang.value : this.lang,
+      sourceText: data.sourceText.present
+          ? data.sourceText.value
+          : this.sourceText,
+      translation: data.translation.present
+          ? data.translation.value
+          : this.translation,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TextTranslationCacheTableData(')
+          ..write('lang: $lang, ')
+          ..write('sourceText: $sourceText, ')
+          ..write('translation: $translation, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(lang, sourceText, translation, createdAt, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TextTranslationCacheTableData &&
+          other.lang == this.lang &&
+          other.sourceText == this.sourceText &&
+          other.translation == this.translation &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class TextTranslationCacheTableCompanion
+    extends UpdateCompanion<TextTranslationCacheTableData> {
+  final Value<String> lang;
+  final Value<String> sourceText;
+  final Value<String> translation;
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  final Value<int> rowid;
+  const TextTranslationCacheTableCompanion({
+    this.lang = const Value.absent(),
+    this.sourceText = const Value.absent(),
+    this.translation = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  TextTranslationCacheTableCompanion.insert({
+    required String lang,
+    required String sourceText,
+    required String translation,
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : lang = Value(lang),
+       sourceText = Value(sourceText),
+       translation = Value(translation);
+  static Insertable<TextTranslationCacheTableData> custom({
+    Expression<String>? lang,
+    Expression<String>? sourceText,
+    Expression<String>? translation,
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (lang != null) 'lang': lang,
+      if (sourceText != null) 'source_text': sourceText,
+      if (translation != null) 'translation': translation,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  TextTranslationCacheTableCompanion copyWith({
+    Value<String>? lang,
+    Value<String>? sourceText,
+    Value<String>? translation,
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return TextTranslationCacheTableCompanion(
+      lang: lang ?? this.lang,
+      sourceText: sourceText ?? this.sourceText,
+      translation: translation ?? this.translation,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (lang.present) {
+      map['lang'] = Variable<String>(lang.value);
+    }
+    if (sourceText.present) {
+      map['source_text'] = Variable<String>(sourceText.value);
+    }
+    if (translation.present) {
+      map['translation'] = Variable<String>(translation.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TextTranslationCacheTableCompanion(')
+          ..write('lang: $lang, ')
+          ..write('sourceText: $sourceText, ')
+          ..write('translation: $translation, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -3731,6 +4120,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $PendingOperationTableTable(this);
   late final $UserProfileCacheTableTable userProfileCacheTable =
       $UserProfileCacheTableTable(this);
+  late final $TextTranslationCacheTableTable textTranslationCacheTable =
+      $TextTranslationCacheTableTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -3741,6 +4132,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     syncStateTable,
     pendingOperationTable,
     userProfileCacheTable,
+    textTranslationCacheTable,
   ];
 }
 
@@ -5515,6 +5907,229 @@ typedef $$UserProfileCacheTableTableProcessedTableManager =
       UserProfileCacheTableData,
       PrefetchHooks Function()
     >;
+typedef $$TextTranslationCacheTableTableCreateCompanionBuilder =
+    TextTranslationCacheTableCompanion Function({
+      required String lang,
+      required String sourceText,
+      required String translation,
+      Value<int> createdAt,
+      Value<int> updatedAt,
+      Value<int> rowid,
+    });
+typedef $$TextTranslationCacheTableTableUpdateCompanionBuilder =
+    TextTranslationCacheTableCompanion Function({
+      Value<String> lang,
+      Value<String> sourceText,
+      Value<String> translation,
+      Value<int> createdAt,
+      Value<int> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$TextTranslationCacheTableTableFilterComposer
+    extends Composer<_$AppDatabase, $TextTranslationCacheTableTable> {
+  $$TextTranslationCacheTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get lang => $composableBuilder(
+    column: $table.lang,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceText => $composableBuilder(
+    column: $table.sourceText,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get translation => $composableBuilder(
+    column: $table.translation,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$TextTranslationCacheTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $TextTranslationCacheTableTable> {
+  $$TextTranslationCacheTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get lang => $composableBuilder(
+    column: $table.lang,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceText => $composableBuilder(
+    column: $table.sourceText,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get translation => $composableBuilder(
+    column: $table.translation,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$TextTranslationCacheTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $TextTranslationCacheTableTable> {
+  $$TextTranslationCacheTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get lang =>
+      $composableBuilder(column: $table.lang, builder: (column) => column);
+
+  GeneratedColumn<String> get sourceText => $composableBuilder(
+    column: $table.sourceText,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get translation => $composableBuilder(
+    column: $table.translation,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$TextTranslationCacheTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $TextTranslationCacheTableTable,
+          TextTranslationCacheTableData,
+          $$TextTranslationCacheTableTableFilterComposer,
+          $$TextTranslationCacheTableTableOrderingComposer,
+          $$TextTranslationCacheTableTableAnnotationComposer,
+          $$TextTranslationCacheTableTableCreateCompanionBuilder,
+          $$TextTranslationCacheTableTableUpdateCompanionBuilder,
+          (
+            TextTranslationCacheTableData,
+            BaseReferences<
+              _$AppDatabase,
+              $TextTranslationCacheTableTable,
+              TextTranslationCacheTableData
+            >,
+          ),
+          TextTranslationCacheTableData,
+          PrefetchHooks Function()
+        > {
+  $$TextTranslationCacheTableTableTableManager(
+    _$AppDatabase db,
+    $TextTranslationCacheTableTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$TextTranslationCacheTableTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$TextTranslationCacheTableTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$TextTranslationCacheTableTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> lang = const Value.absent(),
+                Value<String> sourceText = const Value.absent(),
+                Value<String> translation = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TextTranslationCacheTableCompanion(
+                lang: lang,
+                sourceText: sourceText,
+                translation: translation,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String lang,
+                required String sourceText,
+                required String translation,
+                Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TextTranslationCacheTableCompanion.insert(
+                lang: lang,
+                sourceText: sourceText,
+                translation: translation,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$TextTranslationCacheTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $TextTranslationCacheTableTable,
+      TextTranslationCacheTableData,
+      $$TextTranslationCacheTableTableFilterComposer,
+      $$TextTranslationCacheTableTableOrderingComposer,
+      $$TextTranslationCacheTableTableAnnotationComposer,
+      $$TextTranslationCacheTableTableCreateCompanionBuilder,
+      $$TextTranslationCacheTableTableUpdateCompanionBuilder,
+      (
+        TextTranslationCacheTableData,
+        BaseReferences<
+          _$AppDatabase,
+          $TextTranslationCacheTableTable,
+          TextTranslationCacheTableData
+        >,
+      ),
+      TextTranslationCacheTableData,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -5529,4 +6144,9 @@ class $AppDatabaseManager {
       $$PendingOperationTableTableTableManager(_db, _db.pendingOperationTable);
   $$UserProfileCacheTableTableTableManager get userProfileCacheTable =>
       $$UserProfileCacheTableTableTableManager(_db, _db.userProfileCacheTable);
+  $$TextTranslationCacheTableTableTableManager get textTranslationCacheTable =>
+      $$TextTranslationCacheTableTableTableManager(
+        _db,
+        _db.textTranslationCacheTable,
+      );
 }
