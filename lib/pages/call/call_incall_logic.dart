@@ -639,6 +639,9 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
         await _stopPlayingStream(sid);
       }
       playStreamList.clear();
+      // 优先释放远端/预览画布，避免在登出房间后残留 Canvas 句柄
+      try { await _detachRemote(); } catch (_) {}
+      try { await _detachPreview(); } catch (_) {}
       await ZegoExpressEngine.instance.logoutRoom(roomID);
     } catch (e) {
       SmartDialog.showToast(TranslationKeys.requestFailed.tr);
@@ -796,8 +799,8 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
     try {
       await ZegoExpressEngine.instance.stopPlayingStream(streamID);
     } catch (e) {
-      SmartDialog.showToast(TranslationKeys.requestFailed.tr);
-      appLogger.e('stopPlayingStream failed: $e');
+      // 停止拉流失败通常为幂等或已被释放的正常场景，避免打扰用户，仅记录日志
+      appLogger.w('stopPlayingStream failed (ignored): $e');
     }
   }
 
@@ -943,9 +946,10 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
 
   Future<void> _cleanupResources() async {
     try {
-      if (isInRoom.value) {
-        await leaveRoom();
-      }
+      // 先尝试释放远端/预览画布（新方案）
+      try { await _detachRemote(); } catch (_) {}
+      try { await _detachPreview(); } catch (_) {}
+      // 向后兼容：清理旧方案中的画布 ID
       if (previewViewID != null) {
         await ZegoExpressEngine.instance.destroyCanvasView(previewViewID!);
         previewViewID = null;
@@ -955,6 +959,9 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
         await ZegoExpressEngine.instance.destroyCanvasView(playViewID!);
         playViewID = null;
         playViewWidget.value = null;
+      }
+      if (isInRoom.value) {
+        await leaveRoom();
       }
       if (isEngineCreated.value) {
         await ZegoExpressEngine.destroyEngine();
