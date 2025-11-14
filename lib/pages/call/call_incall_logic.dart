@@ -202,7 +202,18 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
     _giftSub?.cancel();
     _chatTextSub?.cancel();
     _chatMediaSub?.cancel();
-    try { publicChat.detach(); } catch (_) {}
+    // 通话结束时清空并销毁公屏控制器，避免下次通话残留上次消息与内存占用
+    try {
+      publicChat.reset();
+      publicChat.detach();
+      if (Get.isRegistered<PublicChatController>(tag: 'call_public_chat')) {
+        Get.delete<PublicChatController>(tag: 'call_public_chat');
+      }
+    } catch (_) {}
+    // 释放通话页专用礼物墙控制器，避免长期保留 gift 列表与状态
+    try {
+      GiftWallCoordinator.dispose(_giftControllerTag);
+    } catch (_) {}
     _giftFloatController.dispose(clearBubbles: true);
     _chatFloatController.dispose(clear: true);
     try {

@@ -46,28 +46,21 @@ class PublicChatController extends GetxController {
   StreamSubscription<ImPeerMessageEvent>? _peerSub;
   StreamSubscription<ImMediaMessageEvent>? _mediaSub;
 
+  /// 清空当前会话的公屏消息（不影响本地翻译缓存）
+  void clearMessages() {
+    messages.clear();
+  }
+
+  /// 重置控制器：清空消息列表与内存 LRU 缓存
+  void reset() {
+    messages.clear();
+    _memCache.clear();
+  }
+
   /// 启用订阅（由宿主页面调用）。
   void attach() {
     detach();
-    // 聊天长链文本（ContactsMessageData.text）
-    _peerSub = EventBusService.to.on<ImPeerMessageEvent>().listen((event) {
-      for (final im.SocketImPeerMessageData m in event.socketMessages) {
-        final im.ContactsMessageData? msg = m.linkMsg?.info;
-        if (msg == null) continue;
-        if (msg.msgType != im.ContactsMessageType.text) continue;
-        final int sender = (msg.senderUid ?? 0).toInt();
-        final int myUid = UserService.to.uid ?? 0;
-        final String text = msg.content?.textContent?.content?.trim() ?? '';
-        if (text.isEmpty) continue;
-        addMessage(
-          text: text,
-          isMine: sender == myUid,
-          senderName: msg.sendUser?.nick,
-          avatarUrl: msg.sendUser?.portrait,
-        );
-      }
-    });
-    // 媒体长链 msg_1v1 文本
+    // 媒体长链 msg_1v1 文本（仅通话相关）
     _mediaSub = EventBusService.to.on<ImMediaMessageEvent>().listen((event) {
       for (final im.SocketMediaMessageData m in event.messages) {
         final im.SocketMediaLongLinkMessageData? link = m.linkMsg;
@@ -206,6 +199,8 @@ class PublicChatController extends GetxController {
 
   @override
   void onClose() {
+    // 控制器销毁时同步清理订阅与内存缓存
+    reset();
     detach();
     super.onClose();
   }
