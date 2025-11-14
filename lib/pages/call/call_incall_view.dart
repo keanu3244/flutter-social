@@ -206,6 +206,7 @@ class CallInCallContent extends GetView<CallInCallLogic> {
                         width: 24.w,
                         height: 24.w,
                         fit: BoxFit.contain,
+                        color: Colors.white,
                       ),
                     ),
                     SizedBox(width: 8.w),
