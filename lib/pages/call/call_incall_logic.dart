@@ -149,9 +149,10 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
       _giftState.chatFloatBubbles;
 
   // 公屏控制器（管理消息与翻译）
-  late final PublicChatController publicChat =
-      Get.put(PublicChatController(), tag: 'call_public_chat');
-
+  late final PublicChatController publicChat = Get.put(
+    PublicChatController(),
+    tag: 'call_public_chat',
+  );
 
   // 礼物弹窗使用的控制器 tag
   static const String _giftControllerTag = 'call_incall_gift';
@@ -193,7 +194,9 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
     });
     _loadQuickMessages();
     _subscribeGiftFloat();
-    try { publicChat.attach(); } catch (_) {}
+    try {
+      publicChat.attach();
+    } catch (_) {}
 
     // 监听公屏消息变化：有新消息时显示聊天区，并启动/重置 5 秒自动隐藏
     ever(publicChat.messagesRx, (dynamic list) {
@@ -219,7 +222,9 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
     _giftSub?.cancel();
     _chatTextSub?.cancel();
     _chatMediaSub?.cancel();
-    try { _publicChatAutoHideTimer?.cancel(); } catch (_) {}
+    try {
+      _publicChatAutoHideTimer?.cancel();
+    } catch (_) {}
     // 通话结束时清空并销毁公屏控制器，避免下次通话残留上次消息与内存占用
     try {
       publicChat.reset();
@@ -658,8 +663,12 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
       }
       playStreamList.clear();
       // 优先释放远端/预览画布，避免在登出房间后残留 Canvas 句柄
-      try { await _detachRemote(); } catch (_) {}
-      try { await _detachPreview(); } catch (_) {}
+      try {
+        await _detachRemote();
+      } catch (_) {}
+      try {
+        await _detachPreview();
+      } catch (_) {}
       await ZegoExpressEngine.instance.logoutRoom(roomID);
     } catch (e) {
       SmartDialog.showToast(TranslationKeys.requestFailed.tr);
@@ -903,13 +912,17 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
     if (isPublicChatVisible.value) {
       _schedulePublicChatAutoHide();
     } else {
-      try { _publicChatAutoHideTimer?.cancel(); } catch (_) {}
+      try {
+        _publicChatAutoHideTimer?.cancel();
+      } catch (_) {}
     }
   }
 
   /// 启动或重置“5 秒内无新消息则隐藏聊天区”的计时器。
   void _schedulePublicChatAutoHide() {
-    try { _publicChatAutoHideTimer?.cancel(); } catch (_) {}
+    try {
+      _publicChatAutoHideTimer?.cancel();
+    } catch (_) {}
     // 基于当前消息条目数做一次性校验，避免与后续新消息冲突
     final int scheduledCount = publicChat.messagesRx.length;
     _publicChatAutoHideTimer = Timer(const Duration(seconds: 5), () {
@@ -1003,8 +1016,12 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
   Future<void> _cleanupResources() async {
     try {
       // 先尝试释放远端/预览画布（新方案）
-      try { await _detachRemote(); } catch (_) {}
-      try { await _detachPreview(); } catch (_) {}
+      try {
+        await _detachRemote();
+      } catch (_) {}
+      try {
+        await _detachPreview();
+      } catch (_) {}
       // 向后兼容：清理旧方案中的画布 ID
       if (previewViewID != null) {
         await ZegoExpressEngine.instance.destroyCanvasView(previewViewID!);

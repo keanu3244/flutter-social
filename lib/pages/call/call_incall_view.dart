@@ -13,6 +13,7 @@ import '../../features/public_chat/public_chat_overlay.dart';
 import 'widgets/remote_canvas_view.dart';
 import 'widgets/preview_canvas_view.dart';
 import '../../gen/assets.gen.dart';
+import '../../widgets/marquee_text.dart';
 import '../../features/pip/pip_service.dart';
 import '../../features/pip/call_overlay_controller.dart';
 import '../../features/pip/runtime/pip_controller.dart';
@@ -220,24 +221,19 @@ class CallInCallContent extends GetView<CallInCallLogic> {
                     ),
                   ),
                   SizedBox(width: 8.w),
-                  // 中间：提示（图标 + 文案）
+                  // 中间：提示（滚动字幕，从右向左）。tip 为空则不占位。
                   Expanded(
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            tip.isNotEmpty ? tip : TranslationKeys.preparing.tr,
+                    child: (tip.isEmpty)
+                        ? const SizedBox.shrink()
+                        : MarqueeText(
+                            text: tip,
                             style: TextStyle(
-                              color: Colors.white,
+                              color: AppColor.textColorText2.color,
                               fontSize: 12.sp,
                             ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                            velocity: 40.0,
+                            gap: 20.0,
                           ),
-                        ),
-                      ],
-                    ),
                   ),
                   // 余额充值胶囊：弹出金币商店弹窗
                   GestureDetector(
