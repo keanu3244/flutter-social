@@ -8,4 +8,3 @@ class CallInCallBinding extends Bindings {
     Get.put<CallInCallLogic>(CallInCallLogic());
   }
 }
-

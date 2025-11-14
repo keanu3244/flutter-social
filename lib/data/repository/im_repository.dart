@@ -75,11 +75,13 @@ class ImRepository {
   }) {
     return _local
         .watchRecentMessages(contactId, limit: limit)
-        .map((rows) => rows
-            .map(_mapMessage)
-            .toList(growable: false)
-            .reversed
-            .toList(growable: false));
+        .map(
+          (rows) => rows
+              .map(_mapMessage)
+              .toList(growable: false)
+              .reversed
+              .toList(growable: false),
+        );
   }
 
   Future<List<LocalMessage>> fetchMessages(
@@ -130,9 +132,7 @@ class ImRepository {
         decoded[item.languageCode] = item.translation.trim();
         await _local.updateMessageByRowId(
           item.rowId,
-          MessageTableCompanion(
-            translationsJson: Value(jsonEncode(decoded)),
-          ),
+          MessageTableCompanion(translationsJson: Value(jsonEncode(decoded))),
         );
       }
     });

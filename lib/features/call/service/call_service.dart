@@ -84,7 +84,8 @@ class CallService extends GetxService {
   CancelToken? _peerFetchCancel;
 
   // 去重：已处理过的 (liveId,tp) 组合 + 时间，便于定期清理
-  final LinkedHashMap<String, DateTime> _handledMarks = LinkedHashMap<String, DateTime>();
+  final LinkedHashMap<String, DateTime> _handledMarks =
+      LinkedHashMap<String, DateTime>();
 
   late final StreamSubscription _subscription;
 
@@ -109,7 +110,8 @@ class CallService extends GetxService {
 
   /// 切换摄像头偏好：优先以当前会话值为基准，否则以全局默认为基准
   void toggleCameraPreferred() {
-    final bool base = _current.value?.cameraOnPreferred ?? cameraPreferredOn.value;
+    final bool base =
+        _current.value?.cameraOnPreferred ?? cameraPreferredOn.value;
     unawaited(setCameraPreferred(!base));
   }
 
@@ -170,8 +172,12 @@ class CallService extends GetxService {
       final CallSession session = CallSession(
         liveId: res.liveId,
         peerUid: peerUid,
-        peerNickname: (info.nick.trim().isNotEmpty ? info.nick.trim() : peerUid.toString()),
-        peerAvatar: (info.portrait.trim().isNotEmpty ? info.portrait.trim() : ''),
+        peerNickname: (info.nick.trim().isNotEmpty
+            ? info.nick.trim()
+            : peerUid.toString()),
+        peerAvatar: (info.portrait.trim().isNotEmpty
+            ? info.portrait.trim()
+            : ''),
         role: CallRole.caller,
         mediaType: mediaType,
         costUnit: res.costUnit.toInt(),
@@ -186,7 +192,9 @@ class CallService extends GetxService {
       if (e.statusCode == 20000) {
         // 金币不足：提示服务端文案并拉起金币商店（根据来源映射）
         SmartDialog.showToast(e.message);
-        try { await CoinStoreBottomSheet.show(from: _rechargeFromFor(source)); } catch (_) {}
+        try {
+          await CoinStoreBottomSheet.show(from: _rechargeFromFor(source));
+        } catch (_) {}
       } else {
         SmartDialog.showToast(e.message);
       }
@@ -273,7 +281,9 @@ class CallService extends GetxService {
         }
         // 回滚乐观更新：仍保持在响铃页
         _state.value = CallState.ringingIncoming;
-        try { CallUiOverlayController.to.showRinging(); } catch (_) {}
+        try {
+          CallUiOverlayController.to.showRinging();
+        } catch (_) {}
         return; // 保持在响铃页，等待用户处理
       }
       // 其他服务端错误：统一 toast
@@ -281,14 +291,18 @@ class CallService extends GetxService {
       // 回滚到响铃
       if (accepted) {
         _state.value = CallState.ringingIncoming;
-        try { CallUiOverlayController.to.showRinging(); } catch (_) {}
+        try {
+          CallUiOverlayController.to.showRinging();
+        } catch (_) {}
       }
     } catch (e, st) {
       appLogger.e('answerIncoming failed: $e', e, st);
       // 回滚到响铃
       if (accepted) {
         _state.value = CallState.ringingIncoming;
-        try { CallUiOverlayController.to.showRinging(); } catch (_) {}
+        try {
+          CallUiOverlayController.to.showRinging();
+        } catch (_) {}
       }
     }
   }
@@ -325,7 +339,8 @@ class CallService extends GetxService {
   Future<void> hangup() async {
     final CallSession? s = _current.value;
     if (s == null) return;
-    if (_state.value != CallState.inCall && _state.value != CallState.connecting) {
+    if (_state.value != CallState.inCall &&
+        _state.value != CallState.connecting) {
       return;
     }
     try {
@@ -336,7 +351,6 @@ class CallService extends GetxService {
       _endAndClose(reason: CallEndReason.manualHangup);
     }
   }
-
 
   // ====== 事件处理 ======
 
@@ -349,7 +363,9 @@ class CallService extends GetxService {
       if (liveId.isEmpty) continue;
       if (_handledMarks.containsKey(mark)) continue; // 幂等去重
 
-      appLogger.i('[CallService] recv ${link.tp?.value} liveId=$liveId accepted=${link.accepted} costUnit=${link.costUnit}');
+      appLogger.i(
+        '[CallService] recv ${link.tp?.value} liveId=$liveId accepted=${link.accepted} costUnit=${link.costUnit}',
+      );
       _handledMarks[mark] = DateTime.now();
       _shrinkHandledMarks();
       switch (link.tp) {
@@ -383,8 +399,14 @@ class CallService extends GetxService {
     if (_state.value == CallState.ringingIncoming) {
       _state.value = CallState.connecting;
     }
-    try { CallCoordinator.to.openInCall(s); } catch (_) {}
-    try { CallUiOverlayController.to.setFullStateHint(CallUiOverlayState.connecting); } catch (_) {}
+    try {
+      CallCoordinator.to.openInCall(s);
+    } catch (_) {}
+    try {
+      CallUiOverlayController.to.setFullStateHint(
+        CallUiOverlayState.connecting,
+      );
+    } catch (_) {}
   }
 
   /// 清理过期/过多的去重标记，防止集合无限增长。
@@ -392,7 +414,9 @@ class CallService extends GetxService {
     if (_handledMarks.isEmpty) return;
     final DateTime now = DateTime.now();
     // 时间过期清理（>30 分钟）
-    _handledMarks.removeWhere((_, DateTime at) => now.difference(at) > const Duration(minutes: 30));
+    _handledMarks.removeWhere(
+      (_, DateTime at) => now.difference(at) > const Duration(minutes: 30),
+    );
     // 容量控制（最多 1000），超出则从最早的开始移除
     const int maxSize = 1000;
     while (_handledMarks.length > maxSize) {
@@ -401,11 +425,16 @@ class CallService extends GetxService {
     }
   }
 
-  Future<void> _handleMediaCall({required String liveId, required im.SocketMediaLongLinkMessageData data}) async {
+  Future<void> _handleMediaCall({
+    required String liveId,
+    required im.SocketMediaLongLinkMessageData data,
+  }) async {
     // 只有空闲态接收来电；
     // 正在通话/连接/响铃等忙线状态：直接忽略，不调用任何接口，避免影响当前通话。
     if (_state.value != CallState.idle) {
-      appLogger.w('[CallService] Ignore media.call: state=${_state.value} (busy), NO API');
+      appLogger.w(
+        '[CallService] Ignore media.call: state=${_state.value} (busy), NO API',
+      );
       return;
     }
     final int myUid = UserService.to.uid ?? 0;
@@ -424,17 +453,24 @@ class CallService extends GetxService {
       costUnit: data.costUnit,
       cameraOnPreferred: cameraPreferredDefault,
     );
-    appLogger.i('[CallService] incoming call → prepare ringing (fetch peer), liveId=$liveId from=${session.peerUid}');
+    appLogger.i(
+      '[CallService] incoming call → prepare ringing (fetch peer), liveId=$liveId from=${session.peerUid}',
+    );
     // 先拉取对方资料（带超时兜底），再展示来电 UI
     try {
-      await _loadPeerInfo(session.peerUid).timeout(const Duration(milliseconds: 1200));
+      await _loadPeerInfo(
+        session.peerUid,
+      ).timeout(const Duration(milliseconds: 1200));
     } catch (e) {
       appLogger.w('peer info fetch timeout/fail before ringing: $e');
     }
     _enterRinging(session, outgoing: false);
   }
 
-  void _handleMediaAnswer({required String liveId, required im.SocketMediaLongLinkMessageData data}) {
+  void _handleMediaAnswer({
+    required String liveId,
+    required im.SocketMediaLongLinkMessageData data,
+  }) {
     final CallSession? s = _current.value;
     if (s == null || s.liveId != liveId) return;
     // accepted=true -> 进入通话页；否则结束
@@ -457,7 +493,7 @@ class CallService extends GetxService {
         appLogger.i(
           '[CallService] live_info parsed: liveId=$liveId roomId=${s.roomId} '
           'selfUid=$selfUid selfStreamId=${s.selfStreamId} peerUid=$peerUid remoteStreamId=${s.remoteStreamId} '
-          'streams=${streams.map((e)=>'${e.uid}:${e.streamId}').toList()}',
+          'streams=${streams.map((e) => '${e.uid}:${e.streamId}').toList()}',
         );
         // 系统提示文案
         final tip = data.sysTipsI18n.showLang;
@@ -475,7 +511,9 @@ class CallService extends GetxService {
         } catch (_) {}
       }
       // 切 UI 为“连接中”（由单容器 CallSurface 渲染）
-      try { CallUiOverlayController.to.state.value = CallUiOverlayState.connecting; } catch (_) {}
+      try {
+        CallUiOverlayController.to.state.value = CallUiOverlayState.connecting;
+      } catch (_) {}
       // 绑定远端画布（重试几次以应对引擎尚未就绪）
       Future<void>(() async {
         for (int i = 0; i < 5; i++) {
@@ -483,7 +521,9 @@ class CallService extends GetxService {
           if (!Get.isRegistered<CallInCallLogic>()) continue;
           final l = Get.find<CallInCallLogic>();
           if (l.remoteCanvasWidget != null) break;
-          try { await l.attachRemoteTo(CanvasHost.full); } catch (_) {}
+          try {
+            await l.attachRemoteTo(CanvasHost.full);
+          } catch (_) {}
           if (l.remoteCanvasWidget != null) break;
         }
       });
@@ -496,9 +536,12 @@ class CallService extends GetxService {
   void _handleMediaCancel({required String liveId}) {
     final CallSession? s = _current.value;
     if (s == null || s.liveId != liveId) return;
-    if (_state.value == CallState.ringingIncoming || _state.value == CallState.ringingOutgoing) {
+    if (_state.value == CallState.ringingIncoming ||
+        _state.value == CallState.ringingOutgoing) {
       appLogger.i('[CallService] media.cancel → end, liveId=$liveId');
-      try { SmartDialog.showToast(TranslationKeys.callEnded.tr); } catch (_) {}
+      try {
+        SmartDialog.showToast(TranslationKeys.callEnded.tr);
+      } catch (_) {}
       _endAndClose(reason: CallEndReason.mediaCancel);
     }
   }
@@ -513,7 +556,8 @@ class CallService extends GetxService {
     // 若是通话中收到挂断，检查余额是否低于当前通话单价，低于则引导充值
     if (wasInCall) {
       try {
-        final int have = (UserService.to.walletInfo?.coinMap?.gold ?? 0).toInt();
+        final int have = (UserService.to.walletInfo?.coinMap?.gold ?? 0)
+            .toInt();
         final int price = (s.costUnit ?? 0).toInt();
         if (have < price && price > 0) {
           // 弹出金币商店（来源：通话中余额不足）
@@ -535,7 +579,9 @@ class CallService extends GetxService {
       // 根据是否在小窗更新全屏提示状态
       try {
         if (CallPipService.to.isActive.value) {
-          CallUiOverlayController.to.setFullStateHint(CallUiOverlayState.inCallFull);
+          CallUiOverlayController.to.setFullStateHint(
+            CallUiOverlayState.inCallFull,
+          );
         } else {
           CallUiOverlayController.to.showInCallFull();
         }
@@ -560,14 +606,18 @@ class CallService extends GetxService {
 
   void _enterRinging(CallSession session, {required bool outgoing}) {
     _current.value = session;
-    _state.value = outgoing ? CallState.ringingOutgoing : CallState.ringingIncoming;
+    _state.value = outgoing
+        ? CallState.ringingOutgoing
+        : CallState.ringingIncoming;
     // 仅主叫需要响铃超时；来电不做超时处理
     if (outgoing) {
       _startTimeout();
     } else {
       _cancelTimeout();
     }
-    appLogger.i('[CallService] enter ${_state.value} liveId=${session.liveId} peer=${session.peerUid} price=${session.costUnit}');
+    appLogger.i(
+      '[CallService] enter ${_state.value} liveId=${session.liveId} peer=${session.peerUid} price=${session.costUnit}',
+    );
     CallCoordinator.to.openRinging(session);
   }
 
@@ -591,7 +641,10 @@ class CallService extends GetxService {
   }
 
   /// 主动刷新对方用户资料（用于进入小窗/展示前确保资料完整）。
-  Future<void> refreshPeerInfo({int? peerUid, Duration timeout = const Duration(milliseconds: 1500)}) async {
+  Future<void> refreshPeerInfo({
+    int? peerUid,
+    Duration timeout = const Duration(milliseconds: 1500),
+  }) async {
     final int uid = peerUid ?? _current.value?.peerUid ?? 0;
     if (uid <= 0) return;
     try {
@@ -608,14 +661,18 @@ class CallService extends GetxService {
     _state.value = CallState.ended;
     // 通话结束提醒：仅在连接中/通话中结束时提示
     if (prev == CallState.inCall || prev == CallState.connecting) {
-      try { SmartDialog.showToast(TranslationKeys.callEnded.tr); } catch (_) {}
+      try {
+        SmartDialog.showToast(TranslationKeys.callEnded.tr);
+      } catch (_) {}
     }
     appLogger.i(
       '[CallService] endAndClose, reason=$reason liveId=${_current.value?.liveId}',
     );
     // 关闭小窗（如已激活）
     if (Get.isRegistered<CallPipService>()) {
-      try { CallPipService.to.dismiss(); } catch (_) {}
+      try {
+        CallPipService.to.dismiss();
+      } catch (_) {}
     }
     CallCoordinator.to.closeAll();
     // 主动释放通话相关逻辑与引擎资源（在浮层模式下不再依赖页面 onClose）

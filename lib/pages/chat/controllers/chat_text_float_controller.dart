@@ -12,10 +12,10 @@ class ChatTextFloatController {
     int maxBubbleCount = 3,
     Duration displayDuration = const Duration(seconds: 6),
     Duration exitDuration = const Duration(milliseconds: 220),
-  })  : _state = state,
-        _max = maxBubbleCount,
-        _display = displayDuration,
-        _exit = exitDuration;
+  }) : _state = state,
+       _max = maxBubbleCount,
+       _display = displayDuration,
+       _exit = exitDuration;
 
   final ChatState _state;
   final int _max;

@@ -103,7 +103,10 @@ class InitialBinding extends Bindings {
     Get.put<CallPipService>(CallPipService(), permanent: true);
     Get.put<InAppPipController>(InAppPipController(), permanent: true);
     // 通话 UI 全局浮层控制器
-    Get.put<CallUiOverlayController>(CallUiOverlayController(), permanent: true);
+    Get.put<CallUiOverlayController>(
+      CallUiOverlayController(),
+      permanent: true,
+    );
     // 通话服务已在长连之前注册，避免错过早到事件
   }
 }

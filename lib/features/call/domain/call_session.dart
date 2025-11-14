@@ -14,8 +14,8 @@ class CallSession {
     this.costUnit,
     bool? cameraOnPreferred,
     DateTime? inviteAt,
-  })  : cameraOnPreferred = cameraOnPreferred ?? true,
-        inviteAt = inviteAt ?? DateTime.now();
+  }) : cameraOnPreferred = cameraOnPreferred ?? true,
+       inviteAt = inviteAt ?? DateTime.now();
 
   /// 连线/会话 ID（服务端 live_id）
   final String liveId;

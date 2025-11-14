@@ -106,14 +106,9 @@ class ImLocalDataSource {
     final query = (_db.select(_db.messageTable)
       ..where((tbl) => tbl.contactId.equals(contactId))
       ..orderBy([
-        (tbl) => OrderingTerm(
-              expression: tbl.createTimeMs,
-              mode: OrderingMode.desc,
-            ),
-        (tbl) => OrderingTerm(
-              expression: tbl.id,
-              mode: OrderingMode.desc,
-            ),
+        (tbl) =>
+            OrderingTerm(expression: tbl.createTimeMs, mode: OrderingMode.desc),
+        (tbl) => OrderingTerm(expression: tbl.id, mode: OrderingMode.desc),
       ])
       ..limit(limit));
     return query.watch();
@@ -126,17 +121,11 @@ class ImLocalDataSource {
   ) async {
     if (msgIds.isEmpty) return <MessageTableData>[];
     final query = (_db.select(_db.messageTable)
-      ..where((tbl) =>
-          tbl.contactId.equals(contactId) & tbl.msgId.isIn(msgIds))
+      ..where((tbl) => tbl.contactId.equals(contactId) & tbl.msgId.isIn(msgIds))
       ..orderBy([
-        (tbl) => OrderingTerm(
-              expression: tbl.createTimeMs,
-              mode: OrderingMode.asc,
-            ),
-        (tbl) => OrderingTerm(
-              expression: tbl.id,
-              mode: OrderingMode.asc,
-            ),
+        (tbl) =>
+            OrderingTerm(expression: tbl.createTimeMs, mode: OrderingMode.asc),
+        (tbl) => OrderingTerm(expression: tbl.id, mode: OrderingMode.asc),
       ]));
     return query.get();
   }
@@ -194,17 +183,16 @@ class ImLocalDataSource {
         final String contactId = m.contactId.value;
         final int? msgId = m.msgId.present ? m.msgId.value : null;
         if (msgId != null) {
-          final int updated =
-              await updateMessageByRemoteId(contactId, msgId, m);
+          final int updated = await updateMessageByRemoteId(
+            contactId,
+            msgId,
+            m,
+          );
           if (updated == 0) {
-            await _db
-                .into(_db.messageTable)
-                .insert(m, mode: InsertMode.insert);
+            await _db.into(_db.messageTable).insert(m, mode: InsertMode.insert);
           }
         } else {
-          await _db
-              .into(_db.messageTable)
-              .insert(m, mode: InsertMode.insert);
+          await _db.into(_db.messageTable).insert(m, mode: InsertMode.insert);
         }
       }
     });

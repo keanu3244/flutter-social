@@ -8,8 +8,8 @@ import '../routes/app_routes.dart';
 class RouteVisibilityService extends GetxService {
   static RouteVisibilityService get to =>
       Get.isRegistered<RouteVisibilityService>()
-          ? Get.find<RouteVisibilityService>()
-          : Get.put(RouteVisibilityService(), permanent: true);
+      ? Get.find<RouteVisibilityService>()
+      : Get.put(RouteVisibilityService(), permanent: true);
 
   /// 顶层路由名称（GetX 路径）
   final RxString currentRouteRx = ''.obs;
@@ -23,8 +23,7 @@ class RouteVisibilityService extends GetxService {
   void onRouteChanged(String? route) {
     final String r = route ?? '';
     // 进入通话相关路由前，记录“上一页”作为 PIP 的默认 below
-    if (r == AppRoute.callRinging.path ||
-        r == AppRoute.callInCall.path) {
+    if (r == AppRoute.callRinging.path || r == AppRoute.callInCall.path) {
       // 仅当当前记录不是通话页时更新
       if (currentRouteRx.value.isNotEmpty &&
           currentRouteRx.value != AppRoute.callRinging.path &&

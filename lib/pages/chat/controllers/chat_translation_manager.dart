@@ -109,6 +109,7 @@ class ChatTranslationManager {
       _states[key] = MessageTranslationState(languageCode: targetLang);
     }
   }
+
   // 可见项上报（屏内优先）
   void markVisible(Iterable<String> keys) {
     _visibleKeys.addAll(keys);
@@ -123,34 +124,61 @@ class ChatTranslationManager {
       try {
         final String lang = _resolveTargetLanguage();
         // 收集候选：优先取优先集合，其次其余可见集合
-        final Iterable<String> ordered =
-            _priorityKeys.followedBy(_visibleKeys.difference(_priorityKeys));
+        final Iterable<String> ordered = _priorityKeys.followedBy(
+          _visibleKeys.difference(_priorityKeys),
+        );
         final List<ChatMessageBundle> candidates = <ChatMessageBundle>[];
-        int skippedCached = 0, skippedHasResult = 0, skippedLoading = 0, skippedSelf = 0, skippedNonText = 0, skippedMissing = 0;
+        int skippedCached = 0,
+            skippedHasResult = 0,
+            skippedLoading = 0,
+            skippedSelf = 0,
+            skippedNonText = 0,
+            skippedMissing = 0;
         for (final String key in ordered) {
           if (_inFlightKeys.contains(key)) continue;
           final ChatMessageBundle? b = _bundles[key];
-          if (b == null) { skippedMissing++; continue; }
+          if (b == null) {
+            skippedMissing++;
+            continue;
+          }
           // 跳过自己发送/非文本
           final bool isMine =
               b.remote.senderUid != null && b.remote.senderUid == _selfUid;
-          if (isMine) { skippedSelf++; continue; }
-          if (b.remote.msgType != im.ContactsMessageType.text) { skippedNonText++; continue; }
+          if (isMine) {
+            skippedSelf++;
+            continue;
+          }
+          if (b.remote.msgType != im.ContactsMessageType.text) {
+            skippedNonText++;
+            continue;
+          }
           // 已有结果/缓存/加载中直接跳过
           final MessageTranslationState? st = _states[key];
-          if (st?.hasResult == true) { skippedHasResult++; continue; }
-          if (st?.loading == true) { skippedLoading++; continue; }
-          if (st?.error == true) { // 已经错误标记的，不再反复入队
+          if (st?.hasResult == true) {
+            skippedHasResult++;
+            continue;
+          }
+          if (st?.loading == true) {
+            skippedLoading++;
+            continue;
+          }
+          if (st?.error == true) {
+            // 已经错误标记的，不再反复入队
             continue;
           }
           final String? cached = b.local.translationFor(lang);
-          if (cached != null && cached.isNotEmpty) { skippedCached++; continue; }
+          if (cached != null && cached.isNotEmpty) {
+            skippedCached++;
+            continue;
+          }
           candidates.add(b);
         }
         if (candidates.isNotEmpty) {
-          appLogger.d('[Translate] schedule candidates=${candidates.length}, '
-              'skip: cached=$skippedCached, hasResult=$skippedHasResult, '
-              'loading=$skippedLoading, self=$skippedSelf, nonText=$skippedNonText, missing=$skippedMissing');
+          appLogger.d(
+            '[Translate] schedule candidates=${candidates.length}, '
+            'skip: cached=$skippedCached, hasResult=$skippedHasResult, '
+            'loading=$skippedLoading, self=$skippedSelf, nonText=$skippedNonText, missing=$skippedMissing',
+          );
         }
 
         int idx = 0;
@@ -173,15 +201,17 @@ class ChatTranslationManager {
             }
           }
           // 触发异步批次
-          unawaited(_runBatch(batch, lang).whenComplete(() {
-            for (final ChatMessageBundle b in batch) {
-              _inFlightKeys.remove(b.key);
-              _priorityKeys.remove(b.key);
-            }
-            _runningBatches--;
-            _scheduling = false;
-            _schedule();
-          }));
+          unawaited(
+            _runBatch(batch, lang).whenComplete(() {
+              for (final ChatMessageBundle b in batch) {
+                _inFlightKeys.remove(b.key);
+                _priorityKeys.remove(b.key);
+              }
+              _runningBatches--;
+              _scheduling = false;
+              _schedule();
+            }),
+          );
         }
       } finally {
         _scheduling = false;
@@ -189,10 +219,7 @@ class ChatTranslationManager {
     });
   }
 
-  Future<void> _runBatch(
-    List<ChatMessageBundle> batch,
-    String lang,
-  ) async {
+  Future<void> _runBatch(List<ChatMessageBundle> batch, String lang) async {
     appLogger.d('[Translate] runBatch start size=${batch.length} lang=$lang');
     // 提取文本，保持顺序
     final List<String> texts = <String>[];
@@ -228,7 +255,8 @@ class ChatTranslationManager {
         appLogger.d('[Translate] runBatch response count=${results.length}');
         // 批量回写（事务），提升批处理吞吐
         final List<({int rowId, String languageCode, String translation})>
-            batchWrites = <({int rowId, String languageCode, String translation})>[];
+        batchWrites =
+            <({int rowId, String languageCode, String translation})>[];
         for (int i = 0; i < order.length; i++) {
           final ChatMessageBundle b = order[i];
           final String? t = i < results.length ? results[i] : null;
@@ -240,20 +268,30 @@ class ChatTranslationManager {
             );
             continue;
           }
-          batchWrites.add((rowId: b.local.rowId, languageCode: lang, translation: t.trim()));
+          batchWrites.add((
+            rowId: b.local.rowId,
+            languageCode: lang,
+            translation: t.trim(),
+          ));
         }
         if (batchWrites.isNotEmpty) {
-          final updated = await _imFacade.saveMessageTranslationsBatch(batchWrites);
-          final Map<int, LocalMessage> updatedMap = { for (final m in updated) m.rowId: m };
+          final updated = await _imFacade.saveMessageTranslationsBatch(
+            batchWrites,
+          );
+          final Map<int, LocalMessage> updatedMap = {
+            for (final m in updated) m.rowId: m,
+          };
           for (final w in batchWrites) {
             final updatedMsg = updatedMap[w.rowId];
-            final bool dbOk = (updatedMsg?.translations[lang]?.isNotEmpty ?? false);
-            appLogger.d('[Translate] saved rowId=${w.rowId} lang=$lang ok=$dbOk');
+            final bool dbOk =
+                (updatedMsg?.translations[lang]?.isNotEmpty ?? false);
+            appLogger.d(
+              '[Translate] saved rowId=${w.rowId} lang=$lang ok=$dbOk',
+            );
           }
           for (final b in order) {
             final String key = b.key;
-            final String? value =
-                updatedMap[b.local.rowId]?.translations[lang];
+            final String? value = updatedMap[b.local.rowId]?.translations[lang];
             if (value != null && value.isNotEmpty) {
               _states[key] = MessageTranslationState(
                 languageCode: lang,

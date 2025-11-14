@@ -1,6 +1,2 @@
 /// 通话角色
-enum CallRole {
-  caller,
-  callee,
-}
-
+enum CallRole { caller, callee }

@@ -8,4 +8,3 @@ class CallRingingBinding extends Bindings {
     Get.put<CallRingingLogic>(CallRingingLogic());
   }
 }
-

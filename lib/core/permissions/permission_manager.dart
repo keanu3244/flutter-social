@@ -120,7 +120,11 @@ class PermissionManager {
       message: TranslationKeys.permissionDialogMessage.tr,
       confirmText: TranslationKeys.permissionDialogSettings.tr,
       closeText: TranslationKeys.commonCancel.tr,
-      onConfirm: () async { try { await openAppSettings(); } catch (_) {} },
+      onConfirm: () async {
+        try {
+          await openAppSettings();
+        } catch (_) {}
+      },
       barrierDismissible: true,
     );
     return false;

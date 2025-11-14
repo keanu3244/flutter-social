@@ -14,4 +14,3 @@ enum CallState {
   inCall,
   ended,
 }
-

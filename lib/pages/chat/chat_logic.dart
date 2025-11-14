@@ -197,12 +197,16 @@ class ChatLogic extends GetxController implements ChatHistoryController {
   /// 订阅策略：仅监听最近窗口（tail），更早历史按需拉取后放入内存 head。
   /// 这样能明显降低 DB→VM→UI 的重建成本，并保持上拉加载体验。
   static const int _recentWindow = 200;
+
   /// 内存中的更早历史消息（升序），与 tail 组合渲染。
   final List<LocalMessage> _olderHeadLocals = <LocalMessage>[];
+
   /// 本会话已上报“可见”的消息键，去重用。
   final Set<String> _reportedVisibleKeys = <String>{};
+
   /// 同帧聚合可见上报的缓冲区。
   final Set<String> _visibleBuffer = <String>{};
+
   /// 是否已安排本帧 flush 可见上报。
   bool _visibleFlushScheduled = false;
 
@@ -462,7 +466,10 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     // 实际呼叫接入：从聊天页发起视频通话
     final int peerUid = _peerUid;
     try {
-      await CallService.to.callUser(peerUid: peerUid, source: link_models.CallFrom.imChat);
+      await CallService.to.callUser(
+        peerUid: peerUid,
+        source: link_models.CallFrom.imChat,
+      );
     } catch (e, s) {
       appLogger.e('发起通话失败: $e', e, s);
       feedback.showToast(TranslationKeys.requestFailed.tr);
@@ -1127,10 +1134,12 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     final int start = list.length > window ? (list.length - window) : 0;
     final Iterable<String> keys = list
         .getRange(start, list.length)
-        .where((vm) =>
-            !vm.isMine &&
-            (vm.message.msgType ?? im.ContactsMessageType.text) ==
-                im.ContactsMessageType.text)
+        .where(
+          (vm) =>
+              !vm.isMine &&
+              (vm.message.msgType ?? im.ContactsMessageType.text) ==
+                  im.ContactsMessageType.text,
+        )
         .map((vm) => vm.key);
     reportVisibleKeys(keys.toList(growable: false));
   }
@@ -1201,11 +1210,14 @@ class ChatLogic extends GetxController implements ChatHistoryController {
             final Set<String> tailKeys = locals
                 .map((lm) => _messageKey(_mapLocalMessage(lm)))
                 .toSet();
-            _olderHeadLocals.removeWhere((h) =>
-                tailKeys.contains(_messageKey(_mapLocalMessage(h))));
+            _olderHeadLocals.removeWhere(
+              (h) => tailKeys.contains(_messageKey(_mapLocalMessage(h))),
+            );
 
-            final List<LocalMessage> combined =
-                <LocalMessage>[..._olderHeadLocals, ...locals];
+            final List<LocalMessage> combined = <LocalMessage>[
+              ..._olderHeadLocals,
+              ...locals,
+            ];
 
             // 记录更新前存在的消息 key，帮助判定新增消息。
             final Set<String> previousKeys = state.messages
@@ -1350,13 +1362,15 @@ class ChatLogic extends GetxController implements ChatHistoryController {
           .whereType<int>()
           .toList(growable: false);
       if (ids.isNotEmpty) {
-        final fetched = await _resolvedImFacade.loadByRemoteIds(_contactKey, ids);
+        final fetched = await _resolvedImFacade.loadByRemoteIds(
+          _contactKey,
+          ids,
+        );
         // 仅保留早于当前 tail 的消息，避免与 tail 重合
-        final Set<String> tailKeys = state.messages
-            .map((vm) => vm.key)
-            .toSet();
-        final Iterable<LocalMessage> onlyOlder = fetched.where((lm) =>
-            !tailKeys.contains(_messageKey(_mapLocalMessage(lm))));
+        final Set<String> tailKeys = state.messages.map((vm) => vm.key).toSet();
+        final Iterable<LocalMessage> onlyOlder = fetched.where(
+          (lm) => !tailKeys.contains(_messageKey(_mapLocalMessage(lm))),
+        );
         _olderHeadLocals.insertAll(0, onlyOlder);
       }
       final num? remoteContactId = list.first.contactId;

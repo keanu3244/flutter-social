@@ -28,10 +28,7 @@ class CallPublicChatOverlay extends StatelessWidget {
   Widget build(BuildContext context) {
     if (messages.isEmpty) return const SizedBox.shrink();
     return ConstrainedBox(
-      constraints: BoxConstraints(
-        maxWidth: maxWidth.w,
-        maxHeight: maxHeight.h,
-      ),
+      constraints: BoxConstraints(maxWidth: maxWidth.w, maxHeight: maxHeight.h),
       child: _ListView(
         messages: messages,
         maxWidth: maxWidth.w,
@@ -59,7 +56,11 @@ class _ListView extends StatelessWidget {
       padding: EdgeInsets.zero,
       itemBuilder: (context, index) {
         final CallPublicMessage m = messages[messages.length - 1 - index];
-        return _Bubble(message: m, maxWidth: maxWidth, onTranslate: onTranslate);
+        return _Bubble(
+          message: m,
+          maxWidth: maxWidth,
+          onTranslate: onTranslate,
+        );
       },
       separatorBuilder: (c, i) => SizedBox(height: 6.w),
       itemCount: messages.length,
@@ -137,14 +138,14 @@ class _Bubble extends StatelessWidget {
     final Widget avatarWidget = (avatar != null && avatar.isNotEmpty)
         ? CircleAvatar(
             radius: 14.w,
-            backgroundImage:
-                ExtendedNetworkImageProvider(avatar, cache: true),
+            backgroundImage: ExtendedNetworkImageProvider(avatar, cache: true),
             backgroundColor: Colors.white24,
           )
         : CircleAvatar(radius: 14.w, backgroundColor: Colors.white24);
 
     final bool showTranslateButton =
-        (!message.isMine && (message.translatedText == null || message.translatedText!.isEmpty));
+        (!message.isMine &&
+        (message.translatedText == null || message.translatedText!.isEmpty));
 
     return Align(
       alignment: Alignment.centerLeft,

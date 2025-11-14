@@ -30,7 +30,8 @@ class CallSurface extends StatefulWidget {
   State<CallSurface> createState() => _CallSurfaceState();
 }
 
-class _CallSurfaceState extends State<CallSurface> with TickerProviderStateMixin {
+class _CallSurfaceState extends State<CallSurface>
+    with TickerProviderStateMixin {
   // 小窗位置
   Offset? _offset;
   bool _dragging = false; // 拖拽中标记：避免 AnimatedPositioned 慢半拍
@@ -46,7 +47,8 @@ class _CallSurfaceState extends State<CallSurface> with TickerProviderStateMixin
       final bool visible = state != CallUiOverlayState.hidden;
       if (!visible) return const SizedBox.shrink();
       // 根据通话浮层当前形态动态设置系统状态栏样式（仅通过 AnnotatedRegion 生效，避免重复设置）
-      final bool isFullOverlay = state == CallUiOverlayState.ringingFull ||
+      final bool isFullOverlay =
+          state == CallUiOverlayState.ringingFull ||
           state == CallUiOverlayState.connecting ||
           state == CallUiOverlayState.inCallFull;
 
@@ -55,9 +57,9 @@ class _CallSurfaceState extends State<CallSurface> with TickerProviderStateMixin
       final padding = MediaQuery.of(context).viewPadding;
       final double wMini = pip.floatingWidth.value.w;
       final double hMini = pip.floatingHeight.value.w;
-      final EdgeInsets spacing = const EdgeInsets.all(16).copyWith(
-        left: 16.w, right: 16.w, top: 16.w, bottom: 16.w,
-      );
+      final EdgeInsets spacing = const EdgeInsets.all(
+        16,
+      ).copyWith(left: 16.w, right: 16.w, top: 16.w, bottom: 16.w);
 
       final bool toMini = state == CallUiOverlayState.pipMini;
       // 初次进入小窗：落位到右上，之后保持拖拽结果
@@ -65,7 +67,14 @@ class _CallSurfaceState extends State<CallSurface> with TickerProviderStateMixin
         screen.width - wMini - spacing.right - padding.right,
         padding.top + spacing.top,
       );
-      final Offset clamped = _clamp(_offset!, screen, padding, spacing, wMini, hMini);
+      final Offset clamped = _clamp(
+        _offset!,
+        screen,
+        padding,
+        spacing,
+        wMini,
+        hMini,
+      );
 
       final double left = toMini ? clamped.dx : 0;
       final double top = toMini ? clamped.dy : 0;
@@ -77,19 +86,22 @@ class _CallSurfaceState extends State<CallSurface> with TickerProviderStateMixin
       // 根据通话状态渲染内容（避免重复，尽量复用现有视图）
       final CallState callState = service.state;
       // 确保对应逻辑已注册（避免直接渲染 GetView 时未注册抛错）
-      if (callState == CallState.ringingIncoming || callState == CallState.ringingOutgoing) {
+      if (callState == CallState.ringingIncoming ||
+          callState == CallState.ringingOutgoing) {
         if (!Get.isRegistered<CallRingingLogic>()) {
           // 通话逻辑与页面路由解耦：使用 permanent，生命周期由 CallService 手动收尾。
           Get.put<CallRingingLogic>(CallRingingLogic(), permanent: true);
         }
-      } else if (callState == CallState.connecting || callState == CallState.inCall) {
+      } else if (callState == CallState.connecting ||
+          callState == CallState.inCall) {
         if (!Get.isRegistered<CallInCallLogic>()) {
           Get.put<CallInCallLogic>(CallInCallLogic(), permanent: true);
         }
       }
       Widget content;
       // 确保在连接中/通话中阶段已绑定远端画布（避免首次进入不显示）
-      if ((callState == CallState.connecting || callState == CallState.inCall) &&
+      if ((callState == CallState.connecting ||
+              callState == CallState.inCall) &&
           Get.isRegistered<CallInCallLogic>()) {
         final l = Get.find<CallInCallLogic>();
         if (l.remoteCanvasWidget == null) {
@@ -107,11 +119,20 @@ class _CallSurfaceState extends State<CallSurface> with TickerProviderStateMixin
               ? (Get.find<CallRingingLogic>().isAcceptLoading.value)
               : false;
           // 主体内容（来电/呼叫小窗 或 通话小窗视频）
-          final Widget body = (rs == CallState.ringingIncoming || rs == CallState.ringingOutgoing || (rs == CallState.connecting && pendingAccept))
-              ? _RingingMini(forceIncomingActions: (rs == CallState.connecting && pendingAccept))
+          final Widget body =
+              (rs == CallState.ringingIncoming ||
+                  rs == CallState.ringingOutgoing ||
+                  (rs == CallState.connecting && pendingAccept))
+              ? _RingingMini(
+                  forceIncomingActions:
+                      (rs == CallState.connecting && pendingAccept),
+                )
               : ClipRRect(
                   borderRadius: radius,
-                  child: const IgnorePointer(ignoring: true, child: RemoteCanvasView(host: CanvasHost.full)),
+                  child: const IgnorePointer(
+                    ignoring: true,
+                    child: RemoteCanvasView(host: CanvasHost.full),
+                  ),
                 );
 
           // 左上角：退出小窗（回全屏）按钮
@@ -134,8 +155,8 @@ class _CallSurfaceState extends State<CallSurface> with TickerProviderStateMixin
                         final target = s == CallState.inCall
                             ? CallUiOverlayState.inCallFull
                             : (s == CallState.connecting
-                                ? CallUiOverlayState.connecting
-                                : CallUiOverlayState.ringingFull);
+                                  ? CallUiOverlayState.connecting
+                                  : CallUiOverlayState.ringingFull);
                         CallUiOverlayController.to.setFullStateHint(target);
                         CallUiOverlayController.to.state.value = target;
                       },
@@ -159,13 +180,18 @@ class _CallSurfaceState extends State<CallSurface> with TickerProviderStateMixin
         });
       } else {
         // 全屏：底层渲染远端画面，上层叠加通话 UI（不再由 CallInCallContent 渲染远端画布）
-        final overlay = (callState == CallState.ringingIncoming || callState == CallState.ringingOutgoing)
+        final overlay =
+            (callState == CallState.ringingIncoming ||
+                callState == CallState.ringingOutgoing)
             ? const CallRingingView()
             : const CallInCallContent(externalRemote: true);
         content = Stack(
           fit: StackFit.expand,
           children: [
-            const IgnorePointer(ignoring: true, child: RemoteCanvasView(host: CanvasHost.full)),
+            const IgnorePointer(
+              ignoring: true,
+              child: RemoteCanvasView(host: CanvasHost.full),
+            ),
             overlay,
           ],
         );
@@ -205,46 +231,61 @@ class _CallSurfaceState extends State<CallSurface> with TickerProviderStateMixin
             child: ClipRRect(
               borderRadius: radius,
               child: GestureDetector(
-              // 使用 opaque 确保小窗区域的手势优先于底层页面（修复：竖直拖动被底层 ScrollView 抢占）
-              behavior: HitTestBehavior.opaque,
-              onPanDown: toMini ? (_) {} : null,
-              // 小窗时可拖拽，左右侧吸附
-              onPanStart: toMini
-                  ? (_) => setState(() {
+                // 使用 opaque 确保小窗区域的手势优先于底层页面（修复：竖直拖动被底层 ScrollView 抢占）
+                behavior: HitTestBehavior.opaque,
+                onPanDown: toMini ? (_) {} : null,
+                // 小窗时可拖拽，左右侧吸附
+                onPanStart: toMini
+                    ? (_) => setState(() {
                         _dragging = true;
                         _offset = clamped;
                       })
-                  : null,
-              onPanUpdate: toMini
-                  ? (d) => setState(() {
-                        _offset = _clamp(_offset! + d.delta, screen, padding, spacing, wMini, hMini);
+                    : null,
+                onPanUpdate: toMini
+                    ? (d) => setState(() {
+                        _offset = _clamp(
+                          _offset! + d.delta,
+                          screen,
+                          padding,
+                          spacing,
+                          wMini,
+                          hMini,
+                        );
                       })
-                  : null,
-              onPanEnd: toMini
-                  ? (_) {
-                      final minX = spacing.left + padding.left;
-                      final maxX = screen.width - wMini - spacing.right - padding.right;
-                      final centerX = _offset!.dx + wMini / 2;
-                      setState(() {
-                        _dragging = false; // 结束拖拽，恢复动画用于吸附过渡
-                        _offset = Offset(centerX < screen.width / 2 ? minX : maxX, _offset!.dy);
-                      });
-                    }
-                  : null,
-              onTap: toMini
-                  ? () {
-                      // 小窗→全屏（同体放大）
-                      CallUiOverlayController.to.setFullStateHint(
-                        service.state == CallState.inCall
-                            ? CallUiOverlayState.inCallFull
-                            : service.state == CallState.connecting
-                                ? CallUiOverlayState.connecting
-                                : CallUiOverlayState.ringingFull,
-                      );
-                      overlay.state.value = CallUiOverlayState.inCallFull; // 或 ringingFull/connecting（已在上面设定 hint）
-                    }
-                  : null,
-              child: content,
+                    : null,
+                onPanEnd: toMini
+                    ? (_) {
+                        final minX = spacing.left + padding.left;
+                        final maxX =
+                            screen.width -
+                            wMini -
+                            spacing.right -
+                            padding.right;
+                        final centerX = _offset!.dx + wMini / 2;
+                        setState(() {
+                          _dragging = false; // 结束拖拽，恢复动画用于吸附过渡
+                          _offset = Offset(
+                            centerX < screen.width / 2 ? minX : maxX,
+                            _offset!.dy,
+                          );
+                        });
+                      }
+                    : null,
+                onTap: toMini
+                    ? () {
+                        // 小窗→全屏（同体放大）
+                        CallUiOverlayController.to.setFullStateHint(
+                          service.state == CallState.inCall
+                              ? CallUiOverlayState.inCallFull
+                              : service.state == CallState.connecting
+                              ? CallUiOverlayState.connecting
+                              : CallUiOverlayState.ringingFull,
+                        );
+                        overlay.state.value = CallUiOverlayState
+                            .inCallFull; // 或 ringingFull/connecting（已在上面设定 hint）
+                      }
+                    : null,
+                child: content,
               ),
             ),
           ),
@@ -253,7 +294,14 @@ class _CallSurfaceState extends State<CallSurface> with TickerProviderStateMixin
     });
   }
 
-  Offset _clamp(Offset o, Size screen, EdgeInsets pad, EdgeInsets sp, double w, double h) {
+  Offset _clamp(
+    Offset o,
+    Size screen,
+    EdgeInsets pad,
+    EdgeInsets sp,
+    double w,
+    double h,
+  ) {
     final double minX = sp.left + pad.left;
     final double maxX = screen.width - w - sp.right - pad.right;
     final double minY = sp.top + pad.top;
@@ -271,7 +319,8 @@ class _RingingMini extends StatelessWidget {
     final s = CallService.to.current;
     final isIncoming = CallService.to.state == CallState.ringingIncoming;
     final showIncomingActions = isIncoming || forceIncomingActions;
-    final showIncomingInfo = isIncoming || forceIncomingActions; // 来电或接听中：展示性别+年龄；呼叫中：展示提示文案
+    final showIncomingInfo =
+        isIncoming || forceIncomingActions; // 来电或接听中：展示性别+年龄；呼叫中：展示提示文案
     final peer = CallService.to.peerUser;
     final String avatar = (() {
       final p = peer?.portrait;
@@ -336,7 +385,9 @@ class _RingingMini extends StatelessWidget {
             children: [
               CircleAvatar(
                 radius: 36.w,
-                backgroundImage: avatar.isNotEmpty ? NetworkImage(avatar) : null,
+                backgroundImage: avatar.isNotEmpty
+                    ? NetworkImage(avatar)
+                    : null,
               ),
               SizedBox(height: 8.w),
               // 昵称（左右各 8.w 间距，单行省略）
@@ -359,12 +410,21 @@ class _RingingMini extends StatelessWidget {
                         if (gender != null) ...[
                           Text(
                             gender.label,
-                            style: TextStyle(color: Colors.white70, fontSize: 10.sp),
+                            style: TextStyle(
+                              color: Colors.white70,
+                              fontSize: 10.sp,
+                            ),
                           ),
                           SizedBox(width: 4.w),
                         ],
                         if (age > 0)
-                          Text('$age', style: TextStyle(color: Colors.white70, fontSize: 10.sp))
+                          Text(
+                            '$age',
+                            style: TextStyle(
+                              color: Colors.white70,
+                              fontSize: 10.sp,
+                            ),
+                          )
                         else
                           const SizedBox.shrink(),
                       ],
@@ -395,31 +455,35 @@ class _IncomingMiniActions extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
           _btn(
-              color: AppColor.dangerColorDanger.color,
-              icon: Icons.call_end,
-              iconWidget: Assets.images.facetimeCallEnd.image(
-                width: 24.w,
-                height: 24.w,
-                fit: BoxFit.contain,
-              ),
-              boxWidth: 40.w,
-              boxHeight: 40.w,
-              loading: false, onTap: () async {
-            await CallService.to.rejectIncoming();
-          }),
+            color: AppColor.dangerColorDanger.color,
+            icon: Icons.call_end,
+            iconWidget: Assets.images.facetimeCallEnd.image(
+              width: 24.w,
+              height: 24.w,
+              fit: BoxFit.contain,
+            ),
+            boxWidth: 40.w,
+            boxHeight: 40.w,
+            loading: false,
+            onTap: () async {
+              await CallService.to.rejectIncoming();
+            },
+          ),
           _btn(
-              color: Colors.greenAccent.shade400,
-              icon: Icons.call,
-              iconWidget: Assets.images.facetimeVideoOnFilled.image(
-                width: 24.w,
-                height: 24.w,
-                fit: BoxFit.contain,
-              ),
-              boxWidth: 52.w,
-              boxHeight: 40.w,
-              loading: false, onTap: () async {
-            await CallService.to.answerIncoming(accepted: true);
-          }),
+            color: Colors.greenAccent.shade400,
+            icon: Icons.call,
+            iconWidget: Assets.images.facetimeVideoOnFilled.image(
+              width: 24.w,
+              height: 24.w,
+              fit: BoxFit.contain,
+            ),
+            boxWidth: 52.w,
+            boxHeight: 40.w,
+            loading: false,
+            onTap: () async {
+              await CallService.to.answerIncoming(accepted: true);
+            },
+          ),
         ],
       );
     }
@@ -430,38 +494,38 @@ class _IncomingMiniActions extends StatelessWidget {
         Obx(() {
           final loading = logic.isHangupLoading.value;
           final disabling = loading || logic.isAcceptLoading.value;
-      return _btn(
-        color: AppColor.dangerColorDanger.color,
-        icon: Icons.call_end,
-        iconWidget: Assets.images.facetimeCallEnd.image(
-          width: 24.w,
-          height: 24.w,
-          fit: BoxFit.contain,
-        ),
-        boxWidth: 40.w,
-        boxHeight: 40.w,
-        loading: loading,
-        onTap: disabling ? null : () => logic.onRejectOrHangup(),
-      );
-    }),
-    Obx(() {
-      final loading = logic.isAcceptLoading.value;
-      final disabling = loading || logic.isHangupLoading.value;
-      return _btn(
-        color: Colors.greenAccent.shade400,
-        icon: Icons.call,
-        iconWidget: Assets.images.facetimeVideoOnFilled.image(
-          width: 24.w,
-          height: 24.w,
-          fit: BoxFit.contain,
-        ),
-        boxWidth: 52.w,
-        boxHeight: 40.w,
-        loading: loading,
-        onTap: disabling ? null : () => logic.onAccept(),
-      );
-    }),
-  ],
+          return _btn(
+            color: AppColor.dangerColorDanger.color,
+            icon: Icons.call_end,
+            iconWidget: Assets.images.facetimeCallEnd.image(
+              width: 24.w,
+              height: 24.w,
+              fit: BoxFit.contain,
+            ),
+            boxWidth: 40.w,
+            boxHeight: 40.w,
+            loading: loading,
+            onTap: disabling ? null : () => logic.onRejectOrHangup(),
+          );
+        }),
+        Obx(() {
+          final loading = logic.isAcceptLoading.value;
+          final disabling = loading || logic.isHangupLoading.value;
+          return _btn(
+            color: Colors.greenAccent.shade400,
+            icon: Icons.call,
+            iconWidget: Assets.images.facetimeVideoOnFilled.image(
+              width: 24.w,
+              height: 24.w,
+              fit: BoxFit.contain,
+            ),
+            boxWidth: 52.w,
+            boxHeight: 40.w,
+            loading: loading,
+            onTap: disabling ? null : () => logic.onAccept(),
+          );
+        }),
+      ],
     );
   }
 
@@ -490,7 +554,9 @@ class _IncomingMiniActions extends StatelessWidget {
                     height: 16.w,
                     child: CircularProgressIndicator(
                       strokeWidth: 2.w,
-                      valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
+                      valueColor: const AlwaysStoppedAnimation<Color>(
+                        Colors.white,
+                      ),
                     ),
                   )
                 : (iconWidget ?? Icon(icon, color: Colors.white, size: 18.sp)),

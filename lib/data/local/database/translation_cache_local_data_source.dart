@@ -9,10 +9,13 @@ class TranslationCacheLocalDataSource {
   final int maxEntries;
 
   /// 读取缓存（命中返回译文，否则返回 null）
-  Future<String?> getTranslation({required String lang, required String text}) async {
+  Future<String?> getTranslation({
+    required String lang,
+    required String text,
+  }) async {
     final query = (_db.select(_db.textTranslationCacheTable)
-          ..where((tbl) => tbl.lang.equals(lang) & tbl.sourceText.equals(text))
-          ..limit(1));
+      ..where((tbl) => tbl.lang.equals(lang) & tbl.sourceText.equals(text))
+      ..limit(1));
     final row = await query.getSingleOrNull();
     return row?.translation;
   }
@@ -24,7 +27,9 @@ class TranslationCacheLocalDataSource {
     required String translation,
   }) async {
     final int now = DateTime.now().millisecondsSinceEpoch;
-    await _db.into(_db.textTranslationCacheTable).insertOnConflictUpdate(
+    await _db
+        .into(_db.textTranslationCacheTable)
+        .insertOnConflictUpdate(
           TextTranslationCacheTableCompanion(
             lang: drift.Value(lang),
             sourceText: drift.Value(text),
@@ -46,16 +51,23 @@ class TranslationCacheLocalDataSource {
     if (total <= maxEntries) return;
     final int needDelete = total - maxEntries;
     // 删除最旧的 needDelete 条
-    final oldest = await (_db.select(_db.textTranslationCacheTable)
-          ..orderBy([(t) => drift.OrderingTerm(expression: t.updatedAt, mode: drift.OrderingMode.asc)])
-          ..limit(needDelete))
-        .get();
+    final oldest =
+        await (_db.select(_db.textTranslationCacheTable)
+              ..orderBy([
+                (t) => drift.OrderingTerm(
+                  expression: t.updatedAt,
+                  mode: drift.OrderingMode.asc,
+                ),
+              ])
+              ..limit(needDelete))
+            .get();
     if (oldest.isEmpty) return;
     await _db.batch((b) {
       for (final row in oldest) {
         b.deleteWhere(
           _db.textTranslationCacheTable,
-          (tbl) => tbl.lang.equals(row.lang) & tbl.sourceText.equals(row.sourceText),
+          (tbl) =>
+              tbl.lang.equals(row.lang) & tbl.sourceText.equals(row.sourceText),
         );
       }
     });

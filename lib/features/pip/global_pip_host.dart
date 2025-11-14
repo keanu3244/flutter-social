@@ -11,4 +11,3 @@ class GlobalPipHost extends StatelessWidget {
     return Stack(children: [child, const CallSurface()]);
   }
 }
-

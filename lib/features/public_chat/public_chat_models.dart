@@ -22,4 +22,3 @@ class CallPublicMessage {
   bool isTranslating;
   bool showTranslateButton;
 }
-

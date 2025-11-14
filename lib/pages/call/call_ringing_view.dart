@@ -24,80 +24,80 @@ class CallRingingView extends GetView<CallRingingLogic> {
     final CallService service = controller.service;
     return KeepAliveWrapper(
       child: Scaffold(
-          backgroundColor: Colors.black,
-          body: Stack(
-            fit: StackFit.expand,
-            children: [
-              Obx(() {
-                final ses = service.current;
-                final avatarSes = ses?.peerAvatar ?? '';
-                final avatarUser = service.peerUser?.portrait ?? '';
-                final bg = avatarSes.isNotEmpty ? avatarSes : avatarUser;
-                if (bg.isEmpty) {
-                  return const DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [Color(0xFF202020), Color(0xFF000000)],
-                      ),
+        backgroundColor: Colors.black,
+        body: Stack(
+          fit: StackFit.expand,
+          children: [
+            Obx(() {
+              final ses = service.current;
+              final avatarSes = ses?.peerAvatar ?? '';
+              final avatarUser = service.peerUser?.portrait ?? '';
+              final bg = avatarSes.isNotEmpty ? avatarSes : avatarUser;
+              if (bg.isEmpty) {
+                return const DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Color(0xFF202020), Color(0xFF000000)],
                     ),
-                  );
-                }
-                return ExtendedImage(
-                  image: ExtendedNetworkImageProvider(bg, cache: true),
-                  fit: BoxFit.cover,
+                  ),
                 );
-              }),
-              Container(color: AppColor.opacityColorBlack50.color),
-              SafeArea(
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 24.w),
-                  child: Column(
-                    children: [
-                      SizedBox(height: 84.h),
-                      _buildHeader(service),
-                      const Spacer(),
-                      _buildControls(controller),
-                      SizedBox(height: 84.h),
-                      Obx(() {
-                        final ses = service.current;
-                        final price = ses?.costUnit ?? 0;
-                        return _buildPrice(price);
-                      }),
-                      SizedBox(height: 24.h),
-                    ],
-                  ),
+              }
+              return ExtendedImage(
+                image: ExtendedNetworkImageProvider(bg, cache: true),
+                fit: BoxFit.cover,
+              );
+            }),
+            Container(color: AppColor.opacityColorBlack50.color),
+            SafeArea(
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 24.w),
+                child: Column(
+                  children: [
+                    SizedBox(height: 84.h),
+                    _buildHeader(service),
+                    const Spacer(),
+                    _buildControls(controller),
+                    SizedBox(height: 84.h),
+                    Obx(() {
+                      final ses = service.current;
+                      final price = ses?.costUnit ?? 0;
+                      return _buildPrice(price);
+                    }),
+                    SizedBox(height: 24.h),
+                  ],
                 ),
               ),
-              Positioned(
-                top: MediaQuery.of(context).padding.top + 8.h,
-                left: 12.w,
-                child: Material(
-                  color: Colors.transparent,
-                  child: InkWell(
-                    onTap: () {
-                      // 异步刷新资料，避免阻塞切小窗动画
-                      CallService.to.refreshPeerInfo();
-                      try {
-                        InAppPipController.to.beginShrinkToMini();
-                      } catch (_) {}
-                      CallUiOverlayController.to.toPipMini();
-                      CallPipService.to.present();
-                    },
-                    borderRadius: BorderRadius.circular(16.r),
-                    child: Padding(
-                      padding: EdgeInsets.all(8.w),
-                      child: Assets.images.facetimePipEnterOutline.image(
-                        width: 24.w,
-                        height: 24.w,
-                        fit: BoxFit.contain,
-                      ),
+            ),
+            Positioned(
+              top: MediaQuery.of(context).padding.top + 8.h,
+              left: 12.w,
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  onTap: () {
+                    // 异步刷新资料，避免阻塞切小窗动画
+                    CallService.to.refreshPeerInfo();
+                    try {
+                      InAppPipController.to.beginShrinkToMini();
+                    } catch (_) {}
+                    CallUiOverlayController.to.toPipMini();
+                    CallPipService.to.present();
+                  },
+                  borderRadius: BorderRadius.circular(16.r),
+                  child: Padding(
+                    padding: EdgeInsets.all(8.w),
+                    child: Assets.images.facetimePipEnterOutline.image(
+                      width: 24.w,
+                      height: 24.w,
+                      fit: BoxFit.contain,
                     ),
                   ),
                 ),
               ),
-            ],
+            ),
+          ],
         ),
       ),
     );
@@ -247,9 +247,15 @@ class CallRingingView extends GetView<CallRingingLogic> {
           final bool on = CallService.to.cameraPreferredOn.value;
           final Widget iconWidget = on
               ? Assets.images.facetimeVideoOnOutline.image(
-                  width: 36.w, height: 36.w, fit: BoxFit.contain)
+                  width: 36.w,
+                  height: 36.w,
+                  fit: BoxFit.contain,
+                )
               : Assets.images.facetimeVideoOffOutline.image(
-                  width: 36.w, height: 36.w, fit: BoxFit.contain);
+                  width: 36.w,
+                  height: 36.w,
+                  fit: BoxFit.contain,
+                );
           return _roundActionImage(
             iconWidget: iconWidget,
             label: on

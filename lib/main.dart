@@ -76,7 +76,9 @@ class MyApp extends StatelessWidget {
         builder: (context, navigatorChild) {
           final smart = FlutterSmartDialog.init();
           // 先构建通话全局浮层，再交给 SmartDialog 包裹，确保业务弹窗在最上层
-          final pipHost = GlobalPipHost(child: navigatorChild ?? const SizedBox.shrink());
+          final pipHost = GlobalPipHost(
+            child: navigatorChild ?? const SizedBox.shrink(),
+          );
           return smart(context, pipHost);
         },
         navigatorObservers: [

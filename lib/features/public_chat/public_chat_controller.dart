@@ -21,10 +21,12 @@ class PublicChatController extends GetxController {
   RxList<CallPublicMessage> get messagesRx => messages;
 
   // 内存 LRU 缓存（lang|text -> translation）
-  final LinkedHashMap<String, String> _memCache = LinkedHashMap<String, String>();
+  final LinkedHashMap<String, String> _memCache =
+      LinkedHashMap<String, String>();
   final int _memMaxEntries = 500;
 
-  TranslationCacheLocalDataSource get _ds => Get.find<TranslationCacheLocalDataSource>();
+  TranslationCacheLocalDataSource get _ds =>
+      Get.find<TranslationCacheLocalDataSource>();
 
   @override
   void onInit() {
@@ -35,7 +37,9 @@ class PublicChatController extends GetxController {
       // 对最近消息进行补翻（最多 20 条未译的对方消息）
       for (final CallPublicMessage m in messages.reversed) {
         if (processed >= 20) break;
-        if (!m.isMine && (m.translatedText == null || m.translatedText!.isEmpty) && !m.isTranslating) {
+        if (!m.isMine &&
+            (m.translatedText == null || m.translatedText!.isEmpty) &&
+            !m.isTranslating) {
           processed++;
           unawaited(translate(m));
         }
@@ -119,7 +123,10 @@ class PublicChatController extends GetxController {
       } else {
         unawaited(() async {
           try {
-            final String? local = await _ds.getTranslation(lang: lang, text: msg.text);
+            final String? local = await _ds.getTranslation(
+              lang: lang,
+              text: msg.text,
+            );
             if (local != null && local.isNotEmpty) {
               _saveCached(lang, msg.text, local);
               msg.translatedText = local;
@@ -137,7 +144,9 @@ class PublicChatController extends GetxController {
 
   // 对外：手动翻译
   Future<void> translate(CallPublicMessage msg) async {
-    if (msg.isTranslating || (msg.translatedText != null && msg.translatedText!.isNotEmpty)) return;
+    if (msg.isTranslating ||
+        (msg.translatedText != null && msg.translatedText!.isNotEmpty))
+      return;
     msg.isTranslating = true;
     messages.refresh();
     try {
@@ -150,7 +159,10 @@ class PublicChatController extends GetxController {
       }
       // 再命中本地
       try {
-        final String? local = await _ds.getTranslation(lang: lang, text: msg.text);
+        final String? local = await _ds.getTranslation(
+          lang: lang,
+          text: msg.text,
+        );
         if (local != null && local.isNotEmpty) {
           _saveCached(lang, msg.text, local);
           msg.translatedText = local;
@@ -159,14 +171,21 @@ class PublicChatController extends GetxController {
       } catch (_) {}
 
       // 远端翻译
-      final resp = await AppRequest.translate(texts: <String>[msg.text], targetLang: lang);
+      final resp = await AppRequest.translate(
+        texts: <String>[msg.text],
+        targetLang: lang,
+      );
       if (resp.translates.isNotEmpty) {
         final String t = resp.translates.first.trim();
         if (t.isNotEmpty) {
           msg.translatedText = t;
           _saveCached(lang, msg.text, t);
           try {
-            await _ds.putTranslation(lang: lang, text: msg.text, translation: t);
+            await _ds.putTranslation(
+              lang: lang,
+              text: msg.text,
+              translation: t,
+            );
           } catch (_) {}
         }
       }

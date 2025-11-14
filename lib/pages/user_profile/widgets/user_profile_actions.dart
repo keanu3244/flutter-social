@@ -17,6 +17,7 @@ class UserProfileActionsBar extends StatelessWidget {
 
   final VoidCallback? onChatPressed;
   final VoidCallback? onCallPressed;
+
   /// 是否允许呼叫（不在线则禁用）
   final bool callEnabled;
 

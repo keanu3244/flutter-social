@@ -55,7 +55,9 @@ class CallOverlayNavObserver extends NavigatorObserver {
       // 弹窗关闭：若没有其它弹窗，恢复之前的通话层状态
       _popupDepth = (_popupDepth - 1).clamp(0, 1 << 30);
       if (_popupDepth == 0 && _prevForPopup != null) {
-        try { CallUiOverlayController.to.state.value = _prevForPopup!; } catch (_) {}
+        try {
+          CallUiOverlayController.to.state.value = _prevForPopup!;
+        } catch (_) {}
         _prevForPopup = null;
       }
     }

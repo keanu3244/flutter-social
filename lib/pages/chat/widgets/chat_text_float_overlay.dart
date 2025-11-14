@@ -32,7 +32,9 @@ class _ChatTextBubble extends StatelessWidget {
   Widget build(BuildContext context) {
     final bool isVisible = data.visible;
     final bool isRtl = Directionality.of(context) == TextDirection.rtl;
-    final Offset hiddenOffset = isRtl ? const Offset(1, 0) : const Offset(-1, 0);
+    final Offset hiddenOffset = isRtl
+        ? const Offset(1, 0)
+        : const Offset(-1, 0);
     return AnimatedSlide(
       key: ValueKey<String>(data.id),
       offset: isVisible ? Offset.zero : hiddenOffset,
@@ -53,7 +55,11 @@ class _ChatTextBubble extends StatelessWidget {
               padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.w),
               child: Text(
                 data.text,
-                style: TextStyle(color: Colors.white, fontSize: 14.sp, height: 1.2),
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 14.sp,
+                  height: 1.2,
+                ),
                 textAlign: TextAlign.start,
               ),
             ),
@@ -63,4 +69,3 @@ class _ChatTextBubble extends StatelessWidget {
     );
   }
 }
-

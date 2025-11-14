@@ -28,6 +28,7 @@ abstract class ChatHistoryController {
   Future<void> loadMore();
   Future<void> sendGiftAgain(im.GiftMessageContentData content, int quantity);
   Future<void> translateTextMessage(im.ContactsMessageData message);
+
   /// 上报可见消息keys（批量去重，屏内优先翻译）
   void reportVisibleKeys(List<String> keys);
 }
@@ -157,16 +158,22 @@ class ChatHistoryView extends StatelessWidget {
                           final int start = (messageIndex - radius) < 0
                               ? 0
                               : (messageIndex - radius);
-                          final int end = (messageIndex + radius) >= messages.length
+                          final int end =
+                              (messageIndex + radius) >= messages.length
                               ? (messages.length - 1)
                               : (messageIndex + radius);
                           for (int i = start; i <= end; i++) {
                             final vm = messages[i];
-                            final mt = vm.message.msgType ?? im.ContactsMessageType.text;
-                            final bool cand = !vm.isMine && mt == im.ContactsMessageType.text;
+                            final mt =
+                                vm.message.msgType ??
+                                im.ContactsMessageType.text;
+                            final bool cand =
+                                !vm.isMine && mt == im.ContactsMessageType.text;
                             if (cand) keys.add(vm.key);
                           }
-                          controller.reportVisibleKeys(keys.toList(growable: false));
+                          controller.reportVisibleKeys(
+                            keys.toList(growable: false),
+                          );
                         });
                       }
 

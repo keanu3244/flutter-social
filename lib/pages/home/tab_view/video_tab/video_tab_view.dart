@@ -389,7 +389,9 @@ class _ActionButton extends StatelessWidget {
           try {
             final service = Get.find<CallService>();
             // 从“视频推荐Tab”发起，来源标记为 home
-            unawaited(service.callUser(peerUid: peerUid, source: CallFrom.home));
+            unawaited(
+              service.callUser(peerUid: peerUid, source: CallFrom.home),
+            );
           } catch (_) {
             // 若服务未注册（极端场景），忽略
           }

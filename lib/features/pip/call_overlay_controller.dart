@@ -22,6 +22,7 @@ class CallUiOverlayController extends GetxService {
     }
     state.value = CallUiOverlayState.pipMini;
   }
+
   void hide() => state.value = CallUiOverlayState.hidden;
 
   /// 从小窗返回全屏：按进入小窗前的全屏来源恢复（呼叫/通话/连接中）。
