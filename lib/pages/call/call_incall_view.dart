@@ -38,6 +38,7 @@ class CallInCallView extends GetView<CallInCallLogic> {
 /// 通话页主体内容（可作为独立页面或作为 PIP 的 below 页面复用）。
 class CallInCallContent extends GetView<CallInCallLogic> {
   const CallInCallContent({super.key, this.externalRemote = false});
+
   /// 当为 true 时，不在本组件内渲染远端画布（由 CallSurface 统一渲染），
   /// 背景使用透明，便于叠加到单容器画布之上。
   final bool externalRemote;
@@ -70,7 +71,8 @@ class CallInCallContent extends GetView<CallInCallLogic> {
 
           // 本地预览（可拖动小窗，默认右上角，缩放为原来的 2/3）
           Obx(() {
-            if (!Get.isRegistered<CallInCallLogic>()) return const SizedBox.shrink();
+            if (!Get.isRegistered<CallInCallLogic>())
+              return const SizedBox.shrink();
             const double scale = 2 / 3;
             final double w = 124.w * scale;
             final double h = 220.h * scale;
@@ -97,10 +99,12 @@ class CallInCallContent extends GetView<CallInCallLogic> {
                 onPanUpdate: (details) {
                   // 使用最新位置作为基准，避免基于旧值累计误差
                   final Size screenNow = MediaQuery.of(context).size;
-                  final double baseLeft = controller.previewLeft.value == 0 ?
-                      (screenNow.width - w - 16.w) : controller.previewLeft.value;
-                  final double baseTop = controller.previewTop.value == 0 ?
-                      (MediaQuery.of(context).padding.top + 60.h) : controller.previewTop.value;
+                  final double baseLeft = controller.previewLeft.value == 0
+                      ? (screenNow.width - w - 16.w)
+                      : controller.previewLeft.value;
+                  final double baseTop = controller.previewTop.value == 0
+                      ? (MediaQuery.of(context).padding.top + 60.h)
+                      : controller.previewTop.value;
                   double nl = baseLeft + details.delta.dx;
                   double nt = baseTop + details.delta.dy;
                   nl = nl.clamp(8.w, screen.width - w - 8.w);
@@ -115,12 +119,14 @@ class CallInCallContent extends GetView<CallInCallLogic> {
                   final double maxX = screenNow.width - w - 8.w;
                   final double centerX = controller.previewLeft.value + w / 2;
                   controller.previewDragging.value = false;
-                  controller.previewLeft.value = centerX < screenNow.width / 2 ? minX : maxX;
+                  controller.previewLeft.value = centerX < screenNow.width / 2
+                      ? minX
+                      : maxX;
                   // 竖直方向保持当前位置，但确保不越界
                   final double minY = 8.h;
                   final double maxY = screenNow.height - h - 8.h;
-                  controller.previewTop.value =
-                      controller.previewTop.value.clamp(minY, maxY);
+                  controller.previewTop.value = controller.previewTop.value
+                      .clamp(minY, maxY);
                 },
                 child: SizedBox(
                   width: w,
@@ -139,7 +145,8 @@ class CallInCallContent extends GetView<CallInCallLogic> {
 
           // 翻转摄像头按钮（小窗口外部，与小窗口底部对齐，尺寸与预览同步缩放）
           Obx(() {
-            if (!Get.isRegistered<CallInCallLogic>()) return const SizedBox.shrink();
+            if (!Get.isRegistered<CallInCallLogic>())
+              return const SizedBox.shrink();
             const double scale = 2 / 3;
             final double w = 124.w * scale;
             final double h = 220.h * scale;
@@ -186,107 +193,106 @@ class CallInCallContent extends GetView<CallInCallLogic> {
             left: 16.w,
             right: 16.w,
             child: Obx(() {
-              if (!Get.isRegistered<CallInCallLogic>()) return const SizedBox.shrink();
+              if (!Get.isRegistered<CallInCallLogic>())
+                return const SizedBox.shrink();
               if (!controller.isFullMode.value) return const SizedBox.shrink();
               // 顶部栏无需使用昵称与计时，避免未使用变量告警
               final tip = service.current?.sysTips ?? '';
               final walletGold = UserService.to.goldDisplay;
               // 顶部区域常显（仅受全屏模式控制，不随底部工具栏/聊天区隐藏）
               return Row(
-                  children: [
-                    // 最左：进入应用内画中画（全局宿主）
-                    GestureDetector(
-                      onTap: () {
-                        try { InAppPipController.to.beginShrinkToMini(); } catch (_) {}
-                        CallPipService.to.present();
-                        CallUiOverlayController.to.toPipMini();
-                      },
-                      behavior: HitTestBehavior.opaque,
-                      child: Assets.images.facetimePipEnterOutline.image(
-                        width: 24.w,
-                        height: 24.w,
-                        fit: BoxFit.contain,
-                        color: Colors.white,
-                      ),
+                children: [
+                  // 最左：进入应用内画中画（全局宿主）
+                  GestureDetector(
+                    onTap: () {
+                      try {
+                        InAppPipController.to.beginShrinkToMini();
+                      } catch (_) {}
+                      CallPipService.to.present();
+                      CallUiOverlayController.to.toPipMini();
+                    },
+                    behavior: HitTestBehavior.opaque,
+                    child: Assets.images.facetimePipEnterOutline.image(
+                      width: 24.w,
+                      height: 24.w,
+                      fit: BoxFit.contain,
+                      color: Colors.white,
                     ),
-                    SizedBox(width: 8.w),
-                    // 中间：提示（图标 + 文案）
-                    Expanded(
+                  ),
+                  SizedBox(width: 8.w),
+                  // 中间：提示（图标 + 文案）
+                  Expanded(
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            tip.isNotEmpty ? tip : TranslationKeys.preparing.tr,
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 12.sp,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  // 余额充值胶囊：弹出金币商店弹窗
+                  GestureDetector(
+                    onTap: () async {
+                      try {
+                        await CoinStoreBottomSheet.show(
+                          from: RechargeFrom.videoCallingButton,
+                        );
+                      } catch (_) {}
+                    },
+                    child: Container(
+                      decoration: BoxDecoration(
+                        borderRadius: .all(.circular(1000)),
+                        color: Colors.black.withValues(alpha: 0.4),
+                      ),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 10.w,
+                        vertical: 6.w,
+                      ),
                       child: Row(
+                        spacing: 4.w,
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Expanded(
-                            child: Text(
-                              tip.isNotEmpty
-                                  ? tip
-                                  : TranslationKeys.preparing.tr,
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 12.sp,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                          Assets.images.coinsIco.image(
+                            width: 16.w,
+                            height: 16.w,
+                            fit: BoxFit.contain,
+                          ),
+                          Text(
+                            walletGold,
+                            style: TextStyle(
+                              color: AppColor.textColorText2.color,
+                              fontSize: 14.sp,
+                              fontWeight: FontWeight.w600,
+                              height: 1,
+                            ),
+                          ),
+                          Container(
+                            width: 1.w,
+                            height: 6.w,
+                            color: Colors.white.withValues(alpha: 0.6),
+                          ),
+                          Text(
+                            TranslationKeys.recharge.tr,
+                            style: TextStyle(
+                              color: const Color(0xFFFF5454),
+                              fontSize: 12.sp,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ],
                       ),
                     ),
-                    // 余额充值胶囊：弹出金币商店弹窗
-                    InkWell(
-                      onTap: () async {
-                        try {
-                          await CoinStoreBottomSheet.show(from: RechargeFrom.videoCallingButton);
-                        } catch (_) {}
-                      },
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(16.r),
-                        child: BackdropFilter(
-                          filter: ImageFilter.blur(sigmaX: 5.r, sigmaY: 5.r),
-                          child: Container(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 10.w,
-                              vertical: 6.h,
-                            ),
-                            color: Colors.black.withValues(alpha: 0.4),
-                            child: Row(
-                              spacing: 4.w,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Assets.images.coinsIco.image(
-                                  width: 16.w,
-                                  height: 16.w,
-                                  fit: BoxFit.contain,
-                                ),
-                                Text(
-                                  walletGold,
-                                  style: TextStyle(
-                                    color: AppColor.textColorText2.color,
-                                    fontSize: 14.sp,
-                                    fontWeight: FontWeight.w600,
-                                    height: 1,
-                                  ),
-                                ),
-                                Container(
-                                  width: 1.w,
-                                  height: 6.w,
-                                  color: Colors.white.withValues(alpha: 0.6),
-                                ),
-                                Text(
-                                  TranslationKeys.recharge.tr,
-                                  style: TextStyle(
-                                    color: const Color(0xFFFF5454),
-                                    fontSize: 12.sp,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                
+                  ),
+                ],
               );
             }),
           ),
@@ -296,7 +302,8 @@ class CallInCallContent extends GetView<CallInCallLogic> {
             top: MediaQuery.of(context).padding.top + 4.h,
             right: 16.w,
             child: Obx(() {
-              if (!Get.isRegistered<CallInCallLogic>()) return const SizedBox.shrink();
+              if (!Get.isRegistered<CallInCallLogic>())
+                return const SizedBox.shrink();
               if (controller.isFullMode.value) return const SizedBox.shrink();
               final seconds = controller.callSeconds.value;
               final mm = (seconds ~/ 60).toString().padLeft(2, '0');
@@ -324,7 +331,8 @@ class CallInCallContent extends GetView<CallInCallLogic> {
               behavior: HitTestBehavior.translucent,
               onTap: () {},
               child: Obx(() {
-                if (!Get.isRegistered<CallInCallLogic>()) return const SizedBox.shrink();
+                if (!Get.isRegistered<CallInCallLogic>())
+                  return const SizedBox.shrink();
                 return AnimatedOpacity(
                   duration: const Duration(milliseconds: 200),
                   opacity: controller.isToolBarVisible.value ? 1.0 : 0.0,
@@ -371,10 +379,17 @@ class CallInCallContent extends GetView<CallInCallLogic> {
                               left: 0,
                               right: 0,
                               child: Obx(() {
-                                if (!Get.isRegistered<CallInCallLogic>()) return const SizedBox.shrink();
+                                if (!Get.isRegistered<CallInCallLogic>())
+                                  return const SizedBox.shrink();
                                 final seconds = controller.callSeconds.value;
-                                final mm = (seconds ~/ 60).toString().padLeft(2, '0');
-                                final ss = (seconds % 60).toString().padLeft(2, '0');
+                                final mm = (seconds ~/ 60).toString().padLeft(
+                                  2,
+                                  '0',
+                                );
+                                final ss = (seconds % 60).toString().padLeft(
+                                  2,
+                                  '0',
+                                );
                                 return Text(
                                   '$mm:$ss',
                                   textAlign: TextAlign.center,
@@ -399,7 +414,8 @@ class CallInCallContent extends GetView<CallInCallLogic> {
 
           // 顶/底蒙层与礼物浮层（仅通话中/连接中且全屏时显示）
           Obx(() {
-            if (!Get.isRegistered<CallInCallLogic>()) return const SizedBox.shrink();
+            if (!Get.isRegistered<CallInCallLogic>())
+              return const SizedBox.shrink();
             if (!controller.isFullMode.value) return const SizedBox.shrink();
             final cs = CallService.to.state;
             if (cs != CallState.inCall && cs != CallState.connecting) {
@@ -409,42 +425,43 @@ class CallInCallContent extends GetView<CallInCallLogic> {
               child: SizedBox.expand(
                 child: Column(
                   children: [
-                  Container(
-                    height: 180.h,
-                    decoration: const BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [Color(0x80000000), Colors.transparent],
+                    Container(
+                      height: 180.h,
+                      decoration: const BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [Color(0x80000000), Colors.transparent],
+                        ),
                       ),
                     ),
-                  ),
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: Padding(
-                      padding: EdgeInsetsDirectional.only(start: 16.w),
-                      child: Obx(() {
-                        if (!Get.isRegistered<CallInCallLogic>()) return const SizedBox.shrink();
-                        final List<ChatGiftFloatData> bubbles = controller
-                            .giftFloatBubbles
-                            .toList(growable: false);
-                        if (bubbles.isEmpty) return const SizedBox.shrink();
-                        return ChatGiftFloatOverlay(entries: bubbles);
-                      }),
-                    ),
-                  ),
-                  const Spacer(),
-                  Container(
-                    height: 260.h,
-                    decoration: const BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.bottomCenter,
-                        end: Alignment.topCenter,
-                        colors: [Color(0x80000000), Colors.transparent],
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Padding(
+                        padding: EdgeInsetsDirectional.only(start: 16.w),
+                        child: Obx(() {
+                          if (!Get.isRegistered<CallInCallLogic>())
+                            return const SizedBox.shrink();
+                          final List<ChatGiftFloatData> bubbles = controller
+                              .giftFloatBubbles
+                              .toList(growable: false);
+                          if (bubbles.isEmpty) return const SizedBox.shrink();
+                          return ChatGiftFloatOverlay(entries: bubbles);
+                        }),
                       ),
                     ),
-                  ),
-                ],
+                    const Spacer(),
+                    Container(
+                      height: 260.h,
+                      decoration: const BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.bottomCenter,
+                          end: Alignment.topCenter,
+                          colors: [Color(0x80000000), Colors.transparent],
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             );
@@ -455,10 +472,13 @@ class CallInCallContent extends GetView<CallInCallLogic> {
             start: 16.w,
             top: 490.h,
             child: Obx(() {
-              if (!Get.isRegistered<CallInCallLogic>()) return const SizedBox.shrink();
+              if (!Get.isRegistered<CallInCallLogic>())
+                return const SizedBox.shrink();
               // 同时监听显隐状态与消息列表
               final bool visible = controller.isPublicChatVisible.value;
-              final list = controller.publicChat.messagesRx.toList(growable: false);
+              final list = controller.publicChat.messagesRx.toList(
+                growable: false,
+              );
               if (!visible || list.isEmpty) return const SizedBox.shrink();
               return CallPublicChatOverlay(
                 messages: list,
