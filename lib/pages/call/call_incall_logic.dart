@@ -901,7 +901,12 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
   }
 
   void toggleQuickBar() {
-    quickBarVisible.value = !quickBarVisible.value;
+    final bool next = !quickBarVisible.value;
+    quickBarVisible.value = next;
+    if (next && quickMessages.isEmpty) {
+      // 首次展开且尚未加载，尝试加载一次
+      unawaited(_loadQuickMessages());
+    }
   }
 
   /// 手动切换公屏聊天区显隐；显示时同时启动 5 秒自动隐藏计时。

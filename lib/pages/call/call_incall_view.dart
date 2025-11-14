@@ -338,7 +338,6 @@ class CallInCallContent extends GetView<CallInCallLogic> {
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
                         SizedBox(width: 16.w),
-                        _quickInputPill(controller),
                         Spacer(),
                         Obx(
                           () => _buildControlButton(
@@ -407,6 +406,25 @@ class CallInCallContent extends GetView<CallInCallLogic> {
               }),
             ),
           ),
+
+          // 底部快捷语条（位于底部控制区上方，宽度铺满；仅在全屏且底部工具栏可见时显示）
+          Obx(() {
+            if (!Get.isRegistered<CallInCallLogic>()) return const SizedBox.shrink();
+            if (!controller.isFullMode.value) return const SizedBox.shrink();
+            if (!controller.isToolBarVisible.value) return const SizedBox.shrink();
+            final hasQuick = controller.quickMessages.isNotEmpty;
+            if (!hasQuick) return const SizedBox.shrink();
+            return Positioned(
+              left: 0,
+              right: 0,
+              bottom:
+                  (12.h + MediaQuery.of(context).padding.bottom) + 40.w + 8.h,
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16.w),
+                child: _buildQuickMessageBar(controller),
+              ),
+            );
+          }),
 
           // 顶/底蒙层与礼物浮层（仅通话中/连接中且全屏时显示）
           Obx(() {
@@ -490,6 +508,55 @@ class CallInCallContent extends GetView<CallInCallLogic> {
   }
 
   // 以下为本页所需的私有方法（从 CallInCallView 拆出，保持独立复用）。
+  // 底部快捷语条（横向滚动 Chip 列表），在底部控制区上方显示
+  Widget _buildQuickMessageBar(CallInCallLogic controller) {
+    final List<String> items = controller.quickMessages.toList(growable: false);
+    if (items.isEmpty) return const SizedBox.shrink();
+    return SizedBox(
+      height: 44.w,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: items.length,
+        padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 8.w),
+        separatorBuilder: (BuildContext context, int _) => SizedBox(width: 8.w),
+        itemBuilder: (BuildContext context, int index) {
+          final String text = items[index];
+          return _quickChip(
+            text: text,
+            onTap: () => controller.sendQuickMessage(text),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _quickChip({required String text, required VoidCallback onTap}) {
+    return Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(8.w),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(8.w),
+        child: Container(
+          padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.w),
+          decoration: BoxDecoration(
+            color: Colors.black.withValues(alpha: 0.50), // 50% 黑
+            borderRadius: BorderRadius.circular(8.w),
+          ),
+          child: Text(
+            text,
+            style: TextStyle(
+              fontSize: 14.sp,
+              color: Colors.white,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _quickInputPill(CallInCallLogic controller) {
     return GestureDetector(
       onTap: controller.toggleQuickBar,
