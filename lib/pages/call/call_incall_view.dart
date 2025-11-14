@@ -64,7 +64,7 @@ class CallInCallContent extends GetView<CallInCallLogic> {
           Positioned.fill(
             child: GestureDetector(
               behavior: HitTestBehavior.translucent,
-              onTap: controller.toggleToolbar,
+              onTap: controller.onScreenTap,
             ),
           ),
 
@@ -191,10 +191,8 @@ class CallInCallContent extends GetView<CallInCallLogic> {
               // 顶部栏无需使用昵称与计时，避免未使用变量告警
               final tip = service.current?.sysTips ?? '';
               final walletGold = UserService.to.goldDisplay;
-              return AnimatedOpacity(
-                duration: const Duration(milliseconds: 200),
-                opacity: controller.isToolBarVisible.value ? 1.0 : 0.0,
-                child: Row(
+              // 顶部区域常显（仅受全屏模式控制，不随底部工具栏/聊天区隐藏）
+              return Row(
                   children: [
                     // 最左：进入应用内画中画（全局宿主）
                     GestureDetector(
@@ -287,7 +285,7 @@ class CallInCallContent extends GetView<CallInCallLogic> {
                       ),
                     ),
                   ],
-                ),
+                
               );
             }),
           ),
@@ -457,8 +455,10 @@ class CallInCallContent extends GetView<CallInCallLogic> {
             top: 490.h,
             child: Obx(() {
               if (!Get.isRegistered<CallInCallLogic>()) return const SizedBox.shrink();
+              // 同时监听显隐状态与消息列表
+              final bool visible = controller.isPublicChatVisible.value;
               final list = controller.publicChat.messagesRx.toList(growable: false);
-              if (list.isEmpty) return const SizedBox.shrink();
+              if (!visible || list.isEmpty) return const SizedBox.shrink();
               return CallPublicChatOverlay(
                 messages: list,
                 maxWidth: 280.w,

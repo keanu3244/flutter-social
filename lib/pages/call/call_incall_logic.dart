@@ -114,6 +114,9 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
   final RxList<String> quickMessages = <String>[].obs;
   final RxInt freeCardCountdown = (-1).obs;
   final RxBool quickBarVisible = false.obs; // 底部快捷语栏显隐
+  // 公屏聊天区显隐与自动隐藏控制
+  final RxBool isPublicChatVisible = true.obs; // 聊天区显隐
+  Timer? _publicChatAutoHideTimer; // 5 秒无新消息自动隐藏定时器
   // 预览小窗拖动位置
   final RxDouble previewLeft = 0.0.obs;
   final RxDouble previewTop = 0.0.obs;
@@ -191,6 +194,20 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
     _loadQuickMessages();
     _subscribeGiftFloat();
     try { publicChat.attach(); } catch (_) {}
+
+    // 监听公屏消息变化：有新消息时显示聊天区，并启动/重置 5 秒自动隐藏
+    ever(publicChat.messagesRx, (dynamic list) {
+      try {
+        final int count = (list as List).length;
+        if (count > 0) {
+          // 任意变化（尤其是新增）均重置可见与计时
+          isPublicChatVisible.value = true;
+          // 与底部工具栏显隐保持一致
+          isToolBarVisible.value = true;
+          _schedulePublicChatAutoHide();
+        }
+      } catch (_) {}
+    });
   }
 
   @override
@@ -202,6 +219,7 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
     _giftSub?.cancel();
     _chatTextSub?.cancel();
     _chatMediaSub?.cancel();
+    try { _publicChatAutoHideTimer?.cancel(); } catch (_) {}
     // 通话结束时清空并销毁公屏控制器，避免下次通话残留上次消息与内存占用
     try {
       publicChat.reset();
@@ -836,15 +854,26 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
 
   void toggleToolbar() {
     if (!isFullMode.value) return;
-    isToolBarVisible.value = !isToolBarVisible.value;
+    // 工具栏与聊天区显隐一致：以聊天区为单一数据源
+    isPublicChatVisible.value = !isPublicChatVisible.value;
+    isToolBarVisible.value = isPublicChatVisible.value;
+  }
+
+  /// 全屏点击：切换工具栏与聊天区显隐（满足“点击屏幕可隐藏/显示聊天区”）
+  void onScreenTap() {
+    // 统一入口：以聊天区的显隐为主导，同时驱动工具栏
+    togglePublicChatVisibility();
   }
 
   void toggleMode() {
     isFullMode.value = !isFullMode.value;
     if (!isFullMode.value) {
       isToolBarVisible.value = false;
+      isPublicChatVisible.value = false;
     } else {
       isToolBarVisible.value = true;
+      isPublicChatVisible.value = true;
+      _schedulePublicChatAutoHide();
     }
   }
 
@@ -864,6 +893,33 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
 
   void toggleQuickBar() {
     quickBarVisible.value = !quickBarVisible.value;
+  }
+
+  /// 手动切换公屏聊天区显隐；显示时同时启动 5 秒自动隐藏计时。
+  void togglePublicChatVisibility() {
+    isPublicChatVisible.value = !isPublicChatVisible.value;
+    // 与底部工具栏显隐保持一致
+    isToolBarVisible.value = isPublicChatVisible.value;
+    if (isPublicChatVisible.value) {
+      _schedulePublicChatAutoHide();
+    } else {
+      try { _publicChatAutoHideTimer?.cancel(); } catch (_) {}
+    }
+  }
+
+  /// 启动或重置“5 秒内无新消息则隐藏聊天区”的计时器。
+  void _schedulePublicChatAutoHide() {
+    try { _publicChatAutoHideTimer?.cancel(); } catch (_) {}
+    // 基于当前消息条目数做一次性校验，避免与后续新消息冲突
+    final int scheduledCount = publicChat.messagesRx.length;
+    _publicChatAutoHideTimer = Timer(const Duration(seconds: 5), () {
+      // 若在 5 秒内消息条数未变化，则隐藏；否则视为有新消息抵达（已有新的定时器接管）
+      if (!Get.isRegistered<CallInCallLogic>()) return;
+      if (publicChat.messagesRx.length == scheduledCount) {
+        isPublicChatVisible.value = false;
+        isToolBarVisible.value = false; // 一致隐藏
+      }
+    });
   }
 
   // 供视图读取礼物浮层列表
