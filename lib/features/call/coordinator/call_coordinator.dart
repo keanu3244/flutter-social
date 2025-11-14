@@ -40,7 +40,7 @@ class CallCoordinator {
       // 仅注册逻辑（引擎初始化等不依赖页面 UI）
       if (!Get.isRegistered<CallInCallLogic>()) {
         try {
-          Get.put<CallInCallLogic>(CallInCallLogic());
+          Get.put<CallInCallLogic>(CallInCallLogic(), permanent: true);
         } catch (_) {}
       }
       // 在小窗模式下：提示“返回全屏”应呈现的状态为连接中/通话

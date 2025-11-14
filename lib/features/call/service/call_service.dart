@@ -30,6 +30,33 @@ import '../../../i18n/translation_keys.dart';
 import '../../../core/permissions/permission_manager.dart';
 import '../../../core/storage/storage_service.dart';
 import '../../../constants/storage_keys.dart';
+
+/// 通话结束原因（用于调试与问题追踪，不参与业务逻辑分支）。
+enum CallEndReason {
+  /// 用户在通话页主动点击挂断。
+  manualHangup,
+
+  /// 来电阶段选择拒接。
+  rejectIncoming,
+
+  /// 主叫方在响铃阶段主动取消。
+  cancelOutgoing,
+
+  /// 后端/对端发出的挂断事件（media.hung-up）。
+  remoteHungUp,
+
+  /// 后端/对端发出的取消事件（media.cancel）。
+  mediaCancel,
+
+  /// 呼叫阶段 60 秒超时未接通。
+  ringingTimeout,
+
+  /// 接听接口返回未接受或失败后强制结束。
+  answerRejected,
+
+  /// 其它未分类/兜底场景。
+  unknown,
+}
 // permission handling is unified in PermissionManager
 
 /// 通话服务：
@@ -60,6 +87,10 @@ class CallService extends GetxService {
   final LinkedHashMap<String, DateTime> _handledMarks = LinkedHashMap<String, DateTime>();
 
   late final StreamSubscription _subscription;
+
+  /// 最近一次结束通话的原因（仅用于调试与问题分析）。
+  CallEndReason? _lastEndReason;
+  CallEndReason? get lastEndReason => _lastEndReason;
 
   // 全局摄像头偏好（默认开），用于没有会话时的初始值与会话默认值；持久化到本地
   final RxBool cameraPreferredOn =
@@ -119,9 +150,17 @@ class CallService extends GetxService {
       // 2) 显示 loading，直到“呼叫成功 + 用户资料获取成功”
       SmartDialog.showLoading();
 
+      // 统一规范后端接收的呼叫来源，避免后端针对部分来源的特殊逻辑导致通话稳定性差异。
+      // source 仍用于本地统计/充值入口等，发送给后端的 callFrom 使用归一化后的值。
+      final CallFrom backendFrom = _normalizeCallFrom(source);
+
       // 3) 并发：呼叫接口 + 获取对方资料，同时完成以提升速度
       final results = await Future.wait([
-        LinkRequest.call(peerId: peerUid, mediaType: mediaType.value, callFrom: source),
+        LinkRequest.call(
+          peerId: peerUid,
+          mediaType: mediaType.value,
+          callFrom: backendFrom,
+        ),
         user_req.UserRequest.getUserInfo(peerUid),
       ]);
       final LinkCallResponse res = results[0] as LinkCallResponse;
@@ -182,6 +221,23 @@ class CallService extends GetxService {
     }
   }
 
+  /// 归一化发送给后端的呼叫来源：
+  /// - 为了规避后端针对部分 call_from 的特殊逻辑导致通话稳定性差异，
+  ///   这里将“资料页/聊天/其它入口”的呼叫统一归并为与首页一致的来源。
+  /// - 本地仍可通过原始 source 做埋点与充值来源统计，不受影响。
+  CallFrom _normalizeCallFrom(CallFrom raw) {
+    switch (raw) {
+      case CallFrom.profile:
+      case CallFrom.imChat:
+      case CallFrom.callHistory:
+      case CallFrom.intimate:
+      case CallFrom.other:
+        return CallFrom.home;
+      default:
+        return raw;
+    }
+  }
+
   /// 来电接听/拒绝
   /// 约定：不再乐观切到通话页面，等待服务端成功（media.answer/connected）再切。
   Future<void> answerIncoming({required bool accepted}) async {
@@ -202,7 +258,7 @@ class CallService extends GetxService {
         mediaType: s.mediaType.value,
       );
       if (!accepted) {
-        _endAndClose();
+        _endAndClose(reason: CallEndReason.answerRejected);
       }
     } on ServerException catch (e, st) {
       appLogger.e('answerIncoming failed: ${e.message}', e, st);
@@ -247,7 +303,7 @@ class CallService extends GetxService {
     } catch (e, st) {
       appLogger.e('cancelOutgoing failed: $e', e, st);
     } finally {
-      _endAndClose();
+      _endAndClose(reason: CallEndReason.cancelOutgoing);
     }
   }
 
@@ -261,7 +317,7 @@ class CallService extends GetxService {
     } catch (e, st) {
       appLogger.e('rejectIncoming(hangup) failed: $e', e, st);
     } finally {
-      _endAndClose();
+      _endAndClose(reason: CallEndReason.rejectIncoming);
     }
   }
 
@@ -277,7 +333,7 @@ class CallService extends GetxService {
     } catch (e, st) {
       appLogger.e('hangup failed: $e', e, st);
     } finally {
-      _endAndClose();
+      _endAndClose(reason: CallEndReason.manualHangup);
     }
   }
 
@@ -412,9 +468,11 @@ class CallService extends GetxService {
       }
       _state.value = CallState.connecting;
       appLogger.i('[CallService] answer accepted → connecting, liveId=$liveId');
-      // 确保通话逻辑已创建
+      // 确保通话逻辑已创建（与路由生命周期解耦）
       if (!Get.isRegistered<CallInCallLogic>()) {
-        try { Get.put<CallInCallLogic>(CallInCallLogic()); } catch (_) {}
+        try {
+          Get.put<CallInCallLogic>(CallInCallLogic(), permanent: true);
+        } catch (_) {}
       }
       // 切 UI 为“连接中”（由单容器 CallSurface 渲染）
       try { CallUiOverlayController.to.state.value = CallUiOverlayState.connecting; } catch (_) {}
@@ -441,7 +499,7 @@ class CallService extends GetxService {
     if (_state.value == CallState.ringingIncoming || _state.value == CallState.ringingOutgoing) {
       appLogger.i('[CallService] media.cancel → end, liveId=$liveId');
       try { SmartDialog.showToast(TranslationKeys.callEnded.tr); } catch (_) {}
-      _endAndClose();
+      _endAndClose(reason: CallEndReason.mediaCancel);
     }
   }
 
@@ -451,7 +509,7 @@ class CallService extends GetxService {
     appLogger.i('[CallService] media.hung-up → end, liveId=$liveId');
     final bool wasInCall = _state.value == CallState.inCall;
     // 先收尾结束当前会话
-    _endAndClose();
+    _endAndClose(reason: CallEndReason.remoteHungUp);
     // 若是通话中收到挂断，检查余额是否低于当前通话单价，低于则引导充值
     if (wasInCall) {
       try {
@@ -523,7 +581,7 @@ class CallService extends GetxService {
         // 主叫方：通知后端取消
         unawaited(LinkRequest.cancelCall(peerId: s.peerUid, liveId: s.liveId));
       }
-      _endAndClose();
+      _endAndClose(reason: CallEndReason.ringingTimeout);
     });
   }
 
@@ -543,15 +601,18 @@ class CallService extends GetxService {
     }
   }
 
-  void _endAndClose() {
+  void _endAndClose({CallEndReason reason = CallEndReason.unknown}) {
     _cancelTimeout();
     final CallState prev = _state.value;
+    _lastEndReason = reason;
     _state.value = CallState.ended;
     // 通话结束提醒：仅在连接中/通话中结束时提示
     if (prev == CallState.inCall || prev == CallState.connecting) {
       try { SmartDialog.showToast(TranslationKeys.callEnded.tr); } catch (_) {}
     }
-    appLogger.i('[CallService] endAndClose, liveId=${_current.value?.liveId}');
+    appLogger.i(
+      '[CallService] endAndClose, reason=$reason liveId=${_current.value?.liveId}',
+    );
     // 关闭小窗（如已激活）
     if (Get.isRegistered<CallPipService>()) {
       try { CallPipService.to.dismiss(); } catch (_) {}
@@ -560,12 +621,12 @@ class CallService extends GetxService {
     // 主动释放通话相关逻辑与引擎资源（在浮层模式下不再依赖页面 onClose）
     try {
       if (Get.isRegistered<CallInCallLogic>()) {
-        Get.delete<CallInCallLogic>();
+        Get.delete<CallInCallLogic>(force: true);
       }
     } catch (_) {}
     try {
       if (Get.isRegistered<CallRingingLogic>()) {
-        Get.delete<CallRingingLogic>();
+        Get.delete<CallRingingLogic>(force: true);
       }
     } catch (_) {}
     // 回到空闲，清掉 session

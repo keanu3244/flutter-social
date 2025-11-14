@@ -79,11 +79,12 @@ class _CallSurfaceState extends State<CallSurface> with TickerProviderStateMixin
       // 确保对应逻辑已注册（避免直接渲染 GetView 时未注册抛错）
       if (callState == CallState.ringingIncoming || callState == CallState.ringingOutgoing) {
         if (!Get.isRegistered<CallRingingLogic>()) {
-          Get.put<CallRingingLogic>(CallRingingLogic());
+          // 通话逻辑与页面路由解耦：使用 permanent，生命周期由 CallService 手动收尾。
+          Get.put<CallRingingLogic>(CallRingingLogic(), permanent: true);
         }
       } else if (callState == CallState.connecting || callState == CallState.inCall) {
         if (!Get.isRegistered<CallInCallLogic>()) {
-          Get.put<CallInCallLogic>(CallInCallLogic());
+          Get.put<CallInCallLogic>(CallInCallLogic(), permanent: true);
         }
       }
       Widget content;
