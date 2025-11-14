@@ -495,32 +495,29 @@ class CallInCallContent extends GetView<CallInCallLogic> {
       onTap: controller.toggleQuickBar,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(20.r),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 5.r, sigmaY: 5.r),
-          child: Container(
-            width: 105.w,
-            height: 40.w,
-            padding: EdgeInsets.symmetric(horizontal: 12.w),
-            color: Colors.black.withValues(alpha: 0.4),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Text(
-                    TranslationKeys.chatHintSayHello.tr,
-                    style: TextStyle(color: Colors.white70, fontSize: 12.sp),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+        child: Container(
+          width: 105.w,
+          height: 40.w,
+          padding: EdgeInsets.symmetric(horizontal: 12.w),
+          color: Colors.black.withValues(alpha: 0.5),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Text(
+                  TranslationKeys.chatHintSayHello.tr,
+                  style: TextStyle(color: Colors.white70, fontSize: 12.sp),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-                SizedBox(width: 8.w),
-                Assets.images.facetimeEmojiIco.image(
-                  width: 20.w,
-                  height: 20.w,
-                  fit: BoxFit.contain,
-                ),
-              ],
-            ),
+              ),
+              SizedBox(width: 8.w),
+              Assets.images.facetimeEmojiIco.image(
+                width: 20.w,
+                height: 20.w,
+                fit: BoxFit.contain,
+              ),
+            ],
           ),
         ),
       ),
