@@ -85,7 +85,27 @@ class _MessageTabViewState extends State<MessageTabView> {
                 padding: EdgeInsets.zero,
                 children: [
                   SizedBox(height: 24.h),
-                  Center(child: Text(TranslationKeys.noConversations.tr)),
+                  Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // 空状态图片，位于文案上方，与文案间距 16.w
+                        Assets.images.emptyIco.image(
+                          width: 120.w,
+                          height: 120.w,
+                          fit: BoxFit.contain,
+                        ),
+                        SizedBox(height: 16.w),
+                        Text(
+                          TranslationKeys.noConversations.tr,
+                          style: TextStyle(
+                            fontSize: 14.sp,
+                            color: AppColor.textColorText7.color,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ],
               );
             }
