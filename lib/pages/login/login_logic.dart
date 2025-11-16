@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+import 'package:inke_1v1_demo/core/error/app_exceptions.dart';
 import '../../core/http/request/index.dart';
 import '../../core/utils/device_info/index.dart';
 import '../../core/utils/encrypt/encrypt_utils.dart';
@@ -53,9 +54,11 @@ class LoginLogic extends GetxController {
         // 跳转到首页
         AppRoute.home.offAllNamed();
       }
+    } on ServerException catch (e) {
+      appLogger.e('登录失败: $e');
+      SmartDialog.showToast(e.message);
     } catch (e) {
       appLogger.e('登录失败: $e');
-      SmartDialog.showToast(TranslationKeys.loginFailed.tr);
     } finally {
       isLoading.value = false;
       SmartDialog.dismiss();
