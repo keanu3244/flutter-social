@@ -59,6 +59,8 @@ class GoodsService extends GetxService {
   static const int _maxOrderPollingAttempts = 20;
   static const Duration _orderPollingInterval = Duration(seconds: 3);
   StreamSubscription<OrderNotificationEvent>? _orderNotificationSub;
+  // 监听登录态变化：登录后自动刷新金币商店；登出后清空状态
+  Worker? _uidWorker;
 
   FirstChargeFeature get firstChargeFeature => _firstChargeFeature;
 
@@ -75,12 +77,37 @@ class GoodsService extends GetxService {
     _orderNotificationSub = _eventBus.on<OrderNotificationEvent>().listen(
       _onOrderNotification,
     );
+    // 登录态变化时，自动刷新或清空金币商店数据
+    _uidWorker = ever<int?>(_userService.uidNotifier, (uid) async {
+      if (_userService.isLoggedIn && uid != null) {
+        // 避免并发重复拉取，由 pageLoading 自身防抖
+        unawaited(refreshAll());
+      } else {
+        // 登出：停止轮询并清空本地状态，避免残留数据
+        _stopOrderPolling();
+        pageLoading.value = false;
+        channelLoading.value = false;
+        productLoading.value = false;
+        confirming.value = false;
+
+        channels.clear();
+        products.clear();
+        selectedChannel.value = null;
+        selectedProduct.value = null;
+        selectedChannelIndex.value = -1;
+        selectedProductIndex.value = -1;
+        _firstChargeFeature.reset();
+        _latestProductRequestKey = null;
+        error.value = null;
+      }
+    });
   }
 
   @override
   void onClose() {
     _stopOrderPolling();
     _orderNotificationSub?.cancel();
+    _uidWorker?.dispose();
     super.onClose();
   }
 
