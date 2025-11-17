@@ -223,6 +223,9 @@ class TranslationKeys {
   static const String profileSave = 'PROFILE_SAVE';
   static const String profileSaveSuccess = 'PROFILE_SAVE_SUCCESS';
   static const String profileSaveFailed = 'PROFILE_SAVE_FAILED';
+  static const String basicData = 'BASIC_DATA';
+  static const String profileUserId = 'PROFILE_USER_ID';
+  static const String profileNationality = 'PROFILE_NATIONALITY';
   static const String album = 'ALBUM';
   static const String albumAddUrl = 'ALBUM_ADD_URL';
   static const String albumSelectFromGallery = 'ALBUM_SELECT_FROM_GALLERY';

@@ -152,7 +152,7 @@ class ProfileEditView extends GetView<ProfileEditLogic> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Photo',
+                TranslationKeys.album.tr,
                 style: TextStyle(
                   fontSize: 18.sp,
                   color: AppColor.textColorText9.color,
@@ -460,7 +460,7 @@ class ProfileEditView extends GetView<ProfileEditLogic> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Personal signature',
+                    TranslationKeys.personalSignature.tr,
                     style: TextStyle(
                       fontSize: 18.sp,
                       color: AppColor.textColorText9.color,
@@ -481,7 +481,9 @@ class ProfileEditView extends GetView<ProfileEditLogic> {
                 builder: (context, value, child) {
                   final text = value.text;
                   return Text(
-                    text.isEmpty ? 'Add your personal signature...' : text,
+                    text.isEmpty
+                        ? TranslationKeys.textEditSignaturePlaceholder.tr
+                        : text,
                     style: TextStyle(
                       fontSize: 14.sp,
                       color: text.isEmpty
@@ -513,7 +515,7 @@ class ProfileEditView extends GetView<ProfileEditLogic> {
         children: [
           // 标题
           Text(
-            'Basic data',
+            TranslationKeys.basicData.tr,
             style: TextStyle(
               fontSize: 18.sp,
               color: AppColor.textColorText9.color,
@@ -523,7 +525,7 @@ class ProfileEditView extends GetView<ProfileEditLogic> {
           SizedBox(height: 6.w),
           // 昵称
           _dataItem(
-            label: 'Nickname',
+            label: TranslationKeys.profileNickname.tr,
             customValue: ValueListenableBuilder<TextEditingValue>(
               valueListenable: controller.nickController,
               builder: (context, value, child) {
@@ -556,7 +558,7 @@ class ProfileEditView extends GetView<ProfileEditLogic> {
           _divider(),
           // 用户ID（不可编辑）
           _dataItem(
-            label: 'User ID',
+            label: TranslationKeys.profileUserId.tr,
             value: info?.uid.toString() ?? '',
             valueColor: AppColor.textColorText5.color,
           ),
@@ -564,7 +566,7 @@ class ProfileEditView extends GetView<ProfileEditLogic> {
           // 性别
           Obx(
             () => _dataItem(
-              label: 'Gender',
+              label: TranslationKeys.profileGender.tr,
               customValue: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -585,7 +587,9 @@ class ProfileEditView extends GetView<ProfileEditLogic> {
                   ),
                   SizedBox(width: 6.w),
                   Text(
-                    controller.gender.value == 1 ? 'Female' : 'Male',
+                    controller.gender.value == 1
+                        ? TranslationKeys.genderFemale.tr
+                        : TranslationKeys.genderMale.tr,
                     style: TextStyle(
                       fontSize: 14.sp,
                       color: AppColor.textColorText5.color,
@@ -598,8 +602,20 @@ class ProfileEditView extends GetView<ProfileEditLogic> {
           _divider(),
           // 生日
           _dataItem(
-            label: 'Birthday',
-            value: info?.birth ?? '',
+            label: TranslationKeys.profileBirth.tr,
+            customValue: ValueListenableBuilder<TextEditingValue>(
+              valueListenable: controller.birthController,
+              builder: (context, value, child) {
+                return Text(
+                  value.text,
+                  style: TextStyle(
+                    fontSize: 14.sp,
+                    color: AppColor.textColorText9.color,
+                    fontWeight: FontWeight.w500,
+                  ),
+                );
+              },
+            ),
             showArrow: true,
             onTap: () async {
               final now = DateTime.now();
@@ -621,7 +637,7 @@ class ProfileEditView extends GetView<ProfileEditLogic> {
           _divider(),
           // 国籍（示例：美国）
           _dataItem(
-            label: 'Nationality',
+            label: TranslationKeys.profileNationality.tr,
             customValue: Row(
               mainAxisSize: MainAxisSize.min,
               children: [

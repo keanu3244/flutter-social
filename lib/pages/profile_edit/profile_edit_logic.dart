@@ -88,6 +88,8 @@ class ProfileEditLogic extends GetxController {
         TranslationKeys.profileSaveSuccess.tr,
         displayTime: const Duration(seconds: 2),
       );
+      // 成功后关闭当前页面
+      Get.back(result: true);
     } on ServerException catch (e) {
       // 捕获业务错误，展示服务端返回的 message
       appLogger.w('更新资料失败(业务): ${e.message}');

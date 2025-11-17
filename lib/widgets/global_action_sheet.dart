@@ -38,7 +38,7 @@ class GlobalActionSheet {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      barrierColor: barrierColor ?? Colors.black.withValues(alpha: 0.5),
+      barrierColor: barrierColor ?? Colors.black.withOpacity(0.5),
       isDismissible: barrierDismissible,
       enableDrag: barrierDismissible,
       builder: (BuildContext sheetContext) {
