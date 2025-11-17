@@ -598,8 +598,8 @@ class UserInfo {
         .map((e) => (e ?? '').toString())
         .toList(),
     countryCode: (json['country_code'] ?? '') as String,
-    countryFlag: (json['country_flag'] ?? '') as String,
-    countryName: (json['country_name'] ?? '') as String,
+    countryFlag: json['country_flag']?.toString(),
+    countryName: json['country_name']?.toString(),
     cv: (json['cv'] ?? '') as String,
     description: (json['description'] ?? '') as String,
     gender: (json['gender'] == null)
