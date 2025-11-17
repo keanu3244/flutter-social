@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../core/http/request/pay.dart';
 import '../core/logger/app_logger.dart';
@@ -517,19 +516,22 @@ class GoodsService extends GetxService {
   // 已使用 H5WebLink.toUri 统一生成 H5 地址，此处移除未使用的方法。
 
   Future<void> _openPaymentUrl(String url, {required bool external}) async {
+    // 变更：统一改为使用内置 H5 WebView 页面承载三方支付流程，
+    // 依赖 lib/pages/h5_web/* 处理页面标题、外部 Scheme 跳转与回跳参数（third_party_payment_jump）。
     if (url.isEmpty) return;
-    final Uri uri = Uri.parse(url);
-    final LaunchMode mode = external
-        ? LaunchMode.externalApplication
-        : LaunchMode.inAppBrowserView;
-
     try {
-      final bool ok = await launchUrl(uri, mode: mode);
-      if (!ok) {
-        SmartDialog.showToast(TranslationKeys.requestFailed.tr);
-      }
+      await AppRoute.h5web.toNamed(
+        arguments: H5WebArguments(
+          url: url,
+          // 不追加原始业务参数，保持与服务端下发的支付链接一致
+          isAppendedOriginalParams: false,
+          // 可按需指定标题/是否展示原生导航栏
+          // navTitle: TranslationKeys.recharge.tr,
+          // showBar: true,
+        ),
+      );
     } catch (e, s) {
-      appLogger.e('打开支付链接失败', e, s);
+      appLogger.e('打开支付 H5 失败', e, s);
       SmartDialog.showToast(TranslationKeys.requestFailed.tr);
     }
   }
