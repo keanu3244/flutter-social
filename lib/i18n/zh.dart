@@ -211,4 +211,21 @@ const Map<String, String> zh = {
   // 性别
   TranslationKeys.genderMale: '男',
   TranslationKeys.genderFemale: '女',
+
+  // 资料编辑
+  TranslationKeys.profileEditTitle: '编辑资料',
+  TranslationKeys.profileAvatarUrl: '头像链接（URL）',
+  TranslationKeys.profileNickname: '昵称',
+  TranslationKeys.profileGender: '性别',
+  TranslationKeys.profileSignature: '个性签名',
+  TranslationKeys.profileBirth: '生日',
+  TranslationKeys.profileSave: '保存',
+  TranslationKeys.profileSaveSuccess: '保存成功',
+  TranslationKeys.profileSaveFailed: '保存失败，请稍后重试',
+  TranslationKeys.album: '相册',
+  TranslationKeys.albumAddUrl: '输入图片 URL',
+  TranslationKeys.albumSelectFromGallery: '从相册选择',
+  TranslationKeys.albumTakePhoto: '拍照',
+  TranslationKeys.albumUploadFailed: '上传失败，请重试',
+  TranslationKeys.albumUploading: '上传中...',
 };

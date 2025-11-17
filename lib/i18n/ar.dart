@@ -209,4 +209,21 @@ const Map<String, String> ar = {
   // الجنس
   TranslationKeys.genderMale: 'ذكر',
   TranslationKeys.genderFemale: 'أنثى',
+
+  // تعديل الملف الشخصي
+  TranslationKeys.profileEditTitle: 'تعديل الملف الشخصي',
+  TranslationKeys.profileAvatarUrl: 'رابط الصورة الرمزية',
+  TranslationKeys.profileNickname: 'اللقب',
+  TranslationKeys.profileGender: 'الجنس',
+  TranslationKeys.profileSignature: 'التوقيع الشخصي',
+  TranslationKeys.profileBirth: 'تاريخ الميلاد',
+  TranslationKeys.profileSave: 'حفظ',
+  TranslationKeys.profileSaveSuccess: 'تم الحفظ بنجاح',
+  TranslationKeys.profileSaveFailed: 'فشل الحفظ، حاول مرة أخرى لاحقًا',
+  TranslationKeys.album: 'الألبوم',
+  TranslationKeys.albumAddUrl: 'أدخل رابط الصورة',
+  TranslationKeys.albumSelectFromGallery: 'اختر من المعرض',
+  TranslationKeys.albumTakePhoto: 'التقط صورة',
+  TranslationKeys.albumUploadFailed: 'فشل التحميل، حاول مرة أخرى',
+  TranslationKeys.albumUploading: 'جاري التحميل...',
 };

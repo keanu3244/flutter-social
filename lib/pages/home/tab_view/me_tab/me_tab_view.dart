@@ -212,11 +212,7 @@ class _UserHeaderCard extends StatelessWidget {
   }
 
   void _goSelfCenter() {
-    // 占位：自中心页面暂未实现
-    Get.rawSnackbar(
-      message: TranslationKeys.profileDeveloping.tr,
-      duration: const Duration(seconds: 1),
-    );
+    AppRoute.profileEdit.toNamed();
   }
 }
 

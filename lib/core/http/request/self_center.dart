@@ -1,4 +1,3 @@
-import '../../../data/models/common_models.dart';
 import '../../../data/models/self_center_models.dart';
 import '../endpoints.dart';
 import '../http_client.dart';
@@ -8,26 +7,26 @@ class SelfCenterRequest {
   static final HttpClient _httpClient = HttpClient();
 
   /// 添加相册
-  static Future<EmptyResponse> addAlbum({
+  static Future<dynamic> addAlbum({
     required dynamic uid,
     required List<String> urls,
   }) async {
-    return _httpClient.postDataOrThrow<EmptyResponse>(
+    return _httpClient.postDataOrThrow<dynamic>(
       SelfCenterEndpoints.addAlbum,
       data: {'uid': uid, 'url': urls},
-      fromJson: EmptyResponse.fromJson,
+      fromJson: (d) => d,
     );
   }
 
   /// 删除相册
-  static Future<EmptyResponse> deleteAlbum({
+  static Future<dynamic> deleteAlbum({
     required int pos,
     required int uid,
   }) async {
-    return _httpClient.postDataOrThrow<EmptyResponse>(
+    return _httpClient.postDataOrThrow<dynamic>(
       SelfCenterEndpoints.deleteAlbum,
       data: {'pos': pos, 'uid': uid},
-      fromJson: EmptyResponse.fromJson,
+      fromJson: (d) => d,
     );
   }
 

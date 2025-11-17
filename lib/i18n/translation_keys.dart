@@ -212,4 +212,21 @@ class TranslationKeys {
   // 性别显示
   static const String genderMale = 'GENDER_MALE';
   static const String genderFemale = 'GENDER_FEMALE';
+
+  // 资料编辑
+  static const String profileEditTitle = 'PROFILE_EDIT_TITLE';
+  static const String profileAvatarUrl = 'PROFILE_AVATAR_URL';
+  static const String profileNickname = 'PROFILE_NICKNAME';
+  static const String profileGender = 'PROFILE_GENDER';
+  static const String profileSignature = 'PROFILE_SIGNATURE';
+  static const String profileBirth = 'PROFILE_BIRTH';
+  static const String profileSave = 'PROFILE_SAVE';
+  static const String profileSaveSuccess = 'PROFILE_SAVE_SUCCESS';
+  static const String profileSaveFailed = 'PROFILE_SAVE_FAILED';
+  static const String album = 'ALBUM';
+  static const String albumAddUrl = 'ALBUM_ADD_URL';
+  static const String albumSelectFromGallery = 'ALBUM_SELECT_FROM_GALLERY';
+  static const String albumTakePhoto = 'ALBUM_TAKE_PHOTO';
+  static const String albumUploadFailed = 'ALBUM_UPLOAD_FAILED';
+  static const String albumUploading = 'ALBUM_UPLOADING';
 }

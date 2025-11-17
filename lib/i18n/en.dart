@@ -216,4 +216,21 @@ const Map<String, String> en = {
   // Gender
   TranslationKeys.genderMale: 'Male',
   TranslationKeys.genderFemale: 'Female',
+
+  // Profile edit
+  TranslationKeys.profileEditTitle: 'Edit Profile',
+  TranslationKeys.profileAvatarUrl: 'Avatar URL',
+  TranslationKeys.profileNickname: 'Nickname',
+  TranslationKeys.profileGender: 'Gender',
+  TranslationKeys.profileSignature: 'Signature',
+  TranslationKeys.profileBirth: 'Birthday',
+  TranslationKeys.profileSave: 'Save',
+  TranslationKeys.profileSaveSuccess: 'Saved successfully',
+  TranslationKeys.profileSaveFailed: 'Save failed, please try again later',
+  TranslationKeys.album: 'Album',
+  TranslationKeys.albumAddUrl: 'Enter image URL',
+  TranslationKeys.albumSelectFromGallery: 'Select from Gallery',
+  TranslationKeys.albumTakePhoto: 'Take Photo',
+  TranslationKeys.albumUploadFailed: 'Upload failed, please try again',
+  TranslationKeys.albumUploading: 'Uploading...',
 };

@@ -16,8 +16,8 @@ class UploadRequest {
   static final Dio _dio = Dio(
     BaseOptions(
       baseUrl: _resolveUploadBaseUri().toString(),
-      sendTimeout: const Duration(seconds: 60),
-      receiveTimeout: const Duration(seconds: 60),
+      sendTimeout: const Duration(seconds: 120),
+      receiveTimeout: const Duration(seconds: 120),
     ),
   );
 
@@ -40,8 +40,8 @@ class UploadRequest {
       queryParameters: {'sufix': suffix},
       options: Options(
         contentType: contentType?.toString() ?? resolvedMime,
-        sendTimeout: const Duration(seconds: 60),
-        receiveTimeout: const Duration(seconds: 60),
+        sendTimeout: const Duration(seconds: 120),
+        receiveTimeout: const Duration(seconds: 120),
         headers: {'Content-Type': contentType?.toString() ?? resolvedMime},
       ),
       onSendProgress: onSendProgress,
@@ -77,8 +77,8 @@ class UploadRequest {
       queryParameters: {'sufix': suffix},
       options: Options(
         contentType: contentType?.toString() ?? resolvedMime,
-        sendTimeout: const Duration(seconds: 60),
-        receiveTimeout: const Duration(seconds: 60),
+        sendTimeout: const Duration(seconds: 120),
+        receiveTimeout: const Duration(seconds: 120),
         headers: {'Content-Type': contentType?.toString() ?? resolvedMime},
       ),
       onSendProgress: onSendProgress,
