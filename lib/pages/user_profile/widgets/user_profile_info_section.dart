@@ -176,11 +176,11 @@ class _ProfileInfo extends StatelessWidget {
                   ),
                 ),
               WidgetSpan(child: SizedBox(width: 5.w)),
-              if (userInfo.countryFlag.isNotEmpty)
+              if ((userInfo.countryFlag ?? '').isNotEmpty)
                 WidgetSpan(
                   alignment: PlaceholderAlignment.middle,
                   child: ExtendedImage.network(
-                    userInfo.countryFlag,
+                    userInfo.countryFlag!,
                     width: 20.w,
                     height: 20.w,
                     fit: BoxFit.contain,

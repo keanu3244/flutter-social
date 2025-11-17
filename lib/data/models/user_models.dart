@@ -515,8 +515,8 @@ class UserInfo {
   final CharmLevelSimple? charmLevel;
   final List<String> colorNickRgbList;
   final String countryCode;
-  final String countryFlag;
-  final String countryName;
+  final String? countryFlag;
+  final String? countryName;
   final String cv;
   final String description;
   final Gender? gender; // 1:女 2:男
@@ -548,8 +548,8 @@ class UserInfo {
     required this.charmLevel,
     required this.colorNickRgbList,
     required this.countryCode,
-    required this.countryFlag,
-    required this.countryName,
+    this.countryFlag,
+    this.countryName,
     required this.cv,
     required this.description,
     required this.gender,

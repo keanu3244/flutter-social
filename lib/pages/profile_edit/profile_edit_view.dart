@@ -221,56 +221,66 @@ class ProfileEditView extends GetView<ProfileEditLogic> {
   }
 
   // 单个照片块（100x100，带删除按钮）
-  Widget _photoTile(String url, {Object? heroTag, VoidCallback? onTap, required VoidCallback onRemove}) {
+  Widget _photoTile(
+    String url, {
+    Object? heroTag,
+    VoidCallback? onTap,
+    required VoidCallback onRemove,
+  }) {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: Stack(
         children: [
-        Hero(
-          tag: heroTag ?? 'profile_album_$url',
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(8.r),
-            child: SizedBox(
-              width: 100.w,
-              height: 100.w,
-              child: ExtendedImage.network(url, fit: BoxFit.cover, cache: true),
-            ),
-          ),
-        ),
-        // 删除按钮（右上角）
-        Positioned(
-          right: 2.w,
-          top: 2.w,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: onRemove,
-            child: Container(
-              width: 16.w,
-              height: 16.w,
-              decoration: BoxDecoration(
-                color: AppColor.opacityColorBlack50.color,
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: AppColor.opacityColorWhite30.color,
-                  width: 1,
+          Hero(
+            tag: heroTag ?? 'profile_album_$url',
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(8.r),
+              child: SizedBox(
+                width: 100.w,
+                height: 100.w,
+                child: ExtendedImage.network(
+                  url,
+                  fit: BoxFit.cover,
+                  cache: true,
                 ),
               ),
-              child: Icon(
-                Icons.close,
-                size: 10.w,
-                color: AppColor.opacityColorWhite80.color,
+            ),
+          ),
+          // 删除按钮（右上角）
+          Positioned(
+            right: 2.w,
+            top: 2.w,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: onRemove,
+              child: Container(
+                width: 16.w,
+                height: 16.w,
+                decoration: BoxDecoration(
+                  color: AppColor.opacityColorBlack50.color,
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: AppColor.opacityColorWhite30.color,
+                    width: 1,
+                  ),
+                ),
+                child: Icon(
+                  Icons.close,
+                  size: 10.w,
+                  color: AppColor.opacityColorWhite80.color,
+                ),
               ),
             ),
           ),
-        ),
-      ],
-    ),
+        ],
+      ),
     );
   }
 
   /// 生成相册缩略图与预览之间的 Hero tag，保证同一索引与 URL 对应相同 tag
-  String _albumHeroTag(String url, int index) => 'profile_album_${index}_${url.hashCode}';
+  String _albumHeroTag(String url, int index) =>
+      'profile_album_${index}_${url.hashCode}';
 
   // 添加照片按钮（100x100，虚线边框，加号图标）
   Widget _addPhotoTile(BuildContext context) {
@@ -375,9 +385,11 @@ class ProfileEditView extends GetView<ProfileEditLogic> {
       SmartDialog.dismiss(status: SmartStatus.loading);
       // 优先展示后端返回的 message，其次展示通用失败文案
       final ex = ExceptionHandler.handleError(e);
-      SmartDialog.showToast(ex.message.isNotEmpty
-          ? ex.message
-          : TranslationKeys.albumUploadFailed.tr);
+      SmartDialog.showToast(
+        ex.message.isNotEmpty
+            ? ex.message
+            : TranslationKeys.albumUploadFailed.tr,
+      );
       appLogger.e('上传照片失败: ${ex.message}', e, s);
     }
   }
@@ -447,9 +459,11 @@ class ProfileEditView extends GetView<ProfileEditLogic> {
     } catch (e, s) {
       SmartDialog.dismiss(status: SmartStatus.loading);
       final ex = ExceptionHandler.handleError(e);
-      SmartDialog.showToast(ex.message.isNotEmpty
-          ? ex.message
-          : TranslationKeys.albumUploadFailed.tr);
+      SmartDialog.showToast(
+        ex.message.isNotEmpty
+            ? ex.message
+            : TranslationKeys.albumUploadFailed.tr,
+      );
       appLogger.e('上传头像失败: ${ex.message}', e, s);
     }
   }
@@ -462,7 +476,7 @@ class ProfileEditView extends GetView<ProfileEditLogic> {
           title: TranslationKeys.profileSignature.tr,
           placeholder: TranslationKeys.textEditSignaturePlaceholder.tr,
           initialText: controller.signatureController.text,
-          maxLength: 60,
+          maxLength: 300,
         ),
       );
       if (result != null && result is String && result.isNotEmpty) {
@@ -659,26 +673,27 @@ class ProfileEditView extends GetView<ProfileEditLogic> {
             },
           ),
           _divider(),
-          // 国籍（示例：美国）
+          // 国籍（从用户信息使用 countryFlag + countryName 展示）
           _dataItem(
             label: TranslationKeys.profileNationality.tr,
             customValue: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Container(
-                  width: 18.w,
-                  height: 14.w,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(4.r),
-                    image: const DecorationImage(
-                      image: NetworkImage('https://flagcdn.com/w40/us.png'),
-                      fit: BoxFit.cover,
+                if ((info?.countryFlag ?? '').isNotEmpty)
+                  Container(
+                    width: 18.w,
+                    height: 14.w,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(4.r),
+                      image: DecorationImage(
+                        image: NetworkImage(info!.countryFlag!),
+                        fit: BoxFit.cover,
+                      ),
                     ),
                   ),
-                ),
-                SizedBox(width: 6.w),
+                if ((info?.countryFlag ?? '').isNotEmpty) SizedBox(width: 6.w),
                 Text(
-                  'United States',
+                  (info?.countryName ?? ''),
                   style: TextStyle(
                     fontSize: 14.sp,
                     color: AppColor.textColorText5.color,

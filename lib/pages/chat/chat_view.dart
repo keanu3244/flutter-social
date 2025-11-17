@@ -287,20 +287,20 @@ class _ChatProfileCard extends StatelessWidget {
                                             ],
                                           ),
                                         ),
-                                      if (peer.countryFlag.isNotEmpty)
+                                      if ((peer.countryFlag ?? '').isNotEmpty)
                                         ClipRRect(
                                           borderRadius: BorderRadius.circular(
                                             4.w,
                                           ),
                                           child: ExtendedImage.network(
-                                            peer.countryFlag,
+                                            peer.countryFlag!,
                                             width: 20.w,
                                             height: 20.w,
                                             fit: BoxFit.contain,
                                           ),
                                         ),
-                                      if (peer.countryFlag.isNotEmpty &&
-                                          peer.countryName.isNotEmpty)
+                                      if ((peer.countryFlag ?? '').isNotEmpty &&
+                                          (peer.countryName ?? '').isNotEmpty)
                                         Container(
                                           width: 2.w,
                                           height: 2.w,
@@ -310,10 +310,10 @@ class _ChatProfileCard extends StatelessWidget {
                                             shape: OvalBorder(),
                                           ),
                                         ),
-                                      if (peer.countryName.isNotEmpty)
+                                      if ((peer.countryName ?? '').isNotEmpty)
                                         Flexible(
                                           child: Text(
-                                            peer.countryName,
+                                            peer.countryName ?? '',
                                             style: TextStyle(
                                               fontSize: 12.sp,
                                               color:
