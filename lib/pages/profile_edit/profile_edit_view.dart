@@ -1,14 +1,10 @@
 import 'package:extended_image/extended_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:inke_1v1_demo/core/error/app_exceptions.dart';
 
 import '../../constants/app_colors.dart';
-import '../../core/http/request/upload.dart';
-import '../../core/logger/app_logger.dart';
 import '../../i18n/index.dart';
 import '../../routes/app_routes.dart';
 import '../../services/user_service.dart';
@@ -83,7 +79,6 @@ class ProfileEditView extends GetView<ProfileEditLogic> {
 
   // 头像区域（设计稿样式：居中显示，带相机编辑按钮）
   Widget _avatarSection(BuildContext context) {
-    // 使用头像输入框控制器作为单一数据源，保证选择/上传后能即时刷新 UI
     return Center(
       child: SizedBox(
         width: 79.w,
@@ -91,25 +86,22 @@ class ProfileEditView extends GetView<ProfileEditLogic> {
         child: Stack(
           children: [
             // 点击头像本体也可触发选择来源（相册/相机）
-            ValueListenableBuilder<TextEditingValue>(
-              valueListenable: controller.avatarController,
-              builder: (_, value, __) {
-                final url = value.text.trim();
-                return GestureDetector(
-                  onTap: () => _onAvatarTap(context),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(79.w),
-                    child: ExtendedImage.network(
-                      url,
-                      width: 79.w,
-                      height: 79.w,
-                      fit: BoxFit.cover,
-                      cache: true,
-                    ),
+            Obx(() {
+              final url = controller.avatar.value.trim();
+              return GestureDetector(
+                onTap: () => _onAvatarTap(context),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(79.w),
+                  child: ExtendedImage.network(
+                    url,
+                    width: 79.w,
+                    height: 79.w,
+                    fit: BoxFit.cover,
+                    cache: true,
                   ),
-                );
-              },
-            ),
+                ),
+              );
+            }),
             // 相机编辑按钮（右下角）
             Positioned(
               right: 0,
@@ -285,42 +277,7 @@ class ProfileEditView extends GetView<ProfileEditLogic> {
   // 添加照片按钮（100x100，虚线边框，加号图标）
   Widget _addPhotoTile(BuildContext context) {
     return GestureDetector(
-      onTap: () async {
-        // 弹出底部菜单选择相册或相机
-        await GlobalActionSheet.show(
-          context: context,
-          items: [
-            TranslationKeys.albumSelectFromGallery.tr,
-            TranslationKeys.albumTakePhoto.tr,
-          ],
-          onItemTap: (index) async {
-            final ImagePicker picker = ImagePicker();
-            XFile? pickedFile;
-
-            if (index == 0) {
-              // 从相册选择
-              pickedFile = await picker.pickImage(
-                source: ImageSource.gallery,
-                maxWidth: 1920,
-                maxHeight: 1920,
-                imageQuality: 85,
-              );
-            } else if (index == 1) {
-              // 拍照
-              pickedFile = await picker.pickImage(
-                source: ImageSource.camera,
-                maxWidth: 1920,
-                maxHeight: 1920,
-                imageQuality: 85,
-              );
-            }
-
-            if (pickedFile != null) {
-              await _uploadAndAddPhoto(pickedFile);
-            }
-          },
-        );
-      },
+      onTap: () => _pickAndUploadPhoto(context),
       child: Container(
         width: 100.w,
         height: 100.w,
@@ -341,57 +298,22 @@ class ProfileEditView extends GetView<ProfileEditLogic> {
     );
   }
 
-  // 上传照片并添加到相册
-  Future<void> _uploadAndAddPhoto(XFile file) async {
-    try {
-      // 显示加载提示
-      SmartDialog.showLoading(msg: TranslationKeys.albumUploading.tr);
-
-      // 读取文件字节
-      final bytes = await file.readAsBytes();
-      appLogger.d('开始上传图片: ${file.name}, 大小: ${bytes.length} bytes');
-
-      // 上传图片
-      final response = await UploadRequest.uploadImage(
-        bytes: bytes,
-        fileName: file.name,
-      );
-
-      // 获取上传后的 URL
-      final uploadedUrl = UploadRequest.resolveUrl(response!);
-      appLogger.d('图片上传成功, URL: $uploadedUrl');
-
-      if (uploadedUrl != null && uploadedUrl.isNotEmpty) {
-        // 添加到相册
-        appLogger.d('开始添加到相册');
-        await controller.addAlbumByUrl(uploadedUrl);
-        appLogger.d('添加到相册成功');
-        // 关闭加载提示
-        SmartDialog.dismiss(status: SmartStatus.loading);
-      } else {
-        // 关闭加载提示
-        SmartDialog.dismiss(status: SmartStatus.loading);
-        // 显示错误提示
-        SmartDialog.showToast(TranslationKeys.albumUploadFailed.tr);
-        appLogger.w('上传返回的 URL 为空');
-      }
-    } on ServerException catch (e) {
-      // 关闭加载提示
-      await SmartDialog.dismiss(status: SmartStatus.loading);
-      SmartDialog.showToast(e.message);
-      appLogger.e('上传照片失败: $e');
-    } catch (e, s) {
-      // 关闭加载提示
-      SmartDialog.dismiss(status: SmartStatus.loading);
-      // 优先展示后端返回的 message，其次展示通用失败文案
-      final ex = ExceptionHandler.handleError(e);
-      SmartDialog.showToast(
-        ex.message.isNotEmpty
-            ? ex.message
-            : TranslationKeys.albumUploadFailed.tr,
-      );
-      appLogger.e('上传照片失败: ${ex.message}', e, s);
-    }
+  /// 选择并上传相册照片
+  Future<void> _pickAndUploadPhoto(BuildContext context) async {
+    await GlobalActionSheet.show(
+      context: context,
+      items: [
+        TranslationKeys.albumSelectFromGallery.tr,
+        TranslationKeys.albumTakePhoto.tr,
+      ],
+      onItemTap: (index) async {
+        final source = index == 0 ? ImageSource.gallery : ImageSource.camera;
+        final pickedFile = await controller.pickImage(source);
+        if (pickedFile != null) {
+          await controller.uploadAndAddPhoto(pickedFile);
+        }
+      },
+    );
   }
 
   /// 头像选择来源（相册/相机）并触发上传与设置
@@ -403,69 +325,13 @@ class ProfileEditView extends GetView<ProfileEditLogic> {
         TranslationKeys.albumTakePhoto.tr,
       ],
       onItemTap: (index) async {
-        final ImagePicker picker = ImagePicker();
-        XFile? pickedFile;
-        if (index == 0) {
-          pickedFile = await picker.pickImage(
-            source: ImageSource.gallery,
-            maxWidth: 1920,
-            maxHeight: 1920,
-            imageQuality: 85,
-          );
-        } else if (index == 1) {
-          pickedFile = await picker.pickImage(
-            source: ImageSource.camera,
-            maxWidth: 1920,
-            maxHeight: 1920,
-            imageQuality: 85,
-          );
-        }
-
+        final source = index == 0 ? ImageSource.gallery : ImageSource.camera;
+        final pickedFile = await controller.pickImage(source);
         if (pickedFile != null) {
-          await _uploadAndSetAvatar(pickedFile);
+          await controller.updateAvatar(pickedFile);
         }
       },
     );
-  }
-
-  /// 上传图片并更新头像（仅更新本页与控制器，持久化交由用户点击保存或后续处理）
-  Future<void> _uploadAndSetAvatar(XFile file) async {
-    try {
-      SmartDialog.showLoading(msg: TranslationKeys.albumUploading.tr);
-      final bytes = await file.readAsBytes();
-      appLogger.d('开始上传头像: ${file.name}, 大小: ${bytes.length} bytes');
-
-      final response = await UploadRequest.uploadImage(
-        bytes: bytes,
-        fileName: file.name,
-      );
-
-      final uploadedUrl = UploadRequest.resolveUrl(response!);
-      appLogger.d('头像上传成功, URL: $uploadedUrl');
-
-      if (uploadedUrl != null && uploadedUrl.isNotEmpty) {
-        // 更新头像输入框，触发 ValueListenableBuilder 刷新头像
-        controller.avatarController.text = uploadedUrl;
-        SmartDialog.dismiss(status: SmartStatus.loading);
-      } else {
-        SmartDialog.dismiss(status: SmartStatus.loading);
-        SmartDialog.showToast(TranslationKeys.albumUploadFailed.tr);
-        appLogger.w('上传返回的头像 URL 为空');
-      }
-    } on ServerException catch (e) {
-      await SmartDialog.dismiss(status: SmartStatus.loading);
-      SmartDialog.showToast(e.message);
-      appLogger.e('上传头像失败: $e');
-    } catch (e, s) {
-      SmartDialog.dismiss(status: SmartStatus.loading);
-      final ex = ExceptionHandler.handleError(e);
-      SmartDialog.showToast(
-        ex.message.isNotEmpty
-            ? ex.message
-            : TranslationKeys.albumUploadFailed.tr,
-      );
-      appLogger.e('上传头像失败: ${ex.message}', e, s);
-    }
   }
 
   // 个性签名区域：整卡可点击，跳转文本编辑页
@@ -475,12 +341,12 @@ class ProfileEditView extends GetView<ProfileEditLogic> {
         arguments: TextEditArguments(
           title: TranslationKeys.profileSignature.tr,
           placeholder: TranslationKeys.textEditSignaturePlaceholder.tr,
-          initialText: controller.signatureController.text,
+          initialText: controller.signature.value,
           maxLength: 300,
         ),
       );
       if (result != null && result is String && result.isNotEmpty) {
-        controller.signatureController.text = result;
+        controller.signature.value = result;
       }
     }
 
@@ -513,27 +379,24 @@ class ProfileEditView extends GetView<ProfileEditLogic> {
                 ],
               ),
               SizedBox(height: 6.w),
-              // 签名文本预览（仅展示，不再单独包裹点击）
-              ValueListenableBuilder<TextEditingValue>(
-                valueListenable: controller.signatureController,
-                builder: (context, value, child) {
-                  final text = value.text;
-                  return Text(
-                    text.isEmpty
-                        ? TranslationKeys.textEditSignaturePlaceholder.tr
-                        : text,
-                    style: TextStyle(
-                      fontSize: 14.sp,
-                      color: text.isEmpty
-                          ? AppColor.textColorText5.color
-                          : AppColor.textColorText7.color,
-                      height: 1.5,
-                    ),
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
-                  );
-                },
-              ),
+              // 签名文本预览
+              Obx(() {
+                final text = controller.signature.value;
+                return Text(
+                  text.isEmpty
+                      ? TranslationKeys.textEditSignaturePlaceholder.tr
+                      : text,
+                  style: TextStyle(
+                    fontSize: 14.sp,
+                    color: text.isEmpty
+                        ? AppColor.textColorText5.color
+                        : AppColor.textColorText7.color,
+                    height: 1.5,
+                  ),
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                );
+              }),
             ],
           ),
         ),
@@ -564,19 +427,16 @@ class ProfileEditView extends GetView<ProfileEditLogic> {
           // 昵称
           _dataItem(
             label: TranslationKeys.profileNickname.tr,
-            customValue: ValueListenableBuilder<TextEditingValue>(
-              valueListenable: controller.nickController,
-              builder: (context, value, child) {
-                return Text(
-                  value.text.isEmpty ? '' : value.text,
-                  style: TextStyle(
-                    fontSize: 14.sp,
-                    color: AppColor.textColorText9.color,
-                    fontWeight: FontWeight.w500,
-                  ),
-                );
-              },
-            ),
+            customValue: Obx(() {
+              return Text(
+                controller.nick.value.isEmpty ? '' : controller.nick.value,
+                style: TextStyle(
+                  fontSize: 14.sp,
+                  color: AppColor.textColorText9.color,
+                  fontWeight: FontWeight.w500,
+                ),
+              );
+            }),
             showArrow: true,
             onTap: () async {
               // 跳转到文本编辑页
@@ -584,12 +444,12 @@ class ProfileEditView extends GetView<ProfileEditLogic> {
                 arguments: TextEditArguments(
                   title: TranslationKeys.profileNickname.tr,
                   placeholder: TranslationKeys.textEditNicknamePlaceholder.tr,
-                  initialText: controller.nickController.text,
+                  initialText: controller.nick.value,
                   maxLength: 30,
                 ),
               );
               if (result != null && result is String && result.isNotEmpty) {
-                controller.nickController.text = result;
+                controller.nick.value = result;
               }
             },
           ),
@@ -641,24 +501,21 @@ class ProfileEditView extends GetView<ProfileEditLogic> {
           // 生日
           _dataItem(
             label: TranslationKeys.profileBirth.tr,
-            customValue: ValueListenableBuilder<TextEditingValue>(
-              valueListenable: controller.birthController,
-              builder: (context, value, child) {
-                return Text(
-                  value.text,
-                  style: TextStyle(
-                    fontSize: 14.sp,
-                    color: AppColor.textColorText9.color,
-                    fontWeight: FontWeight.w500,
-                  ),
-                );
-              },
-            ),
+            customValue: Obx(() {
+              return Text(
+                controller.birth.value,
+                style: TextStyle(
+                  fontSize: 14.sp,
+                  color: AppColor.textColorText9.color,
+                  fontWeight: FontWeight.w500,
+                ),
+              );
+            }),
             showArrow: true,
             onTap: () async {
               final now = DateTime.now();
               final initial =
-                  _tryParseDate(controller.birthController.text) ??
+                  _tryParseDate(controller.birth.value) ??
                   DateTime(now.year - 18, now.month, now.day);
               final picked = await showDatePicker(
                 context: context,
@@ -667,7 +524,7 @@ class ProfileEditView extends GetView<ProfileEditLogic> {
                 lastDate: now,
               );
               if (picked != null) {
-                controller.birthController.text =
+                controller.birth.value =
                     '${picked.year.toString().padLeft(4, '0')}-${picked.month.toString().padLeft(2, '0')}-${picked.day.toString().padLeft(2, '0')}';
               }
             },

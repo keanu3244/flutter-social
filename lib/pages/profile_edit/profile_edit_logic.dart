@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:inke_1v1_demo/core/error/app_exceptions.dart';
 
 import '../../core/logger/app_logger.dart';
+import '../../core/http/request/upload.dart';
 import '../../data/models/self_center_models.dart';
 import '../../data/models/user_models.dart';
 import '../../i18n/index.dart';
@@ -15,11 +16,16 @@ import '../../core/http/request/album.dart';
 class ProfileEditLogic extends GetxController {
   final UserService _user = UserService.to;
 
-  // 表单控制器
-  late final TextEditingController nickController;
-  late final TextEditingController avatarController;
-  late final TextEditingController signatureController;
-  late final TextEditingController birthController;
+  // 图片上传配置常量
+  static const double _imageMaxWidth = 1920;
+  static const double _imageMaxHeight = 1920;
+  static const int _imageQuality = 85;
+
+  // 表单字段（使用 RxString 统一状态管理）
+  final RxString nick = ''.obs;
+  final RxString avatar = ''.obs;
+  final RxString signature = ''.obs;
+  final RxString birth = ''.obs;
 
   // 性别：1 女；2 男（与后端一致）
   final RxInt gender = 2.obs;
@@ -35,10 +41,10 @@ class ProfileEditLogic extends GetxController {
   void onInit() {
     super.onInit();
     final UserInfo? info = _user.userInfo;
-    nickController = TextEditingController(text: info?.nick ?? '');
-    avatarController = TextEditingController(text: info?.portrait ?? '');
-    signatureController = TextEditingController(text: info?.description ?? '');
-    birthController = TextEditingController(text: info?.birth ?? '');
+    nick.value = info?.nick ?? '';
+    avatar.value = info?.portrait ?? '';
+    signature.value = info?.description ?? '';
+    birth.value = info?.birth ?? '';
     if (info?.gender != null) {
       gender.value = info!.gender!.code;
     }
@@ -51,18 +57,8 @@ class ProfileEditLogic extends GetxController {
     loadAlbums();
   }
 
-  @override
-  void onClose() {
-    nickController.dispose();
-    avatarController.dispose();
-    signatureController.dispose();
-    birthController.dispose();
-    super.onClose();
-  }
-
   Future<void> save() async {
     if (!_user.isLoggedIn || _user.uid == null) {
-      // 未授权提示改为 SmartDialog Toast
       SmartDialog.showToast(
         TranslationKeys.unauthorized.tr,
         displayTime: const Duration(seconds: 2),
@@ -73,17 +69,16 @@ class ProfileEditLogic extends GetxController {
     saving.value = true;
     try {
       final UpdateInfoPayload payload = UpdateInfoPayload(
-        birth: birthController.text.trim(),
-        description: signatureController.text.trim(),
+        birth: birth.value.trim(),
+        description: signature.value.trim(),
         gender: gender.value,
-        nick: nickController.text.trim(),
-        portrait: avatarController.text.trim(),
+        nick: nick.value.trim(),
+        portrait: avatar.value.trim(),
       );
 
       await SelfCenterRequest.updateUserInfo(uid: _user.uid!, info: payload);
       // 保存成功后刷新本地用户信息
       await _user.refreshUserInfo();
-      // 使用 SmartDialog 弹出成功提示（替换原先的 Get.snackbar）
       SmartDialog.showToast(
         TranslationKeys.profileSaveSuccess.tr,
         displayTime: const Duration(seconds: 2),
@@ -91,14 +86,12 @@ class ProfileEditLogic extends GetxController {
       // 成功后关闭当前页面
       Get.back(result: true);
     } on ServerException catch (e) {
-      // 捕获业务错误，展示服务端返回的 message
       appLogger.w('更新资料失败(业务): ${e.message}');
       SmartDialog.showToast(
         e.message,
         displayTime: const Duration(seconds: 2),
       );
     } catch (e, s) {
-      // 其他异常统一走异常处理器，尽量提取可读 message
       final ex = ExceptionHandler.handleError(e);
       appLogger.e('更新资料失败: ${ex.message}', e, s);
       SmartDialog.showToast(
@@ -128,6 +121,72 @@ class ProfileEditLogic extends GetxController {
     }
   }
 
+  /// 选择图片（相册或相机）
+  Future<XFile?> pickImage(ImageSource source) async {
+    try {
+      final ImagePicker picker = ImagePicker();
+      return await picker.pickImage(
+        source: source,
+        maxWidth: _imageMaxWidth,
+        maxHeight: _imageMaxHeight,
+        imageQuality: _imageQuality,
+      );
+    } catch (e, s) {
+      appLogger.e('选择图片失败', e, s);
+      return null;
+    }
+  }
+
+  /// 上传图片并返回 URL
+  Future<String?> uploadImage(XFile file) async {
+    try {
+      SmartDialog.showLoading(msg: TranslationKeys.albumUploading.tr);
+
+      final bytes = await file.readAsBytes();
+      appLogger.d('开始上传图片: ${file.name}, 大小: ${bytes.length} bytes');
+
+      final response = await UploadRequest.uploadImage(
+        bytes: bytes,
+        fileName: file.name,
+      );
+
+      final uploadedUrl = UploadRequest.resolveUrl(response!);
+      appLogger.d('图片上传成功, URL: $uploadedUrl');
+
+      SmartDialog.dismiss(status: SmartStatus.loading);
+      return uploadedUrl;
+    } on ServerException catch (e) {
+      await SmartDialog.dismiss(status: SmartStatus.loading);
+      SmartDialog.showToast(e.message);
+      appLogger.e('上传图片失败: $e');
+      return null;
+    } catch (e, s) {
+      SmartDialog.dismiss(status: SmartStatus.loading);
+      final ex = ExceptionHandler.handleError(e);
+      SmartDialog.showToast(
+        ex.message.isNotEmpty ? ex.message : TranslationKeys.albumUploadFailed.tr,
+      );
+      appLogger.e('上传图片失败: ${ex.message}', e, s);
+      return null;
+    }
+  }
+
+  /// 更新头像
+  Future<void> updateAvatar(XFile file) async {
+    final url = await uploadImage(file);
+    if (url != null && url.isNotEmpty) {
+      avatar.value = url;
+    }
+  }
+
+  /// 上传并添加相册照片
+  Future<void> uploadAndAddPhoto(XFile file) async {
+    final url = await uploadImage(file);
+    if (url != null && url.isNotEmpty) {
+      await addAlbumByUrl(url);
+    }
+  }
+
   Future<void> addAlbumByUrl(String url) async {
     if (!_user.isLoggedIn || _user.uid == null) return;
     if (url.trim().isEmpty) return;
@@ -135,9 +194,9 @@ class ProfileEditLogic extends GetxController {
       await SelfCenterRequest.addAlbum(uid: _user.uid, urls: [url.trim()]);
       await loadAlbums();
     } catch (e, s) {
-      // 交由调用方（View）处理错误提示，这里仅记录并回抛，避免重复弹窗
-      appLogger.e('添加相册失败: $e', e, s);
-      rethrow;
+      final ex = ExceptionHandler.handleError(e);
+      SmartDialog.showToast(ex.message, displayTime: const Duration(seconds: 2));
+      appLogger.e('添加相册失败: ${ex.message}', e, s);
     }
   }
 
@@ -145,7 +204,6 @@ class ProfileEditLogic extends GetxController {
     if (index < 0 || index >= albums.length) return;
     if (!_user.isLoggedIn || _user.uid == null) return;
     try {
-      // 后端删除按 pos 序号传递
       await SelfCenterRequest.deleteAlbum(pos: index, uid: _user.uid!);
       await loadAlbums();
     } catch (e, s) {
