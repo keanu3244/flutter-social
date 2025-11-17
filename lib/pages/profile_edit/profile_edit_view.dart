@@ -64,7 +64,7 @@ class ProfileEditView extends GetView<ProfileEditLogic> {
           Container(
             color: Colors.white,
             padding: EdgeInsets.only(top: 12.w, bottom: 24.w),
-            child: _avatarSection(),
+            child: _avatarSection(context),
           ),
           SizedBox(height: 10.w),
           // 照片区域
@@ -81,62 +81,40 @@ class ProfileEditView extends GetView<ProfileEditLogic> {
   }
 
   // 头像区域（设计稿样式：居中显示，带相机编辑按钮）
-  Widget _avatarSection() {
-    final info = UserService.to.userInfo;
-    final url = info?.portrait ?? '';
+  Widget _avatarSection(BuildContext context) {
+    // 使用头像输入框控制器作为单一数据源，保证选择/上传后能即时刷新 UI
     return Center(
       child: SizedBox(
         width: 79.w,
         height: 79.w,
         child: Stack(
           children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(79.w),
-              child: ExtendedImage.network(
-                url,
-                width: 79.w,
-                height: 79.w,
-                fit: BoxFit.cover,
-                cache: true,
-              ),
+            // 点击头像本体也可触发选择来源（相册/相机）
+            ValueListenableBuilder<TextEditingValue>(
+              valueListenable: controller.avatarController,
+              builder: (_, value, __) {
+                final url = value.text.trim();
+                return GestureDetector(
+                  onTap: () => _onAvatarTap(context),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(79.w),
+                    child: ExtendedImage.network(
+                      url,
+                      width: 79.w,
+                      height: 79.w,
+                      fit: BoxFit.cover,
+                      cache: true,
+                    ),
+                  ),
+                );
+              },
             ),
             // 相机编辑按钮（右下角）
             Positioned(
               right: 0,
               bottom: 0,
               child: GestureDetector(
-                onTap: () async {
-                  // 点击弹出对话框编辑头像URL
-                  final controllerText = TextEditingController(
-                    text: controller.avatarController.text,
-                  );
-                  final url = await showDialog<String>(
-                    context: Get.context!,
-                    builder: (ctx) => AlertDialog(
-                      title: Text(TranslationKeys.profileAvatarUrl.tr),
-                      content: TextField(
-                        controller: controllerText,
-                        decoration: const InputDecoration(
-                          hintText: 'https://example.com/avatar.jpg',
-                        ),
-                      ),
-                      actions: [
-                        TextButton(
-                          onPressed: () => Navigator.pop(ctx),
-                          child: Text(TranslationKeys.commonCancel.tr),
-                        ),
-                        TextButton(
-                          onPressed: () =>
-                              Navigator.pop(ctx, controllerText.text),
-                          child: Text(TranslationKeys.commonConfirm.tr),
-                        ),
-                      ],
-                    ),
-                  );
-                  if (url != null && url.trim().isNotEmpty) {
-                    controller.avatarController.text = url.trim();
-                  }
-                },
+                onTap: () => _onAvatarTap(context),
                 child: Container(
                   width: 24.w,
                   height: 24.w,
@@ -371,76 +349,154 @@ class ProfileEditView extends GetView<ProfileEditLogic> {
     } catch (e, s) {
       // 关闭加载提示
       SmartDialog.dismiss(status: SmartStatus.loading);
-      // 显示错误提示
-      SmartDialog.showToast(TranslationKeys.albumUploadFailed.tr);
-      appLogger.e('上传照片失败: $e', e, s);
+      // 优先展示后端返回的 message，其次展示通用失败文案
+      final ex = ExceptionHandler.handleError(e);
+      SmartDialog.showToast(ex.message.isNotEmpty
+          ? ex.message
+          : TranslationKeys.albumUploadFailed.tr);
+      appLogger.e('上传照片失败: ${ex.message}', e, s);
     }
   }
 
-  // 个性签名区域（设计稿样式:显示文本预览，可点击编辑）
+  /// 头像选择来源（相册/相机）并触发上传与设置
+  Future<void> _onAvatarTap(BuildContext context) async {
+    await GlobalActionSheet.show(
+      context: context,
+      items: [
+        TranslationKeys.albumSelectFromGallery.tr,
+        TranslationKeys.albumTakePhoto.tr,
+      ],
+      onItemTap: (index) async {
+        final ImagePicker picker = ImagePicker();
+        XFile? pickedFile;
+        if (index == 0) {
+          pickedFile = await picker.pickImage(
+            source: ImageSource.gallery,
+            maxWidth: 1920,
+            maxHeight: 1920,
+            imageQuality: 85,
+          );
+        } else if (index == 1) {
+          pickedFile = await picker.pickImage(
+            source: ImageSource.camera,
+            maxWidth: 1920,
+            maxHeight: 1920,
+            imageQuality: 85,
+          );
+        }
+
+        if (pickedFile != null) {
+          await _uploadAndSetAvatar(pickedFile);
+        }
+      },
+    );
+  }
+
+  /// 上传图片并更新头像（仅更新本页与控制器，持久化交由用户点击保存或后续处理）
+  Future<void> _uploadAndSetAvatar(XFile file) async {
+    try {
+      SmartDialog.showLoading(msg: TranslationKeys.albumUploading.tr);
+      final bytes = await file.readAsBytes();
+      appLogger.d('开始上传头像: ${file.name}, 大小: ${bytes.length} bytes');
+
+      final response = await UploadRequest.uploadImage(
+        bytes: bytes,
+        fileName: file.name,
+      );
+
+      final uploadedUrl = UploadRequest.resolveUrl(response!);
+      appLogger.d('头像上传成功, URL: $uploadedUrl');
+
+      if (uploadedUrl != null && uploadedUrl.isNotEmpty) {
+        // 更新头像输入框，触发 ValueListenableBuilder 刷新头像
+        controller.avatarController.text = uploadedUrl;
+        SmartDialog.dismiss(status: SmartStatus.loading);
+      } else {
+        SmartDialog.dismiss(status: SmartStatus.loading);
+        SmartDialog.showToast(TranslationKeys.albumUploadFailed.tr);
+        appLogger.w('上传返回的头像 URL 为空');
+      }
+    } on ServerException catch (e) {
+      await SmartDialog.dismiss(status: SmartStatus.loading);
+      SmartDialog.showToast(e.message);
+      appLogger.e('上传头像失败: $e');
+    } catch (e, s) {
+      SmartDialog.dismiss(status: SmartStatus.loading);
+      final ex = ExceptionHandler.handleError(e);
+      SmartDialog.showToast(ex.message.isNotEmpty
+          ? ex.message
+          : TranslationKeys.albumUploadFailed.tr);
+      appLogger.e('上传头像失败: ${ex.message}', e, s);
+    }
+  }
+
+  // 个性签名区域：整卡可点击，跳转文本编辑页
   Widget _signatureSection() {
-    return Container(
+    Future<void> openEditor() async {
+      final result = await AppRoute.textEdit.toNamed(
+        arguments: TextEditArguments(
+          title: TranslationKeys.profileSignature.tr,
+          placeholder: TranslationKeys.textEditSignaturePlaceholder.tr,
+          initialText: controller.signatureController.text,
+          maxLength: 60,
+        ),
+      );
+      if (result != null && result is String && result.isNotEmpty) {
+        controller.signatureController.text = result;
+      }
+    }
+
+    return Material(
       color: Colors.white,
-      padding: EdgeInsets.all(16.w),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // 标题行
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      child: InkWell(
+        onTap: openEditor,
+        child: Padding(
+          padding: EdgeInsets.all(16.w),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                'Personal signature',
-                style: TextStyle(
-                  fontSize: 18.sp,
-                  color: AppColor.textColorText9.color,
-                  fontWeight: FontWeight.w500,
-                ),
+              // 标题行
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Personal signature',
+                    style: TextStyle(
+                      fontSize: 18.sp,
+                      color: AppColor.textColorText9.color,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  Icon(
+                    Icons.arrow_forward_ios,
+                    size: 16.w,
+                    color: AppColor.textColorText4.color,
+                  ),
+                ],
               ),
-              Icon(
-                Icons.arrow_forward_ios,
-                size: 16.w,
-                color: AppColor.textColorText4.color,
+              SizedBox(height: 6.w),
+              // 签名文本预览（仅展示，不再单独包裹点击）
+              ValueListenableBuilder<TextEditingValue>(
+                valueListenable: controller.signatureController,
+                builder: (context, value, child) {
+                  final text = value.text;
+                  return Text(
+                    text.isEmpty ? 'Add your personal signature...' : text,
+                    style: TextStyle(
+                      fontSize: 14.sp,
+                      color: text.isEmpty
+                          ? AppColor.textColorText5.color
+                          : AppColor.textColorText7.color,
+                      height: 1.5,
+                    ),
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                  );
+                },
               ),
             ],
           ),
-          SizedBox(height: 6.w),
-          // 签名文本预览
-          GestureDetector(
-            onTap: () async {
-              // 跳转到文本编辑页
-              final result = await AppRoute.textEdit.toNamed(
-                arguments: TextEditArguments(
-                  title: TranslationKeys.profileSignature.tr,
-                  placeholder: TranslationKeys.textEditSignaturePlaceholder.tr,
-                  initialText: controller.signatureController.text,
-                  maxLength: 60,
-                ),
-              );
-              if (result != null && result is String && result.isNotEmpty) {
-                controller.signatureController.text = result;
-              }
-            },
-            child: ValueListenableBuilder<TextEditingValue>(
-              valueListenable: controller.signatureController,
-              builder: (context, value, child) {
-                final text = value.text;
-                return Text(
-                  text.isEmpty ? 'Add your personal signature...' : text,
-                  style: TextStyle(
-                    fontSize: 14.sp,
-                    color: text.isEmpty
-                        ? AppColor.textColorText5.color
-                        : AppColor.textColorText7.color,
-                    height: 1.5,
-                  ),
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                );
-              },
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

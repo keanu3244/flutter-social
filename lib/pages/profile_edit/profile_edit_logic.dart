@@ -62,11 +62,10 @@ class ProfileEditLogic extends GetxController {
 
   Future<void> save() async {
     if (!_user.isLoggedIn || _user.uid == null) {
-      Get.snackbar(
-        TranslationKeys.commonTips.tr,
+      // 未授权提示改为 SmartDialog Toast
+      SmartDialog.showToast(
         TranslationKeys.unauthorized.tr,
-        snackPosition: SnackPosition.BOTTOM,
-        duration: const Duration(seconds: 2),
+        displayTime: const Duration(seconds: 2),
       );
       return;
     }
@@ -84,19 +83,25 @@ class ProfileEditLogic extends GetxController {
       await SelfCenterRequest.updateUserInfo(uid: _user.uid!, info: payload);
       // 保存成功后刷新本地用户信息
       await _user.refreshUserInfo();
-      Get.snackbar(
-        TranslationKeys.commonTips.tr,
+      // 使用 SmartDialog 弹出成功提示（替换原先的 Get.snackbar）
+      SmartDialog.showToast(
         TranslationKeys.profileSaveSuccess.tr,
-        snackPosition: SnackPosition.BOTTOM,
-        duration: const Duration(seconds: 2),
+        displayTime: const Duration(seconds: 2),
+      );
+    } on ServerException catch (e) {
+      // 捕获业务错误，展示服务端返回的 message
+      appLogger.w('更新资料失败(业务): ${e.message}');
+      SmartDialog.showToast(
+        e.message,
+        displayTime: const Duration(seconds: 2),
       );
     } catch (e, s) {
-      appLogger.e('更新资料失败: $e', e, s);
-      Get.snackbar(
-        TranslationKeys.commonTips.tr,
-        TranslationKeys.profileSaveFailed.tr,
-        snackPosition: SnackPosition.BOTTOM,
-        duration: const Duration(seconds: 2),
+      // 其他异常统一走异常处理器，尽量提取可读 message
+      final ex = ExceptionHandler.handleError(e);
+      appLogger.e('更新资料失败: ${ex.message}', e, s);
+      SmartDialog.showToast(
+        ex.message,
+        displayTime: const Duration(seconds: 2),
       );
     } finally {
       saving.value = false;
@@ -110,7 +115,12 @@ class ProfileEditLogic extends GetxController {
       final res = await AlbumRequest.getAlbumList(uid: _user.uid!);
       albums.assignAll(res.albums);
     } catch (e, s) {
-      appLogger.e('获取相册失败: $e', e, s);
+      final ex = ExceptionHandler.handleError(e);
+      appLogger.e('获取相册失败: ${ex.message}', e, s);
+      SmartDialog.showToast(
+        ex.message,
+        displayTime: const Duration(seconds: 2),
+      );
     } finally {
       albumLoading.value = false;
     }
@@ -123,8 +133,8 @@ class ProfileEditLogic extends GetxController {
       await SelfCenterRequest.addAlbum(uid: _user.uid, urls: [url.trim()]);
       await loadAlbums();
     } catch (e, s) {
+      // 交由调用方（View）处理错误提示，这里仅记录并回抛，避免重复弹窗
       appLogger.e('添加相册失败: $e', e, s);
-      // 重新抛出异常，让调用方知道失败了
       rethrow;
     }
   }
@@ -137,7 +147,9 @@ class ProfileEditLogic extends GetxController {
       await SelfCenterRequest.deleteAlbum(pos: index, uid: _user.uid!);
       await loadAlbums();
     } catch (e, s) {
-      appLogger.e('删除相册失败: $e', e, s);
+      final ex = ExceptionHandler.handleError(e);
+      SmartDialog.showToast(ex.message, displayTime: const Duration(seconds: 2));
+      appLogger.e('删除相册失败: ${ex.message}', e, s);
     }
   }
 }
