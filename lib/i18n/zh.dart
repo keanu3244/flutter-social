@@ -228,4 +228,9 @@ const Map<String, String> zh = {
   TranslationKeys.albumTakePhoto: '拍照',
   TranslationKeys.albumUploadFailed: '上传失败，请重试',
   TranslationKeys.albumUploading: '上传中...',
+
+  // 文本编辑页
+  TranslationKeys.textEditSave: '保存',
+  TranslationKeys.textEditNicknamePlaceholder: '填写你的昵称',
+  TranslationKeys.textEditSignaturePlaceholder: '填写你的个人介绍',
 };

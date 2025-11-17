@@ -226,4 +226,9 @@ const Map<String, String> ar = {
   TranslationKeys.albumTakePhoto: 'التقط صورة',
   TranslationKeys.albumUploadFailed: 'فشل التحميل، حاول مرة أخرى',
   TranslationKeys.albumUploading: 'جاري التحميل...',
+
+  // صفحة تحرير النص
+  TranslationKeys.textEditSave: 'حفظ',
+  TranslationKeys.textEditNicknamePlaceholder: 'أدخل اسمك المستعار',
+  TranslationKeys.textEditSignaturePlaceholder: 'أدخل نبذة عنك',
 };

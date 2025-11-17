@@ -233,4 +233,9 @@ const Map<String, String> en = {
   TranslationKeys.albumTakePhoto: 'Take Photo',
   TranslationKeys.albumUploadFailed: 'Upload failed, please try again',
   TranslationKeys.albumUploading: 'Uploading...',
+
+  // Text edit page
+  TranslationKeys.textEditSave: 'save',
+  TranslationKeys.textEditNicknamePlaceholder: 'Enter your nickname',
+  TranslationKeys.textEditSignaturePlaceholder: 'Enter your bio',
 };

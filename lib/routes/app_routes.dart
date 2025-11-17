@@ -10,6 +10,7 @@ enum AppRoute<T> {
   chat('/chat'),
   userProfile('/user_profile'),
   profileEdit('/profile_edit'),
+  textEdit('/text_edit'),
   callRinging('/call_ringing'),
   callInCall('/call_in_call'),
   coinStore('/coin_store'),

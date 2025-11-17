@@ -229,4 +229,9 @@ class TranslationKeys {
   static const String albumTakePhoto = 'ALBUM_TAKE_PHOTO';
   static const String albumUploadFailed = 'ALBUM_UPLOAD_FAILED';
   static const String albumUploading = 'ALBUM_UPLOADING';
+
+  // 文本编辑页
+  static const String textEditSave = 'TEXT_EDIT_SAVE';
+  static const String textEditNicknamePlaceholder = 'TEXT_EDIT_NICKNAME_PLACEHOLDER';
+  static const String textEditSignaturePlaceholder = 'TEXT_EDIT_SIGNATURE_PLACEHOLDER';
 }

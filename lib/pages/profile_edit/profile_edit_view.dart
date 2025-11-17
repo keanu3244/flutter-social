@@ -10,8 +10,10 @@ import '../../constants/app_colors.dart';
 import '../../core/http/request/upload.dart';
 import '../../core/logger/app_logger.dart';
 import '../../i18n/index.dart';
+import '../../routes/app_routes.dart';
 import '../../services/user_service.dart';
 import '../../widgets/global_action_sheet.dart';
+import '../text_edit/text_edit_logic.dart';
 import 'profile_edit_logic.dart';
 
 /// 我的资料编辑页 View
@@ -375,11 +377,8 @@ class ProfileEditView extends GetView<ProfileEditLogic> {
     }
   }
 
-  // 个性签名区域（设计稿样式：显示文本预览，可点击编辑）
+  // 个性签名区域（设计稿样式:显示文本预览，可点击编辑）
   Widget _signatureSection() {
-    final info = UserService.to.userInfo;
-    final text = info?.description ?? '';
-
     return Container(
       color: Colors.white,
       padding: EdgeInsets.all(16.w),
@@ -409,49 +408,36 @@ class ProfileEditView extends GetView<ProfileEditLogic> {
           // 签名文本预览
           GestureDetector(
             onTap: () async {
-              // 点击弹出对话框编辑签名
-              final controllerText = TextEditingController(
-                text: controller.signatureController.text,
-              );
-              final newText = await showDialog<String>(
-                context: Get.context!,
-                builder: (ctx) => AlertDialog(
-                  title: Text(TranslationKeys.profileSignature.tr),
-                  content: TextField(
-                    controller: controllerText,
-                    maxLines: 3,
-                    maxLength: 60,
-                    decoration: InputDecoration(
-                      hintText: TranslationKeys.profileSignature.tr,
-                    ),
-                  ),
-                  actions: [
-                    TextButton(
-                      onPressed: () => Navigator.pop(ctx),
-                      child: Text(TranslationKeys.commonCancel.tr),
-                    ),
-                    TextButton(
-                      onPressed: () => Navigator.pop(ctx, controllerText.text),
-                      child: Text(TranslationKeys.commonConfirm.tr),
-                    ),
-                  ],
+              // 跳转到文本编辑页
+              final result = await AppRoute.textEdit.toNamed(
+                arguments: TextEditArguments(
+                  title: TranslationKeys.profileSignature.tr,
+                  placeholder: TranslationKeys.textEditSignaturePlaceholder.tr,
+                  initialText: controller.signatureController.text,
+                  maxLength: 60,
                 ),
               );
-              if (newText != null) {
-                controller.signatureController.text = newText.trim();
+              if (result != null && result is String && result.isNotEmpty) {
+                controller.signatureController.text = result;
               }
             },
-            child: Text(
-              text.isEmpty ? 'Add your personal signature...' : text,
-              style: TextStyle(
-                fontSize: 14.sp,
-                color: text.isEmpty
-                    ? AppColor.textColorText5.color
-                    : AppColor.textColorText7.color,
-                height: 1.5,
-              ),
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
+            child: ValueListenableBuilder<TextEditingValue>(
+              valueListenable: controller.signatureController,
+              builder: (context, value, child) {
+                final text = value.text;
+                return Text(
+                  text.isEmpty ? 'Add your personal signature...' : text,
+                  style: TextStyle(
+                    fontSize: 14.sp,
+                    color: text.isEmpty
+                        ? AppColor.textColorText5.color
+                        : AppColor.textColorText7.color,
+                    height: 1.5,
+                  ),
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                );
+              },
             ),
           ),
         ],
@@ -482,37 +468,32 @@ class ProfileEditView extends GetView<ProfileEditLogic> {
           // 昵称
           _dataItem(
             label: 'Nickname',
-            value: info?.nick ?? '',
+            customValue: ValueListenableBuilder<TextEditingValue>(
+              valueListenable: controller.nickController,
+              builder: (context, value, child) {
+                return Text(
+                  value.text.isEmpty ? '' : value.text,
+                  style: TextStyle(
+                    fontSize: 14.sp,
+                    color: AppColor.textColorText9.color,
+                    fontWeight: FontWeight.w500,
+                  ),
+                );
+              },
+            ),
             showArrow: true,
             onTap: () async {
-              final controllerText = TextEditingController(
-                text: controller.nickController.text,
-              );
-              final newNick = await showDialog<String>(
-                context: context,
-                builder: (ctx) => AlertDialog(
-                  title: Text(TranslationKeys.profileNickname.tr),
-                  content: TextField(
-                    controller: controllerText,
-                    maxLength: 20,
-                    decoration: InputDecoration(
-                      hintText: TranslationKeys.profileNickname.tr,
-                    ),
-                  ),
-                  actions: [
-                    TextButton(
-                      onPressed: () => Navigator.pop(ctx),
-                      child: Text(TranslationKeys.commonCancel.tr),
-                    ),
-                    TextButton(
-                      onPressed: () => Navigator.pop(ctx, controllerText.text),
-                      child: Text(TranslationKeys.commonConfirm.tr),
-                    ),
-                  ],
+              // 跳转到文本编辑页
+              final result = await AppRoute.textEdit.toNamed(
+                arguments: TextEditArguments(
+                  title: TranslationKeys.profileNickname.tr,
+                  placeholder: TranslationKeys.textEditNicknamePlaceholder.tr,
+                  initialText: controller.nickController.text,
+                  maxLength: 30,
                 ),
               );
-              if (newNick != null && newNick.trim().isNotEmpty) {
-                controller.nickController.text = newNick.trim();
+              if (result != null && result is String && result.isNotEmpty) {
+                controller.nickController.text = result;
               }
             },
           ),
