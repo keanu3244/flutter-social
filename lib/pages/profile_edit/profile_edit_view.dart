@@ -13,6 +13,7 @@ import '../../i18n/index.dart';
 import '../../routes/app_routes.dart';
 import '../../services/user_service.dart';
 import '../../widgets/global_action_sheet.dart';
+import '../../widgets/image_preview/fullscreen_image_gallery.dart';
 import '../text_edit/text_edit_logic.dart';
 import 'profile_edit_logic.dart';
 
@@ -187,6 +188,19 @@ class ProfileEditView extends GetView<ProfileEditLogic> {
               tiles.add(
                 _photoTile(
                   list[i].pic,
+                  heroTag: _albumHeroTag(list[i].pic, i),
+                  onTap: () async {
+                    // 预览相册：传入全部 URL，并定位到当前索引
+                    final urls = list.map((e) => e.pic).toList(growable: false);
+                    await showFullscreenImageGallery(
+                      context: context,
+                      config: ImagePreviewConfig(
+                        urls: urls,
+                        initialIndex: i,
+                        heroTagBuilder: (idx) => _albumHeroTag(urls[idx], idx),
+                      ),
+                    );
+                  },
                   onRemove: () {
                     controller.deleteAlbumAt(i);
                   },
@@ -207,15 +221,21 @@ class ProfileEditView extends GetView<ProfileEditLogic> {
   }
 
   // 单个照片块（100x100，带删除按钮）
-  Widget _photoTile(String url, {required VoidCallback onRemove}) {
-    return Stack(
-      children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(8.r),
-          child: SizedBox(
-            width: 100.w,
-            height: 100.w,
-            child: ExtendedImage.network(url, fit: BoxFit.cover, cache: true),
+  Widget _photoTile(String url, {Object? heroTag, VoidCallback? onTap, required VoidCallback onRemove}) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Stack(
+        children: [
+        Hero(
+          tag: heroTag ?? 'profile_album_$url',
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(8.r),
+            child: SizedBox(
+              width: 100.w,
+              height: 100.w,
+              child: ExtendedImage.network(url, fit: BoxFit.cover, cache: true),
+            ),
           ),
         ),
         // 删除按钮（右上角）
@@ -245,8 +265,12 @@ class ProfileEditView extends GetView<ProfileEditLogic> {
           ),
         ),
       ],
+    ),
     );
   }
+
+  /// 生成相册缩略图与预览之间的 Hero tag，保证同一索引与 URL 对应相同 tag
+  String _albumHeroTag(String url, int index) => 'profile_album_${index}_${url.hashCode}';
 
   // 添加照片按钮（100x100，虚线边框，加号图标）
   Widget _addPhotoTile(BuildContext context) {
