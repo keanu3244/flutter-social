@@ -176,7 +176,7 @@ class ProfileEditView extends GetView<ProfileEditLogic> {
             final tiles = <Widget>[];
 
             // 添加现有照片
-            for (int i = 0; i < list.length && i < 9; i++) {
+            for (int i = 0; i < list.length && i < ProfileEditLogic.maxAlbumCount; i++) {
               tiles.add(
                 _photoTile(
                   list[i].pic,
@@ -200,8 +200,8 @@ class ProfileEditView extends GetView<ProfileEditLogic> {
               );
             }
 
-            // 如果照片数量少于9张，添加"添加照片"按钮
-            if (list.length < 9) {
+            // 如果照片数量少于最大值且未在操作中，添加"添加照片"按钮
+            if (list.length < ProfileEditLogic.maxAlbumCount && !controller.albumOperating.value) {
               tiles.add(_addPhotoTile(context));
             }
 
