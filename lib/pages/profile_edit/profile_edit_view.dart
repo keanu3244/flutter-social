@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../constants/app_colors.dart';
+import '../../data/models/user_models.dart';
 import '../../i18n/index.dart';
 import '../../routes/app_routes.dart';
 import '../../services/user_service.dart';
@@ -472,22 +473,19 @@ class ProfileEditView extends GetView<ProfileEditLogic> {
                     width: 16.w,
                     height: 16.w,
                     decoration: BoxDecoration(
-                      color: controller.gender.value == 1
-                          ? AppColor.secondaryColorSecondaryRed.color
-                          : AppColor.maleColor.color,
+                      color: controller.gender.value.color,
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(
-                      controller.gender.value == 1 ? Icons.female : Icons.male,
-                      size: 12.w,
-                      color: Colors.white,
+                    alignment: Alignment.center,
+                    child: controller.gender.value.icon.image(
+                      width: 12.w,
+                      height: 12.w,
+                      fit: BoxFit.contain,
                     ),
                   ),
                   SizedBox(width: 6.w),
                   Text(
-                    controller.gender.value == 1
-                        ? TranslationKeys.genderFemale.tr
-                        : TranslationKeys.genderMale.tr,
+                    controller.gender.value.label,
                     style: TextStyle(
                       fontSize: 14.sp,
                       color: AppColor.textColorText5.color,

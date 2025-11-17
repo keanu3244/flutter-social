@@ -30,8 +30,8 @@ class ProfileEditLogic extends GetxController {
   final RxString signature = ''.obs;
   final RxString birth = ''.obs;
 
-  // 性别：1 女；2 男（与后端一致）
-  final RxInt gender = 2.obs;
+  // 性别（与后端 code 映射：female=1，male=2）
+  final Rx<Gender> gender = Gender.male.obs;
 
   // 保存状态
   final RxBool saving = false.obs;
@@ -50,7 +50,7 @@ class ProfileEditLogic extends GetxController {
     signature.value = info?.description ?? '';
     birth.value = info?.birth ?? '';
     if (info?.gender != null) {
-      gender.value = info!.gender!.code;
+      gender.value = info!.gender!;
     }
   }
 

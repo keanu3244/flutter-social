@@ -1,8 +1,11 @@
+import 'user_models.dart';
+
 /// 更新资料请求体
 class UpdateInfoPayload {
   final String birth;
   final String description;
-  final int gender;
+  /// 性别改为使用 `Gender` 类型（1:女 2:男）
+  final Gender gender;
   final String nick;
   final String portrait;
 
@@ -17,7 +20,8 @@ class UpdateInfoPayload {
   Map<String, dynamic> toJson() => {
     'birth': birth,
     'description': description,
-    'gender': gender,
+    // 向后端传递枚举对应的 code 值
+    'gender': gender.code,
     'nick': nick,
     'portrait': portrait,
   };
