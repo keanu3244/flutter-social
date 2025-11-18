@@ -1,3 +1,7 @@
+# AGENTS.md
+
+## Repository expectations
+
 ---
 
 你是一名顶级 AI 工程师兼架构师。
