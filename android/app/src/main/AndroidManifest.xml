@@ -12,9 +12,21 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     
-    <!-- 存储权限 -->
-    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <!-- 存储/媒体权限（相册访问） -->
+    <!-- Android 13+ 分媒体读取权限：读取图片/视频/（可选）音频 -->
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+    <!-- 如需读取音频媒体请取消下行注释 -->
+    <!-- <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" /> -->
+
+    <!-- 兼容 Android 12 及以下：保留旧的存储读取权限，但限制到 API 32 -->
+    <uses-permission
+        android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
+    <!-- 仅旧系统需要写外部存储；从 Android 10 (API 29) 起建议使用 MediaStore/SAF，因此限制到 28 -->
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28" />
     
     <!-- 防止锁屏 -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />

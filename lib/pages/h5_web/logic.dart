@@ -13,6 +13,7 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../constants/app.dart';
 import '../../core/logger/app_logger.dart';
+import '../../core/permissions/permission_manager.dart';
 import '../../core/utils/device_info/device_info_utils.dart';
 import '../../services/app_config_service.dart';
 import '../../i18n/translation_service.dart';
@@ -672,6 +673,14 @@ class H5WebLogic extends GetxController {
 
   Future<int> _handleRequestPermission(String type) async {
     debugPrint('申请权限: $type');
+    // 统一处理权限：相册在 Android 13+ 无需权限；其他走系统弹窗
+    if (type == 'photos') {
+      final ok = await PermissionManager.ensureUsages(
+        usages: const [PermissionUsage.mediaLibrary],
+      );
+      return ok ? 2 : 0;
+    }
+
     Permission? target;
     switch (type) {
       case 'camera':
@@ -680,10 +689,6 @@ class H5WebLogic extends GetxController {
       case 'microphone':
         target = Permission.microphone;
         break;
-      case 'photos':
-        target = Permission.photos;
-        break;
-      // 通知
       case 'notification':
         target = Permission.notification;
         break;

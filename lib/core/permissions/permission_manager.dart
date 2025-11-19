@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:permission_handler/permission_handler.dart';
+import '../utils/device_info/device_info_utils.dart';
 
 import '../../i18n/index.dart';
 import '../../widgets/app_confirm_dialog.dart';
@@ -33,6 +34,13 @@ class PermissionManager {
     BuildContext? context,
     bool showSettingsDialog = true,
   }) {
+    // Android 13+ 使用系统 Photo Picker 选择相册图片通常不再需要存储/媒体读取权限。
+    // 若仅为“相册选择”场景，则直接放行，避免在 API 33+ 上请求无效权限导致始终失败。
+    if (Platform.isAndroid && _isAndroid13OrAbove &&
+        usages.contains(PermissionUsage.mediaLibrary)) {
+      return Future<bool>.value(true);
+    }
+
     final List<Permission> permissions = _mergePermissions(usages);
     return ensure(
       permissions: permissions,
@@ -157,9 +165,20 @@ class PermissionManager {
           return const <Permission>[Permission.photos];
         }
         if (Platform.isAndroid) {
+          // Android 13+ 已在 ensureUsages 中放行；这里返回旧版权限用于 API 32 及以下。
           return const <Permission>[Permission.storage];
         }
         return const <Permission>[Permission.storage];
+    }
+  }
+
+  /// 是否为 Android 13+（API 33 及以上）。
+  static bool get _isAndroid13OrAbove {
+    try {
+      final sdk = DeviceInfoUtils.allDeviceInfo?.androidInfo?.sdkInt;
+      return (sdk != null && sdk >= 33);
+    } catch (_) {
+      return false;
     }
   }
 
