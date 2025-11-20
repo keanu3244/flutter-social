@@ -743,7 +743,7 @@ class CallService extends GetxService {
       await _ringPlayer.setAsset(Assets.audio.bgmMediaCallWaiting);
       // 单曲循环播放，直到状态机显式停止
       await _ringPlayer.setLoopMode(LoopMode.one);
-       // 从此刻起认为处于响铃中，便于外部调用幂等停止
+      // 从此刻起认为处于响铃中，便于外部调用幂等停止
       _isRinging = true;
       await _ringPlayer.play();
       appLogger.i('[CallService] ringtone started');

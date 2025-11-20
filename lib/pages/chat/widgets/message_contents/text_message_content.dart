@@ -1,12 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
+import 'package:url_launcher/url_launcher_string.dart';
 
 import '../../../../constants/app_colors.dart';
 import '../../../../data/models/im_models.dart' as im;
+import '../../../../data/models/link_models.dart';
+import '../../../../features/call/service/call_service.dart';
 import '../../../../i18n/index.dart';
+import '../../../../routes/app_routes.dart';
+import '../../../h5_web/h5_web_arguments.dart';
 import '../../chat_state.dart';
 import '../../utils/text_message_formatter.dart';
 import '../../../../widgets/global_action_sheet.dart';
@@ -110,25 +116,115 @@ class _MessageBody extends StatelessWidget {
         text: TextSpan(
           style: baseStyle,
           children: segments
-              .map(
-                (segment) => TextSpan(
-                  text: segment.text,
-                  style: baseStyle.copyWith(
-                    color:
-                        segment.color ??
-                        (segment.isHighlight
-                            ? defaultHighlightColor
-                            : baseStyle.color),
-                    fontWeight: segment.isHighlight
-                        ? FontWeight.w600
-                        : baseStyle.fontWeight,
-                  ),
-                ),
-              )
+              .map((segment) => _buildSpan(segment, defaultHighlightColor))
               .toList(growable: false),
         ),
       ),
     );
+  }
+
+  /// 构造可点击高亮片段。
+  TextSpan _buildSpan(TextSegment segment, Color defaultHighlightColor) {
+    final bool clickable =
+        segment.link != null && segment.link!.trim().isNotEmpty;
+    return TextSpan(
+      text: segment.text,
+      style: baseStyle.copyWith(
+        color: segment.color ??
+            (segment.isHighlight ? defaultHighlightColor : baseStyle.color),
+        fontWeight:
+            segment.isHighlight ? FontWeight.w600 : baseStyle.fontWeight,
+        // 保持原有样式，不额外添加下划线，避免视觉偏移
+        decoration: baseStyle.decoration,
+      ),
+      recognizer: clickable
+          ? (TapGestureRecognizer()
+            ..onTap = () => _handleLinkTap(segment.link))
+          : null,
+    );
+  }
+
+  void _handleLinkTap(String? link) async {
+    if (link == null || link.trim().isEmpty) return;
+    final String target = link.trim();
+    final Uri? uri = Uri.tryParse(target);
+    if (uri == null) {
+      await _openExternal(target);
+      return;
+    }
+
+    if (uri.scheme.toLowerCase() == 'motomeet') {
+      final String? pname = uri.queryParameters['pname']?.toLowerCase();
+      switch (pname) {
+        case 'videocall':
+          await _handleVideoCall(uri);
+          return;
+        case 'web':
+          await _handleWeb(uri);
+          return;
+        default:
+          await _openExternal(target);
+          return;
+      }
+    }
+
+    await _openExternal(target);
+  }
+
+  Future<void> _handleVideoCall(Uri uri) async {
+    final String? raw = uri.queryParameters['peer_id'] ?? uri.queryParameters['peerId'];
+    final int? peerId = int.tryParse((raw ?? '').trim());
+    if (peerId == null || peerId <= 0) {
+      SmartDialog.showToast(TranslationKeys.requestFailed.tr);
+      return;
+    }
+    try {
+      await CallService.to.callUser(
+        peerUid: peerId,
+        source: CallFrom.imChat,
+      );
+    } catch (_) {
+      SmartDialog.showToast(TranslationKeys.requestFailed.tr);
+    }
+  }
+
+  Future<void> _handleWeb(Uri uri) async {
+    final String? urlParam = uri.queryParameters['url'];
+    String? finalUrl = urlParam?.trim();
+    if (finalUrl == null || finalUrl.isEmpty) {
+      SmartDialog.showToast(TranslationKeys.requestFailed.tr);
+      return;
+    }
+    // 尝试解码一次，兼容 encodeURIComponent 传值
+    try {
+      finalUrl = Uri.decodeComponent(finalUrl);
+    } catch (_) {}
+    try {
+      final String safeUrl = finalUrl!;
+      await AppRoute.h5web.toNamed(
+        arguments: H5WebArguments(
+          url: safeUrl,
+          isAppendedOriginalParams: false,
+        ),
+        preventDuplicates: false,
+      );
+    } catch (_) {
+      SmartDialog.showToast(TranslationKeys.requestFailed.tr);
+    }
+  }
+
+  Future<void> _openExternal(String url) async {
+    try {
+      final bool ok = await launchUrlString(
+        url,
+        mode: LaunchMode.externalApplication,
+      );
+      if (!ok) {
+        SmartDialog.showToast(TranslationKeys.requestFailed.tr);
+      }
+    } catch (_) {
+      SmartDialog.showToast(TranslationKeys.requestFailed.tr);
+    }
   }
 }
 

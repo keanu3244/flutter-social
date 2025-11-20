@@ -4,11 +4,17 @@ import '../../../data/models/im_models.dart' as im;
 
 /// 单个渲染片段，记录原文内容与高亮信息。
 class TextSegment {
-  const TextSegment({required this.text, this.isHighlight = false, this.color});
+  const TextSegment({
+    required this.text,
+    this.isHighlight = false,
+    this.color,
+    this.link,
+  });
 
   final String text;
   final bool isHighlight;
   final Color? color;
+  final String? link;
 }
 
 /// 文本消息解析工具：负责拆分高亮段、解析色值等。
@@ -44,10 +50,16 @@ class TextMessageFormatter {
       final List<List<int>>? targetRanges = highlight.ranges;
       if (targetRanges == null || targetRanges.isEmpty) continue;
       final Color? color = _extractColor(highlight);
+      final String? link = _extractLink(highlight);
       for (final List<int> range in targetRanges) {
         if (range.length < 2) continue;
         ranges.add(
-          _HighlightRange(start: range[0], end: range[1], color: color),
+          _HighlightRange(
+            start: range[0],
+            end: range[1],
+            color: color,
+            link: link,
+          ),
         );
       }
     }
@@ -75,6 +87,7 @@ class TextMessageFormatter {
             text: raw.substring(effectiveStart, end + 1),
             isHighlight: true,
             color: range.color,
+            link: range.link,
           ),
         );
         cursor = end + 1;
@@ -101,6 +114,24 @@ class TextMessageFormatter {
     return null;
   }
 
+  /// 提取点击跳转链接（来源于 action.name == 'router'，param.links 为目标）。
+  static String? _extractLink(im.TextMessageContentHighlightsData highlight) {
+    final List<im.HighlightAction>? actions =
+        highlight.actions?.isNotEmpty == true
+        ? highlight.actions
+        : highlight.baseActions;
+    if (actions == null) return null;
+    for (final im.HighlightAction action in actions) {
+      if (action.name == 'router') {
+        final String? link = action.param?.links;
+        if (link != null && link.trim().isNotEmpty) {
+          return link.trim();
+        }
+      }
+    }
+    return null;
+  }
+
   /// 将字符串色值（#RRGGBB 或 RRGGBB）转换成 [Color]。
   static Color? _parseColor(String? value) {
     if (value == null || value.isEmpty) return null;
@@ -119,9 +150,15 @@ class TextMessageFormatter {
 
 /// 内部使用的高亮区间描述。
 class _HighlightRange {
-  const _HighlightRange({required this.start, required this.end, this.color});
+  const _HighlightRange({
+    required this.start,
+    required this.end,
+    this.color,
+    this.link,
+  });
 
   final int start;
   final int end;
   final Color? color;
+  final String? link;
 }
