@@ -27,6 +27,7 @@ abstract class ChatHistoryController {
   void openSelfProfile();
   Future<void> loadMore();
   Future<void> sendGiftAgain(im.GiftMessageContentData content, int quantity);
+  Future<void> onVideoChatMessageTap();
   Future<void> translateTextMessage(im.ContactsMessageData message);
 
   /// 上报可见消息keys（批量去重，屏内优先翻译）
@@ -208,6 +209,7 @@ class ChatHistoryView extends StatelessWidget {
                             ? controller.openSelfProfile
                             : null,
                         onGiftSend: controller.sendGiftAgain,
+                        onVideoChatTap: controller.onVideoChatMessageTap,
                         autoTranslateEnabled: autoTranslateEnabled,
                         onTranslateTap: isMine
                             ? null

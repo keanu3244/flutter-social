@@ -38,6 +38,7 @@ class ChatMessageTile extends StatelessWidget {
     this.onPeerAvatarTap,
     this.onSelfAvatarTap,
     this.onGiftSend,
+    this.onVideoChatTap,
     required this.autoTranslateEnabled,
     this.onTranslateTap,
     this.layoutConfig = const ChatLayoutConfig(),
@@ -57,6 +58,7 @@ class ChatMessageTile extends StatelessWidget {
   final VoidCallback? onSelfAvatarTap;
   final Future<void> Function(im.GiftMessageContentData content, int quantity)?
   onGiftSend;
+  final VoidCallback? onVideoChatTap;
   final bool autoTranslateEnabled;
   final VoidCallback? onTranslateTap;
   final ChatLayoutConfig layoutConfig;
@@ -342,6 +344,7 @@ class ChatMessageTile extends StatelessWidget {
         return VideoChatMessageContent(
           content: message.content?.textContent,
           isMine: isMine,
+          onTap: onVideoChatTap,
         );
       case im.ContactsMessageType.card:
         return CardMessageContent(

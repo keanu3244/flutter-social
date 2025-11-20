@@ -12,10 +12,12 @@ class VideoChatMessageContent extends StatelessWidget {
     super.key,
     required this.content,
     required this.isMine,
+    this.onTap,
   });
 
   final im.TextMessageContentData? content;
   final bool isMine;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +30,7 @@ class VideoChatMessageContent extends StatelessWidget {
         ? null
         : leading[iconIndex.clamp(0, leading.length - 1)];
 
-    return Row(
+    final row = Row(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
@@ -48,6 +50,14 @@ class VideoChatMessageContent extends StatelessWidget {
           child: Text(text, style: TextStyle(fontSize: 15.sp), softWrap: true),
         ),
       ],
+    );
+
+    if (onTap == null) return row;
+
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: row,
     );
   }
 

@@ -183,6 +183,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
   );
   late final List<ChatQuickAction> quickActions = _buildQuickActions();
   final Set<String> _runningActions = <String>{};
+  static const String _videoCallActionKey = 'video-call';
   static const int _maxGiftFloatCount = kChatGiftFloatMaxCount;
   static const Duration _giftFloatDisplayDuration =
       kChatGiftFloatDisplayDuration;
@@ -346,7 +347,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
         titleKey: TranslationKeys.chatActionVideo,
         iconBuilder: _assetIconBuilder(Assets.images.chatFaceTimeIco),
         // 权限由 CallService.callUser 内部统一处理
-        concurrencyKey: 'video-call',
+        concurrencyKey: _videoCallActionKey,
         onExecute: _onTapCallAction,
       ),
       ChatQuickAction(
@@ -463,12 +464,28 @@ class ChatLogic extends GetxController implements ChatHistoryController {
   }
 
   Future<void> _onTapCallAction() async {
-    // 实际呼叫接入：从聊天页发起视频通话
+    // 输入区快捷按钮触发，来源标记为 IM 聊天
+    await _callUserWithSource(link_models.CallFrom.imChat);
+  }
+
+  /// 点击聊天消息中的视频通话提示时触发
+  Future<void> onVideoChatMessageTap() async {
+    if (_runningActions.contains(_videoCallActionKey)) return;
+    _runningActions.add(_videoCallActionKey);
+    try {
+      // 消息气泡触发，来源标记为“聊天通话记录”
+      await _callUserWithSource(link_models.CallFrom.imCallRecord);
+    } finally {
+      _runningActions.remove(_videoCallActionKey);
+    }
+  }
+
+  Future<void> _callUserWithSource(link_models.CallFrom source) async {
     final int peerUid = _peerUid;
     try {
       await CallService.to.callUser(
         peerUid: peerUid,
-        source: link_models.CallFrom.imChat,
+        source: source,
       );
     } catch (e, s) {
       appLogger.e('发起通话失败: $e', e, s);
