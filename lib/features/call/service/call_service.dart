@@ -3,33 +3,37 @@ import 'dart:collection';
 
 import 'package:get/get.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+import 'package:just_audio/just_audio.dart';
+import 'package:audio_session/audio_session.dart';
+
 import 'package:inke_1v1_demo/core/logger/app_logger.dart';
 import 'package:inke_1v1_demo/data/models/im_models.dart' as im;
 import 'package:inke_1v1_demo/services/event_bus_service.dart';
 import 'package:inke_1v1_demo/services/events/im_events.dart';
 import 'package:inke_1v1_demo/services/user_service.dart';
-import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 
 import '../../../core/http/request/link.dart';
 import '../../../data/models/link_models.dart';
 import '../../../data/models/user_models.dart' as um;
 import '../../../core/http/request/user.dart' as user_req;
+import '../../../core/permissions/permission_manager.dart';
+import '../../../core/error/app_exceptions.dart';
+import '../../../core/storage/storage_service.dart';
+import '../../../constants/recharge_from.dart';
+import '../../../constants/storage_keys.dart';
+import '../../../i18n/translation_keys.dart';
+import '../../../widgets/coin_store_bottom_sheet.dart';
+import '../../../gen/assets.gen.dart';
 import '../../call/domain/call_role.dart';
 import '../../../data/models/user_models.dart' show AppI18nShowLangExtension;
 import '../../call/domain/call_session.dart';
 import '../../call/domain/call_state.dart';
 import '../coordinator/call_coordinator.dart';
-import '../../../widgets/coin_store_bottom_sheet.dart';
-import '../../../constants/recharge_from.dart';
-import '../../../core/error/app_exceptions.dart';
 import '../../pip/pip_service.dart';
 import '../../pip/call_overlay_controller.dart';
 import 'package:inke_1v1_demo/pages/call/call_incall_logic.dart';
 import 'package:inke_1v1_demo/pages/call/call_ringing_logic.dart';
-import '../../../i18n/translation_keys.dart';
-import '../../../core/permissions/permission_manager.dart';
-import '../../../core/storage/storage_service.dart';
-import '../../../constants/storage_keys.dart';
 
 /// 通话结束原因（用于调试与问题追踪，不参与业务逻辑分支）。
 enum CallEndReason {
@@ -77,6 +81,10 @@ class CallService extends GetxService {
   um.UserInfo? get peerUser => _peerUser.value;
   Stream<um.UserInfo?> watchPeerUser() => _peerUser.stream;
   Stream<CallState> watchState() => _state.stream;
+
+  /// 响铃音频播放器，仅在响铃阶段使用。
+  final AudioPlayer _ringPlayer = AudioPlayer();
+  bool _isRinging = false;
 
   // 呼叫/来电 60s 超时
   static const Duration _ringingTimeout = Duration(seconds: 60);
@@ -128,6 +136,11 @@ class CallService extends GetxService {
   void onClose() {
     _subscription.cancel();
     _cancelTimeout();
+    // 释放响铃播放器资源
+    try {
+      _isRinging = false;
+      _ringPlayer.dispose();
+    } catch (_) {}
     super.onClose();
   }
 
@@ -475,6 +488,8 @@ class CallService extends GetxService {
     if (s == null || s.liveId != liveId) return;
     // accepted=true -> 进入通话页；否则结束
     if (data.accepted == true) {
+      // 对端已接听：停止响铃，进入连接中
+      unawaited(_stopRingtone());
       // 补充房间与流信息
       final info = data.liveInfo;
       if (info != null) {
@@ -618,6 +633,8 @@ class CallService extends GetxService {
     appLogger.i(
       '[CallService] enter ${_state.value} liveId=${session.liveId} peer=${session.peerUid} price=${session.costUnit}',
     );
+    // 进入响铃阶段：开始播放铃声（无论呼出/来电）
+    unawaited(_startRingtone());
     CallCoordinator.to.openRinging(session);
   }
 
@@ -656,6 +673,8 @@ class CallService extends GetxService {
 
   void _endAndClose({CallEndReason reason = CallEndReason.unknown}) {
     _cancelTimeout();
+    // 结束通话时确保停止响铃
+    unawaited(_stopRingtone());
     final CallState prev = _state.value;
     _lastEndReason = reason;
     _state.value = CallState.ended;
@@ -692,6 +711,60 @@ class CallService extends GetxService {
     _peerFetchCancel = null;
     _peerUser.value = null;
     _state.value = CallState.idle;
+  }
+
+  /// 开始播放响铃音效（循环播放），用于来电与呼出响铃阶段。
+  Future<void> _startRingtone() async {
+    // 已在响铃中则不重复启动
+    if (_isRinging) return;
+    try {
+      // 为响铃单独配置一次音频会话，尽量走扬声器播放
+      final AudioSession session = await AudioSession.instance;
+      await session.configure(
+        AudioSessionConfiguration(
+          // iOS：采用播放模式，并强制使用扬声器输出
+          avAudioSessionCategory: AVAudioSessionCategory.playAndRecord,
+          avAudioSessionCategoryOptions:
+              AVAudioSessionCategoryOptions.defaultToSpeaker,
+          // Android：使用“铃声/提示音”语义，获取短暂音频焦点
+          androidAudioAttributes: const AndroidAudioAttributes(
+            contentType: AndroidAudioContentType.music,
+            usage: AndroidAudioUsage.notificationRingtone,
+          ),
+          androidAudioFocusGainType:
+              AndroidAudioFocusGainType.gainTransientMayDuck,
+          androidWillPauseWhenDucked: false,
+        ),
+      );
+      await session.setActive(true);
+      // 确保之前的播放状态被重置
+      await _ringPlayer.stop();
+      // 使用本地资源作为音频源
+      await _ringPlayer.setAsset(Assets.audio.bgmMediaCallWaiting);
+      // 单曲循环播放，直到状态机显式停止
+      await _ringPlayer.setLoopMode(LoopMode.one);
+       // 从此刻起认为处于响铃中，便于外部调用幂等停止
+      _isRinging = true;
+      await _ringPlayer.play();
+      appLogger.i('[CallService] ringtone started');
+    } catch (e, st) {
+      _isRinging = false;
+      // 响铃失败不影响通话主流程，仅记录日志
+      appLogger.e('[CallService] start ringtone failed: $e', e, st);
+    }
+  }
+
+  /// 停止响铃播放。
+  Future<void> _stopRingtone() async {
+    if (!_isRinging) return;
+    try {
+      await _ringPlayer.stop();
+      appLogger.i('[CallService] ringtone stopped');
+    } catch (e, st) {
+      appLogger.e('[CallService] stop ringtone failed: $e', e, st);
+    } finally {
+      _isRinging = false;
+    }
   }
 }
 
