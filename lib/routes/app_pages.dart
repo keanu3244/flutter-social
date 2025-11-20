@@ -11,6 +11,8 @@ import '../pages/home/home_binding.dart';
 import '../pages/home/home_view.dart';
 import '../pages/settings/settings_binding.dart';
 import '../pages/settings/settings_view.dart';
+import '../pages/about_us/about_us_binding.dart';
+import '../pages/about_us/about_us_view.dart';
 import '../pages/language/language_binding.dart';
 import '../pages/language/language_view.dart';
 import '../pages/login/login_binding.dart';
@@ -101,6 +103,12 @@ class AppPages {
       name: AppRoute.settings.path,
       page: () => const SettingsView(),
       binding: SettingsBinding(),
+      transition: Transition.cupertino,
+    ),
+    GetPage(
+      name: AppRoute.aboutUs.path,
+      page: () => const AboutUsView(),
+      binding: AboutUsBinding(),
       transition: Transition.cupertino,
     ),
     GetPage(

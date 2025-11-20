@@ -114,6 +114,10 @@ const Map<String, String> zh = {
   TranslationKeys.helpAndFeedback: '帮助与反馈',
   TranslationKeys.settings: '设置',
   TranslationKeys.aboutUs: '关于我们',
+  TranslationKeys.aboutPrivacyAgreement: '隐私协议',
+  TranslationKeys.aboutUserAgreement: '用户协议',
+  TranslationKeys.aboutApplicationVersion: '应用版本',
+  TranslationKeys.aboutEnterOfficialWebsite: '进入官方网站',
   TranslationKeys.logout: '退出登录',
   TranslationKeys.exitThisAccount: '是否退出当前账号？',
 

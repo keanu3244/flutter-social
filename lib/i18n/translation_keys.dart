@@ -117,6 +117,11 @@ class TranslationKeys {
   static const String helpAndFeedback = 'HELP_AND_FEEDBACK';
   static const String settings = 'SETTINGS';
   static const String aboutUs = 'ABOUT_US';
+  static const String aboutPrivacyAgreement = 'ABOUT_PRIVACY_AGREEMENT';
+  static const String aboutUserAgreement = 'ABOUT_USER_AGREEMENT';
+  static const String aboutApplicationVersion = 'ABOUT_APPLICATION_VERSION';
+  static const String aboutEnterOfficialWebsite =
+      'ABOUT_ENTER_OFFICIAL_WEBSITE';
   static const String logout = 'LOGOUT';
   static const String exitThisAccount = 'EXIT_THIS_ACCOUNT';
 
@@ -235,6 +240,8 @@ class TranslationKeys {
 
   // 文本编辑页
   static const String textEditSave = 'TEXT_EDIT_SAVE';
-  static const String textEditNicknamePlaceholder = 'TEXT_EDIT_NICKNAME_PLACEHOLDER';
-  static const String textEditSignaturePlaceholder = 'TEXT_EDIT_SIGNATURE_PLACEHOLDER';
+  static const String textEditNicknamePlaceholder =
+      'TEXT_EDIT_NICKNAME_PLACEHOLDER';
+  static const String textEditSignaturePlaceholder =
+      'TEXT_EDIT_SIGNATURE_PLACEHOLDER';
 }

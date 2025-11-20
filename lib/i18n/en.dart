@@ -116,6 +116,10 @@ const Map<String, String> en = {
   TranslationKeys.helpAndFeedback: 'Help & Feedback',
   TranslationKeys.settings: 'Settings',
   TranslationKeys.aboutUs: 'About Us',
+  TranslationKeys.aboutPrivacyAgreement: 'Privacy Agreement',
+  TranslationKeys.aboutUserAgreement: 'User Agreement',
+  TranslationKeys.aboutApplicationVersion: 'Application version',
+  TranslationKeys.aboutEnterOfficialWebsite: 'Enter the official website',
   TranslationKeys.logout: 'Logout',
   TranslationKeys.exitThisAccount: 'Do you want to log out of this account?',
 

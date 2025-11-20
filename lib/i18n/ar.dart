@@ -116,6 +116,10 @@ const Map<String, String> ar = {
   TranslationKeys.helpAndFeedback: 'مساعدة وملاحظات',
   TranslationKeys.settings: 'الإعدادات',
   TranslationKeys.aboutUs: 'معلومات عنا',
+  TranslationKeys.aboutPrivacyAgreement: 'اتفاقية الخصوصية',
+  TranslationKeys.aboutUserAgreement: 'اتفاقية المستخدم',
+  TranslationKeys.aboutApplicationVersion: 'إصدار التطبيق',
+  TranslationKeys.aboutEnterOfficialWebsite: 'الدخول إلى الموقع الرسمي',
   TranslationKeys.logout: 'تسجيل الخروج',
   TranslationKeys.exitThisAccount: 'هل تريد تسجيل الخروج من هذا الحساب؟',
 

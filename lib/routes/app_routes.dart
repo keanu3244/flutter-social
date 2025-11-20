@@ -16,6 +16,7 @@ enum AppRoute<T> {
   coinStore('/coin_store'),
   settings('/settings'),
   language('/language'),
+  aboutUs('/about_us'),
   h5web('/h5web');
 
   const AppRoute(this.path);

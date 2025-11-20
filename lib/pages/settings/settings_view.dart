@@ -8,8 +8,6 @@ import '../../i18n/index.dart';
 import '../../routes/app_routes.dart';
 import '../../widgets/app_confirm_dialog.dart';
 import '../../services/user_service.dart';
-import '../../constants/h5_web_link.dart';
-import '../h5_web/h5_web_arguments.dart';
 import 'settings_logic.dart';
 
 /// 设置页视图
@@ -98,16 +96,7 @@ class _SettingsViewState extends State<SettingsView> {
                     color: AppColor.textColorText5.color,
                     matchTextDirection: true,
                   ),
-                  onTap: () {
-                    // 与 H5 的 AboutUs 保持一致性占位：暂无专属链接，临时跳 H5【帮助与反馈】页
-                    final uri = H5WebLink.helpAndFeedback.toUri();
-                    AppRoute.h5web.toNamed(
-                      arguments: H5WebArguments(
-                        url: uri.toString(),
-                        isAppendedOriginalParams: true,
-                      ),
-                    );
-                  },
+                  onTap: () => AppRoute.aboutUs.toNamed(),
                 ),
               ],
             ),
