@@ -105,6 +105,7 @@ class _UserHeaderCard extends StatelessWidget {
       final uid =
           info?.uid.toString() ?? (UserService.to.uid?.toString() ?? '-');
       return GestureDetector(
+        behavior: HitTestBehavior.opaque, // 让整块区域都能响应点击跳转
         onTap: () => _goSelfCenter(),
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: 16.w),
