@@ -61,6 +61,9 @@ class GoodsService extends GetxService {
   // 监听登录态变化：登录后自动刷新金币商店；登出后清空状态
   Worker? _uidWorker;
 
+  // 当已有刷新任务在进行时，记录一次额外刷新需求，避免登录阶段的刷新被忽略
+  bool _pendingRefresh = false;
+
   FirstChargeFeature get firstChargeFeature => _firstChargeFeature;
 
   /// 启动应用时调用，串行刷新钱包、渠道与商品
@@ -111,7 +114,11 @@ class GoodsService extends GetxService {
   }
 
   Future<void> refreshAll() async {
-    if (pageLoading.value) return;
+    if (pageLoading.value) {
+      _pendingRefresh = true;
+      return;
+    }
+
     pageLoading.value = true;
     error.value = null;
     try {
@@ -123,6 +130,10 @@ class GoodsService extends GetxService {
       SmartDialog.showToast(TranslationKeys.systemError.tr);
     } finally {
       pageLoading.value = false;
+      if (_pendingRefresh) {
+        _pendingRefresh = false;
+        await refreshAll();
+      }
     }
   }
 
