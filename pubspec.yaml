@@ -118,6 +118,7 @@ flutter:
     - assets/images/
     - assets/images/first_charge/
     - assets/fonts/
+    - assets/audio/
   fonts:
     - family: AvenirNext
       fonts:

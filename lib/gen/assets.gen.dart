@@ -9,6 +9,16 @@
 
 import 'package:flutter/widgets.dart';
 
+class $AssetsAudioGen {
+  const $AssetsAudioGen();
+
+  /// File path: assets/audio/bgm_media_call_waiting.mp3
+  String get bgmMediaCallWaiting => 'assets/audio/bgm_media_call_waiting.mp3';
+
+  /// List of all assets
+  List<String> get values => [bgmMediaCallWaiting];
+}
+
 class $AssetsFontsGen {
   const $AssetsFontsGen();
 
@@ -375,6 +385,7 @@ class $AssetsImagesFirstChargeGen {
 class Assets {
   const Assets._();
 
+  static const $AssetsAudioGen audio = $AssetsAudioGen();
   static const $AssetsFontsGen fonts = $AssetsFontsGen();
   static const $AssetsImagesGen images = $AssetsImagesGen();
 }
