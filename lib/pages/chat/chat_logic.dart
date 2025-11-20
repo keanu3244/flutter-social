@@ -1475,7 +1475,10 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     state.quickMessagesLoading.value = true;
     try {
       final im.GetQuickMessageResponseData response =
-          await req.ImRequest.getQuickMessage(peerUid: _peerUid, pageType: 1);
+          await req.ImRequest.getQuickMessage(
+        peerUid: _peerUid,
+        pageType: req.QuickMessagePageType.im,
+      );
       final List<String> messages = _resolveQuickMessages(response);
       state.quickMessages.assignAll(messages);
     } catch (e, s) {

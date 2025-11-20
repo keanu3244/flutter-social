@@ -947,7 +947,10 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
       final int peerUid = service.current?.peerUid ?? 0;
       if (peerUid <= 0) return;
       final im.GetQuickMessageResponseData resp =
-          await im_req.ImRequest.getQuickMessage(peerUid: peerUid, pageType: 2);
+          await im_req.ImRequest.getQuickMessage(
+        peerUid: peerUid,
+        pageType: im_req.QuickMessagePageType.video,
+      );
       final List<String> items = resp.showLang;
       if (items.isNotEmpty) quickMessages.assignAll(items.take(10));
     } catch (e) {

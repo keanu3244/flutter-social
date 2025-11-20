@@ -3,6 +3,18 @@ import '../http_client.dart';
 import '../endpoints.dart';
 import '../../../data/models/im_models.dart' as im;
 
+/// 快捷语所在页面类型
+enum QuickMessagePageType {
+  /// IM 聊天页
+  im(1),
+
+  /// 视频通话页
+  video(2);
+
+  const QuickMessagePageType(this.value);
+  final int value;
+}
+
 enum Direction {
   /// 向前
   forward,
@@ -227,11 +239,11 @@ class ImRequest {
   /// 获取快捷语
   static Future<im.GetQuickMessageResponseData> getQuickMessage({
     required int peerUid,
-    required int pageType, // 1 - IM页 2 - 视频页
+    required QuickMessagePageType pageType,
   }) async {
     return _httpClient.postDataOrThrow<im.GetQuickMessageResponseData>(
       ImEndpoints.quickMessageQuery,
-      data: {'peer_uid': peerUid, 'page_type': pageType},
+      data: {'peer_uid': peerUid, 'page_type': pageType.value},
       fromJson: (d) =>
           im.GetQuickMessageResponseData.fromJson(d as Map<String, dynamic>),
     );
