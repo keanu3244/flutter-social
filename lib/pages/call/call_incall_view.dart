@@ -374,7 +374,7 @@ class CallInCallContent extends GetView<CallInCallLogic> {
                       ],
                       if (showQuick) ...[
                         _buildQuickMessageBar(controller),
-                        SizedBox(height: 8.h),
+                        SizedBox(height: 5.w),
                       ],
                       SizedBox(
                         height: 40.w,
@@ -385,17 +385,20 @@ class CallInCallContent extends GetView<CallInCallLogic> {
                             const Spacer(),
                             Obx(
                               () => _buildControlButton(
-                                iconWidget: CallService.to.cameraPreferredOn.value
-                                    ? Assets.images.facetimeVideoOnOutline.image(
-                                        width: 24.w,
-                                        height: 24.w,
-                                        fit: BoxFit.contain,
-                                      )
-                                    : Assets.images.facetimeVideoOffOutline.image(
-                                        width: 24.w,
-                                        height: 24.w,
-                                        fit: BoxFit.contain,
-                                      ),
+                                iconWidget:
+                                    CallService.to.cameraPreferredOn.value
+                                    ? Assets.images.facetimeVideoOnOutline
+                                          .image(
+                                            width: 24.w,
+                                            height: 24.w,
+                                            fit: BoxFit.contain,
+                                          )
+                                    : Assets.images.facetimeVideoOffOutline
+                                          .image(
+                                            width: 24.w,
+                                            height: 24.w,
+                                            fit: BoxFit.contain,
+                                          ),
                                 onTap: controller.toggleCamera,
                               ),
                             ),
@@ -421,7 +424,8 @@ class CallInCallContent extends GetView<CallInCallLogic> {
                                     if (!Get.isRegistered<CallInCallLogic>()) {
                                       return const SizedBox.shrink();
                                     }
-                                    final seconds = controller.callSeconds.value;
+                                    final seconds =
+                                        controller.callSeconds.value;
                                     final mm = (seconds ~/ 60)
                                         .toString()
                                         .padLeft(2, '0');
@@ -478,16 +482,16 @@ class CallInCallContent extends GetView<CallInCallLogic> {
                       ),
                     ),
                     Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: Padding(
-                          padding: EdgeInsetsDirectional.only(start: 16.w),
-                          child: Obx(() {
-                            if (!Get.isRegistered<CallInCallLogic>()) {
-                              return const SizedBox.shrink();
-                            }
-                            final List<ChatGiftFloatData> bubbles = controller
-                                .giftFloatBubbles
-                                .toList(growable: false);
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Padding(
+                        padding: EdgeInsetsDirectional.only(start: 16.w),
+                        child: Obx(() {
+                          if (!Get.isRegistered<CallInCallLogic>()) {
+                            return const SizedBox.shrink();
+                          }
+                          final List<ChatGiftFloatData> bubbles = controller
+                              .giftFloatBubbles
+                              .toList(growable: false);
                           if (bubbles.isEmpty) return const SizedBox.shrink();
                           return ChatGiftFloatOverlay(entries: bubbles);
                         }),
@@ -509,7 +513,6 @@ class CallInCallContent extends GetView<CallInCallLogic> {
               ),
             );
           }),
-
         ],
       ),
     );
@@ -526,8 +529,7 @@ class CallInCallContent extends GetView<CallInCallLogic> {
         scrollDirection: Axis.horizontal,
         itemCount: items.length,
         padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 8.w),
-        separatorBuilder: (BuildContext context, int _) =>
-            SizedBox(width: 8.w),
+        separatorBuilder: (BuildContext context, int _) => SizedBox(width: 8.w),
         itemBuilder: (BuildContext context, int index) {
           final String text = items[index];
           return _quickChip(
@@ -554,10 +556,7 @@ class CallInCallContent extends GetView<CallInCallLogic> {
           ),
           child: Text(
             text,
-            style: TextStyle(
-              fontSize: 14.sp,
-              color: Colors.white,
-            ),
+            style: TextStyle(fontSize: 14.sp, color: Colors.white),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
