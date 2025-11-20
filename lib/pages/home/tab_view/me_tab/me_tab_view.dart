@@ -1,4 +1,3 @@
-import 'package:extended_image/extended_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -14,6 +13,7 @@ import '../../../../i18n/index.dart';
 import '../../../../routes/app_routes.dart';
 import '../../../../constants/h5_web_link.dart';
 import '../../../../pages/h5_web/h5_web_arguments.dart';
+import '../../../../widgets/cached_image_helper.dart';
 
 class MeTabView extends StatefulWidget {
   const MeTabView({super.key});
@@ -113,15 +113,10 @@ class _UserHeaderCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.center,
             spacing: 16.w,
             children: [
-              ExtendedImage.network(
-                portrait,
-                width: 72.w,
-                height: 72.w,
-                fit: BoxFit.cover,
-                cache: true,
-                borderRadius: BorderRadius.circular(36.r),
+              CachedImageHelper.circleAvatar(
+                url: portrait,
+                size: 72.w,
                 border: Border.all(color: Colors.white, width: 2.w),
-                shape: BoxShape.circle,
               ),
               Expanded(
                 child: Column(

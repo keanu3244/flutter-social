@@ -1,4 +1,3 @@
-import 'package:extended_image/extended_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -12,6 +11,7 @@ import '../../../../routes/app_routes.dart';
 import '../../../../services/im_service.dart';
 import '../../../chat/chat_arguments.dart';
 import '../../../../widgets/global_action_sheet.dart';
+import '../../../../widgets/cached_image_helper.dart';
 import 'package:inke_1v1_demo/gen/assets.gen.dart';
 import 'message_tab_logic.dart';
 
@@ -152,14 +152,9 @@ class _MessageTabViewState extends State<MessageTabView> {
                         spacing: 12.w,
                         children: [
                           // 头像
-                          ExtendedImage.network(
-                            avatar.toString(),
-                            width: 58.w,
-                            height: 58.w,
-                            fit: BoxFit.cover,
-                            cache: true,
-                            borderRadius: BorderRadius.circular(20.r),
-                            shape: BoxShape.circle,
+                          CachedImageHelper.circleAvatar(
+                            url: avatar.toString(),
+                            size: 58.w,
                           ),
                           // 标题 + 副标题
                           Expanded(

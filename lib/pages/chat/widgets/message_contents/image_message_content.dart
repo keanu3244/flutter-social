@@ -45,12 +45,15 @@ class ImageMessageContent extends StatelessWidget {
     Widget child;
     if (url != null && url!.isNotEmpty) {
       if (url!.startsWith('http')) {
+        // 仅设置宽度（2 倍显示宽度）以保持原始宽高比，避免解码时拉伸
+        final int cacheWidth = (displayWidth * 2).toInt();
         child = ExtendedImage.network(
           url!,
           width: displayWidth,
           height: displayHeight,
           fit: BoxFit.cover,
           cache: true,
+          cacheWidth: cacheWidth,
         );
       } else {
         final File file = File(url!);

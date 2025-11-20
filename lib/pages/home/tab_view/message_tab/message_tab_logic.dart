@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 
@@ -12,15 +14,21 @@ class MessageTabLogic extends GetxController {
   final ImService _im = ImService.to;
 
   /// 首次进入时尝试拉取（若已登录且本地为空）
+  /// 为防止卡顿，所有异步操作都限制在 10 秒内完成
   Future<void> ensureInit() async {
     try {
       if (Get.find<UserService>().isLoggedIn &&
           _im.conversations.isEmpty &&
           !_im.isFetchingConversations.value) {
-        await Future.wait([
-          _im.refreshConversations(),
-          _im.refreshTotalUnread(),
-        ]);
+        try {
+          await Future.wait([
+            _im.refreshConversations(),
+            _im.refreshTotalUnread(),
+          ]).timeout(const Duration(seconds: 10));
+        } on TimeoutException {
+          appLogger.w('MessageTab initialization timeout after 10 seconds');
+          // 超时不中断流程，允许页面继续使用
+        }
       }
     } catch (e) {
       appLogger.w('MessageTab ensureInit failed: $e');

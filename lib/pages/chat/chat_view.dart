@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:extended_image/extended_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -11,6 +10,7 @@ import '../../i18n/index.dart';
 import '../../gen/assets.gen.dart';
 import '../../widgets/global_action_sheet.dart';
 import '../../widgets/rtl_mirror.dart';
+import '../../widgets/cached_image_helper.dart';
 import 'chat_arguments.dart';
 import 'chat_logic.dart';
 import 'chat_state.dart';
@@ -93,6 +93,7 @@ class _ChatViewState extends State<ChatView> {
           children: [
             Expanded(
               child: Obx(() {
+                // 计算是否显示快捷语栏，此处仍需Obx为了更新ChatHistoryView的底部padding
                 final bool emojiVisible = logic.state.emojiPanelVisible.value;
                 final bool isOfficial =
                     logic.state.peerConversationInfo.value?.isOfficial ?? false;
@@ -100,14 +101,10 @@ class _ChatViewState extends State<ChatView> {
                     .toList(growable: false);
                 final bool quickLoading =
                     logic.state.quickMessagesLoading.value;
-                final bool showQuickBar =
-                    !emojiVisible &&
+                final bool showQuickBar = !emojiVisible &&
                     !isOfficial &&
                     (quickLoading || quickMessages.isNotEmpty);
-                final List<ChatGiftFloatData> giftFloats = logic
-                    .state
-                    .giftFloatBubbles
-                    .toList(growable: false);
+
                 return Stack(
                   fit: StackFit.expand,
                   children: [
@@ -116,33 +113,15 @@ class _ChatViewState extends State<ChatView> {
                       topWidget: _ChatProfileCard(logic: logic),
                       showQuickBar: showQuickBar,
                     ),
-                    if (giftFloats.isNotEmpty)
-                      Positioned.fill(
-                        child: IgnorePointer(
-                          child: Align(
-                            alignment: AlignmentDirectional.centerStart,
-                            child: Padding(
-                              padding: EdgeInsetsDirectional.only(
-                                start: 16.w,
-                                top: 16.w,
-                              ),
-                              child: ChatGiftFloatOverlay(entries: giftFloats),
-                            ),
-                          ),
-                        ),
-                      ),
+                    // 礼物浮窗 - 细粒度 Obx
+                    _ChatGiftFloatOverlayWrapper(logic: logic),
+                    // 快捷语栏 - 细粒度 Obx
                     if (showQuickBar)
-                      Positioned(
-                        left: 0,
-                        right: 0,
-                        bottom: 0,
-                        child: _QuickMessageBar(
-                          messages: quickMessages,
-                          loading: quickLoading,
-                          isRtl:
-                              Directionality.of(context) == TextDirection.rtl,
-                          onTap: logic.onQuickMessageTap,
-                        ),
+                      _QuickMessageBarWrapper(
+                        logic: logic,
+                        quickMessages: quickMessages,
+                        quickLoading: quickLoading,
+                        isRtl: Directionality.of(context) == TextDirection.rtl,
                       ),
                   ],
                 );
@@ -211,27 +190,25 @@ class _ChatProfileCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.center,
                     spacing: 12.w,
                     children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(22.w),
-                        child: peer.portrait.isNotEmpty
-                            ? ExtendedImage.network(
-                                peer.portrait,
-                                width: 44.w,
-                                height: 44.w,
-                                fit: BoxFit.cover,
-                              )
-                            : Container(
-                                width: 44.w,
-                                height: 44.w,
+                      peer.portrait.isNotEmpty
+                          ? CachedImageHelper.circleAvatar(
+                              url: peer.portrait,
+                              size: 44.w,
+                            )
+                          : Container(
+                              width: 44.w,
+                              height: 44.w,
+                              decoration: BoxDecoration(
                                 color: const Color(0xFFE5E5E5),
-                                alignment: Alignment.center,
-                                child: Icon(
-                                  Icons.person,
-                                  size: 32.w,
-                                  color: Colors.white,
-                                ),
+                                borderRadius: BorderRadius.circular(22.w),
                               ),
-                      ),
+                              alignment: Alignment.center,
+                              child: Icon(
+                                Icons.person,
+                                size: 32.w,
+                                color: Colors.white,
+                              ),
+                            ),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -286,18 +263,13 @@ class _ChatProfileCard extends StatelessWidget {
                                               ),
                                             ],
                                           ),
-                                        ),
+                                      ),
                                       if ((peer.countryFlag ?? '').isNotEmpty)
-                                        ClipRRect(
-                                          borderRadius: BorderRadius.circular(
-                                            4.w,
-                                          ),
-                                          child: ExtendedImage.network(
-                                            peer.countryFlag!,
-                                            width: 20.w,
-                                            height: 20.w,
-                                            fit: BoxFit.contain,
-                                          ),
+                                        CachedImageHelper.squareImage(
+                                          url: peer.countryFlag!,
+                                          size: 20.w,
+                                          borderRadius: 4.w,
+                                          fit: BoxFit.contain,
                                         ),
                                       if ((peer.countryFlag ?? '').isNotEmpty &&
                                           (peer.countryName ?? '').isNotEmpty)
@@ -351,14 +323,10 @@ class _ChatProfileCard extends StatelessWidget {
                             SizedBox(width: 8.w),
                         itemBuilder: (BuildContext context, int index) {
                           final um.UserAlbum album = albums[index];
-                          return ClipRRect(
-                            borderRadius: BorderRadius.circular(12.w),
-                            child: ExtendedImage.network(
-                              album.pic,
-                              width: 64.w,
-                              height: 64.w,
-                              fit: BoxFit.cover,
-                            ),
+                          return CachedImageHelper.squareImage(
+                            url: album.pic,
+                            size: 64.w,
+                            borderRadius: 12.w,
                           );
                         },
                       ),
@@ -891,6 +859,70 @@ class _RecordButton extends StatelessWidget {
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         textAlign: TextAlign.center,
+      ),
+    );
+  }
+}
+
+/// 礼物浮窗包装组件 - 细粒度响应式更新
+/// 仅在礼物浮窗数据变化时重建，避免与其他UI状态耦合
+class _ChatGiftFloatOverlayWrapper extends StatelessWidget {
+  const _ChatGiftFloatOverlayWrapper({required this.logic});
+
+  final ChatLogic logic;
+
+  @override
+  Widget build(BuildContext context) {
+    return Obx(() {
+      final List<ChatGiftFloatData> giftFloats =
+          logic.state.giftFloatBubbles.toList(growable: false);
+      if (giftFloats.isEmpty) {
+        return const SizedBox.shrink();
+      }
+      return Positioned.fill(
+        child: IgnorePointer(
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Padding(
+              padding: EdgeInsetsDirectional.only(
+                start: 16.w,
+                top: 16.w,
+              ),
+              child: ChatGiftFloatOverlay(entries: giftFloats),
+            ),
+          ),
+        ),
+      );
+    });
+  }
+}
+
+/// 快捷语栏包装组件 - 细粒度响应式更新
+/// 仅在快捷语栏数据变化时重建，避免与其他UI状态耦合
+class _QuickMessageBarWrapper extends StatelessWidget {
+  const _QuickMessageBarWrapper({
+    required this.logic,
+    required this.quickMessages,
+    required this.quickLoading,
+    required this.isRtl,
+  });
+
+  final ChatLogic logic;
+  final List<String> quickMessages;
+  final bool quickLoading;
+  final bool isRtl;
+
+  @override
+  Widget build(BuildContext context) {
+    return Positioned(
+      left: 0,
+      right: 0,
+      bottom: 0,
+      child: _QuickMessageBar(
+        messages: quickMessages,
+        loading: quickLoading,
+        isRtl: isRtl,
+        onTap: logic.onQuickMessageTap,
       ),
     );
   }

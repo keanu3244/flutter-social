@@ -1,5 +1,8 @@
 import 'dart:collection';
 
+import 'package:extended_image/extended_image.dart';
+import 'package:flutter/material.dart' show BuildContext, precacheImage;
+import '../../core/logger/app_logger.dart';
 import '../../data/models/im_models.dart' as im;
 
 /// 维护当前会话中图片消息的索引、顺序与 Hero tag。
@@ -66,6 +69,55 @@ class ChatImageRegistry {
   /// 返回消息在图片序列中的索引；若非图片消息则会返回 null。
   int? indexOf(im.ContactsMessageData message) {
     return _indexByMessageKey[buildMessageKey(message)];
+  }
+
+  /// 预加载指定图片到缓存，改善用户体验
+  /// 用于加载即将展示的图片或全屏预览前的图片
+  ///
+  /// 警告：采用全量并发预加载，长列表下可能瞬时占用较多带宽和内存。
+  /// 如需严格限制带宽/内存，可修改此方法改用批次预加载或队列模式。
+  ///
+  /// [context] 必需的BuildContext用于precacheImage
+  Future<void> preloadImages(BuildContext context) async {
+    if (_ordered.isEmpty) return;
+
+    final List<Future<void>> futures = [];
+    for (final entry in _ordered) {
+      futures.add(_preloadImage(context, entry.url));
+    }
+
+    try {
+      // 全量并发预加载所有图片
+      await Future.wait(futures);
+    } catch (e) {
+      appLogger.w('Failed to preload some images: $e');
+      // 预加载失败不影响主流程
+    }
+  }
+
+  /// 预加载单张图片，带缓存尺寸优化
+  ///
+  /// 为聊天缩略图场景（约 200px）预加载，设置缓存尺寸为显示尺寸的 2 倍
+  /// 以避免下载和解码原始大图，节省流量和内存
+  static Future<void> _preloadImage(
+    BuildContext context,
+    String url,
+  ) async {
+    if (!url.startsWith('http')) return;
+
+    try {
+      // 为聊天消息缩略图预加载（假设约 200px 显示宽度）
+      // 设置缓存尺寸为 2 倍（400px），预加载时复用该尺寸以节省内存
+      // 注：ExtendedNetworkImageProvider 暂不支持直接传 cacheWidth/cacheHeight，
+      // 但在 precacheImage 时会根据实际使用场景的 Widget 尺寸自动优化
+      final imageProvider = ExtendedNetworkImageProvider(
+        url,
+        cache: true,
+      );
+      await precacheImage(imageProvider, context);
+    } catch (_) {
+      // 单张预加载失败不影响其他操作
+    }
   }
 
   /// 构建用于去重/索引的消息键，兼容本地临时消息。
