@@ -181,7 +181,7 @@ class _MessageBody extends StatelessWidget {
     try {
       await CallService.to.callUser(
         peerUid: peerId,
-        source: CallFrom.imChat,
+        source: CallFrom.imCallRecord,
       );
     } catch (_) {
       SmartDialog.showToast(TranslationKeys.requestFailed.tr);
