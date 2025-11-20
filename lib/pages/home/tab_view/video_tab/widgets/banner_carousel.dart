@@ -2,11 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:extended_image/extended_image.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+import 'package:get/get.dart';
 
+import 'package:inke_1v1_demo/constants/app.dart';
 import 'package:inke_1v1_demo/core/logger/app_logger.dart';
 import 'package:inke_1v1_demo/core/http/request/app.dart';
 import 'package:inke_1v1_demo/data/models/anchor_models.dart';
+import 'package:inke_1v1_demo/i18n/translation_keys.dart';
 import 'package:inke_1v1_demo/i18n/translation_service.dart';
+import 'package:inke_1v1_demo/pages/game_web/game_web_arguments.dart';
+import 'package:inke_1v1_demo/routes/app_routes.dart';
+import 'package:inke_1v1_demo/services/user_service.dart';
 
 /// 顶部轮播图占位组件（PageView + 指示器）
 /// 顶部轮播图组件
@@ -81,10 +88,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
           // 外部浏览器
           await _openSystemBrowser(url);
         } else if (outsize == '2') {
-          // 游戏（占位处理：记录日志即可）
-          final joyName = url.queryParameters['joy_name'];
-          appLogger.i('openGame joy_name=$joyName, url=$url');
-          // TODO: 集成游戏打开逻辑（useGame.openGame）
+          await _openGame(item, url);
         } else {
           // 内部浏览器（使用 url_launcher 的 in-app 模式）
           final lang = TranslationService.to.currentLanguage;
@@ -117,6 +121,114 @@ class _BannerCarouselState extends State<BannerCarousel> {
       webOnlyWindowName: '_self',
     );
     if (!ok) appLogger.w('内部浏览器打开失败: $url');
+  }
+
+  static const String _gamePaymentPath = 'pages/me/payment';
+
+  /// 打开游戏：按 useGame.ts 逻辑获取 token、拼接参数并用 webview_flutter 展示
+  Future<void> _openGame(ActivityEntranceData item, Uri gameUrl) async {
+    final Map<String, String> allParams = _extractQueryParams(gameUrl);
+    final String? joyName =
+        allParams['joy_name'] ?? allParams['joyName'] ?? allParams['joyname'];
+    if (joyName == null || joyName.isEmpty) {
+      appLogger.w('游戏链接缺少 joy_name，无法打开: $gameUrl');
+      return;
+    }
+
+    final int? uid = UserService.to.uid;
+    if (uid == null) {
+      SmartDialog.showToast(TranslationKeys.notLoggedIn.tr);
+      return;
+    }
+
+    final Uri rechargeUrl = _buildRechargeUrl();
+
+    SmartDialog.showLoading();
+    try {
+      final tokenResp = await AppRequest.getJoyToken(
+        uid: uid,
+        joyName: joyName,
+        rechargeUrl: rechargeUrl.toString(),
+      );
+
+      final Uri targetUrl = _attachGameParams(
+        rawUrl: gameUrl,
+        rechargeUrl: rechargeUrl,
+        token: tokenResp.ssToken,
+        originParams: allParams,
+      );
+      appLogger.i('openGame joy=$joyName target=$targetUrl');
+
+      // 先关闭加载态，再跳转，避免等待页面返回导致 loading 悬挂
+      SmartDialog.dismiss();
+
+      if (!mounted) return;
+      AppRoute.gameWeb.toNamed(
+        arguments: GameWebArguments(
+          url: targetUrl.toString(),
+          title: item.entranceName,
+        ),
+      );
+    } catch (e, s) {
+      appLogger.e('打开游戏失败: $e', e, s);
+      SmartDialog.dismiss();
+      SmartDialog.showToast(TranslationKeys.requestFailed.tr);
+    }
+  }
+
+  /// 读取 query + fragment 中的参数，兼容 #/path?xx= 的写法
+  Map<String, String> _extractQueryParams(Uri url) {
+    final Map<String, String> params = <String, String>{...url.queryParameters};
+    final String frag = url.fragment;
+    final int qIndex = frag.indexOf('?');
+    if (qIndex != -1 && qIndex + 1 < frag.length) {
+      final String fragQuery = frag.substring(qIndex + 1);
+      try {
+        params.addAll(Uri.splitQueryString(fragQuery));
+      } catch (_) {
+        appLogger.w('解析 fragment query 失败: $fragQuery');
+      }
+    }
+    return params;
+  }
+
+  /// 构建充值页地址，遵循 useGame.ts 的 buildRechargeUrl
+  Uri _buildRechargeUrl() {
+    final Uri base = AppConstants.h5Url;
+    final String origin = Uri(
+      scheme: base.scheme.isEmpty ? 'https' : base.scheme,
+      host: (base.host.isEmpty ? 'testapp5.${AppConstants.domain}' : base.host),
+      port: base.hasPort ? base.port : null,
+    ).toString();
+    final String normalizedOrigin = origin.endsWith('/')
+        ? origin.substring(0, origin.length - 1)
+        : origin;
+    return Uri.parse('$normalizedOrigin/#/$_gamePaymentPath');
+  }
+
+  /// 将 token / _rec_url / __from 等参数追加到游戏链接上
+  Uri _attachGameParams({
+    required Uri rawUrl,
+    required Uri rechargeUrl,
+    required String token,
+    required Map<String, String> originParams,
+  }) {
+    final Map<String, String> qp = <String, String>{...rawUrl.queryParameters};
+    // 保留 fragment 中的 query 参数
+    originParams.forEach((key, value) {
+      qp.putIfAbsent(key, () => value);
+    });
+    qp
+      ..['token'] = token
+      ..['_rec_url'] = rechargeUrl.toString();
+    final String? gameId =
+        originParams['gameId'] ??
+        originParams['game_id'] ??
+        originParams['gid'];
+    if (gameId != null && gameId.isNotEmpty) {
+      qp['__from'] = 'game_$gameId';
+    }
+    return rawUrl.replace(queryParameters: qp);
   }
 
   @override

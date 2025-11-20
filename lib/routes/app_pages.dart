@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:inke_1v1_demo/pages/h5_web/view.dart';
+import 'package:inke_1v1_demo/pages/game_web/game_web_view.dart';
 
 import '../pages/detail/detail_binding.dart';
 import '../pages/detail/detail_view.dart';
@@ -91,6 +92,11 @@ class AppPages {
     GetPage(
       name: AppRoute.h5web.path,
       page: () => const H5WebPage(),
+      transition: Transition.cupertino,
+    ),
+    GetPage(
+      name: AppRoute.gameWeb.path,
+      page: () => const GameWebViewPage(),
       transition: Transition.cupertino,
     ),
     GetPage(

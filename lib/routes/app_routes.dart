@@ -17,7 +17,8 @@ enum AppRoute<T> {
   settings('/settings'),
   language('/language'),
   aboutUs('/about_us'),
-  h5web('/h5web');
+  h5web('/h5web'),
+  gameWeb('/game_web');
 
   const AppRoute(this.path);
 
