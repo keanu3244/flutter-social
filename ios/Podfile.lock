@@ -1,4 +1,6 @@
 PODS:
+  - app_icon_provider (0.0.1):
+    - Flutter
   - appsflyer_sdk (6.17.7):
     - appsflyer_sdk/Core (= 6.17.7)
   - appsflyer_sdk/Core (6.17.7):
@@ -174,6 +176,7 @@ PODS:
     - Flutter
 
 DEPENDENCIES:
+  - app_icon_provider (from `.symlinks/plugins/app_icon_provider/ios`)
   - appsflyer_sdk (from `.symlinks/plugins/appsflyer_sdk/ios`)
   - audio_session (from `.symlinks/plugins/audio_session/ios`)
   - connectivity_plus (from `.symlinks/plugins/connectivity_plus/ios`)
@@ -224,6 +227,8 @@ SPEC REPOS:
     - sqlite3
 
 EXTERNAL SOURCES:
+  app_icon_provider:
+    :path: ".symlinks/plugins/app_icon_provider/ios"
   appsflyer_sdk:
     :path: ".symlinks/plugins/appsflyer_sdk/ios"
   audio_session:
@@ -284,6 +289,7 @@ EXTERNAL SOURCES:
     :path: ".symlinks/plugins/zego_express_engine/ios"
 
 SPEC CHECKSUMS:
+  app_icon_provider: 5c3a44a0de3f18fbd41a65088af71a49d6de7f62
   appsflyer_sdk: 01d0cd834fe2fffd7f2372ab38690f7483587720
   AppsFlyerFramework: ae7caf1688348f2d7a742037bd4fc6966d39d362
   audio_session: 9bb7f6c970f21241b19f5a3658097ae459681ba0

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:app_icon_provider/app_icon_provider.dart';
 
 import '../../constants/app_colors.dart';
 import '../../gen/assets.gen.dart';
@@ -89,14 +90,7 @@ class _AppInfoCard extends StatelessWidget {
 
       return Column(
         children: [
-          Container(
-            width: 120.w,
-            height: 120.w,
-            decoration: BoxDecoration(
-              color: const Color(0xFFD9D9D9),
-              borderRadius: BorderRadius.circular(12.w),
-            ),
-          ),
+          _buildIcon(controller),
           SizedBox(height: 8.w),
           Column(
             children: [
@@ -122,6 +116,14 @@ class _AppInfoCard extends StatelessWidget {
         ],
       );
     });
+  }
+
+  Widget _buildIcon(AboutUsLogic controller) {
+    return AppIconImage(
+      size: 120.w,
+      borderRadius: BorderRadius.circular(12.w),
+      placeholderColor: const Color(0xFFD9D9D9),
+    );
   }
 }
 

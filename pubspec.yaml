@@ -40,6 +40,8 @@ dependencies:
   get: 4.7.2 # 提供状态管理、路由管理、依赖管理，提供如国际化、主题等等更多实用工具
   get_storage: 2.1.1 # 本地存储
   package_info_plus: 9.0.0 # 版本信息
+  app_icon_provider:
+    path: plugins/app_icon_provider
   permission_handler: 12.0.1 # 权限
   device_info_plus: 12.2.0 # 设备信息
   path_provider: 2.1.5 # 获取文件路径
