@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'dart:ui';
 import 'package:get/get.dart';
 
 import '../../i18n/index.dart';
@@ -72,8 +71,9 @@ class CallInCallContent extends GetView<CallInCallLogic> {
 
           // 本地预览（可拖动小窗，默认右上角，缩放为原来的 2/3）
           Obx(() {
-            if (!Get.isRegistered<CallInCallLogic>())
+            if (!Get.isRegistered<CallInCallLogic>()) {
               return const SizedBox.shrink();
+            }
             const double scale = 2 / 3;
             final double w = 124.w * scale;
             final double h = 220.h * scale;
@@ -146,8 +146,9 @@ class CallInCallContent extends GetView<CallInCallLogic> {
 
           // 翻转摄像头按钮（小窗口外部，与小窗口底部对齐，尺寸与预览同步缩放）
           Obx(() {
-            if (!Get.isRegistered<CallInCallLogic>())
+            if (!Get.isRegistered<CallInCallLogic>()) {
               return const SizedBox.shrink();
+            }
             const double scale = 2 / 3;
             final double w = 124.w * scale;
             final double h = 220.h * scale;
@@ -194,9 +195,12 @@ class CallInCallContent extends GetView<CallInCallLogic> {
             left: 16.w,
             right: 16.w,
             child: Obx(() {
-              if (!Get.isRegistered<CallInCallLogic>())
+              if (!Get.isRegistered<CallInCallLogic>()) {
                 return const SizedBox.shrink();
-              if (!controller.isFullMode.value) return const SizedBox.shrink();
+              }
+              if (!controller.isFullMode.value) {
+                return const SizedBox.shrink();
+              }
               // 顶部栏无需使用昵称与计时，避免未使用变量告警
               final tip = service.current?.sysTips ?? '';
               final walletGold = UserService.to.goldDisplay;
@@ -298,9 +302,12 @@ class CallInCallContent extends GetView<CallInCallLogic> {
             top: MediaQuery.of(context).padding.top + 4.h,
             right: 16.w,
             child: Obx(() {
-              if (!Get.isRegistered<CallInCallLogic>())
+              if (!Get.isRegistered<CallInCallLogic>()) {
                 return const SizedBox.shrink();
-              if (controller.isFullMode.value) return const SizedBox.shrink();
+              }
+              if (controller.isFullMode.value) {
+                return const SizedBox.shrink();
+              }
               final seconds = controller.callSeconds.value;
               final mm = (seconds ~/ 60).toString().padLeft(2, '0');
               final ss = (seconds % 60).toString().padLeft(2, '0');
@@ -327,18 +334,21 @@ class CallInCallContent extends GetView<CallInCallLogic> {
               behavior: HitTestBehavior.translucent,
               onTap: () {},
               child: Obx(() {
-                if (!Get.isRegistered<CallInCallLogic>())
+                if (!Get.isRegistered<CallInCallLogic>()) {
                   return const SizedBox.shrink();
+                }
                 return AnimatedOpacity(
                   duration: const Duration(milliseconds: 200),
                   opacity: controller.isToolBarVisible.value ? 1.0 : 0.0,
                   child: SizedBox(
                     height: 40.w,
                     child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.end,
+                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         SizedBox(width: 16.w),
-                        Spacer(),
+                        _quickInputPill(controller),
+                        const Spacer(),
+                        SizedBox(width: 12.w),
                         Obx(
                           () => _buildControlButton(
                             iconWidget: CallService.to.cameraPreferredOn.value
@@ -355,9 +365,9 @@ class CallInCallContent extends GetView<CallInCallLogic> {
                             onTap: controller.toggleCamera,
                           ),
                         ),
-                        SizedBox(width: 24.w),
+                        SizedBox(width: 16.w),
                         _giftButton(onTap: controller.openGiftSheet),
-                        SizedBox(width: 24.w),
+                        SizedBox(width: 16.w),
                         Stack(
                           clipBehavior: Clip.none,
                           alignment: Alignment.topCenter,
@@ -374,8 +384,9 @@ class CallInCallContent extends GetView<CallInCallLogic> {
                               left: 0,
                               right: 0,
                               child: Obx(() {
-                                if (!Get.isRegistered<CallInCallLogic>())
+                                if (!Get.isRegistered<CallInCallLogic>()) {
                                   return const SizedBox.shrink();
+                                }
                                 final seconds = controller.callSeconds.value;
                                 final mm = (seconds ~/ 60).toString().padLeft(
                                   2,
@@ -407,13 +418,15 @@ class CallInCallContent extends GetView<CallInCallLogic> {
             ),
           ),
 
-          // 底部快捷语条（位于底部控制区上方，宽度铺满；仅在全屏且底部工具栏可见时显示）
+          // 底部快捷语条（位于底部控制区上方，宽度铺满）
           Obx(() {
             if (!Get.isRegistered<CallInCallLogic>()) return const SizedBox.shrink();
             if (!controller.isFullMode.value) return const SizedBox.shrink();
             if (!controller.isToolBarVisible.value) return const SizedBox.shrink();
-            final hasQuick = controller.quickMessages.isNotEmpty;
-            if (!hasQuick) return const SizedBox.shrink();
+            final bool shouldShow =
+                controller.quickBarVisible.value || controller.quickMessages.isNotEmpty;
+            if (!shouldShow) return const SizedBox.shrink();
+            if (controller.quickMessages.isEmpty) return const SizedBox.shrink();
             return Positioned(
               left: 0,
               right: 0,
@@ -428,9 +441,12 @@ class CallInCallContent extends GetView<CallInCallLogic> {
 
           // 顶/底蒙层与礼物浮层（仅通话中/连接中且全屏时显示）
           Obx(() {
-            if (!Get.isRegistered<CallInCallLogic>())
+            if (!Get.isRegistered<CallInCallLogic>()) {
               return const SizedBox.shrink();
-            if (!controller.isFullMode.value) return const SizedBox.shrink();
+            }
+            if (!controller.isFullMode.value) {
+              return const SizedBox.shrink();
+            }
             final cs = CallService.to.state;
             if (cs != CallState.inCall && cs != CallState.connecting) {
               return const SizedBox.shrink();
@@ -450,15 +466,16 @@ class CallInCallContent extends GetView<CallInCallLogic> {
                       ),
                     ),
                     Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: Padding(
-                        padding: EdgeInsetsDirectional.only(start: 16.w),
-                        child: Obx(() {
-                          if (!Get.isRegistered<CallInCallLogic>())
-                            return const SizedBox.shrink();
-                          final List<ChatGiftFloatData> bubbles = controller
-                              .giftFloatBubbles
-                              .toList(growable: false);
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Padding(
+                          padding: EdgeInsetsDirectional.only(start: 16.w),
+                          child: Obx(() {
+                            if (!Get.isRegistered<CallInCallLogic>()) {
+                              return const SizedBox.shrink();
+                            }
+                            final List<ChatGiftFloatData> bubbles = controller
+                                .giftFloatBubbles
+                                .toList(growable: false);
                           if (bubbles.isEmpty) return const SizedBox.shrink();
                           return ChatGiftFloatOverlay(entries: bubbles);
                         }),
@@ -486,8 +503,9 @@ class CallInCallContent extends GetView<CallInCallLogic> {
             start: 16.w,
             top: 490.h,
             child: Obx(() {
-              if (!Get.isRegistered<CallInCallLogic>())
+              if (!Get.isRegistered<CallInCallLogic>()) {
                 return const SizedBox.shrink();
+              }
               // 同时监听显隐状态与消息列表
               final bool visible = controller.isPublicChatVisible.value;
               final list = controller.publicChat.messagesRx.toList(
@@ -518,7 +536,8 @@ class CallInCallContent extends GetView<CallInCallLogic> {
         scrollDirection: Axis.horizontal,
         itemCount: items.length,
         padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 8.w),
-        separatorBuilder: (BuildContext context, int _) => SizedBox(width: 8.w),
+        separatorBuilder: (BuildContext context, int _) =>
+            SizedBox(width: 8.w),
         itemBuilder: (BuildContext context, int index) {
           final String text = items[index];
           return _quickChip(
@@ -558,34 +577,31 @@ class CallInCallContent extends GetView<CallInCallLogic> {
   }
 
   Widget _quickInputPill(CallInCallLogic controller) {
-    return GestureDetector(
-      onTap: controller.toggleQuickBar,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(20.r),
-        child: Container(
-          width: 105.w,
-          height: 40.w,
-          padding: EdgeInsets.symmetric(horizontal: 12.w),
-          color: Colors.black.withValues(alpha: 0.5),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Text(
-                  TranslationKeys.chatHintSayHello.tr,
-                  style: TextStyle(color: Colors.white70, fontSize: 12.sp),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(20.r),
+      child: Container(
+        width: 105.w,
+        height: 40.w,
+        padding: EdgeInsets.symmetric(horizontal: 12.w),
+        color: Colors.black.withValues(alpha: 0.5),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Text(
+                TranslationKeys.chatHintSayHello.tr,
+                style: TextStyle(color: Colors.white70, fontSize: 12.sp),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
-              SizedBox(width: 8.w),
-              Assets.images.facetimeEmojiIco.image(
-                width: 20.w,
-                height: 20.w,
-                fit: BoxFit.contain,
-              ),
-            ],
-          ),
+            ),
+            SizedBox(width: 8.w),
+            Assets.images.facetimeEmojiIco.image(
+              width: 20.w,
+              height: 20.w,
+              fit: BoxFit.contain,
+            ),
+          ],
         ),
       ),
     );

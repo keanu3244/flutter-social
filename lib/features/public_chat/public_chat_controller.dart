@@ -145,8 +145,9 @@ class PublicChatController extends GetxController {
   // 对外：手动翻译
   Future<void> translate(CallPublicMessage msg) async {
     if (msg.isTranslating ||
-        (msg.translatedText != null && msg.translatedText!.isNotEmpty))
+        (msg.translatedText != null && msg.translatedText!.isNotEmpty)) {
       return;
+    }
     msg.isTranslating = true;
     messages.refresh();
     try {

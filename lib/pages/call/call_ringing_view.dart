@@ -277,53 +277,6 @@ class CallRingingView extends GetView<CallRingingLogic> {
     );
   }
 
-  Widget _roundAction({
-    required IconData icon,
-    required String label,
-    required Color color,
-    required VoidCallback? onTap,
-    Color? iconColor,
-    Color? textColor,
-    bool loading = false,
-  }) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Material(
-          color: onTap == null ? color.withValues(alpha: 0.6) : color,
-          shape: const CircleBorder(),
-          child: InkWell(
-            customBorder: const CircleBorder(),
-            onTap: onTap,
-            child: SizedBox(
-              width: 64.r,
-              height: 64.r,
-              child: loading
-                  ? Center(
-                      child: SizedBox(
-                        width: 22.r,
-                        height: 22.r,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2.2.w,
-                          valueColor: const AlwaysStoppedAnimation<Color>(
-                            Colors.white,
-                          ),
-                        ),
-                      ),
-                    )
-                  : Icon(icon, size: 28.r, color: iconColor ?? Colors.white),
-            ),
-          ),
-        ),
-        SizedBox(height: 8.h),
-        Text(
-          label,
-          style: TextStyle(fontSize: 12.sp, color: textColor ?? Colors.white),
-        ),
-      ],
-    );
-  }
-
   /// 与 _roundAction 一致的外观，但允许自定义图标 Widget（用于资产图片）
   Widget _roundActionImage({
     required Widget iconWidget,

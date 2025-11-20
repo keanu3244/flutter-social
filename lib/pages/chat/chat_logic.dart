@@ -469,6 +469,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
   }
 
   /// 点击聊天消息中的视频通话提示时触发
+  @override
   Future<void> onVideoChatMessageTap() async {
     if (_runningActions.contains(_videoCallActionKey)) return;
     _runningActions.add(_videoCallActionKey);
