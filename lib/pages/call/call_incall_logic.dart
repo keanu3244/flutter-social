@@ -17,8 +17,6 @@ import '../../features/call/service/call_service.dart';
 import '../../features/call/domain/call_state.dart';
 import '../../core/http/request/link.dart';
 import '../../core/http/request/im.dart' as im_req;
-import '../../data/repository/im_repository.dart';
-import '../../services/im_facade.dart';
 import '../../data/models/im_models.dart' as im;
 import '../../data/models/gift_models.dart';
 import '../../core/http/request/gift.dart';
@@ -949,7 +947,7 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
       final int peerUid = service.current?.peerUid ?? 0;
       if (peerUid <= 0) return;
       final im.GetQuickMessageResponseData resp =
-          await im_req.ImRequest.getQuickMessage(peerUid: peerUid, pageType: 1);
+          await im_req.ImRequest.getQuickMessage(peerUid: peerUid, pageType: 2);
       final List<String> items = resp.showLang;
       if (items.isNotEmpty) quickMessages.assignAll(items.take(10));
     } catch (e) {
@@ -960,18 +958,23 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
   Future<void> sendQuickMessage(String text) async {
     final s = service.current;
     if (s == null) return;
-    final String contactKey = ImRepository.contactKeyFor(peerUid: s.peerUid);
+    final String value = text.trim();
+    if (value.isEmpty) return;
+    // 视频通话内的公屏消息：通过视频 IM 专用接口发送
+    final Map<String, dynamic> content = <String, dynamic>{
+      'text_content': <String, dynamic>{'content': value},
+    };
     try {
-      await ImFacade.to.sendTextMessage(
-        contactId: contactKey,
-        peerUid: s.peerUid,
-        text: text,
-        peerName: s.peerNickname,
-        peerAvatar: s.peerAvatar,
+      await im_req.ImRequest.sendVideoMessage(
+        msgType: 1, // 文本消息
+        content: content,
+        receiverUid: s.peerUid,
+        from: 1, // 1 表示来自视频通话
+        liveId: s.liveId,
       );
       final String? selfAvatar = UserService.to.userInfo?.portrait;
       publicChat.addMessage(
-        text: text,
+        text: value,
         isMine: true,
         senderName: UserService.to.userInfo?.nick,
         avatarUrl: selfAvatar,
