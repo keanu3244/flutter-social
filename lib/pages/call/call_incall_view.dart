@@ -325,119 +325,131 @@ class CallInCallContent extends GetView<CallInCallLogic> {
             }),
           ),
 
-          // 底部控制区
+          // 底部区域：公屏聊天 + 快捷语 + 控制区（统一纵向布局，整体固定在底部）
           Positioned(
             left: 0,
             right: 0,
             bottom: (12.h + MediaQuery.of(context).padding.bottom),
-            child: GestureDetector(
-              behavior: HitTestBehavior.translucent,
-              onTap: () {},
-              child: Obx(() {
-                if (!Get.isRegistered<CallInCallLogic>()) {
-                  return const SizedBox.shrink();
-                }
-                return AnimatedOpacity(
-                  duration: const Duration(milliseconds: 200),
-                  opacity: controller.isToolBarVisible.value ? 1.0 : 0.0,
-                  child: SizedBox(
-                    height: 40.w,
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        SizedBox(width: 16.w),
-                        _quickInputPill(controller),
-                        const Spacer(),
-                        SizedBox(width: 12.w),
-                        Obx(
-                          () => _buildControlButton(
-                            iconWidget: CallService.to.cameraPreferredOn.value
-                                ? Assets.images.facetimeVideoOnOutline.image(
-                                    width: 24.w,
-                                    height: 24.w,
-                                    fit: BoxFit.contain,
-                                  )
-                                : Assets.images.facetimeVideoOffOutline.image(
-                                    width: 24.w,
-                                    height: 24.w,
-                                    fit: BoxFit.contain,
-                                  ),
-                            onTap: controller.toggleCamera,
+            child: Obx(() {
+              if (!Get.isRegistered<CallInCallLogic>()) {
+                return const SizedBox.shrink();
+              }
+              if (!controller.isFullMode.value) {
+                return const SizedBox.shrink();
+              }
+              if (!controller.isToolBarVisible.value) {
+                return const SizedBox.shrink();
+              }
+
+              // 公屏消息数据
+              final bool chatVisible = controller.isPublicChatVisible.value;
+              final list = controller.publicChat.messagesRx.toList(
+                growable: false,
+              );
+              final bool showChat = chatVisible && list.isNotEmpty;
+
+              // 快捷语数据
+              final bool showQuick = controller.quickMessages.isNotEmpty;
+
+              return AnimatedOpacity(
+                duration: const Duration(milliseconds: 200),
+                opacity: controller.isToolBarVisible.value ? 1.0 : 0.0,
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16.w),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (showChat) ...[
+                        Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: CallPublicChatOverlay(
+                            messages: list,
+                            maxWidth: 280.w,
+                            maxHeight: 200.h,
+                            onTranslate: controller.publicChat.translate,
                           ),
                         ),
-                        SizedBox(width: 16.w),
-                        _giftButton(onTap: controller.openGiftSheet),
-                        SizedBox(width: 16.w),
-                        Stack(
-                          clipBehavior: Clip.none,
-                          alignment: Alignment.topCenter,
+                        SizedBox(height: 8.h),
+                      ],
+                      if (showQuick) ...[
+                        _buildQuickMessageBar(controller),
+                        SizedBox(height: 8.h),
+                      ],
+                      SizedBox(
+                        height: 40.w,
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
-                            _primaryHangup(
-                              onTap: controller.isHangupLoading.value
-                                  ? null
-                                  : controller.onHangup,
-                              loading: controller.isHangupLoading.value,
-                              size: 40,
+                            _quickInputPill(controller),
+                            const Spacer(),
+                            Obx(
+                              () => _buildControlButton(
+                                iconWidget: CallService.to.cameraPreferredOn.value
+                                    ? Assets.images.facetimeVideoOnOutline.image(
+                                        width: 24.w,
+                                        height: 24.w,
+                                        fit: BoxFit.contain,
+                                      )
+                                    : Assets.images.facetimeVideoOffOutline.image(
+                                        width: 24.w,
+                                        height: 24.w,
+                                        fit: BoxFit.contain,
+                                      ),
+                                onTap: controller.toggleCamera,
+                              ),
                             ),
-                            Positioned(
-                              top: -18.h,
-                              left: 0,
-                              right: 0,
-                              child: Obx(() {
-                                if (!Get.isRegistered<CallInCallLogic>()) {
-                                  return const SizedBox.shrink();
-                                }
-                                final seconds = controller.callSeconds.value;
-                                final mm = (seconds ~/ 60).toString().padLeft(
-                                  2,
-                                  '0',
-                                );
-                                final ss = (seconds % 60).toString().padLeft(
-                                  2,
-                                  '0',
-                                );
-                                return Text(
-                                  '$mm:$ss',
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 10.sp,
-                                    height: 1.0,
-                                  ),
-                                );
-                              }),
+                            SizedBox(width: 16.w),
+                            _giftButton(onTap: controller.openGiftSheet),
+                            SizedBox(width: 16.w),
+                            Stack(
+                              clipBehavior: Clip.none,
+                              alignment: Alignment.topCenter,
+                              children: [
+                                _primaryHangup(
+                                  onTap: controller.isHangupLoading.value
+                                      ? null
+                                      : controller.onHangup,
+                                  loading: controller.isHangupLoading.value,
+                                  size: 40,
+                                ),
+                                Positioned(
+                                  top: -18.h,
+                                  left: 0,
+                                  right: 0,
+                                  child: Obx(() {
+                                    if (!Get.isRegistered<CallInCallLogic>()) {
+                                      return const SizedBox.shrink();
+                                    }
+                                    final seconds = controller.callSeconds.value;
+                                    final mm = (seconds ~/ 60)
+                                        .toString()
+                                        .padLeft(2, '0');
+                                    final ss = (seconds % 60)
+                                        .toString()
+                                        .padLeft(2, '0');
+                                    return Text(
+                                      '$mm:$ss',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 10.sp,
+                                        height: 1.0,
+                                      ),
+                                    );
+                                  }),
+                                ),
+                              ],
                             ),
                           ],
                         ),
-                        SizedBox(width: 16.w),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-                );
-              }),
-            ),
+                ),
+              );
+            }),
           ),
-
-          // 底部快捷语条（位于底部控制区上方，宽度铺满）
-          Obx(() {
-            if (!Get.isRegistered<CallInCallLogic>()) return const SizedBox.shrink();
-            if (!controller.isFullMode.value) return const SizedBox.shrink();
-            if (!controller.isToolBarVisible.value) return const SizedBox.shrink();
-            final bool shouldShow =
-                controller.quickBarVisible.value || controller.quickMessages.isNotEmpty;
-            if (!shouldShow) return const SizedBox.shrink();
-            if (controller.quickMessages.isEmpty) return const SizedBox.shrink();
-            return Positioned(
-              left: 0,
-              right: 0,
-              bottom:
-                  (12.h + MediaQuery.of(context).padding.bottom) + 40.w + 8.h,
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16.w),
-                child: _buildQuickMessageBar(controller),
-              ),
-            );
-          }),
 
           // 顶/底蒙层与礼物浮层（仅通话中/连接中且全屏时显示）
           Obx(() {
@@ -498,28 +510,6 @@ class CallInCallContent extends GetView<CallInCallLogic> {
             );
           }),
 
-          // 左下角公屏消息
-          PositionedDirectional(
-            start: 16.w,
-            top: 490.h,
-            child: Obx(() {
-              if (!Get.isRegistered<CallInCallLogic>()) {
-                return const SizedBox.shrink();
-              }
-              // 同时监听显隐状态与消息列表
-              final bool visible = controller.isPublicChatVisible.value;
-              final list = controller.publicChat.messagesRx.toList(
-                growable: false,
-              );
-              if (!visible || list.isEmpty) return const SizedBox.shrink();
-              return CallPublicChatOverlay(
-                messages: list,
-                maxWidth: 280.w,
-                maxHeight: 200.h,
-                onTranslate: controller.publicChat.translate,
-              );
-            }),
-          ),
         ],
       ),
     );
