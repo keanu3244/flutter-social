@@ -128,7 +128,6 @@ class _MessageTabViewState extends State<MessageTabView> {
 
                 return GestureDetector(
                   onTap: () {
-                    if ((item.contactId ?? 0) <= 0) return;
                     final args = ChatArguments.fromConversation(item);
                     AppRoute.chat.toNamed(arguments: args);
                   },
