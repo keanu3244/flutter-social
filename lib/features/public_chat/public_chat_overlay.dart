@@ -80,6 +80,7 @@ class _Bubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool isMine = message.isMine;
     final Color bg = Colors.black.withValues(alpha: 0.4);
     final BorderRadius radius = BorderRadius.circular(12.r);
     final TextStyle style = TextStyle(
@@ -121,19 +122,7 @@ class _Bubble extends StatelessWidget {
       ),
     );
 
-    if (message.isMine) {
-      // 自己的消息：仅限制最大宽度，宽度随内容自适应
-      return Align(
-        alignment: Alignment.centerRight,
-        widthFactor: 1.0,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: maxWidth),
-          child: bubble,
-        ),
-      );
-    }
-
-    // 对方消息：显示头像 + 气泡（头像在左）
+    // 显示头像 + 气泡（头像在左），自己的消息与对方 UI 一致，只在翻译按钮上区分
     final String? avatar = message.avatarUrl?.trim();
     final Widget avatarWidget = (avatar != null && avatar.isNotEmpty)
         ? CircleAvatar(
@@ -143,9 +132,9 @@ class _Bubble extends StatelessWidget {
           )
         : CircleAvatar(radius: 14.w, backgroundColor: Colors.white24);
 
-    final bool showTranslateButton =
-        (!message.isMine &&
-        (message.translatedText == null || message.translatedText!.isEmpty));
+    // 只有“对方消息”才展示翻译按钮；自己的消息不需要翻译
+    final bool showTranslateButton = !isMine &&
+        (message.translatedText == null || message.translatedText!.isEmpty);
 
     return Align(
       alignment: Alignment.centerLeft,
