@@ -5,7 +5,6 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 
-import 'package:inke_1v1_demo/constants/app.dart';
 import 'package:inke_1v1_demo/core/logger/app_logger.dart';
 import 'package:inke_1v1_demo/core/http/request/app.dart';
 import 'package:inke_1v1_demo/data/models/anchor_models.dart';
@@ -123,8 +122,6 @@ class _BannerCarouselState extends State<BannerCarousel> {
     if (!ok) appLogger.w('内部浏览器打开失败: $url');
   }
 
-  static const String _gamePaymentPath = 'pages/me/payment';
-
   /// 打开游戏：按 useGame.ts 逻辑获取 token、拼接参数并用 webview_flutter 展示
   Future<void> _openGame(ActivityEntranceData item, Uri gameUrl) async {
     final Map<String, String> allParams = _extractQueryParams(gameUrl);
@@ -141,19 +138,16 @@ class _BannerCarouselState extends State<BannerCarousel> {
       return;
     }
 
-    final Uri rechargeUrl = _buildRechargeUrl();
-
     SmartDialog.showLoading();
     try {
       final tokenResp = await AppRequest.getJoyToken(
         uid: uid,
         joyName: joyName,
-        rechargeUrl: rechargeUrl.toString(),
+        rechargeUrl: '',
       );
 
       final Uri targetUrl = _attachGameParams(
         rawUrl: gameUrl,
-        rechargeUrl: rechargeUrl,
         token: tokenResp.ssToken,
         originParams: allParams,
       );
@@ -192,24 +186,9 @@ class _BannerCarouselState extends State<BannerCarousel> {
     return params;
   }
 
-  /// 构建充值页地址，遵循 useGame.ts 的 buildRechargeUrl
-  Uri _buildRechargeUrl() {
-    final Uri base = AppConstants.h5Url;
-    final String origin = Uri(
-      scheme: base.scheme.isEmpty ? 'https' : base.scheme,
-      host: (base.host.isEmpty ? 'testapp5.${AppConstants.domain}' : base.host),
-      port: base.hasPort ? base.port : null,
-    ).toString();
-    final String normalizedOrigin = origin.endsWith('/')
-        ? origin.substring(0, origin.length - 1)
-        : origin;
-    return Uri.parse('$normalizedOrigin/#/$_gamePaymentPath');
-  }
-
-  /// 将 token / _rec_url / __from 等参数追加到游戏链接上
+  /// 将 token / __from 等参数追加到游戏链接上
   Uri _attachGameParams({
     required Uri rawUrl,
-    required Uri rechargeUrl,
     required String token,
     required Map<String, String> originParams,
   }) {
@@ -218,9 +197,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
     originParams.forEach((key, value) {
       qp.putIfAbsent(key, () => value);
     });
-    qp
-      ..['token'] = token
-      ..['_rec_url'] = rechargeUrl.toString();
+    qp['token'] = token;
     final String? gameId =
         originParams['gameId'] ??
         originParams['game_id'] ??
