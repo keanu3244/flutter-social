@@ -48,14 +48,17 @@ class _GameWebViewPageState extends State<GameWebViewPage> {
             final name = data['name'];
             switch (name) {
               case 'newTppClose':
+                //用户在游戏大厅点击关闭按钮
                 appLogger.i('game js: newTppClose');
                 _closeGame();
                 break;
               case 'clickRecharge':
+                // 用户主动点击增加金币按钮回调
                 appLogger.i('game js: clickRecharge');
                 _openCoinSheetAndNotify();
                 break;
               case 'recharge':
+                // 用户下注时，余额不足回调
                 appLogger.i('game js: recharge');
                 _openCoinSheetAndNotify();
                 break;
