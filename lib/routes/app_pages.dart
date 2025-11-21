@@ -96,7 +96,8 @@ class AppPages {
     ),
     GetPage(
       name: AppRoute.gameWeb.path,
-      page: () => const GameWebViewPage(),
+      // 需每次创建新实例，避免 WebView 复用导致 PlatformView 冲突
+      page: () => GameWebViewPage(),
       transition: Transition.cupertino,
     ),
     GetPage(
