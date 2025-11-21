@@ -27,6 +27,7 @@ class UserService extends GetxService {
   RxnInt get uidNotifier => _uid;
   um.UserInfo? get userInfo => _userInfo.value;
   um.GetUserWalletInfoResponseData? get walletInfo => _walletInfo.value;
+  Rxn<um.GetUserWalletInfoResponseData> get walletInfoRx => _walletInfo;
 
   /// 金币显示（从钱包 coinMap.gold 读取，默认 0）
   String get goldDisplay => '${_walletInfo.value?.coinMap?.gold ?? 0}';

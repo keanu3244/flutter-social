@@ -29,7 +29,9 @@ enum RechargeFrom {
   freeVideo('free_video'), // 免费视频结束后余额不足拉起充值
   robotVideoHome('robot_video_home'), // 首页发起机器人视频余额不足（主动拨打）
   robotVideoProfile('robot_video_profile'), // 个人主页发起机器人视频余额不足（主动拨打）
-  robotVideoIm('robot_video_im'); // IM 发起机器人视频余额不足（主动拨打）
+  robotVideoIm('robot_video_im'), // IM 发起机器人视频余额不足（主动拨打）
+  game('game'), // 游戏内手动充值
+  gameInsufficient('game_insufficient'); // 游戏内余额不足提示充值
 
   final String path;
   const RechargeFrom(this.path);
