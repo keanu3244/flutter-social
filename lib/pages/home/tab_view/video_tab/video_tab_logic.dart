@@ -22,6 +22,11 @@ import '../../../../constants/storage_keys.dart';
 class VideoTabLogic extends GetxController with WidgetsBindingObserver {
   /// GetX 列表数据源，UI 通过 RxList 变更自动刷新
   final RxList<AnchorItem> anchors = <AnchorItem>[].obs;
+  
+  /// 首屏加载骨架状态：
+  /// - 仅在“无缓存 + 首次网络请求进行中”时为 true；
+  /// - 若存在缓存则不显示骨架，以免闪烁。
+  final RxBool loadingFirstPage = false.obs;
 
   int _page = 1; // 当前分页页码（后端从 1 开始）
   bool _loading = false; // 请求状态标记，避免重复触发
@@ -58,7 +63,13 @@ class VideoTabLogic extends GetxController with WidgetsBindingObserver {
   /// 下拉刷新：重置分页并拉取第一页（在首次进入时，会先尝试展示本地缓存）
   Future<void> loadData() async {
     await _loadFromCacheIfNeeded();
-    await _loadAnchors(reset: true, saveCacheOnSuccess: true);
+    // 仅当没有任何可展示数据时，显示骨架屏
+    if (anchors.isEmpty) loadingFirstPage.value = true;
+    try {
+      await _loadAnchors(reset: true, saveCacheOnSuccess: true);
+    } finally {
+      loadingFirstPage.value = false;
+    }
   }
 
   /// 上拉加载：拉取下一页追加到列表

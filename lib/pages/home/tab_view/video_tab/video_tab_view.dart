@@ -96,8 +96,9 @@ class _VideoTabViewState extends State<VideoTabView> {
           ),
           backgroundColor: Colors.transparent,
           body: Obx(() {
-            // 读取 RxList 以触发刷新（切换到 EasyRefresh）
+            // 读取 Rx 状态：列表与首屏加载标记
             final List<AnchorItem> items = List<AnchorItem>.from(logic.anchors);
+            final bool loading = logic.loadingFirstPage.value;
             return Scrollbar(
               controller: _scrollController,
               thumbVisibility: true,
@@ -135,13 +136,35 @@ class _VideoTabViewState extends State<VideoTabView> {
                         ),
                       ),
                       if (items.isEmpty)
-                        SliverFillRemaining(
-                          hasScrollBody: false,
-                          child: Container(
-                            padding: EdgeInsets.symmetric(vertical: 48.h),
-                            child: const _EmptyPlaceholder(),
-                          ),
-                        )
+                        // 列表为空：优先显示骨架屏，其次空状态占位
+                        if (loading)
+                          SliverPadding(
+                            padding: EdgeInsets.symmetric(horizontal: 16.w),
+                            sliver: SliverGrid(
+                              gridDelegate:
+                                  SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 2,
+                                crossAxisSpacing: 12.w,
+                                mainAxisSpacing: 12.h,
+                                childAspectRatio: 332 / 458,
+                              ),
+                              delegate: SliverChildBuilderDelegate(
+                                (context, index) => const _AnchorCardSkeleton(),
+                                childCount: 6, // 固定 6 个骨架项覆盖首屏
+                                addAutomaticKeepAlives: false,
+                                addRepaintBoundaries: true,
+                                addSemanticIndexes: false,
+                              ),
+                            ),
+                          )
+                        else
+                          SliverFillRemaining(
+                            hasScrollBody: false,
+                            child: Container(
+                              padding: EdgeInsets.symmetric(vertical: 48.h),
+                              child: const _EmptyPlaceholder(),
+                            ),
+                          )
                       else ...[
                         SliverToBoxAdapter(child: SizedBox(height: 12.h)),
                         SliverPadding(
@@ -521,6 +544,140 @@ class _ImagePlaceholder extends StatelessWidget {
       child: Center(
         child: Assets.images.emptyIco.image(width: 32.w, height: 32.w),
       ),
+    );
+  }
+}
+
+/// 主播卡片骨架项（带“呼吸动画”）：
+/// - 通过 AnimationController 周期性在底色与高亮色之间过渡，模拟呼吸效果；
+/// - 仅在首屏无缓存时渲染，避免已有内容场景下的视觉干扰与重绘开销。
+class _AnchorCardSkeleton extends StatefulWidget {
+  const _AnchorCardSkeleton();
+  @override
+  State<_AnchorCardSkeleton> createState() => _AnchorCardSkeletonState();
+}
+
+class _AnchorCardSkeletonState extends State<_AnchorCardSkeleton>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _ac;
+  late final Animation<double> _anim;
+
+  // 基础与高亮颜色（浅灰 → 更浅灰）
+  static const Color _base = Color(0xFFEDEDED);
+  static const Color _highlight = Color(0xFFF5F5F5);
+
+  @override
+  void initState() {
+    super.initState();
+    // 1.2s 循环的呼吸动画，缓入缓出并往返
+    _ac = AnimationController(vsync: this, duration: const Duration(milliseconds: 1200))
+      ..repeat(reverse: true);
+    _anim = CurvedAnimation(parent: _ac, curve: Curves.easeInOut);
+  }
+
+  @override
+  void dispose() {
+    _ac.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _anim,
+      builder: (_, __) {
+        // 根据动画进度在两种颜色之间插值
+        final Color bg = Color.lerp(_base, _highlight, _anim.value)!;
+        final Color chip = Color.lerp(const Color(0xFFDDDDDD), const Color(0xFFEAEAEA), _anim.value)!;
+        // 文本条采用白色不同不透明度，随动画轻微波动
+        final double t = _anim.value;
+        final Color bar1 = Colors.white.withOpacity(0.55 + 0.15 * t);
+        final Color bar2 = Colors.white.withOpacity(0.30 + 0.15 * t);
+        final Color fab = Colors.white.withOpacity(0.45 + 0.15 * t);
+
+        return ClipRRect(
+          borderRadius: BorderRadius.circular(12.r),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              // 背景块（模拟封面图）
+              Container(color: bg),
+              // 左上角状态徽标占位（随动画明暗变化）
+              Positioned(
+                top: 8.w,
+                left: 8.w,
+                child: Container(
+                  width: 64.w,
+                  height: 20.w,
+                  decoration: BoxDecoration(
+                    color: chip,
+                    borderRadius: BorderRadius.circular(12.r),
+                  ),
+                ),
+              ),
+              // 底部信息占位条
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: Container(
+                  padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.bottomCenter,
+                      end: Alignment.topCenter,
+                      colors: [
+                        Color.fromARGB(160, 0, 0, 0),
+                        Color.fromARGB(0, 0, 0, 0),
+                      ],
+                    ),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              height: 16.sp,
+                              width: 120.w,
+                              decoration: BoxDecoration(
+                                color: bar1,
+                                borderRadius: BorderRadius.circular(4.r),
+                              ),
+                            ),
+                            SizedBox(height: 6.h),
+                            Container(
+                              height: 12.sp,
+                              width: 80.w,
+                              decoration: BoxDecoration(
+                                color: bar2,
+                                borderRadius: BorderRadius.circular(4.r),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      SizedBox(width: 8.w),
+                      // 右侧按钮占位（呼吸明暗）
+                      Container(
+                        width: 40.w,
+                        height: 40.w,
+                        decoration: BoxDecoration(
+                          color: fab,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
