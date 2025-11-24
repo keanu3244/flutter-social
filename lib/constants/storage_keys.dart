@@ -24,7 +24,11 @@ enum StorageKey {
   appsFlyerData('appsFlyerData'),
 
   /// ios推送设备token
-  apnsDeviceToken('apnsDeviceToken');
+  apnsDeviceToken('apnsDeviceToken'),
+
+  /// 首页主播推荐列表缓存（仅缓存最新一页）
+  /// 说明：为保障兼容性，键名增加版本号，后续结构调整只需升级版本后缀。
+  homeRecommendListCache('home_recommend_list_cache_v1');
 
   const StorageKey(this.value);
 

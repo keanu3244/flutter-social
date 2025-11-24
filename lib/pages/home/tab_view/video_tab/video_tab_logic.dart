@@ -10,6 +10,8 @@ import '../../../../data/models/anchor_models.dart';
 import '../../../home/home_logic.dart';
 import '../../../../routes/app_routes.dart';
 import '../../../../services/route_visibility_service.dart';
+import '../../../../core/storage/storage_service.dart';
+import '../../../../constants/storage_keys.dart';
 
 /// 视频 Tab 主播列表逻辑：
 /// - 负责推荐主播分页加载；
@@ -26,6 +28,8 @@ class VideoTabLogic extends GetxController with WidgetsBindingObserver {
   Timer? _onlineStatusTimer; // 30 秒轮询定时器
   bool _refreshingOnlineStatus = false; // 在线状态请求中的状态标记
   final Set<int> _visibleAnchorUids = <int>{}; // 当前屏幕可见主播 UID 集合
+  final StorageService _storage = StorageService(); // 本地键值存储
+  bool _cacheCheckedOnce = false; // 仅在本控制器生命周期内读取一次缓存，避免下拉刷新时回填旧数据
 
   /// 在线状态独立响应源：仅在状态变化时更新对应 UID，避免整列表重建
   final RxMap<int, StatusClientShow?> statusMap =
@@ -51,14 +55,19 @@ class VideoTabLogic extends GetxController with WidgetsBindingObserver {
   // 无限加载模式：不进入 noMore 状态，随时可继续尝试上拉（EasyRefresh 使用）
   bool get canLoadMore => !_loading;
 
-  /// 下拉刷新：重置分页并拉取第一页
-  Future<void> loadData() => _loadAnchors(reset: true);
+  /// 下拉刷新：重置分页并拉取第一页（在首次进入时，会先尝试展示本地缓存）
+  Future<void> loadData() async {
+    await _loadFromCacheIfNeeded();
+    await _loadAnchors(reset: true, saveCacheOnSuccess: true);
+  }
 
   /// 上拉加载：拉取下一页追加到列表
   Future<void> loadMore() => _loadAnchors(reset: false);
 
   /// 统一加载列表数据（刷新/分页）
-  Future<void> _loadAnchors({required bool reset}) async {
+  /// 统一加载列表数据（刷新/分页）
+  /// [saveCacheOnSuccess] 仅在刷新首页数据时写入缓存；分页追加不缓存。
+  Future<void> _loadAnchors({required bool reset, bool saveCacheOnSuccess = false}) async {
     if (_loading) return;
     _loading = true;
     final int originPage = _page;
@@ -69,6 +78,9 @@ class VideoTabLogic extends GetxController with WidgetsBindingObserver {
       if (reset) {
         _page = 1;
         anchors.assignAll(data.list);
+        if (saveCacheOnSuccess) {
+          unawaited(_saveRecommendCache(data.list));
+        }
       } else {
         _page = requestPage;
         anchors.addAll(data.list);
@@ -82,6 +94,40 @@ class VideoTabLogic extends GetxController with WidgetsBindingObserver {
       appLogger.e('$action failed: $e', e, s);
     } finally {
       _loading = false;
+    }
+  }
+
+  /// 首次进入页面尝试读取并展示缓存数据
+  Future<void> _loadFromCacheIfNeeded() async {
+    if (_cacheCheckedOnce) return;
+    _cacheCheckedOnce = true;
+    try {
+      final List<dynamic>? raw =
+          _storage.read<List<dynamic>>(StorageKey.homeRecommendListCache);
+      if (raw == null || raw.isEmpty) return;
+      final List<AnchorItem> cached = raw
+          .whereType<Map>()
+          .map((e) => AnchorItem.fromJson(
+                Map<String, dynamic>.from(e as Map),
+              ))
+          .toList();
+      if (cached.isNotEmpty) {
+        anchors.assignAll(cached);
+        _cleanVisibleUids();
+      }
+    } catch (e, s) {
+      appLogger.w('Load recommend cache failed: $e', e, s);
+    }
+  }
+
+  /// 将首页推荐列表写入缓存（仅第一页）
+  Future<void> _saveRecommendCache(List<AnchorItem> list) async {
+    try {
+      final List<Map<String, dynamic>> jsonList =
+          list.map((e) => e.toJson()).toList();
+      await _storage.write(StorageKey.homeRecommendListCache, jsonList);
+    } catch (e, s) {
+      appLogger.w('Save recommend cache failed: $e', e, s);
     }
   }
 
