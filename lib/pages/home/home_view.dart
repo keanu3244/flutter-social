@@ -3,13 +3,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../constants/app_colors.dart';
 import 'home_logic.dart';
-import 'package:inke_1v1_demo/gen/assets.gen.dart';
-import '../../widgets/keep_alive_wrapper.dart';
-import 'tab_view/video_tab/video_tab_view.dart';
-import 'tab_view/message_tab/message_tab_view.dart';
-import 'tab_view/me_tab/me_tab_view.dart';
+import 'models/home_tab.dart';
 import '../../services/im_service.dart';
-import '../../i18n/index.dart';
 
 class HomeView extends GetView<HomeLogic> {
   const HomeView({super.key});
@@ -17,15 +12,13 @@ class HomeView extends GetView<HomeLogic> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: PageView(
-        controller: controller.pageController,
-        physics: const NeverScrollableScrollPhysics(),
-        onPageChanged: controller.onPageChanged,
-        children: const <Widget>[
-          KeepAliveWrapper(child: VideoTabView()),
-          KeepAliveWrapper(child: MessageTabView()),
-          KeepAliveWrapper(child: MeTabView()),
-        ],
+      body: Obx(
+        () => PageView(
+          controller: controller.pageController,
+          physics: const NeverScrollableScrollPhysics(),
+          onPageChanged: controller.onPageChanged,
+          children: controller.tabs.map((tab) => tab.builder()).toList(),
+        ),
       ),
       bottomNavigationBar: Obx(
         () => BottomNavigationBar(
@@ -42,53 +35,31 @@ class HomeView extends GetView<HomeLogic> {
           selectedItemColor: AppColor.primaryColorPrimary.color,
           unselectedItemColor: AppColor.textColorText6.color,
           type: BottomNavigationBarType.fixed,
-          items: <BottomNavigationBarItem>[
-            BottomNavigationBarItem(
-              icon: Assets.images.tabbarVideo.image(
-                width: 40.w,
-                height: 40.w,
-                matchTextDirection: true,
-              ),
-              activeIcon: Assets.images.tabbarVideoActive.image(
-                width: 40.w,
-                height: 40.w,
-                matchTextDirection: true,
-              ),
-              label: TranslationKeys.tabVideo.tr,
-            ),
-            BottomNavigationBarItem(
-              icon: _MessageTabIcon(
-                icon: Assets.images.tabbarMessage.image(
-                  width: 40.w,
-                  height: 40.w,
-                  matchTextDirection: true,
-                ),
-              ),
-              activeIcon: _MessageTabIcon(
-                icon: Assets.images.tabbarMessageActive.image(
-                  width: 40.w,
-                  height: 40.w,
-                  matchTextDirection: true,
-                ),
-              ),
-              label: TranslationKeys.tabMessage.tr,
-            ),
-            BottomNavigationBarItem(
-              icon: Assets.images.tabbarMe.image(
-                width: 40.w,
-                height: 40.w,
-                matchTextDirection: true,
-              ),
-              activeIcon: Assets.images.tabbarMeActive.image(
-                width: 40.w,
-                height: 40.w,
-                matchTextDirection: true,
-              ),
-              label: TranslationKeys.tabMe.tr,
-            ),
-          ],
+          items: controller.tabs
+              .asMap()
+              .entries
+              .map(
+                (entry) => _buildBottomNavItem(entry.key, entry.value),
+              )
+              .toList(),
         ),
       ),
+    );
+  }
+
+  BottomNavigationBarItem _buildBottomNavItem(int index, HomeTab tab) {
+    // message tab 在索引 1，需要显示未读数
+    if (index == 1) {
+      return BottomNavigationBarItem(
+        icon: _MessageTabIcon(icon: tab.icon),
+        activeIcon: _MessageTabIcon(icon: tab.activeIcon),
+        label: tab.label,
+      );
+    }
+    return BottomNavigationBarItem(
+      icon: tab.icon,
+      activeIcon: tab.activeIcon,
+      label: tab.label,
     );
   }
 }

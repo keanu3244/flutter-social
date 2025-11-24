@@ -15,6 +15,7 @@ import '../../../h5_web/h5_web_arguments.dart';
 import '../../chat_state.dart';
 import '../../utils/text_message_formatter.dart';
 import '../../../../widgets/global_action_sheet.dart';
+import '../../../home/home_logic.dart';
 
 /// 文本消息展示组件，负责拼装原文（含高亮）与翻译区块。
 class TextMessageContent extends StatelessWidget {
@@ -160,6 +161,9 @@ class _MessageBody extends StatelessWidget {
       case 'web':
         await _handleWeb(uri);
         return;
+      case 'my_attire':
+        await _handleMyAttire(uri);
+        return;
       default:
         return;
     }
@@ -206,6 +210,21 @@ class _MessageBody extends StatelessWidget {
     } catch (_) {
       SmartDialog.showToast(TranslationKeys.requestFailed.tr);
     }
+  }
+
+  Future<void> _handleMyAttire(Uri uri) async {
+    final String? tabTypeParam = uri.queryParameters['tab_type'];
+    final int? tabIndex = int.tryParse((tabTypeParam ?? '').trim());
+    try {
+      final homeLogic = Get.find<HomeLogic>();
+      if (tabIndex == null || !homeLogic.isValidTabIndex(tabIndex)) {
+        return;
+      }
+      // 关闭所有页面并回到首页
+      await AppRoute.home.offAllNamed();
+      // 切换首页 tab
+      homeLogic.onTabSelected(tabIndex);
+    } catch (_) {}
   }
 }
 
