@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
-import 'package:url_launcher/url_launcher_string.dart';
 
 import '../../../../constants/app_colors.dart';
 import '../../../../data/models/im_models.dart' as im;
@@ -130,16 +129,17 @@ class _MessageBody extends StatelessWidget {
     return TextSpan(
       text: segment.text,
       style: baseStyle.copyWith(
-        color: segment.color ??
+        color:
+            segment.color ??
             (segment.isHighlight ? defaultHighlightColor : baseStyle.color),
-        fontWeight:
-            segment.isHighlight ? FontWeight.w600 : baseStyle.fontWeight,
+        fontWeight: segment.isHighlight
+            ? FontWeight.w600
+            : baseStyle.fontWeight,
         // 保持原有样式，不额外添加下划线，避免视觉偏移
         decoration: baseStyle.decoration,
       ),
       recognizer: clickable
-          ? (TapGestureRecognizer()
-            ..onTap = () => _handleLinkTap(segment.link))
+          ? (TapGestureRecognizer()..onTap = () => _handleLinkTap(segment.link))
           : null,
     );
   }
@@ -149,30 +149,25 @@ class _MessageBody extends StatelessWidget {
     final String target = link.trim();
     final Uri? uri = Uri.tryParse(target);
     if (uri == null) {
-      await _openExternal(target);
       return;
     }
 
-    if (uri.scheme.toLowerCase() == 'motomeet') {
-      final String? pname = uri.queryParameters['pname']?.toLowerCase();
-      switch (pname) {
-        case 'videocall':
-          await _handleVideoCall(uri);
-          return;
-        case 'web':
-          await _handleWeb(uri);
-          return;
-        default:
-          await _openExternal(target);
-          return;
-      }
+    final String? pname = uri.queryParameters['pname']?.toLowerCase();
+    switch (pname) {
+      case 'videocall':
+        await _handleVideoCall(uri);
+        return;
+      case 'web':
+        await _handleWeb(uri);
+        return;
+      default:
+        return;
     }
-
-    await _openExternal(target);
   }
 
   Future<void> _handleVideoCall(Uri uri) async {
-    final String? raw = uri.queryParameters['peer_id'] ?? uri.queryParameters['peerId'];
+    final String? raw =
+        uri.queryParameters['peer_id'] ?? uri.queryParameters['peerId'];
     final int? peerId = int.tryParse((raw ?? '').trim());
     if (peerId == null || peerId <= 0) {
       SmartDialog.showToast(TranslationKeys.requestFailed.tr);
@@ -208,20 +203,6 @@ class _MessageBody extends StatelessWidget {
         ),
         preventDuplicates: false,
       );
-    } catch (_) {
-      SmartDialog.showToast(TranslationKeys.requestFailed.tr);
-    }
-  }
-
-  Future<void> _openExternal(String url) async {
-    try {
-      final bool ok = await launchUrlString(
-        url,
-        mode: LaunchMode.externalApplication,
-      );
-      if (!ok) {
-        SmartDialog.showToast(TranslationKeys.requestFailed.tr);
-      }
     } catch (_) {
       SmartDialog.showToast(TranslationKeys.requestFailed.tr);
     }
