@@ -117,8 +117,9 @@ class _NormalProductCard extends StatelessWidget {
                 ),
                 alignment: Alignment.center,
                 child: Obx(() {
+                  // 商品倒计时（10分钟循环），与首充倒计时独立
                   return Text(
-                    controller.firstChargeFeature.countdownText,
+                    controller.goodsCountdownText,
                     style: TextStyle(
                       fontSize: 10.sp,
                       color: AppColor.textColorText9.color,
@@ -245,8 +246,9 @@ class _ColorProductCard extends StatelessWidget {
                 ),
                 alignment: Alignment.center,
                 child: Obx(() {
+                  // 商品倒计时（10分钟循环），与首充倒计时独立
                   return Text(
-                    controller.firstChargeFeature.countdownText,
+                    controller.goodsCountdownText,
                     style: TextStyle(
                       fontSize: 10.sp,
                       color: AppColor.textColorText9.color,

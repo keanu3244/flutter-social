@@ -16,6 +16,7 @@ import 'app_config_service.dart';
 import 'event_bus_service.dart';
 import 'events/order_events.dart';
 import 'purchase_service/purchase_service.dart';
+import '../pages/coin_store/utils/goods_countdown_timer.dart';
 import 'user_service.dart';
 
 /// 金币商店服务：统一维护支付渠道、商品档位与下单能力
@@ -66,6 +67,27 @@ class GoodsService extends GetxService {
 
   FirstChargeFeature get firstChargeFeature => _firstChargeFeature;
 
+  // ======================== 商品倒计时（10分钟循环） ========================
+  static const int _goodsCountdownCycleSeconds = 10 * 60;
+  final GoodsCountdownTimer _goodsTimer =
+      GoodsCountdownTimer(cycleSeconds: _goodsCountdownCycleSeconds);
+
+  /// 商品倒计时文本：未启动/为 0 时返回 "00:00"；小时为 0 时按 "00:mm:ss"；否则 "HH:mm:ss"。
+  String get goodsCountdownText {
+    final int seconds = _goodsTimer.remainingSeconds.value;
+    if (seconds <= 0) return '00:00';
+    final Duration duration = Duration(seconds: seconds);
+    final int hours = duration.inHours;
+    final int minutes = duration.inMinutes.remainder(60);
+    final int secs = duration.inSeconds.remainder(60);
+    if (hours > 0) {
+      return '${hours.toString().padLeft(2, '0')}:'
+          '${minutes.toString().padLeft(2, '0')}:'
+          '${secs.toString().padLeft(2, '0')}';
+    }
+    return '00:${minutes.toString().padLeft(2, '0')}:${secs.toString().padLeft(2, '0')}';
+  }
+
   /// 启动应用时调用，串行刷新钱包、渠道与商品
   Future<void> bootstrap() async {
     if (pageLoading.value) return;
@@ -99,6 +121,7 @@ class GoodsService extends GetxService {
         selectedChannelIndex.value = -1;
         selectedProductIndex.value = -1;
         _firstChargeFeature.reset();
+        _goodsTimer.stop();
         _latestProductRequestKey = null;
         error.value = null;
       }
@@ -110,6 +133,7 @@ class GoodsService extends GetxService {
     _stopOrderPolling();
     _orderNotificationSub?.cancel();
     _uidWorker?.dispose();
+    _goodsTimer.dispose();
     super.onClose();
   }
 
@@ -153,6 +177,7 @@ class GoodsService extends GetxService {
       selectedChannelIndex.value = -1;
       selectedProductIndex.value = -1;
       _firstChargeFeature.reset();
+      _goodsTimer.stop();
       _latestProductRequestKey = null;
       SmartDialog.showToast(err.message);
       return;
@@ -174,6 +199,7 @@ class GoodsService extends GetxService {
         selectedProduct.value = null;
         selectedProductIndex.value = -1;
         _firstChargeFeature.reset();
+        _goodsTimer.stop();
         _latestProductRequestKey = null;
         return;
       }
@@ -222,6 +248,7 @@ class GoodsService extends GetxService {
       selectedProduct.value = null;
       selectedProductIndex.value = -1;
       _firstChargeFeature.reset();
+      _goodsTimer.stop();
       _latestProductRequestKey = null;
       return;
     }
@@ -244,12 +271,14 @@ class GoodsService extends GetxService {
       if (products.isEmpty) {
         selectedProduct.value = null;
         selectedProductIndex.value = -1;
+        _goodsTimer.stop();
       } else {
         final ProductItem? defaultProduct = _pickDefaultProduct(products);
         selectedProduct.value = defaultProduct ?? products.first;
         selectedProductIndex.value = defaultProduct != null
             ? products.indexOf(defaultProduct)
             : 0;
+        _updateGoodsCountdownByProducts(products);
       }
 
       await _firstChargeFeature.load(
@@ -269,11 +298,23 @@ class GoodsService extends GetxService {
       selectedProduct.value = null;
       selectedProductIndex.value = -1;
       _firstChargeFeature.reset();
+      _goodsTimer.stop();
       _latestProductRequestKey = null;
     } finally {
       if (_latestProductRequestKey == requestKey) {
         productLoading.value = false;
       }
+    }
+  }
+
+  /// 根据商品列表决定是否启动/停止 10 分钟循环倒计时
+  void _updateGoodsCountdownByProducts(List<ProductItem> list) {
+    final bool hasCountdown = list.any((e) => e.isCountDown == true);
+    if (hasCountdown) {
+      _goodsTimer.resetCycle();
+      _goodsTimer.start();
+    } else {
+      _goodsTimer.stop();
     }
   }
 
