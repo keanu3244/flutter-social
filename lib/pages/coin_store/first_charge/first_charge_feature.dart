@@ -82,7 +82,8 @@ class FirstChargeFeature extends GetxService {
       );
       state.value = next;
 
-      if (available && products.any((item) => item.isCountDown == true)) {
+      // 要求：首充倒计时固定 15 分钟循环，拉取到首充档位即可启动，与商品倒计时独立
+      if (available) {
         _timer.resetCycle();
         _timer.start();
       } else {
@@ -123,5 +124,11 @@ class FirstChargeFeature extends GetxService {
     final FirstChargeState current = state.value;
     if (current.countdownSeconds == seconds) return;
     state.value = current.copyWith(countdownSeconds: seconds);
+  }
+
+  /// 外部请求停止首充倒计时（例如支付成功后立即清理）
+  void stopCountdown() {
+    _timer.stop();
+    _handleCountdownTick(0);
   }
 }

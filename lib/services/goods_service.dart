@@ -499,6 +499,10 @@ class GoodsService extends GetxService {
   }
 
   Future<void> _onRechargePaid() async {
+    // 要求：内购或三方支付成功后立即清理首充倒计时
+    try {
+      _firstChargeFeature.stopCountdown();
+    } catch (_) {}
     _trackFirstRechargeResult(success: true);
     try {
       await _userService.refreshWalletInfo();
