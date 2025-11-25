@@ -585,15 +585,15 @@ class _AnchorCardSkeletonState extends State<_AnchorCardSkeleton>
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: _anim,
-      builder: (_, __) {
+      builder: (_, child) {
         // 根据动画进度在两种颜色之间插值
         final Color bg = Color.lerp(_base, _highlight, _anim.value)!;
         final Color chip = Color.lerp(const Color(0xFFDDDDDD), const Color(0xFFEAEAEA), _anim.value)!;
         // 文本条采用白色不同不透明度，随动画轻微波动
         final double t = _anim.value;
-        final Color bar1 = Colors.white.withOpacity(0.55 + 0.15 * t);
-        final Color bar2 = Colors.white.withOpacity(0.30 + 0.15 * t);
-        final Color fab = Colors.white.withOpacity(0.45 + 0.15 * t);
+        final Color bar1 = Colors.white.withValues(alpha: 0.55 + 0.15 * t);
+        final Color bar2 = Colors.white.withValues(alpha: 0.30 + 0.15 * t);
+        final Color fab = Colors.white.withValues(alpha: 0.45 + 0.15 * t);
 
         return ClipRRect(
           borderRadius: BorderRadius.circular(12.r),

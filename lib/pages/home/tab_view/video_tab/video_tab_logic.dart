@@ -119,7 +119,7 @@ class VideoTabLogic extends GetxController with WidgetsBindingObserver {
       final List<AnchorItem> cached = raw
           .whereType<Map>()
           .map((e) => AnchorItem.fromJson(
-                Map<String, dynamic>.from(e as Map),
+                Map<String, dynamic>.from(e),
               ))
           .toList();
       if (cached.isNotEmpty) {
