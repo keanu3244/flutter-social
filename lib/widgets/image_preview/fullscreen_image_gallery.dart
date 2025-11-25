@@ -4,6 +4,18 @@ import 'package:extended_image/extended_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+/// 预览页拖拽关闭阈值（占屏幕高度的比例）。
+/// 数值越小，越容易触发关闭。原先约为 0.25（1/4 屏高）。
+const double _kSlideDismissFractionOfHeight = 0.18;
+
+/// 预览页“快速上/下滑”关闭的速度阈值（逻辑像素/秒）。
+/// 一般轻扫在 900~1300px/s 区间，这里取 1000 较为稳妥。
+const double _kSlideDismissVelocity = 1000;
+
+/// 判断纵向滑动是否占优势的系数（避免横向 PageView 误触）。
+/// dy 必须明显大于 dx（例如 1.2 倍）才按纵向快速滑动处理。
+const double _kVelocityDirectionBias = 1.2;
+
 class ImagePreviewConfig {
   ImagePreviewConfig({
     required this.urls,
@@ -75,15 +87,30 @@ class _FullscreenImageGalleryState extends State<_FullscreenImageGallery> {
         final int opacity = (ratio * 255).round();
         return Color.fromARGB(opacity, 0, 0, 0);
       },
-      slideEndHandler:
-          (
-            Offset offset, {
-            ExtendedImageSlidePageState? state,
-            ScaleEndDetails? details,
-          }) {
-            final double threshold = state?.pageSize.height ?? pageSize.height;
-            return offset.dy.abs() > threshold / 4;
-          },
+      slideEndHandler: (
+        Offset offset, {
+        ExtendedImageSlidePageState? state,
+        ScaleEndDetails? details,
+      }) {
+        // 关闭判定 = 位移阈值（更短距离即可）
+        //        或 速度阈值（快速上/下滑即可）。
+        final double height = state?.pageSize.height ?? pageSize.height;
+
+        final bool byDistance =
+            offset.dy.abs() > height * _kSlideDismissFractionOfHeight;
+
+        bool byVelocity = false;
+        final Velocity? v = details?.velocity;
+        if (v != null) {
+          final Offset pps = v.pixelsPerSecond;
+          final double vy = pps.dy.abs();
+          final double vx = pps.dx.abs();
+          final bool verticalDominant = vy > vx * _kVelocityDirectionBias;
+          byVelocity = verticalDominant && vy > _kSlideDismissVelocity;
+        }
+
+        return byDistance || byVelocity;
+      },
       child: Material(
         color: Colors.transparent,
         child: Stack(
