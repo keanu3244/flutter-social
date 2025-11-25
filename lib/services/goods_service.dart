@@ -69,8 +69,9 @@ class GoodsService extends GetxService {
 
   // ======================== 商品倒计时（10分钟循环） ========================
   static const int _goodsCountdownCycleSeconds = 10 * 60;
-  final GoodsCountdownTimer _goodsTimer =
-      GoodsCountdownTimer(cycleSeconds: _goodsCountdownCycleSeconds);
+  final GoodsCountdownTimer _goodsTimer = GoodsCountdownTimer(
+    cycleSeconds: _goodsCountdownCycleSeconds,
+  );
 
   /// 商品倒计时文本：未启动/为 0 时返回 "00:00"；小时为 0 时按 "00:mm:ss"；否则 "HH:mm:ss"。
   String get goodsCountdownText {
@@ -103,7 +104,7 @@ class GoodsService extends GetxService {
     );
     // 登录态变化时，自动刷新或清空金币商店数据
     _uidWorker = ever<int?>(_userService.uidNotifier, (uid) async {
-      if (_userService.isLoggedIn && uid != null) {
+      if (uid != null) {
         // 避免并发重复拉取，由 pageLoading 自身防抖
         unawaited(refreshAll());
       } else {
