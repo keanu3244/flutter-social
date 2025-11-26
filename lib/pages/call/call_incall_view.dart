@@ -313,7 +313,7 @@ class CallInCallContent extends GetView<CallInCallLogic> {
               final mm = (seconds ~/ 60).toString().padLeft(2, '0');
               final ss = (seconds % 60).toString().padLeft(2, '0');
               return Container(
-                padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+                padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.w),
                 decoration: BoxDecoration(
                   color: Colors.black54,
                   borderRadius: BorderRadius.circular(12.r),
