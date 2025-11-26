@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'dart:async';
+import 'package:flutter/services.dart';
+import 'dart:math' as math;
 
 import '../../i18n/index.dart';
 import '../../constants/app_colors.dart';
@@ -21,6 +24,8 @@ import '../../features/call/domain/call_state.dart';
 import '../../services/user_service.dart';
 import '../../widgets/coin_store_bottom_sheet.dart';
 import '../../constants/recharge_from.dart';
+import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+import 'package:emoji_picker_flutter/emoji_picker_flutter.dart';
 
 /// 通话页（集成 ZEGO 推拉流）。
 class CallInCallView extends GetView<CallInCallLogic> {
@@ -52,6 +57,7 @@ class CallInCallContent extends GetView<CallInCallLogic> {
     }
     final CallService service = controller.service;
     return Scaffold(
+      resizeToAvoidBottomInset: false,
       backgroundColor: externalRemote ? Colors.transparent : Colors.black,
       body: Stack(
         children: [
@@ -330,7 +336,7 @@ class CallInCallContent extends GetView<CallInCallLogic> {
           Positioned(
             left: 0,
             right: 0,
-            bottom: (12.w + MediaQuery.of(context).padding.bottom),
+            bottom: 0,
             child: Obx(() {
               if (!Get.isRegistered<CallInCallLogic>()) {
                 return const SizedBox.shrink();
@@ -341,7 +347,9 @@ class CallInCallContent extends GetView<CallInCallLogic> {
               if (!controller.isToolBarVisible.value) {
                 return const SizedBox.shrink();
               }
-
+              final double bottomInset = controller.chatBottomInset.value;
+              final double baseBottom = 12.w + MediaQuery.of(context).padding.bottom;
+              
               // 公屏消息数据
               final bool chatVisible = controller.isPublicChatVisible.value;
               final list = controller.publicChat.messagesRx.toList(
@@ -356,7 +364,12 @@ class CallInCallContent extends GetView<CallInCallLogic> {
                 duration: const Duration(milliseconds: 200),
                 opacity: controller.isToolBarVisible.value ? 1.0 : 0.0,
                 child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 16.w),
+                  padding: EdgeInsets.fromLTRB(
+                    16.w,
+                    0,
+                    16.w,
+                    baseBottom + bottomInset,
+                  ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -382,24 +395,21 @@ class CallInCallContent extends GetView<CallInCallLogic> {
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
-                            _quickInputPill(controller),
+                            _quickInputPill(context, controller),
                             const Spacer(),
                             Obx(
                               () => _buildControlButton(
-                                iconWidget:
-                                    CallService.to.cameraPreferredOn.value
-                                    ? Assets.images.facetimeVideoOnOutline
-                                          .image(
-                                            width: 24.w,
-                                            height: 24.w,
-                                            fit: BoxFit.contain,
-                                          )
-                                    : Assets.images.facetimeVideoOffOutline
-                                          .image(
-                                            width: 24.w,
-                                            height: 24.w,
-                                            fit: BoxFit.contain,
-                                          ),
+                                iconWidget: CallService.to.cameraPreferredOn.value
+                                    ? Assets.images.facetimeVideoOnOutline.image(
+                                        width: 24.w,
+                                        height: 24.w,
+                                        fit: BoxFit.contain,
+                                      )
+                                    : Assets.images.facetimeVideoOffOutline.image(
+                                        width: 24.w,
+                                        height: 24.w,
+                                        fit: BoxFit.contain,
+                                      ),
                                 onTap: controller.toggleCamera,
                               ),
                             ),
@@ -425,14 +435,9 @@ class CallInCallContent extends GetView<CallInCallLogic> {
                                     if (!Get.isRegistered<CallInCallLogic>()) {
                                       return const SizedBox.shrink();
                                     }
-                                    final seconds =
-                                        controller.callSeconds.value;
-                                    final mm = (seconds ~/ 60)
-                                        .toString()
-                                        .padLeft(2, '0');
-                                    final ss = (seconds % 60)
-                                        .toString()
-                                        .padLeft(2, '0');
+                                    final seconds = controller.callSeconds.value;
+                                    final mm = (seconds ~/ 60).toString().padLeft(2, '0');
+                                    final ss = (seconds % 60).toString().padLeft(2, '0');
                                     return Text(
                                       '$mm:$ss',
                                       textAlign: TextAlign.center,
@@ -566,36 +571,69 @@ class CallInCallContent extends GetView<CallInCallLogic> {
     );
   }
 
-  Widget _quickInputPill(CallInCallLogic controller) {
-    return ClipRRect(
+  Widget _quickInputPill(BuildContext context, CallInCallLogic controller) {
+    return Material(
+      color: Colors.transparent,
       borderRadius: BorderRadius.circular(20.r),
-      child: Container(
-        width: 105.w,
-        height: 40.w,
-        padding: EdgeInsets.symmetric(horizontal: 12.w),
-        color: Colors.black.withValues(alpha: 0.5),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Text(
-                TranslationKeys.chatHintSayHello.tr,
-                style: TextStyle(color: Colors.white70, fontSize: 12.sp),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+      child: InkWell(
+        onTap: () => _showInputSheet(context, controller),
+        borderRadius: BorderRadius.circular(20.r),
+        child: Ink(
+          width: 105.w,
+          height: 40.w,
+          padding: EdgeInsets.symmetric(horizontal: 12.w),
+          decoration: BoxDecoration(
+            color: Colors.black.withValues(alpha: 0.5),
+            borderRadius: BorderRadius.circular(20.r),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Text(
+                  TranslationKeys.chatHintSayHello.tr,
+                  style: TextStyle(color: Colors.white70, fontSize: 12.sp),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
-            ),
-            SizedBox(width: 8.w),
-            Assets.images.facetimeEmojiIco.image(
-              width: 20.w,
-              height: 20.w,
-              fit: BoxFit.contain,
-            ),
-          ],
+              SizedBox(width: 8.w),
+              Assets.images.facetimeEmojiIco.image(
+                width: 20.w,
+                height: 20.w,
+                fit: BoxFit.contain,
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
+
+  Future<void> _showInputSheet(
+    BuildContext context,
+    CallInCallLogic controller,
+  ) async {
+    // 使用 SmartDialog 避免干扰通话页的 Navigator/Overlay
+    const String tag = 'call_input_sheet';
+    SmartDialog.dismiss(tag: tag);
+    controller.onInputSheetOpened();
+    await SmartDialog.show(
+      tag: tag,
+      clickMaskDismiss: true,
+      backType: SmartBackType.normal,
+      alignment: Alignment.bottomCenter,
+      // 透明遮罩，避免影响通话画面
+      maskColor: Colors.transparent,
+      animationTime: const Duration(milliseconds: 180),
+      onDismiss: controller.onInputSheetClosed,
+      builder: (_) => _CallInputSheet(
+        controller: controller,
+        onClose: () => SmartDialog.dismiss(tag: tag),
+      ),
+    );
+  }
+
 
   Widget _primaryHangup({
     required VoidCallback? onTap,
@@ -705,6 +743,374 @@ class CallInCallContent extends GetView<CallInCallLogic> {
         ),
       ),
     );
+  }
+}
+
+class _CallInputSheet extends StatefulWidget {
+  const _CallInputSheet({
+    required this.controller,
+    required this.onClose,
+  });
+
+  final CallInCallLogic controller;
+  final VoidCallback onClose;
+
+  @override
+  State<_CallInputSheet> createState() => _CallInputSheetState();
+}
+
+class _CallInputSheetState extends State<_CallInputSheet> {
+  bool _emojiVisible = false;
+  double _keyboardHeight = 0; // 记录上一次键盘高度，供表情面板复用
+  final double _fallbackPanelHeight = 300; // 无法获取键盘高度时的兜底高度
+  bool _pendingKeyboardSwap = false; // 表情->键盘过程，等待键盘完全弹出再切换
+  double _lastChatInset = 0;
+  void _ensureKeyboardHeightFallback() {
+    if (_keyboardHeight <= 0) {
+      _keyboardHeight = _fallbackPanelHeight;
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    // 首帧后请求焦点，确保软键盘弹出
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      try {
+        widget.controller.textInputFocusNode.requestFocus();
+      } catch (_) {}
+    });
+  }
+
+  @override
+  void dispose() {
+    _emojiVisible = false;
+    try {
+      widget.controller.textInputFocusNode.unfocus();
+    } catch (_) {}
+    // 恢复聊天区域 inset
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) return; // 已卸载，无需再改
+      try {
+        widget.controller.setChatBottomInset(0);
+      } catch (_) {}
+    });
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final CallInCallLogic controller = widget.controller;
+    final MediaQueryData mq = MediaQuery.of(context);
+    final double keyboardHeight = mq.viewInsets.bottom;
+    final double safeBottom = mq.padding.bottom;
+
+    // 记录键盘高度（当键盘显示时）
+    if (keyboardHeight > 0 && !_emojiVisible) {
+      _keyboardHeight = keyboardHeight;
+    }
+
+    // 计算需要占位的高度：
+    // - 键盘模式：优先当前键盘高度，否则沿用最近一次键盘高度
+    // - 表情模式：使用最近一次键盘高度；若未知则用兜底高度
+    // 记录键盘高度
+    if (keyboardHeight > 0) {
+      _keyboardHeight = keyboardHeight;
+    }
+
+    // 当正在等待键盘完全弹出且检测到键盘高度>0时，才切换到键盘模式（隐藏表情面板）
+    if (_pendingKeyboardSwap && keyboardHeight > 0 && _emojiVisible) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        setState(() {
+          _emojiVisible = false;
+          _pendingKeyboardSwap = false;
+        });
+      });
+    }
+
+    double panelHeight =
+        _keyboardHeight > 0 ? _keyboardHeight : _fallbackPanelHeight;
+    // 限制在合理范围，避免过高/过低
+    panelHeight = panelHeight.clamp(260.0, 420.0);
+
+    double panelContentHeight = panelHeight - safeBottom;
+    if (panelContentHeight < 0) panelContentHeight = panelHeight;
+    panelContentHeight = math.max(220.0, panelContentHeight);
+
+    // 占位高度：保持与最近键盘高度一致；当键盘与表情都隐藏时可为 0
+    final bool needSpace = _emojiVisible || keyboardHeight > 0 || _pendingKeyboardSwap;
+    final double spacerHeight = needSpace ? panelHeight + safeBottom : 0;
+    // 聊天区只需要键盘/面板自身高度，避免叠加安全区导致整体上浮
+    final double chatInset = needSpace ? panelHeight : 0;
+
+    // 同步聊天区底部内边距（延迟到本帧结束，避免 build 中触发重建）
+    if (chatInset != _lastChatInset) {
+      _lastChatInset = chatInset;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        try {
+          widget.controller.setChatBottomInset(chatInset);
+        } catch (_) {}
+      });
+    }
+
+    return MediaQuery(
+      // 去掉系统 viewInsets 对本弹层的重新布局，由我们自己用 spacerHeight 控制
+      data: mq.copyWith(viewInsets: EdgeInsets.zero),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SafeArea(
+            top: false,
+            bottom: false,
+            child: _buildInputBar(controller),
+          ),
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 60),
+            curve: Curves.easeOut,
+            height: spacerHeight,
+            child: _emojiVisible
+                ? _buildEmojiPanel(controller, panelContentHeight, safeBottom)
+                : SizedBox(height: safeBottom),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildInputBar(CallInCallLogic controller) {
+    return Container(
+      width: 375.w,
+      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.w),
+      color: const Color(0xFF1A1A1A),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Expanded(
+            child: Container(
+              padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.w),
+              decoration: BoxDecoration(
+                color: const Color(0xFF2A2A2E),
+                borderRadius: BorderRadius.circular(20.w),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minHeight: 20.w,
+                        maxHeight: 96.w,
+                      ),
+                      child: TextField(
+                        controller: controller.textInputController,
+                        focusNode: controller.textInputFocusNode,
+                        cursorColor: const Color(0xFFFF7A00),
+                        keyboardType: TextInputType.multiline,
+                        textInputAction: TextInputAction.newline,
+                        minLines: 1,
+                        maxLines: 4,
+                        style: TextStyle(
+                          fontSize: 14.sp,
+                          color: const Color(0xFFE6E6E8),
+                          height: 1.2,
+                        ),
+                        onTap: () {
+                          if (_emojiVisible) {
+                            setState(() => _emojiVisible = false);
+                          }
+                        },
+                        decoration: InputDecoration(
+                          isCollapsed: true,
+                          border: InputBorder.none,
+                          hintText: TranslationKeys.chatHintSayHello.tr,
+                          hintStyle: TextStyle(
+                            fontSize: 14.sp,
+                            color: const Color(0xFF8F8F93),
+                          ),
+                          contentPadding: EdgeInsets.zero,
+                        ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(width: 8.w),
+                  GestureDetector(
+                    onTap: _toggleEmoji,
+                    child: SizedBox(
+                      width: 28.w,
+                      height: 28.w,
+                      child: Center(
+                        child: Assets.images.facetimeEmojiIco.image(
+                          width: 22.w,
+                          height: 22.w,
+                          fit: BoxFit.contain,
+                          color: const Color(0xFFB8B8BC),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          SizedBox(width: 8.w),
+          Obx(() {
+            final bool sending = controller.isSendingText.value;
+            return GestureDetector(
+              onTap: sending
+                  ? null
+                  : () async {
+                      final bool ok = await controller.sendTypedMessage();
+                      if (ok) widget.onClose();
+                    },
+              child: SizedBox(
+                width: 34.w,
+                height: 34.w,
+                child: Center(
+                  child: sending
+                      ? SizedBox(
+                          width: 18.w,
+                          height: 18.w,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.w,
+                            valueColor: const AlwaysStoppedAnimation<Color>(
+                              Color(0xFFFF7A00),
+                            ),
+                          ),
+                        )
+                      : Assets.images.sendIco.image(
+                          width: 22.w,
+                          height: 22.w,
+                          fit: BoxFit.contain,
+                          color: const Color(0xFFFF7A00),
+                        ),
+                ),
+              ),
+            );
+          }),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildEmojiPanel(
+    CallInCallLogic controller,
+    double contentHeight,
+    double bottomPadding,
+  ) {
+    return Container(
+      width: 375.w,
+      color: const Color(0xFF1A1A1A),
+      padding: EdgeInsets.only(bottom: bottomPadding),
+      child: EmojiPicker(
+        onEmojiSelected: (Category? _, Emoji emoji) {
+          _appendEmoji(controller, emoji.emoji);
+        },
+        onBackspacePressed: () => _backspace(controller),
+        config: Config(
+          height: contentHeight,
+          checkPlatformCompatibility: false,
+          emojiViewConfig: EmojiViewConfig(
+            columns: 8,
+            emojiSizeMax: 28.sp,
+            verticalSpacing: 8.h,
+            horizontalSpacing: 8.w,
+            backgroundColor: const Color(0xFF1A1A1A),
+            gridPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.w),
+            recentsLimit: 30,
+            noRecents: Center(
+              child: Text(
+                TranslationKeys.chatEmojiRecentsEmpty.tr,
+                style: TextStyle(
+                  fontSize: 12.sp,
+                  color: Colors.white.withValues(alpha: 0.45),
+                ),
+              ),
+            ),
+            buttonMode: ButtonMode.MATERIAL,
+          ),
+          categoryViewConfig: CategoryViewConfig(
+            backgroundColor: const Color(0xFF1A1A1A),
+            iconColor: Colors.white.withValues(alpha: 0.35),
+            iconColorSelected: Colors.white,
+            indicatorColor: Colors.white,
+            tabBarHeight: 36.h,
+            recentTabBehavior: RecentTabBehavior.RECENT,
+          ),
+          bottomActionBarConfig: const BottomActionBarConfig(
+            enabled: false,
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _toggleEmoji() {
+    if (_emojiVisible) {
+      // 表情 -> 键盘：先请求键盘，待键盘高度上报后再隐藏表情面板
+      _pendingKeyboardSwap = true;
+      widget.controller.textInputFocusNode.requestFocus();
+      setState(() {});
+    } else {
+      // 关闭键盘，显示表情面板
+      widget.controller.textInputFocusNode.unfocus();
+      // 强制收起系统键盘，避免与面板重叠
+      SystemChannels.textInput.invokeMethod('TextInput.hide');
+      Future.delayed(const Duration(milliseconds: 40), () {
+        if (!mounted) return;
+        setState(() {
+          _emojiVisible = true;
+          _pendingKeyboardSwap = false;
+          _ensureKeyboardHeightFallback();
+          // 面板模式下也强制保持聊天区/工具条可见
+          widget.controller.onInputSheetOpened();
+        });
+      });
+    }
+  }
+
+  void _appendEmoji(CallInCallLogic controller, String emoji) {
+    final TextEditingController tc = controller.textInputController;
+    final TextSelection sel = tc.selection;
+    final String text = tc.text;
+    final int base = sel.isValid ? sel.start : text.length;
+    final int extent = sel.isValid ? sel.end : text.length;
+    final String before = text.substring(0, base);
+    final String after = text.substring(extent);
+    final String next = '$before$emoji$after';
+    tc.text = next;
+    final int newOffset = (before + emoji).length;
+    tc.selection = TextSelection.collapsed(offset: newOffset);
+  }
+
+  void _backspace(CallInCallLogic controller) {
+    final TextEditingController tc = controller.textInputController;
+    final TextSelection sel = tc.selection;
+    final String text = tc.text;
+    if (text.isEmpty) return;
+    if (sel.isCollapsed) {
+      final String trimmed = _removeLastGrapheme(text);
+      tc.text = trimmed;
+      tc.selection = TextSelection.collapsed(offset: trimmed.length);
+    } else {
+      final int base = sel.start;
+      final int extent = sel.end;
+      final String before = text.substring(0, base);
+      final String after = text.substring(extent);
+      final String next = before + after;
+      tc.text = next;
+      tc.selection = TextSelection.collapsed(offset: before.length);
+    }
+  }
+
+  String _removeLastGrapheme(String text) {
+    if (text.isEmpty) return text;
+    // 使用 Runes 迭代处理复合 emoji，避免半个 code unit 删除
+    final List<String> graphemes = text.characters.toList();
+    if (graphemes.isEmpty) return text;
+    graphemes.removeLast();
+    return graphemes.join();
   }
 }
 

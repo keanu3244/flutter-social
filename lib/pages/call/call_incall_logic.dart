@@ -120,6 +120,14 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
   final RxList<String> quickMessages = <String>[].obs;
   final RxInt freeCardCountdown = (-1).obs;
   final RxBool quickBarVisible = false.obs; // 底部快捷语栏显隐
+  // 真实输入弹层强制显示公屏/工具栏
+  final RxBool chatPinnedByInputSheet = false.obs;
+  // 聊天区额外底部内边距（键盘/表情面板占位时使用）
+  final RxDouble chatBottomInset = 0.0.obs;
+  // 文本输入控制
+  final TextEditingController textInputController = TextEditingController();
+  final FocusNode textInputFocusNode = FocusNode();
+  final RxBool isSendingText = false.obs;
   // 公屏聊天区显隐与自动隐藏控制
   final RxBool isPublicChatVisible = true.obs; // 聊天区显隐
   Timer? _publicChatAutoHideTimer; // 5 秒无新消息自动隐藏定时器
@@ -294,6 +302,10 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
     } catch (_) {}
     try {
       _audioDevicesSub?.cancel();
+    } catch (_) {}
+    try {
+      textInputController.dispose();
+      textInputFocusNode.dispose();
     } catch (_) {}
     super.onClose();
   }
@@ -1021,8 +1033,30 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
     }
   }
 
+  /// 输入弹层打开时：强制展示公屏与工具栏，并暂停自动隐藏计时
+  void onInputSheetOpened() {
+    chatPinnedByInputSheet.value = true;
+    isPublicChatVisible.value = true;
+    isToolBarVisible.value = true;
+    try {
+      _publicChatAutoHideTimer?.cancel();
+    } catch (_) {}
+  }
+
+  /// 输入弹层关闭后：恢复自动隐藏逻辑（5 秒无新消息则隐藏）
+  void onInputSheetClosed() {
+    chatPinnedByInputSheet.value = false;
+    chatBottomInset.value = 0.0;
+    _schedulePublicChatAutoHide();
+  }
+
+  void setChatBottomInset(double inset) {
+    chatBottomInset.value = inset;
+  }
+
   /// 启动或重置“5 秒内无新消息则隐藏聊天区”的计时器。
   void _schedulePublicChatAutoHide() {
+    if (chatPinnedByInputSheet.value) return; // 输入弹层打开时不自动隐藏
     try {
       _publicChatAutoHideTimer?.cancel();
     } catch (_) {}
@@ -1080,6 +1114,37 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
         liveId: s.liveId,
       );
     } catch (_) {}
+  }
+
+  /// 真实输入框发送文本消息
+  Future<bool> sendTypedMessage() async {
+    final s = service.current;
+    if (s == null) return false;
+    final String value = textInputController.text.trim();
+    if (value.isEmpty) return false;
+    if (isSendingText.value) return false;
+    isSendingText.value = true;
+    try {
+      final Map<String, dynamic> content = <String, dynamic>{
+        'text_content': <String, dynamic>{'content': value},
+      };
+      await im_req.ImRequest.sendVideoMessage(
+        msgType: 1,
+        content: content,
+        receiverUid: s.peerUid,
+        from: 1,
+        liveId: s.liveId,
+      );
+      textInputController.clear();
+      return true;
+    } catch (e) {
+      SmartDialog.showToast(TranslationKeys.requestFailed.tr);
+      return false;
+    } finally {
+      if (Get.isRegistered<CallInCallLogic>()) {
+        isSendingText.value = false;
+      }
+    }
   }
 
   void _subscribeGiftFloat() {
