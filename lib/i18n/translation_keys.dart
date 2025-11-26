@@ -215,6 +215,8 @@ class TranslationKeys {
   static const String callCameraOn = 'CALL_CAMERA_ON';
   static const String callCameraOff = 'CALL_CAMERA_OFF';
   static const String callEnded = 'CALL_ENDED';
+  static const String callBusyNoOperation =
+      'CALL_BUSY_NO_OPERATION'; // 视频通话进行中，暂无法操作
   static const String recharge = 'RECHARGE';
 
   // 性别显示

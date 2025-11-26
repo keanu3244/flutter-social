@@ -218,6 +218,7 @@ const Map<String, String> en = {
   TranslationKeys.callCameraOn: 'Camera On',
   TranslationKeys.callCameraOff: 'Camera Off',
   TranslationKeys.callEnded: 'The call has ended',
+  TranslationKeys.callBusyNoOperation: 'Video call in progress, no operations',
   TranslationKeys.recharge: 'Recharge',
 
   // Gender

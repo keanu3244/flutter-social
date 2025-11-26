@@ -212,6 +212,8 @@ const Map<String, String> ar = {
   TranslationKeys.callSpeaker: 'مكبر الصوت',
   TranslationKeys.callCameraOffHint: 'لقد أوقفت تشغيل الكاميرا',
   TranslationKeys.callSwitchCamera: 'تبديل',
+  TranslationKeys.callBusyNoOperation:
+      'مكالمة فيديو قيد التقدم، لا يمكن تنفيذ عمليات',
   TranslationKeys.callEnded: 'تم إنهاء المكالمة',
   // الجنس
   TranslationKeys.genderMale: 'ذكر',
