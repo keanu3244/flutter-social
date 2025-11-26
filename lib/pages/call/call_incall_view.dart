@@ -330,7 +330,7 @@ class CallInCallContent extends GetView<CallInCallLogic> {
           Positioned(
             left: 0,
             right: 0,
-            bottom: (12.h + MediaQuery.of(context).padding.bottom),
+            bottom: (12.w + MediaQuery.of(context).padding.bottom),
             child: Obx(() {
               if (!Get.isRegistered<CallInCallLogic>()) {
                 return const SizedBox.shrink();
