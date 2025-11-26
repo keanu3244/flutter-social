@@ -198,6 +198,8 @@ const Map<String, String> zh = {
   TranslationKeys.callVideoPrice: '视频通话：@price 金币/分钟',
   TranslationKeys.callHangup: '挂断',
   TranslationKeys.callHangupConfirm: '确定要挂断吗？',
+  TranslationKeys.callContinue: '继续通话',
+  TranslationKeys.callFreeRetentionTitle: '免费体验还剩 @seconds 秒，是否继续？',
   TranslationKeys.callAccept: '接听',
   TranslationKeys.callCamera: '摄像头',
   TranslationKeys.callMic: '麦克风',

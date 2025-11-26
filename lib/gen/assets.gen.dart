@@ -159,6 +159,9 @@ class $AssetsImagesGen {
   /// Directory path: assets/images/first_charge
   $AssetsImagesFirstChargeGen get firstCharge => const $AssetsImagesFirstChargeGen();
 
+  /// File path: assets/images/free_facetime_img.png
+  AssetGenImage get freeFacetimeImg => const AssetGenImage('assets/images/free_facetime_img.png');
+
   /// File path: assets/images/get_gift_notification_bg.png
   AssetGenImage get getGiftNotificationBg => const AssetGenImage('assets/images/get_gift_notification_bg.png');
 
@@ -296,6 +299,7 @@ class $AssetsImagesGen {
     facetimeVolumeOffOutline,
     facetimeVolumeOnOutline,
     femaleIco,
+    freeFacetimeImg,
     getGiftNotificationBg,
     giftMsgBg3x,
     giftBtn,

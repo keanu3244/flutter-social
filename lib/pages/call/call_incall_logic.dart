@@ -28,6 +28,7 @@ import '../../widgets/gift_selection_sheet.dart';
 import '../../services/event_bus_service.dart';
 import '../../services/events/im_events.dart';
 import '../../widgets/app_confirm_dialog.dart';
+import 'widgets/free_facetime_dialog.dart';
 // 翻译与缓存逻辑已迁移至 PublicChatController
 import '../../features/public_chat/public_chat_controller.dart';
 import '../../gen/assets.gen.dart';
@@ -126,6 +127,10 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
   final RxDouble previewLeft = 0.0.obs;
   final RxDouble previewTop = 0.0.obs;
   final RxBool previewDragging = false.obs;
+  // 挽留弹窗动态剩余秒数
+  final RxInt retentionSecondsLeftRx = 0.obs;
+
+  /// 免费通话挽留弹窗显隐
 
   // 礼物浮窗（复用聊天页的控制器与数据结构）
   final chat.ChatState _giftState = chat.ChatState();
@@ -192,6 +197,9 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
     super.onInit();
     // 通话期间禁用截屏/录屏
     _enableScreenGuard();
+    _refreshRetentionSeconds();
+    ever<int>(callSeconds, (_) => _refreshRetentionSeconds());
+    ever<int>(freeCardCountdown, (_) => _refreshRetentionSeconds());
     // 保持常亮，避免通话中熄屏
     try {
       WakelockPlus.enable();
@@ -247,6 +255,8 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
 
   @override
   void onClose() {
+    // 关闭可能残留的挽留弹窗
+    unawaited(_dismissRetentionDialog());
     // 恢复截屏/录屏能力
     _disableScreenGuard();
     _timer?.cancel();
@@ -426,8 +436,37 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
     _timer = null;
   }
 
-  Future<void> onHangup() async {
-    if (isHangupLoading.value) return;
+  bool _shouldShowRetentionModal() {
+    final int secInMinute = callSeconds.value % 60;
+    // 每分钟前 40 秒触发挽留弹窗
+    return secInMinute <= 40;
+  }
+
+  int _retentionSecondsLeft() {
+    // 若业务层已下发免费卡倒计时，则优先使用；否则取本分钟剩余秒数
+    if (freeCardCountdown.value >= 0) return freeCardCountdown.value;
+    final int secInMinute = callSeconds.value % 60;
+    final int left = 60 - secInMinute;
+    return left == 60 ? 0 : left; // 防止取整为 60 时文案显示不变
+  }
+
+  void _refreshRetentionSeconds() {
+    retentionSecondsLeftRx.value = _retentionSecondsLeft();
+  }
+
+  Future<void> _dismissRetentionDialog() async {
+    await FreeFacetimeDialog.dismiss();
+  }
+
+  Future<void> _showHangupConfirm({required bool isRetention}) async {
+    if (isRetention) {
+      await FreeFacetimeDialog.show(
+        secondsRx: retentionSecondsLeftRx,
+        onContinue: () {},
+        onHangup: _executeHangup,
+      );
+      return;
+    }
     await AppConfirmDialog.show(
       message: TranslationKeys.callHangupConfirm.tr,
       confirmText: TranslationKeys.callHangup.tr,
@@ -440,10 +479,21 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
     );
   }
 
+  Future<void> onHangup() async {
+    if (isHangupLoading.value) return;
+    _refreshRetentionSeconds();
+    if (_shouldShowRetentionModal()) {
+      await _showHangupConfirm(isRetention: true);
+      return;
+    }
+    await _showHangupConfirm(isRetention: false);
+  }
+
   Future<void> _executeHangup() async {
     if (isHangupLoading.value) return;
     isHangupLoading.value = true;
     try {
+      await _dismissRetentionDialog();
       await _call.hangup();
     } finally {
       if (Get.isRegistered<CallInCallLogic>()) {
@@ -991,6 +1041,10 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
   // 供视图读取礼物浮层列表
   List<chat.ChatGiftFloatData> get giftFloatBubbles =>
       _giftState.giftFloatBubbles;
+
+  int get retentionSecondsLeft => _retentionSecondsLeft();
+
+  Future<void> confirmHangup() => _executeHangup();
 
   Future<void> _loadQuickMessages() async {
     try {

@@ -200,6 +200,8 @@ class TranslationKeys {
   static const String callVideoPrice = 'CALL_VIDEO_PRICE'; // 视频通话：@price 金币/分钟
   static const String callHangup = 'CALL_HANGUP';
   static const String callHangupConfirm = 'CALL_HANGUP_CONFIRM';
+  static const String callContinue = 'CALL_CONTINUE';
+  static const String callFreeRetentionTitle = 'CALL_FREE_RETENTION_TITLE';
   static const String callAccept = 'CALL_ACCEPT';
   static const String callCamera = 'CALL_CAMERA';
   static const String callMic = 'CALL_MIC';

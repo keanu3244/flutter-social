@@ -204,6 +204,8 @@ const Map<String, String> ar = {
   TranslationKeys.callVideoPrice: 'مكالمة فيديو: @price عملات/دقيقة',
   TranslationKeys.callHangup: 'إنهاء',
   TranslationKeys.callHangupConfirm: 'هل أنت متأكد من إنهاء المكالمة؟',
+  TranslationKeys.callContinue: 'متابعة المكالمة',
+  TranslationKeys.callFreeRetentionTitle: 'المكالمة المجانية تنتهي خلال @seconds ثانية، هل تريد المتابعة؟',
   TranslationKeys.callAccept: 'قبول',
   TranslationKeys.callCamera: 'الكاميرا',
   TranslationKeys.callMic: 'الميكروفون',
