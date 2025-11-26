@@ -197,6 +197,7 @@ const Map<String, String> zh = {
   TranslationKeys.callCalling: '呼叫中，请稍后',
   TranslationKeys.callVideoPrice: '视频通话：@price 金币/分钟',
   TranslationKeys.callHangup: '挂断',
+  TranslationKeys.callHangupConfirm: '确定要挂断吗？',
   TranslationKeys.callAccept: '接听',
   TranslationKeys.callCamera: '摄像头',
   TranslationKeys.callMic: '麦克风',

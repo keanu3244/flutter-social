@@ -202,6 +202,7 @@ const Map<String, String> en = {
   TranslationKeys.callCalling: 'Calling, please wait',
   TranslationKeys.callVideoPrice: 'Video call: @price coins/min',
   TranslationKeys.callHangup: 'Hang up',
+  TranslationKeys.callHangupConfirm: 'Are you sure to hang up?',
   TranslationKeys.callAccept: 'Accept',
   TranslationKeys.callCamera: 'Camera',
   TranslationKeys.callMic: 'Mic',

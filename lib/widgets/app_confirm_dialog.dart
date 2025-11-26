@@ -81,6 +81,7 @@ class AppConfirmDialog extends StatelessWidget {
               if (title != null && title!.isNotEmpty) ...[
                 Text(
                   title!,
+                  textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 20.sp,
                     fontWeight: FontWeight.w500,
@@ -90,6 +91,7 @@ class AppConfirmDialog extends StatelessWidget {
               ],
               Text(
                 message,
+                textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 14.sp,
                   color: AppColor.textColorText9.color,

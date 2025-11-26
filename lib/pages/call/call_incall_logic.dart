@@ -27,6 +27,7 @@ import '../../features/gift_wall/gift_wall_coordinator.dart';
 import '../../widgets/gift_selection_sheet.dart';
 import '../../services/event_bus_service.dart';
 import '../../services/events/im_events.dart';
+import '../../widgets/app_confirm_dialog.dart';
 // 翻译与缓存逻辑已迁移至 PublicChatController
 import '../../features/public_chat/public_chat_controller.dart';
 import '../../gen/assets.gen.dart';
@@ -426,6 +427,20 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
   }
 
   Future<void> onHangup() async {
+    if (isHangupLoading.value) return;
+    await AppConfirmDialog.show(
+      message: TranslationKeys.callHangupConfirm.tr,
+      confirmText: TranslationKeys.callHangup.tr,
+      closeText: TranslationKeys.commonCancel.tr,
+      barrierDismissible: true,
+      onConfirm: () {
+        // 二次确认后再执行挂断，避免误触
+        unawaited(_executeHangup());
+      },
+    );
+  }
+
+  Future<void> _executeHangup() async {
     if (isHangupLoading.value) return;
     isHangupLoading.value = true;
     try {

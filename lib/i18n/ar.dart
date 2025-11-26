@@ -203,6 +203,7 @@ const Map<String, String> ar = {
   TranslationKeys.callCalling: 'جارٍ الاتصال، يرجى الانتظار',
   TranslationKeys.callVideoPrice: 'مكالمة فيديو: @price عملات/دقيقة',
   TranslationKeys.callHangup: 'إنهاء',
+  TranslationKeys.callHangupConfirm: 'هل أنت متأكد من إنهاء المكالمة؟',
   TranslationKeys.callAccept: 'قبول',
   TranslationKeys.callCamera: 'الكاميرا',
   TranslationKeys.callMic: 'الميكروفون',
