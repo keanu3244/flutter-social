@@ -760,6 +760,7 @@ class _CallInputSheet extends StatefulWidget {
 }
 
 class _CallInputSheetState extends State<_CallInputSheet> {
+  // 面板/键盘状态与高度模型
   bool _emojiVisible = false;
   double _keyboardHeight = 0; // 记录上一次键盘高度，供表情面板复用
   final double _fallbackPanelHeight = 300; // 无法获取键盘高度时的兜底高度
@@ -805,20 +806,17 @@ class _CallInputSheetState extends State<_CallInputSheet> {
     final double keyboardHeight = mq.viewInsets.bottom;
     final double safeBottom = mq.padding.bottom;
 
-    // 记录键盘高度（当键盘显示时）
-    if (keyboardHeight > 0 && !_emojiVisible) {
-      _keyboardHeight = keyboardHeight;
-    }
+    final _OverlayHeights h = _OverlayHeights.compute(
+      keyboardHeight: keyboardHeight,
+      lastKeyboardHeight: _keyboardHeight,
+      fallbackHeight: _fallbackPanelHeight,
+      safeBottom: safeBottom,
+      emojiVisible: _emojiVisible,
+      pendingKeyboard: _pendingKeyboardSwap,
+    );
 
-    // 计算需要占位的高度：
-    // - 键盘模式：优先当前键盘高度，否则沿用最近一次键盘高度
-    // - 表情模式：使用最近一次键盘高度；若未知则用兜底高度
-    // 记录键盘高度
-    if (keyboardHeight > 0) {
-      _keyboardHeight = keyboardHeight;
-    }
+    _keyboardHeight = h.lastKeyboardHeight; // 持久化最新键盘高度
 
-    // 当正在等待键盘完全弹出且检测到键盘高度>0时，才切换到键盘模式（隐藏表情面板）
     if (_pendingKeyboardSwap && keyboardHeight > 0 && _emojiVisible) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
@@ -829,28 +827,13 @@ class _CallInputSheetState extends State<_CallInputSheet> {
       });
     }
 
-    double panelHeight =
-        _keyboardHeight > 0 ? _keyboardHeight : _fallbackPanelHeight;
-    // 限制在合理范围，避免过高/过低
-    panelHeight = panelHeight.clamp(260.0, 420.0);
-
-    double panelContentHeight = panelHeight - safeBottom;
-    if (panelContentHeight < 0) panelContentHeight = panelHeight;
-    panelContentHeight = math.max(220.0, panelContentHeight);
-
-    // 占位高度：保持与最近键盘高度一致；当键盘与表情都隐藏时可为 0
-    final bool needSpace = _emojiVisible || keyboardHeight > 0 || _pendingKeyboardSwap;
-    final double spacerHeight = needSpace ? panelHeight + safeBottom : 0;
-    // 聊天区只需要键盘/面板自身高度，避免叠加安全区导致整体上浮
-    final double chatInset = needSpace ? panelHeight : 0;
-
     // 同步聊天区底部内边距（延迟到本帧结束，避免 build 中触发重建）
-    if (chatInset != _lastChatInset) {
-      _lastChatInset = chatInset;
+    if (h.chatInset != _lastChatInset) {
+      _lastChatInset = h.chatInset;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         try {
-          widget.controller.setChatBottomInset(chatInset);
+          widget.controller.setChatBottomInset(h.chatInset);
         } catch (_) {}
       });
     }
@@ -869,9 +852,9 @@ class _CallInputSheetState extends State<_CallInputSheet> {
           AnimatedContainer(
             duration: const Duration(milliseconds: 60),
             curve: Curves.easeOut,
-            height: spacerHeight,
+            height: h.spacerHeight,
             child: _emojiVisible
-                ? _buildEmojiPanel(controller, panelContentHeight, safeBottom)
+                ? _buildEmojiPanel(controller, h.panelContentHeight, safeBottom)
                 : SizedBox(height: safeBottom),
           ),
         ],
@@ -1111,6 +1094,58 @@ class _CallInputSheetState extends State<_CallInputSheet> {
     if (graphemes.isEmpty) return text;
     graphemes.removeLast();
     return graphemes.join();
+  }
+}
+
+/// 统一管理输入弹层相关高度，减少散落计算
+class _OverlayHeights {
+  _OverlayHeights({
+    required this.panelHeight,
+    required this.panelContentHeight,
+    required this.spacerHeight,
+    required this.chatInset,
+    required this.lastKeyboardHeight,
+  });
+
+  final double panelHeight;
+  final double panelContentHeight;
+  final double spacerHeight;
+  final double chatInset;
+  final double lastKeyboardHeight;
+
+  static const double _minPanel = 260.0;
+  static const double _maxPanel = 420.0;
+  static const double _minContent = 220.0;
+
+  static _OverlayHeights compute({
+    required double keyboardHeight,
+    required double lastKeyboardHeight,
+    required double fallbackHeight,
+    required double safeBottom,
+    required bool emojiVisible,
+    required bool pendingKeyboard,
+  }) {
+    double nextKeyboardHeight = lastKeyboardHeight;
+    if (keyboardHeight > 0) nextKeyboardHeight = keyboardHeight;
+
+    double panelHeight = nextKeyboardHeight > 0 ? nextKeyboardHeight : fallbackHeight;
+    panelHeight = panelHeight.clamp(_minPanel, _maxPanel);
+
+    double content = panelHeight - safeBottom;
+    if (content < 0) content = panelHeight;
+    content = math.max(_minContent, content);
+
+    final bool needSpace = emojiVisible || keyboardHeight > 0 || pendingKeyboard;
+    final double spacer = needSpace ? panelHeight + safeBottom : 0;
+    final double chatInset = needSpace ? panelHeight : 0;
+
+    return _OverlayHeights(
+      panelHeight: panelHeight,
+      panelContentHeight: content,
+      spacerHeight: spacer,
+      chatInset: chatInset,
+      lastKeyboardHeight: nextKeyboardHeight,
+    );
   }
 }
 
