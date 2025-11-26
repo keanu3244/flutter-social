@@ -237,6 +237,7 @@ class CallInCallContent extends GetView<CallInCallLogic> {
                             ),
                             velocity: 40.0,
                             gap: 20.0,
+                            forceScroll: true,
                           ),
                   ),
                   // 余额充值胶囊：弹出金币商店弹窗

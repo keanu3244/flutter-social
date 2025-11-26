@@ -14,6 +14,7 @@ class MarqueeText extends StatefulWidget {
     this.gap = 24.0,
     this.textAlign,
     this.maxLines = 1,
+    this.forceScroll = false,
   });
 
   final String text;
@@ -22,6 +23,8 @@ class MarqueeText extends StatefulWidget {
   final double gap; // 间隔像素
   final TextAlign? textAlign;
   final int maxLines;
+  /// 即使文本未超出容器也强制滚动，满足“总是跑马灯”需求
+  final bool forceScroll;
 
   @override
   State<MarqueeText> createState() => _MarqueeTextState();
@@ -54,6 +57,8 @@ class _MarqueeTextState extends State<MarqueeText>
     super.didUpdateWidget(oldWidget);
     if (oldWidget.text != widget.text || oldWidget.style != widget.style) {
       // 触发重新测量
+      _offset = 0.0;
+      _lastElapsed = Duration.zero;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) setState(() {});
       });
@@ -95,7 +100,8 @@ class _MarqueeTextState extends State<MarqueeText>
         final Size textSize = _measureTextSize(context);
         _textWidth = textSize.width;
         _textHeight = textSize.height;
-        _shouldScroll = _maxWidth > 0 && _textWidth > _maxWidth;
+        _shouldScroll =
+            _maxWidth > 0 && (_textWidth > _maxWidth || widget.forceScroll);
         if (!_shouldScroll) {
           // 不需要滚动：静态文本即可
           return Text(
@@ -109,13 +115,11 @@ class _MarqueeTextState extends State<MarqueeText>
 
         // 需要滚动：两段文本首尾相接，整体向左平移
         final double loopWidth = _textWidth + widget.gap;
-        final double dx = -_offset; // 从右往左移动
-      return SizedBox(
-        height: _textHeight,
-        child: ClipRect(
-          child: Stack(
-          children: [
-            Transform.translate(
+        final double dx = -(_offset % loopWidth); // 从右往左移动
+        return SizedBox(
+          height: _textHeight,
+          child: ClipRect(
+            child: Transform.translate(
               offset: Offset(dx, 0),
               child: OverflowBox(
                 alignment: Alignment.topLeft,
@@ -133,30 +137,8 @@ class _MarqueeTextState extends State<MarqueeText>
                 ),
               ),
             ),
-              // 当偏移接近一轮结束时，提前渲染下一轮，避免空窗
-              if (_offset > _textWidth)
-              Transform.translate(
-                offset: Offset(dx + loopWidth, 0),
-                child: OverflowBox(
-                  alignment: Alignment.topLeft,
-                  minWidth: 0,
-                  maxWidth: double.infinity,
-                  minHeight: _textHeight,
-                  maxHeight: _textHeight,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(widget.text, style: widget.style),
-                      SizedBox(width: widget.gap),
-                      Text(widget.text, style: widget.style),
-                    ],
-                  ),
-                ),
-              ),
-            ],
           ),
-        ),
-      );
+        );
       },
     );
   }
