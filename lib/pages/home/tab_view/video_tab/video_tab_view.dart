@@ -19,6 +19,7 @@ import '../../../../data/models/anchor_models.dart';
 import '../../../chat/chat_arguments.dart';
 import '../../../../data/models/im_models.dart' as im;
 import '../../../../features/call/service/call_service.dart';
+import '../../../../features/call/domain/call_state.dart';
 import '../../../../data/models/link_models.dart' show CallFrom;
 import 'video_tab_logic.dart';
 import 'widgets/banner_carousel.dart';
@@ -400,71 +401,85 @@ class _ActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: () {
-        // 根据最新状态判断是否显示呼叫动作
-        final status =
-            (logic.statusFor(item.uid.toInt())?.status) ??
-            item.clientShow?.status;
-        final bool canCall = status == ClientShowStatus.online;
-        if (canCall) {
-          final int peerUid = item.uid.toInt();
-          try {
-            final service = Get.find<CallService>();
-            // 从“视频推荐Tab”发起，来源标记为 home
-            unawaited(
-              service.callUser(peerUid: peerUid, source: CallFrom.home),
-            );
-          } catch (_) {
-            // 若服务未注册（极端场景），忽略
-          }
-          return;
-        }
-
-        // 发送消息按钮：跳转聊天页
-        final int peerUid = item.uid.toInt();
-        final String peerName = (item.nick).trim().isNotEmpty
-            ? item.nick.trim()
-            : peerUid.toString();
-        final ChatArguments args = ChatArguments(
-          contactId: null,
-          peerUid: peerUid,
-          peerName: peerName,
-          peerAvatar: item.portrait,
-          from: im.IMSendMessageFrom.home,
-          isOfficial: item.isOfficial,
-        );
-        AppRoute.chat.toNamed(arguments: args, preventDuplicates: false);
-      },
-      child: Obx(() {
-        // 根据最新状态动态选择按钮效果
-        final status =
-            (logic.statusFor(item.uid.toInt())?.status) ??
-            item.clientShow?.status;
-        final bool showCall = status == ClientShowStatus.online;
-        return SizedBox(
-          width: 40.w,
-          height: 40.w,
-          child: Center(
-            child: showCall
-                ? SizedBox(
-                    width: 40.w,
-                    height: 40.w,
-                    // SVGA 不支持 matchTextDirection，这里用 RtlMirror 在 RTL 下自动镜像
-                    child: RtlMirror(
-                      child: SVGASimpleImage(
-                        assetsName: Assets.images.callBtnSvga,
-                      ),
-                    ),
-                  )
-                : Assets.images.chatBtn.image(
-                    width: 40.w,
-                    height: 40.w,
-                    matchTextDirection: true,
+    final CallService? callService =
+        Get.isRegistered<CallService>() ? Get.find<CallService>() : null;
+    return StreamBuilder<CallState>(
+      stream: callService?.watchState(),
+      initialData: callService?.state ?? CallState.idle,
+      builder: (context, snapshot) {
+        final CallState callState = snapshot.data ?? CallState.idle;
+        final bool isIdle = callState == CallState.idle;
+        return InkWell(
+          onTap: () {
+            // 非空闲（通话中/响铃等）一律走消息，避免误触发呼叫
+            final status =
+                (logic.statusFor(item.uid.toInt())?.status) ??
+                item.clientShow?.status;
+            final bool canCall =
+                isIdle && status == ClientShowStatus.online && callService != null;
+            if (canCall) {
+              final int peerUid = item.uid.toInt();
+              try {
+                // 从“视频推荐Tab”发起，来源标记为 home
+                unawaited(
+                  callService!.callUser(
+                    peerUid: peerUid,
+                    source: CallFrom.home,
                   ),
-          ),
+                );
+              } catch (_) {
+                // 若服务未注册（极端场景），忽略
+              }
+              return;
+            }
+
+            // 发送消息按钮：跳转聊天页
+            final int peerUid = item.uid.toInt();
+            final String peerName = (item.nick).trim().isNotEmpty
+                ? item.nick.trim()
+                : peerUid.toString();
+            final ChatArguments args = ChatArguments(
+              contactId: null,
+              peerUid: peerUid,
+              peerName: peerName,
+              peerAvatar: item.portrait,
+              from: im.IMSendMessageFrom.home,
+              isOfficial: item.isOfficial,
+            );
+            AppRoute.chat.toNamed(arguments: args, preventDuplicates: false);
+          },
+          child: Obx(() {
+            // 非空闲时统一展示消息按钮；仅空闲且主播在线时展示呼叫
+            final status =
+                (logic.statusFor(item.uid.toInt())?.status) ??
+                item.clientShow?.status;
+            final bool showCall =
+                isIdle && status == ClientShowStatus.online;
+            return SizedBox(
+              width: 40.w,
+              height: 40.w,
+              child: Center(
+                child: showCall
+                    ? SizedBox(
+                        width: 40.w,
+                        height: 40.w,
+                        // SVGA 不支持 matchTextDirection，这里用 RtlMirror 在 RTL 下自动镜像
+                        child: RtlMirror(
+                          child: SVGASimpleImage(
+                            assetsName: Assets.images.callBtnSvga,
+                          ),
+                        ),
+                      )
+                    : Assets.images.chatBtn.image(
+                        width: 40.w,
+                        height: 40.w,
+                        matchTextDirection: true,
+                      ),
+              ),
+            );
+          }),
         );
-      }),
+      },
     );
   }
 }
