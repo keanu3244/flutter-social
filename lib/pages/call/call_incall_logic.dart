@@ -8,6 +8,8 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:audio_session/audio_session.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_screen_shot/flutter_screen_shot.dart';
+import 'package:r_forbidshot/r_forbidshot.dart';
 // 无需 rootBundle 与原始 RGBA 送帧（Flutter 3.22.1 暂未公开发送 API）
 
 import '../../core/permissions/permission_manager.dart';
@@ -67,6 +69,10 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
   final RxBool isSpeakerOn = true.obs;
   final RxBool isLoading = false.obs;
   final RxString connectionStatus = ''.obs;
+
+  /// 禁止截屏/录屏插件实例
+  final FlutterScreenShot _noScreenshot = FlutterScreenShot.instance;
+  bool _screenGuardEnabled = false;
 
   final RxList<String> playStreamList = <String>[].obs;
   final Rxn<Widget> previewViewWidget = Rxn<Widget>(); // 兼容旧代码，不再使用
@@ -155,9 +161,36 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
   // 礼物弹窗使用的控制器 tag
   static const String _giftControllerTag = 'call_incall_gift';
 
+  /// 开启通话隐私防护（禁止截屏/录屏）
+  void _enableScreenGuard() {
+    if (_screenGuardEnabled) return;
+    try {
+      _noScreenshot.screenshotOff();
+      RForbidshot.startForbidshot();
+      _screenGuardEnabled = true;
+    } catch (e) {
+      appLogger.e('开启通话隐私防护失败: $e');
+    }
+  }
+
+  /// 关闭通话隐私防护
+  void _disableScreenGuard() {
+    if (!_screenGuardEnabled) return;
+    try {
+      _noScreenshot.screenshotOn();
+      RForbidshot.stopForbidshot();
+    } catch (e) {
+      appLogger.e('关闭通话隐私防护失败: $e');
+    } finally {
+      _screenGuardEnabled = false;
+    }
+  }
+
   @override
   void onInit() {
     super.onInit();
+    // 通话期间禁用截屏/录屏
+    _enableScreenGuard();
     // 保持常亮，避免通话中熄屏
     try {
       WakelockPlus.enable();
@@ -213,6 +246,8 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
 
   @override
   void onClose() {
+    // 恢复截屏/录屏能力
+    _disableScreenGuard();
     _timer?.cancel();
     _stateSub?.cancel();
     _tokenRefreshTimer?.cancel();
