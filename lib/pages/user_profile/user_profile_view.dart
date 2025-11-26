@@ -18,6 +18,8 @@ import 'user_profile_state.dart';
 import '../../constants/h5_web_link.dart';
 import '../h5_web/h5_web_arguments.dart';
 import '../../routes/app_routes.dart';
+import '../../features/call/service/call_service.dart';
+import '../../features/call/domain/call_state.dart';
 
 /// 用户资料页面，负责组合 UI 结构并绑定控制器状态。
 class UserProfileView extends StatefulWidget {
@@ -168,8 +170,10 @@ class _UserProfileViewState extends State<UserProfileView> {
       bottomNavigationBar: hideBottomActions
           ? null
           : Obx(() {
+              final CallState callState = CallService.to.state;
+              final bool isIdle = callState == CallState.idle;
               final s = _logic.state.onlineStatus.value?.clientShow?.status;
-              final bool callEnabled = s == ClientShowStatus.online;
+              final bool callEnabled = isIdle && s == ClientShowStatus.online;
               return UserProfileActionsBar(
                 onChatPressed: _handleChatPressed,
                 onCallPressed: _handleCallPressed,
