@@ -1079,13 +1079,6 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
         from: 1, // 1 表示来自视频通话
         liveId: s.liveId,
       );
-      final String? selfAvatar = UserService.to.userInfo?.portrait;
-      publicChat.addMessage(
-        text: value,
-        isMine: true,
-        senderName: UserService.to.userInfo?.nick,
-        avatarUrl: selfAvatar,
-      );
     } catch (_) {}
   }
 
