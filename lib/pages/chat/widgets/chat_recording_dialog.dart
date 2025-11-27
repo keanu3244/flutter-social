@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:svgaplayer_flutter_rhr/svgaplayer_flutter.dart';
 
 import '../../../gen/assets.gen.dart';
 import '../../../i18n/index.dart';
+import '../../../widgets/svga_player.dart';
 import '../chat_state.dart';
 
 class ChatRecordingDialog extends StatelessWidget {
@@ -57,8 +57,8 @@ class ChatRecordingDialog extends StatelessWidget {
                 SizedBox(
                   width: 92.w,
                   height: 38.w,
-                  child: SVGASimpleImage(
-                    assetsName: Assets.images.recordingIco,
+                  child: SvgaPlayer(
+                    source: SvgaSource.asset(Assets.images.recordingIco),
                   ),
                 ),
                 Text(

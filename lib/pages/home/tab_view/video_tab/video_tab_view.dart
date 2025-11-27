@@ -9,8 +9,8 @@ import 'package:extended_image/extended_image.dart';
 import 'package:easy_refresh/easy_refresh.dart';
 import 'package:inke_1v1_demo/constants/app_colors.dart';
 import 'package:inke_1v1_demo/gen/assets.gen.dart';
-import 'package:svgaplayer_flutter_rhr/svgaplayer_flutter.dart';
 import '../../../../widgets/rtl_mirror.dart';
+import '../../../../widgets/svga_player.dart';
 import '../../../../routes/app_routes.dart';
 import '../../../../constants/to_user_profile_from.dart';
 import '../../../user_profile/user_profile_route.dart';
@@ -144,11 +144,11 @@ class _VideoTabViewState extends State<VideoTabView> {
                             sliver: SliverGrid(
                               gridDelegate:
                                   SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: 2,
-                                crossAxisSpacing: 12.w,
-                                mainAxisSpacing: 12.h,
-                                childAspectRatio: 332 / 458,
-                              ),
+                                    crossAxisCount: 2,
+                                    crossAxisSpacing: 12.w,
+                                    mainAxisSpacing: 12.h,
+                                    childAspectRatio: 332 / 458,
+                                  ),
                               delegate: SliverChildBuilderDelegate(
                                 (context, index) => const _AnchorCardSkeleton(),
                                 childCount: 6, // 固定 6 个骨架项覆盖首屏
@@ -406,17 +406,18 @@ class _ActionButton extends StatelessWidget {
       final CallState callState = callService.state;
       final bool isIdle = callState == CallState.idle;
       final status =
-          (logic.statusFor(item.uid.toInt())?.status) ?? item.clientShow?.status;
+          (logic.statusFor(item.uid.toInt())?.status) ??
+          item.clientShow?.status;
       final bool showCall = isIdle && status == ClientShowStatus.online;
 
       return InkWell(
         onTap: () {
           final statusTap =
               (logic.statusFor(item.uid.toInt())?.status) ??
-                  item.clientShow?.status;
+              item.clientShow?.status;
           final bool canCall =
               callService.state == CallState.idle &&
-                  statusTap == ClientShowStatus.online;
+              statusTap == ClientShowStatus.online;
           if (canCall) {
             final int peerUid = item.uid.toInt();
             unawaited(
@@ -450,8 +451,8 @@ class _ActionButton extends StatelessWidget {
                     height: 40.w,
                     // SVGA 不支持 matchTextDirection，这里用 RtlMirror 在 RTL 下自动镜像
                     child: RtlMirror(
-                      child: SVGASimpleImage(
-                        assetsName: Assets.images.callBtnSvga,
+                      child: SvgaPlayer(
+                        source: SvgaSource.asset(Assets.images.callBtnSvga),
                       ),
                     ),
                   )
@@ -568,8 +569,10 @@ class _AnchorCardSkeletonState extends State<_AnchorCardSkeleton>
   void initState() {
     super.initState();
     // 1.2s 循环的呼吸动画，缓入缓出并往返
-    _ac = AnimationController(vsync: this, duration: const Duration(milliseconds: 1200))
-      ..repeat(reverse: true);
+    _ac = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1200),
+    )..repeat(reverse: true);
     _anim = CurvedAnimation(parent: _ac, curve: Curves.easeInOut);
   }
 
@@ -586,7 +589,11 @@ class _AnchorCardSkeletonState extends State<_AnchorCardSkeleton>
       builder: (_, child) {
         // 根据动画进度在两种颜色之间插值
         final Color bg = Color.lerp(_base, _highlight, _anim.value)!;
-        final Color chip = Color.lerp(const Color(0xFFDDDDDD), const Color(0xFFEAEAEA), _anim.value)!;
+        final Color chip = Color.lerp(
+          const Color(0xFFDDDDDD),
+          const Color(0xFFEAEAEA),
+          _anim.value,
+        )!;
         // 文本条采用白色不同不透明度，随动画轻微波动
         final double t = _anim.value;
         final Color bar1 = Colors.white.withValues(alpha: 0.55 + 0.15 * t);
@@ -619,7 +626,10 @@ class _AnchorCardSkeletonState extends State<_AnchorCardSkeleton>
                 right: 0,
                 bottom: 0,
                 child: Container(
-                  padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 12.w,
+                    vertical: 12.h,
+                  ),
                   decoration: const BoxDecoration(
                     gradient: LinearGradient(
                       begin: Alignment.bottomCenter,

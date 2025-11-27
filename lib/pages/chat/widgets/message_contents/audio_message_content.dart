@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:svgaplayer_flutter_rhr/svgaplayer_flutter.dart';
 
 import '../../../../gen/assets.gen.dart';
+import '../../../../widgets/svga_player.dart';
 import '../../../../widgets/rtl_mirror.dart';
 import '../../chat_state.dart';
 import '../../utils/chat_direction.dart';
@@ -116,9 +116,10 @@ class _SoundWaveIcon extends StatelessWidget {
         width: size,
         height: size,
         child: RtlMirror(
-          child: SVGASimpleImage(
+          child: SvgaPlayer(
             key: ValueKey('${asset}_$isMine-$messageKey'),
-            assetsName: asset,
+            source: SvgaSource.asset(asset),
+            mirrorInRtl: false, // 由外层 RtlMirror 统一处理
           ),
         ),
       );
