@@ -176,25 +176,25 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
   static const String _giftControllerTag = 'call_incall_gift';
 
   /// 开启通话隐私防护（禁止截屏/录屏）
-  void _enableScreenGuard() {
+  Future<void> _enableScreenGuard() async {
     if (_screenGuardEnabled) return;
     try {
-      _noScreenshot.screenshotOff();
+      await _noScreenshot.screenshotOff();
       RForbidshot.startForbidshot();
       _screenGuardEnabled = true;
     } catch (e) {
-      appLogger.e('开启通话隐私防护失败: $e');
+      appLogger.w('开启通话隐私防护失败: $e');
     }
   }
 
   /// 关闭通话隐私防护
-  void _disableScreenGuard() {
+  Future<void> _disableScreenGuard() async {
     if (!_screenGuardEnabled) return;
     try {
-      _noScreenshot.screenshotOn();
+      await _noScreenshot.screenshotOn();
       RForbidshot.stopForbidshot();
     } catch (e) {
-      appLogger.e('关闭通话隐私防护失败: $e');
+      appLogger.w('关闭通话隐私防护失败: $e');
     } finally {
       _screenGuardEnabled = false;
     }
@@ -204,7 +204,7 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
   void onInit() {
     super.onInit();
     // 通话期间禁用截屏/录屏
-    _enableScreenGuard();
+    unawaited(_enableScreenGuard());
     _refreshRetentionSeconds();
     ever<int>(callSeconds, (_) => _refreshRetentionSeconds());
     ever<int>(freeCardCountdown, (_) => _refreshRetentionSeconds());
@@ -266,7 +266,7 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
     // 关闭可能残留的挽留弹窗
     unawaited(_dismissRetentionDialog());
     // 恢复截屏/录屏能力
-    _disableScreenGuard();
+    unawaited(_disableScreenGuard());
     _timer?.cancel();
     _stateSub?.cancel();
     _tokenRefreshTimer?.cancel();
@@ -528,6 +528,17 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
     try {
       await _requestPermissions();
       await _fetchTokenIfNeeded(force: true);
+
+      // 配置 ZEGO SDK 日志：
+      // - logPath 为空字符串表示使用默认路径
+      // - logSize 设为最小值 1MB，减少日志占用
+      // - logLevel 仅对 web 平台生效，设为 'error' 只输出错误
+      final logConfig = ZegoLogConfig(
+        '',
+        1 * 1024 * 1024,
+        logLevel: 'error',
+      );
+      ZegoExpressEngine.setLogConfig(logConfig);
 
       // 重要：使用 Texture 渲染而非 PlatformView，以便小窗层（手势/按钮）可叠加与可点击
       final profile = ZegoEngineProfile(
