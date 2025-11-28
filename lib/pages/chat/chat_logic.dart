@@ -602,8 +602,8 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     try {
       _peerProfileCancelToken?.cancel('dispose');
     } catch (_) {}
-    // 异步清理过期图片缓存（不阻塞页面退出）
-    unawaited(cleanOldImageCache());
+    // 异步清理过期媒体缓存（不阻塞页面退出）
+    unawaited(cleanOldMediaCache());
     super.onClose();
   }
 
@@ -750,26 +750,58 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     return targetPath;
   }
 
-  /// 清理超过指定天数的图片缓存。
+  /// 清理超过指定天数的媒体缓存（图片和音频）。
   /// 建议在聊天页面退出时调用，异步执行不阻塞 UI。
-  static Future<void> cleanOldImageCache({int days = 7}) async {
+  static Future<void> cleanOldMediaCache({int days = 7}) async {
     try {
       final Directory dir = await getApplicationDocumentsDirectory();
-      final Directory chatImagesDir = Directory('${dir.path}/chat_images');
-      if (!chatImagesDir.existsSync()) return;
-
       final DateTime threshold = DateTime.now().subtract(Duration(days: days));
-      await for (final FileSystemEntity entity in chatImagesDir.list()) {
-        if (entity is File) {
-          final FileStat stat = await entity.stat();
-          if (stat.modified.isBefore(threshold)) {
-            await entity.delete();
-          }
-        }
+
+      // 清理图片缓存
+      final Directory chatImagesDir = Directory('${dir.path}/chat_images');
+      if (chatImagesDir.existsSync()) {
+        await _cleanDirectory(chatImagesDir, threshold);
+      }
+
+      // 清理音频缓存
+      final Directory chatAudiosDir = Directory('${dir.path}/chat_audios');
+      if (chatAudiosDir.existsSync()) {
+        await _cleanDirectory(chatAudiosDir, threshold);
       }
     } catch (e, s) {
-      appLogger.w('清理图片缓存失败: $e', e, s);
+      appLogger.w('清理媒体缓存失败: $e', e, s);
     }
+  }
+
+  static Future<void> _cleanDirectory(Directory dir, DateTime threshold) async {
+    await for (final FileSystemEntity entity in dir.list()) {
+      if (entity is File) {
+        final FileStat stat = await entity.stat();
+        if (stat.modified.isBefore(threshold)) {
+          await entity.delete();
+        }
+      }
+    }
+  }
+
+  /// 复制音频到应用文档目录，确保文件持久化。
+  Future<String> _copyAudioToDocuments(String sourcePath) async {
+    final Directory dir = await getApplicationDocumentsDirectory();
+    final Directory chatAudiosDir = Directory('${dir.path}/chat_audios');
+    if (!chatAudiosDir.existsSync()) {
+      chatAudiosDir.createSync(recursive: true);
+    }
+
+    final String fileName = '${DateTime.now().millisecondsSinceEpoch}_${path.basename(sourcePath)}';
+    final String targetPath = '${chatAudiosDir.path}/$fileName';
+    await File(sourcePath).copy(targetPath);
+
+    // 删除临时文件
+    try {
+      await File(sourcePath).delete();
+    } catch (_) {}
+
+    return targetPath;
   }
 
   /// 后台上传图片并发送消息。
@@ -825,6 +857,48 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     return url;
   }
 
+  /// 后台上传音频并发送消息。
+  Future<void> _uploadAndSendAudio(LocalMessage pending, Uint8List bytes) async {
+    try {
+      // 上传音频
+      final String fileName = path.basename(pending.attachmentLocalPath!);
+      final UploadImageResponseData response =
+          await upload_req.UploadRequest.uploadMedia(
+            bytes: bytes,
+            fileName: fileName.isEmpty ? 'audio.aac' : fileName,
+            mimeType: 'audio/aac',
+          );
+      final String? url = upload_req.UploadRequest.resolveUrl(response);
+      if (url == null || url.isEmpty) {
+        throw ServerException(message: TranslationKeys.requestFailed.tr);
+      }
+
+      // 更新远程 URL
+      await _resolvedImFacade.updateAudioMessageUrl(pending.rowId, url);
+
+      // 发送消息
+      await _resolvedImFacade.sendExistingAudioMessage(
+        rowId: pending.rowId,
+        contactId: _contactKey,
+        remoteContactId: _contactId,
+        peerUid: _peerUid,
+        isOfficial: state.peerConversationInfo.value?.isOfficial ?? false,
+        from: args.from,
+        peerName: _pickNonEmpty(state.peerUser.value?.nick) ?? args.peerName,
+        peerAvatar: _pickNonEmpty(state.peerUser.value?.portrait) ?? args.peerAvatar,
+      );
+      unawaited(UserService.to.refreshWalletInfo());
+    } catch (e, s) {
+      appLogger.e('上传发送语音失败: $e', e, s);
+      try {
+        await _resolvedImFacade.updateMessageStatus(
+          pending.rowId,
+          MessageStatus.failed,
+        );
+      } catch (_) {}
+    }
+  }
+
   /// 重试发送失败的图片消息。
   Future<void> retryImageMessage(LocalMessage message) async {
     final String? localPath = message.attachmentLocalPath;
@@ -865,6 +939,46 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     }
   }
 
+  /// 重试发送失败的语音消息。
+  Future<void> retryAudioMessage(LocalMessage message) async {
+    final String? localPath = message.attachmentLocalPath;
+    final String? existingUrl = message.rawPayload['audio_content']?['url'] as String?;
+
+    // 先将状态改为 pending
+    await _resolvedImFacade.updateMessageStatus(message.rowId, MessageStatus.pending);
+
+    try {
+      if (existingUrl != null && existingUrl.isNotEmpty) {
+        // URL 已有，直接重新发送
+        await _resolvedImFacade.sendExistingAudioMessage(
+          rowId: message.rowId,
+          contactId: _contactKey,
+          remoteContactId: _contactId,
+          peerUid: _peerUid,
+          isOfficial: state.peerConversationInfo.value?.isOfficial ?? false,
+          from: args.from,
+          peerName: _pickNonEmpty(state.peerUser.value?.nick) ?? args.peerName,
+          peerAvatar: _pickNonEmpty(state.peerUser.value?.portrait) ?? args.peerAvatar,
+        );
+        unawaited(UserService.to.refreshWalletInfo());
+      } else if (localPath != null && File(localPath).existsSync()) {
+        // 需要重新上传
+        final Uint8List bytes = await File(localPath).readAsBytes();
+        await _uploadAndSendAudio(message, bytes);
+      } else {
+        // 本地文件已丢失，无法重试
+        await _resolvedImFacade.updateMessageStatus(
+          message.rowId,
+          MessageStatus.failed,
+        );
+        feedback.showToast(TranslationKeys.requestFailed.tr);
+      }
+    } catch (e, s) {
+      appLogger.e('重试发送语音失败: $e', e, s);
+      // 失败状态已在 repository 中更新
+    }
+  }
+
   /// 重试发送失败的消息（实现 ChatHistoryController 接口）。
   @override
   Future<void> retryMessage(ChatMessageViewModel viewModel) async {
@@ -883,6 +997,8 @@ class ChatLogic extends GetxController implements ChatHistoryController {
 
     if (local.msgType == im.ContactsMessageType.image) {
       await retryImageMessage(local);
+    } else if (local.msgType == im.ContactsMessageType.audio) {
+      await retryAudioMessage(local);
     } else {
       // 其他类型消息暂不支持重试
       feedback.showToast(TranslationKeys.requestFailed.tr);
@@ -984,6 +1100,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
   }
 
   /// 停止录制，依据时长决定是否发送或提示过短。
+  /// 使用"本地先行"模式：消息立即显示，后台异步上传和发送。
   Future<void> stopRecording({bool discard = false}) async {
     if (!state.recording.value && !discard) {
       return;
@@ -1009,35 +1126,33 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     }
 
     try {
-      feedback.showLoading();
-      final File audioFile = File(result.path);
-      final Uint8List bytes = await audioFile.readAsBytes();
-      final String fileName = audioFile.path.split(Platform.pathSeparator).last;
-      final UploadImageResponseData response =
-          await upload_req.UploadRequest.uploadMedia(
-            bytes: bytes,
-            fileName: fileName.isEmpty ? 'audio.aac' : fileName,
-            mimeType: 'audio/aac',
-          );
-      feedback.dismissLoading();
-      final String? remoteUrl = upload_req.UploadRequest.resolveUrl(response);
-      if (remoteUrl == null) {
-        feedback.showToast(TranslationKeys.requestFailed.tr);
-        return;
-      }
+      // 1. 复制到持久化目录
+      final String localPath = await _copyAudioToDocuments(result.path);
+
+      // 2. 读取文件字节
+      final Uint8List bytes = await File(localPath).readAsBytes();
+
+      // 3. 计算时长
       final int durationSeconds = math.max(
         1,
         (result.duration.inMilliseconds / 1000).ceil(),
       );
-      final Map<String, dynamic> payload = <String, dynamic>{
-        'audio_content': <String, dynamic>{
-          'url': remoteUrl,
-          'duration': durationSeconds,
-        },
-      };
-      await _sendMessage(type: im.ContactsMessageType.audio, content: payload);
+
+      // 4. 插入本地消息（pending 状态，UI 立即显示）
+      final LocalMessage pending = await _resolvedImFacade.insertLocalAudioMessage(
+        contactId: _contactKey,
+        peerUid: _peerUid,
+        localPath: localPath,
+        durationSeconds: durationSeconds,
+        peerName: _pickNonEmpty(state.peerUser.value?.nick) ?? args.peerName,
+        peerAvatar: _pickNonEmpty(state.peerUser.value?.portrait) ?? args.peerAvatar,
+        isOfficial: state.peerConversationInfo.value?.isOfficial ?? false,
+      );
+
+      // 5. 后台上传发送（不阻塞 UI）
+      unawaited(_uploadAndSendAudio(pending, bytes));
+      _scrollToBottom();
     } catch (e, s) {
-      feedback.dismissLoading();
       appLogger.e('发送语音失败: $e', e, s);
       feedback.showToast(TranslationKeys.requestFailed.tr);
     }
