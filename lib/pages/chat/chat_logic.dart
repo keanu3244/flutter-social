@@ -697,26 +697,167 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     }
   }
 
-  /// 解析图片尺寸后，封装为消息体并触发发送。
+  /// 解析图片尺寸后，立即插入本地数据库并后台上传发送（优化版）。
   Future<void> sendImageMessage(XFile file) async {
-    SmartDialog.showLoading();
     try {
+      // 1. 读取图片信息
       final Uint8List bytes = await file.readAsBytes();
       final ui.Image decoded = await decodeImageFromList(bytes);
-      final String url = await _prepareImageUrl(file, fileBytes: bytes);
-      final Map<String, dynamic> payload = <String, dynamic>{
-        'image_content': <String, dynamic>{
-          'url': url,
-          'width': decoded.width,
-          'height': decoded.height,
-        },
-      };
-      await _sendMessage(type: im.ContactsMessageType.image, content: payload);
+
+      // 2. 复制图片到应用文档目录
+      final String localPath = await _copyImageToDocuments(file, bytes);
+
+      // 3. 立即插入本地数据库（UI 立即显示本地图片）
+      final LocalMessage pending = await _resolvedImFacade.insertLocalImageMessage(
+        contactId: _contactKey,
+        peerUid: _peerUid,
+        localPath: localPath,
+        width: decoded.width,
+        height: decoded.height,
+        peerName: _pickNonEmpty(state.peerUser.value?.nick) ?? args.peerName,
+        peerAvatar: _pickNonEmpty(state.peerUser.value?.portrait) ?? args.peerAvatar,
+        isOfficial: state.peerConversationInfo.value?.isOfficial ?? false,
+      );
+
+      // 4. 后台执行上传和发送（不阻塞 UI）
+      unawaited(_uploadAndSendImage(pending, bytes));
+      _scrollToBottom();
     } catch (e, s) {
       appLogger.e('发送图片失败: $e', e, s);
       feedback.showToast(TranslationKeys.requestFailed.tr);
-    } finally {
-      SmartDialog.dismiss();
+    }
+  }
+
+  /// 复制图片到应用文档目录，确保文件持久化。
+  Future<String> _copyImageToDocuments(XFile file, Uint8List bytes) async {
+    final Directory dir = await getApplicationDocumentsDirectory();
+    final Directory chatImagesDir = Directory('${dir.path}/chat_images');
+    if (!chatImagesDir.existsSync()) {
+      chatImagesDir.createSync(recursive: true);
+    }
+
+    final String fileName = '${DateTime.now().millisecondsSinceEpoch}_${file.name}';
+    final String targetPath = '${chatImagesDir.path}/$fileName';
+    await File(targetPath).writeAsBytes(bytes);
+
+    return targetPath;
+  }
+
+  /// 后台上传图片并发送消息。
+  Future<void> _uploadAndSendImage(LocalMessage pending, Uint8List bytes) async {
+    try {
+      // 上传图片
+      final String url = await _uploadImageBytes(bytes, pending.attachmentLocalPath!);
+
+      // 更新远程 URL
+      await _resolvedImFacade.updateImageMessageUrl(pending.rowId, url);
+
+      // 发送消息
+      await _resolvedImFacade.sendExistingImageMessage(
+        rowId: pending.rowId,
+        contactId: _contactKey,
+        remoteContactId: _contactId,
+        peerUid: _peerUid,
+        isOfficial: state.peerConversationInfo.value?.isOfficial ?? false,
+        from: args.from,
+        peerName: _pickNonEmpty(state.peerUser.value?.nick) ?? args.peerName,
+        peerAvatar: _pickNonEmpty(state.peerUser.value?.portrait) ?? args.peerAvatar,
+      );
+      unawaited(UserService.to.refreshWalletInfo());
+    } catch (e, s) {
+      appLogger.e('上传发送图片失败: $e', e, s);
+      // 失败状态已在 repository 中更新
+    }
+  }
+
+  /// 上传图片字节数据，返回远程 URL。
+  Future<String> _uploadImageBytes(Uint8List bytes, String localPath) async {
+    final String fileName = localPath.split(RegExp(r'[\\/]')).last;
+    final UploadImageResponseData? response = await upload_req.UploadRequest
+        .uploadImage(bytes: bytes, fileName: fileName);
+
+    if (response == null) {
+      throw ServerException(message: TranslationKeys.requestFailed.tr);
+    }
+
+    final String? url = upload_req.UploadRequest.resolveUrl(response);
+    if (url == null || url.isEmpty) {
+      throw ServerException(message: TranslationKeys.requestFailed.tr);
+    }
+    return url;
+  }
+
+  /// 重试发送失败的图片消息。
+  Future<void> retryImageMessage(LocalMessage message) async {
+    final String? localPath = message.attachmentLocalPath;
+    final String? existingUrl = message.rawPayload['image_content']?['url'] as String?;
+
+    // 先将状态改为 pending
+    await _resolvedImFacade.updateMessageStatus(message.rowId, MessageStatus.pending);
+
+    try {
+      if (existingUrl != null && existingUrl.isNotEmpty) {
+        // URL 已有，直接重新发送
+        await _resolvedImFacade.sendExistingImageMessage(
+          rowId: message.rowId,
+          contactId: _contactKey,
+          remoteContactId: _contactId,
+          peerUid: _peerUid,
+          isOfficial: state.peerConversationInfo.value?.isOfficial ?? false,
+          from: args.from,
+          peerName: _pickNonEmpty(state.peerUser.value?.nick) ?? args.peerName,
+          peerAvatar: _pickNonEmpty(state.peerUser.value?.portrait) ?? args.peerAvatar,
+        );
+        unawaited(UserService.to.refreshWalletInfo());
+      } else if (localPath != null && File(localPath).existsSync()) {
+        // 需要重新上传
+        final Uint8List bytes = await File(localPath).readAsBytes();
+        await _uploadAndSendImage(message, bytes);
+      } else {
+        // 本地文件已丢失，无法重试
+        await _resolvedImFacade.updateMessageStatus(
+          message.rowId,
+          MessageStatus.failed,
+        );
+        feedback.showToast(TranslationKeys.requestFailed.tr);
+      }
+    } catch (e, s) {
+      appLogger.e('重试发送图片失败: $e', e, s);
+      // 失败状态已在 repository 中更新
+    }
+  }
+
+  /// 重试发送失败的消息（实现 ChatHistoryController 接口）。
+  @override
+  Future<void> retryMessage(ChatMessageViewModel viewModel) async {
+    final int? rowId = viewModel.rowId;
+    if (rowId == null) {
+      feedback.showToast(TranslationKeys.requestFailed.tr);
+      return;
+    }
+
+    final im.ContactsMessageType? msgType = viewModel.message.msgType;
+    if (msgType == im.ContactsMessageType.image) {
+      // 图片消息重试
+      final LocalMessage local = LocalMessage(
+        rowId: rowId,
+        contactId: _contactKey,
+        localId: viewModel.key,
+        senderUid: viewModel.message.senderUid,
+        receiverUid: viewModel.message.receiverUid,
+        msgType: msgType,
+        status: MessageStatus.failed,
+        createTimeMs: viewModel.message.createTimeMs ?? 0,
+        isRead: true,
+        rawPayload: viewModel.message.content?.toJson() ?? <String, dynamic>{},
+        attachmentLocalPath: viewModel.attachmentLocalPath,
+        isDeleted: false,
+        isSynced: false,
+      );
+      await retryImageMessage(local);
+    } else {
+      // 其他类型消息暂不支持重试
+      feedback.showToast(TranslationKeys.requestFailed.tr);
     }
   }
 
@@ -1257,6 +1398,8 @@ class ChatLogic extends GetxController implements ChatHistoryController {
                     message: msg,
                     status: local.status,
                     isMine: isMine,
+                    attachmentLocalPath: local.attachmentLocalPath,
+                    rowId: local.rowId,
                   );
                 })
                 .toList(growable: false);
@@ -1413,24 +1556,6 @@ class ChatLogic extends GetxController implements ChatHistoryController {
   /// 生成消息唯一键，用于去重比较。
   String _messageKey(im.ContactsMessageData data) {
     return ChatImageRegistry.buildMessageKey(data);
-  }
-
-  /// 图片上传占位方法，后续接入上传服务可统一修改。
-  Future<String> _prepareImageUrl(XFile file, {Uint8List? fileBytes}) async {
-    final Uint8List bytes = fileBytes ?? await file.readAsBytes();
-    final String fileName = (file.name.isNotEmpty)
-        ? file.name
-        : file.path.split(RegExp(r'[\\/]')).last;
-    final UploadImageResponseData? response = await upload_req
-        .UploadRequest.uploadImage(bytes: bytes, fileName: fileName);
-    if (response == null) {
-      throw ServerException(message: TranslationKeys.requestFailed.tr);
-    }
-    final String? url = upload_req.UploadRequest.resolveUrl(response);
-    if (url == null || url.isEmpty) {
-      throw ServerException(message: TranslationKeys.requestFailed.tr);
-    }
-    return url;
   }
 
   /// 页面展示后清零会话未读数，不阻塞主流程。

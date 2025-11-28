@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:flutter/rendering.dart';
 
+import '../../../data/models/im_local_models.dart';
 import '../../../data/models/im_models.dart' as im;
 import '../../../i18n/index.dart';
 import '../../../widgets/image_preview/fullscreen_image_gallery.dart';
@@ -32,6 +33,9 @@ abstract class ChatHistoryController {
 
   /// 上报可见消息keys（批量去重，屏内优先翻译）
   void reportVisibleKeys(List<String> keys);
+
+  /// 重试发送失败的消息。
+  Future<void> retryMessage(ChatMessageViewModel viewModel);
 }
 
 /// 聊天历史列表组件，处理消息展示、懒加载与图片预览。
@@ -216,6 +220,9 @@ class ChatHistoryView extends StatelessWidget {
                             : () => controller.translateTextMessage(message),
                         layoutConfig: layoutConfig,
                         translationStates: controller.state.translationStates,
+                        onRetry: viewModel.status == MessageStatus.failed && isMine
+                            ? () => controller.retryMessage(viewModel)
+                            : null,
                       );
                     }, childCount: messages.length),
                   ),

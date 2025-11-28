@@ -8,6 +8,8 @@ class ChatMessageViewModel {
     required this.message,
     this.status,
     required this.isMine,
+    this.attachmentLocalPath,
+    this.rowId,
   });
 
   /// 消息唯一 key，用于滚动定位、翻译等功能。
@@ -21,4 +23,10 @@ class ChatMessageViewModel {
 
   /// 是否由当前用户发送，影响头像/气泡布局。
   final bool isMine;
+
+  /// 本地附件路径（用于图片消息在上传前显示本地图片）。
+  final String? attachmentLocalPath;
+
+  /// 消息在本地数据库中的行 ID（用于重试等操作）。
+  final int? rowId;
 }

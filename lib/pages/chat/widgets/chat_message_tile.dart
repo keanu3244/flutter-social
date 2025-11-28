@@ -43,6 +43,7 @@ class ChatMessageTile extends StatelessWidget {
     this.onTranslateTap,
     this.layoutConfig = const ChatLayoutConfig(),
     required this.translationStates,
+    this.onRetry,
   });
 
   final ChatState state;
@@ -63,6 +64,9 @@ class ChatMessageTile extends StatelessWidget {
   final VoidCallback? onTranslateTap;
   final ChatLayoutConfig layoutConfig;
   final RxMap<String, MessageTranslationState> translationStates;
+
+  /// 点击失败状态图标时的重试回调。
+  final VoidCallback? onRetry;
 
   /// 当前消息是否由本地用户发送。
   bool get isMine => viewModel.isMine;
@@ -275,9 +279,13 @@ class ChatMessageTile extends StatelessWidget {
           ),
         );
       case MessageStatus.failed:
-        return Padding(
-          padding: padding,
-          child: Icon(Icons.error, color: Colors.redAccent, size: 16.w),
+        return GestureDetector(
+          onTap: onRetry,
+          behavior: HitTestBehavior.opaque,
+          child: Padding(
+            padding: padding,
+            child: Icon(Icons.error, color: Colors.redAccent, size: 16.w),
+          ),
         );
       default:
         return null;
@@ -307,10 +315,18 @@ class ChatMessageTile extends StatelessWidget {
           translationState: translationState,
         );
       case im.ContactsMessageType.image:
+        final im.ImageMessageContentData? imageContent =
+            message.content?.imageContent;
+        // 优先使用远程 URL，其次使用本地路径
+        final String? remoteUrl = imageContent?.url;
+        final String? displayUrl =
+            (remoteUrl != null && remoteUrl.isNotEmpty)
+                ? remoteUrl
+                : viewModel.attachmentLocalPath;
         return ImageMessageContent(
-          url: message.content?.imageContent?.url,
-          width: message.content?.imageContent?.width,
-          height: message.content?.imageContent?.height,
+          url: displayUrl,
+          width: imageContent?.width,
+          height: imageContent?.height,
           isMine: isMine,
           heroTag: heroTag,
           onPreview: onPreviewImage,

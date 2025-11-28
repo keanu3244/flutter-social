@@ -214,6 +214,256 @@ class ImRepository {
     return _mapMessage(inserted);
   }
 
+  /// 插入本地图片消息（仅本地路径，无远程 URL），用于优化图片发送体验。
+  /// 消息立即显示在 UI 中，后台再进行上传和发送。
+  Future<LocalMessage> insertLocalImageMessage({
+    required String contactId,
+    required int peerUid,
+    required String localPath,
+    required int width,
+    required int height,
+    String? peerName,
+    String? peerAvatar,
+    bool isOfficial = false,
+  }) async {
+    final int now = DateTime.now().millisecondsSinceEpoch;
+    final int? selfUid = _selfUid;
+    final String localId = _db.generateLocalMessageId();
+
+    // payload 中 url 为空，待上传后填充
+    final Map<String, dynamic> payload = <String, dynamic>{
+      'image_content': <String, dynamic>{
+        'url': '',
+        'width': width,
+        'height': height,
+      },
+    };
+
+    final MessageTableCompanion companion = MessageTableCompanion(
+      contactId: Value(contactId),
+      localId: Value(localId),
+      msgId: const Value.absent(),
+      senderUid: Value(selfUid),
+      receiverUid: Value(peerUid),
+      msgType: Value(remote.ContactsMessageType.image.value),
+      status: Value(MessageStatus.pending.value),
+      sequence: const Value.absent(),
+      createTimeMs: Value(now),
+      updateTimeMs: Value(now),
+      isRead: const Value(true),
+      richContentJson: Value(jsonEncode(payload)),
+      attachmentLocalPath: Value(localPath),
+      thumbLocalPath: const Value.absent(),
+      extraJson: const Value.absent(),
+      isDeleted: const Value(false),
+      isSynced: const Value(false),
+    );
+
+    final MessageTableData inserted = await _local.insertMessage(companion);
+
+    final ConversationTableCompanion conversation = ConversationTableCompanion(
+      contactId: Value(contactId),
+      peerUid: Value(peerUid),
+      peerName: peerName != null && peerName.isNotEmpty
+          ? Value(peerName)
+          : const Value.absent(),
+      peerAvatar: peerAvatar != null && peerAvatar.isNotEmpty
+          ? Value(peerAvatar)
+          : const Value.absent(),
+      lastMsgLocalId: Value(localId),
+      lastMsgRemoteId: const Value.absent(),
+      lastMsgType: Value(remote.ContactsMessageType.image.value),
+      lastMsgPreview: Value(
+        _buildPreviewFromPayload(remote.ContactsMessageType.image, payload),
+      ),
+      lastMsgTimeMs: Value(now),
+      lastMsgSenderUid: Value(selfUid),
+      unreadCount: const Value(0),
+      localUpdatedAt: Value(now),
+      remoteContactId: const Value.absent(),
+      contactBusType: const Value(0),
+      isOfficial: Value(isOfficial),
+      extraJson: Value(
+        _encodeLastMessageExtra(
+          localId: localId,
+          msgId: null,
+          msgType: remote.ContactsMessageType.image,
+          senderUid: selfUid,
+          receiverUid: peerUid,
+          createTimeMs: now,
+          updateTimeMs: now,
+          payload: payload,
+        ),
+      ),
+    );
+    await _local.upsertConversations([conversation]);
+
+    return _mapMessage(inserted);
+  }
+
+  /// 上传成功后更新消息的远程 URL。
+  Future<void> updateImageMessageUrl(int rowId, String remoteUrl) async {
+    final MessageTableData? msg = await _local.getMessageByRowId(rowId);
+    if (msg == null) return;
+
+    Map<String, dynamic> payload;
+    try {
+      final decoded = jsonDecode(msg.richContentJson);
+      payload = decoded is Map<String, dynamic>
+          ? decoded
+          : <String, dynamic>{};
+    } catch (_) {
+      payload = <String, dynamic>{};
+    }
+
+    // 更新 image_content.url
+    final imageContent = payload['image_content'];
+    if (imageContent is Map<String, dynamic>) {
+      imageContent['url'] = remoteUrl;
+    } else {
+      payload['image_content'] = <String, dynamic>{'url': remoteUrl};
+    }
+
+    await _local.updateMessageByRowId(
+      rowId,
+      MessageTableCompanion(richContentJson: Value(jsonEncode(payload))),
+    );
+  }
+
+  /// 发送已存在的本地图片消息（上传完成后调用，或重试时调用）。
+  Future<LocalMessage> sendExistingImageMessage({
+    required int rowId,
+    required String contactId,
+    num? remoteContactId,
+    required int peerUid,
+    bool isOfficial = false,
+    remote.IMSendMessageFrom from = remote.IMSendMessageFrom.imChatList,
+    String? roomId,
+    String? peerName,
+    String? peerAvatar,
+  }) async {
+    final MessageTableData? msg = await _local.getMessageByRowId(rowId);
+    if (msg == null) {
+      throw StateError('Message not found for rowId: $rowId');
+    }
+
+    Map<String, dynamic> payload;
+    try {
+      final decoded = jsonDecode(msg.richContentJson);
+      payload = decoded is Map<String, dynamic>
+          ? decoded
+          : <String, dynamic>{};
+    } catch (_) {
+      payload = <String, dynamic>{};
+    }
+
+    final num? serverContactId =
+        remoteContactId ?? _tryParseContactId(contactId);
+
+    try {
+      final remote.ContactsMessageData response;
+      if (isOfficial) {
+        response = await _remote.sendPeerMessage(
+          contactId: serverContactId,
+          content: payload,
+          msgType: remote.ContactsMessageType.image,
+          receiverUid: peerUid,
+          from: from,
+          roomId: roomId,
+        );
+      } else {
+        response = await _remote.send1v1Message(
+          contactId: serverContactId,
+          content: payload,
+          msgType: remote.ContactsMessageType.image.value,
+          receiverUid: peerUid,
+          from: from.value,
+        );
+      }
+
+      final Map<String, dynamic> remotePayload =
+          response.content?.toJson() ?? const <String, dynamic>{};
+      final int updatedTime =
+          response.updateTimeMs ??
+          response.createTimeMs ??
+          DateTime.now().millisecondsSinceEpoch;
+
+      await _local.updateMessageByRowId(
+        rowId,
+        MessageTableCompanion(
+          msgId: response.msgId != null
+              ? Value(response.msgId)
+              : const Value.absent(),
+          status: Value(MessageStatus.sent.value),
+          sequence: response.msgId != null
+              ? Value(response.msgId)
+              : const Value.absent(),
+          updateTimeMs: Value(updatedTime),
+          isSynced: const Value(true),
+          richContentJson: Value(jsonEncode(remotePayload)),
+        ),
+      );
+
+      final ConversationTableCompanion conversation = ConversationTableCompanion(
+        contactId: Value(contactId),
+        peerUid: Value(peerUid),
+        peerName: peerName != null && peerName.isNotEmpty
+            ? Value(peerName)
+            : const Value.absent(),
+        peerAvatar: peerAvatar != null && peerAvatar.isNotEmpty
+            ? Value(peerAvatar)
+            : const Value.absent(),
+        lastMsgRemoteId: response.msgId != null
+            ? Value(response.msgId)
+            : const Value.absent(),
+        lastMsgType: Value(remote.ContactsMessageType.image.value),
+        lastMsgPreview: Value(
+          _buildPreviewFromPayload(remote.ContactsMessageType.image, remotePayload),
+        ),
+        lastMsgTimeMs: Value(updatedTime),
+        lastMsgSenderUid: Value(_selfUid),
+        localUpdatedAt: Value(updatedTime),
+        remoteContactId: response.contactId != null
+            ? Value(response.contactId!.toInt())
+            : const Value.absent(),
+        isOfficial: Value(isOfficial),
+        extraJson: Value(
+          _encodeLastMessageExtra(
+            localId: null,
+            msgId: response.msgId,
+            msgType: remote.ContactsMessageType.image,
+            senderUid: _selfUid,
+            receiverUid: peerUid,
+            createTimeMs: response.createTimeMs ?? updatedTime,
+            updateTimeMs: updatedTime,
+            payload: remotePayload,
+          ),
+        ),
+      );
+      await _local.upsertConversations([conversation]);
+
+      final refreshed = await _local.getMessageByRowId(rowId);
+      return refreshed != null ? _mapMessage(refreshed) : _mapMessage(msg);
+    } catch (error) {
+      await _local.updateMessageByRowId(
+        rowId,
+        MessageTableCompanion(
+          status: Value(MessageStatus.failed.value),
+          isSynced: const Value(false),
+        ),
+      );
+      rethrow;
+    }
+  }
+
+  /// 更新消息状态（用于重试前将 failed 改为 pending）。
+  Future<void> updateMessageStatus(int rowId, MessageStatus status) async {
+    await _local.updateMessageByRowId(
+      rowId,
+      MessageTableCompanion(status: Value(status.value)),
+    );
+  }
+
   Future<void> cacheRemoteConversations(
     List<remote.ContactsData> remotes,
   ) async {

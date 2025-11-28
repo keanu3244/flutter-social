@@ -203,6 +203,64 @@ class ImFacade extends GetxService {
     return _repository.saveMessageTranslationsBatch(items);
   }
 
+  /// 插入本地图片消息（仅本地路径，无远程 URL），用于优化图片发送体验。
+  Future<LocalMessage> insertLocalImageMessage({
+    required String contactId,
+    required int peerUid,
+    required String localPath,
+    required int width,
+    required int height,
+    String? peerName,
+    String? peerAvatar,
+    bool isOfficial = false,
+  }) {
+    return _repository.insertLocalImageMessage(
+      contactId: contactId,
+      peerUid: peerUid,
+      localPath: localPath,
+      width: width,
+      height: height,
+      peerName: peerName,
+      peerAvatar: peerAvatar,
+      isOfficial: isOfficial,
+    );
+  }
+
+  /// 上传成功后更新消息的远程 URL。
+  Future<void> updateImageMessageUrl(int rowId, String remoteUrl) {
+    return _repository.updateImageMessageUrl(rowId, remoteUrl);
+  }
+
+  /// 发送已存在的本地图片消息（上传完成后调用，或重试时调用）。
+  Future<LocalMessage> sendExistingImageMessage({
+    required int rowId,
+    required String contactId,
+    num? remoteContactId,
+    required int peerUid,
+    bool isOfficial = false,
+    remote.IMSendMessageFrom from = remote.IMSendMessageFrom.imChatList,
+    String? roomId,
+    String? peerName,
+    String? peerAvatar,
+  }) {
+    return _repository.sendExistingImageMessage(
+      rowId: rowId,
+      contactId: contactId,
+      remoteContactId: remoteContactId,
+      peerUid: peerUid,
+      isOfficial: isOfficial,
+      from: from,
+      roomId: roomId,
+      peerName: peerName,
+      peerAvatar: peerAvatar,
+    );
+  }
+
+  /// 更新消息状态。
+  Future<void> updateMessageStatus(int rowId, MessageStatus status) {
+    return _repository.updateMessageStatus(rowId, status);
+  }
+
   Future<ConversationSyncResult> syncConversations({
     required int pageSize,
     required int versionId,
