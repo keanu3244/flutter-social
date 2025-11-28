@@ -33,7 +33,7 @@
     
     <!-- 允许HTTP网络请求 -->
     <application
-        android:label="inke_1v1_demo"
+        android:label="Shero"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:usesCleartextTraffic="true"
