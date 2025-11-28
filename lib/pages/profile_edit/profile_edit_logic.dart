@@ -78,7 +78,7 @@ class ProfileEditLogic extends GetxController {
   }
 
   Future<void> save() async {
-    if (!_user.isLoggedIn || _user.uid == null) {
+    if (!_user.isLoggedIn.value || _user.uid == null) {
       _showToast(TranslationKeys.unauthorized.tr);
       return;
     }
@@ -107,7 +107,7 @@ class ProfileEditLogic extends GetxController {
   }
 
   Future<void> loadAlbums() async {
-    if (!_user.isLoggedIn || _user.uid == null) return;
+    if (!_user.isLoggedIn.value || _user.uid == null) return;
     albumLoading.value = true;
     try {
       final res = await AlbumRequest.getAlbumList(uid: _user.uid!);
@@ -183,7 +183,7 @@ class ProfileEditLogic extends GetxController {
   }
 
   Future<void> addAlbumByUrl(String url) async {
-    if (!_user.isLoggedIn || _user.uid == null) return;
+    if (!_user.isLoggedIn.value || _user.uid == null) return;
     if (url.trim().isEmpty) return;
     try {
       await SelfCenterRequest.addAlbum(uid: _user.uid, urls: [url.trim()]);
@@ -195,7 +195,7 @@ class ProfileEditLogic extends GetxController {
 
   Future<void> deleteAlbumAt(int index) async {
     if (index < 0 || index >= albums.length) return;
-    if (!_user.isLoggedIn || _user.uid == null) return;
+    if (!_user.isLoggedIn.value || _user.uid == null) return;
     if (albumOperating.value) return;
     albumOperating.value = true;
     try {

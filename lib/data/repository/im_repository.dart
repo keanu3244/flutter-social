@@ -261,10 +261,27 @@ class ImRepository {
 
     // 礼物等特殊消息可能带上 peerUid=自己，这里兜底解析真正的对端 UID。
     final int? latestPeerUid = _resolvePeerUidFromMessage(latest);
+
+    // 提取对端用户的头像和昵称（仅当消息发送者是对端用户时）
+    String? peerName;
+    String? peerAvatar;
+    final int? senderUid = latest.senderUid;
+    if (senderUid != null && senderUid == latestPeerUid) {
+      // 消息发送者是对端用户，从 sendUser 中提取信息
+      peerName = latest.sendUser?.nick;
+      peerAvatar = latest.sendUser?.portrait;
+    }
+
     final ConversationTableCompanion conversation = ConversationTableCompanion(
       contactId: Value(contactId),
       peerUid: latestPeerUid != null
           ? Value(latestPeerUid)
+          : const Value.absent(),
+      peerName: peerName != null && peerName.isNotEmpty
+          ? Value(peerName)
+          : const Value.absent(),
+      peerAvatar: peerAvatar != null && peerAvatar.isNotEmpty
+          ? Value(peerAvatar)
           : const Value.absent(),
       lastMsgRemoteId: Value(latest.msgId),
       lastMsgType: latest.msgType != null

@@ -103,8 +103,8 @@ class GoodsService extends GetxService {
       _onOrderNotification,
     );
     // 登录态变化时，自动刷新或清空金币商店数据
-    _uidWorker = ever<int?>(_userService.uidNotifier, (uid) async {
-      if (uid != null) {
+    _uidWorker = ever<bool>(_userService.isLoggedIn, (isLoggedIn) async {
+      if (isLoggedIn) {
         // 避免并发重复拉取，由 pageLoading 自身防抖
         unawaited(refreshAll());
       } else {

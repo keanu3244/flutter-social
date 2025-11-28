@@ -17,7 +17,7 @@ class MessageTabLogic extends GetxController {
   /// 为防止卡顿，所有异步操作都限制在 10 秒内完成
   Future<void> ensureInit() async {
     try {
-      if (Get.find<UserService>().isLoggedIn &&
+      if (Get.find<UserService>().isLoggedIn.value &&
           _im.conversations.isEmpty &&
           !_im.isFetchingConversations.value) {
         try {

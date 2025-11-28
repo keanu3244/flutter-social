@@ -50,7 +50,7 @@ class PushNotificationService extends GetxService {
   @override
   void onInit() {
     super.onInit();
-    if (GetPlatform.isIOS && UserService.to.isLoggedIn) {
+    if (GetPlatform.isIOS && UserService.to.isLoggedIn.value) {
       init();
     }
   }
@@ -392,7 +392,7 @@ class PushNotificationService extends GetxService {
   String _resolveUserId() {
     if (Get.isRegistered<UserService>()) {
       final service = UserService.to;
-      if (service.isLoggedIn && service.uid != null) {
+      if (service.isLoggedIn.value && service.uid != null) {
         return service.uid!.toString();
       }
     }
@@ -403,7 +403,8 @@ class PushNotificationService extends GetxService {
     if (!Get.isRegistered<UserService>()) {
       return;
     }
-    _userChangeWorker ??= ever<int?>(UserService.to.uidNotifier, (_) {
+    _userChangeWorker ??= ever<bool>(UserService.to.isLoggedIn, (isLoggedIn) {
+      if (!isLoggedIn) return;
       final current = _token.value;
       if (current != null && current.isNotEmpty) {
         unawaited(_registerPushToken(current, force: true));

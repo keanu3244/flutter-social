@@ -101,7 +101,7 @@ class LongLinkService extends GetxService {
 
   /// 连接 socket
   void _connectSocket() async {
-    if (!UserService.to.isLoggedIn) return;
+    if (!UserService.to.isLoggedIn.value) return;
     if (_startRequested || _service.isConnectionAvailable()) {
       return;
     }
@@ -109,6 +109,7 @@ class LongLinkService extends GetxService {
     try {
       final res = await AppRequest.getWsNodes();
       if (res.singleIps.isEmpty) {
+        _startRequested = false;
         appLogger.logger.w('长连节点列表为空，延迟重试');
         _scheduleRetry();
         return;
@@ -163,8 +164,8 @@ class LongLinkService extends GetxService {
   void onInit() {
     init();
     // 登录态变化时自动拉起/关闭长连
-    _userChangeWorker ??= ever<int?>(UserService.to.uidNotifier, (uid) {
-      if (UserService.to.isLoggedIn) {
+    _userChangeWorker ??= ever<bool>(UserService.to.isLoggedIn, (isLoggedIn) {
+      if (isLoggedIn) {
         _connectSocket();
       } else {
         unawaited(logout());

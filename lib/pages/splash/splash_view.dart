@@ -25,7 +25,7 @@ class _SplashViewState extends State<SplashView> {
       await Future.delayed(const Duration(seconds: 1));
 
       final userService = Get.find<UserService>();
-      if (userService.isLoggedIn) {
+      if (userService.isLoggedIn.value) {
         // 已登录，初始化 IM 相关数据（会话列表 + 全局未读）
         try {
           await Future.wait([

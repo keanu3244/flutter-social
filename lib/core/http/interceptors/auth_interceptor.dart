@@ -14,7 +14,7 @@ class AuthInterceptor extends Interceptor {
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
     final session = UserService.to.session;
-    final isLoggedIn = UserService.to.isLoggedIn;
+    final isLoggedIn = UserService.to.isLoggedIn.value;
     if (isLoggedIn) {
       options.queryParameters['sid'] = session;
       options.queryParameters['uid'] = UserService.to.uid;
