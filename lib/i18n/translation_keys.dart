@@ -156,10 +156,6 @@ class TranslationKeys {
   static const String personalSignature = 'PERSONAL_SIGNATURE';
   static const String online = 'ONLINE';
 
-  // 详情页
-  static const String detailTitle = 'DETAIL_TITLE';
-  static const String detailArgs = 'DETAIL_ARGS'; // 占位：@args
-
   // 视频通话页
   static const String videoCallTitle = 'VIDEO_CALL_TITLE';
   static const String waitingOpponent = 'WAITING_OPPONENT';

@@ -153,10 +153,6 @@ const Map<String, String> en = {
   TranslationKeys.personalSignature: 'Personal signature',
   TranslationKeys.online: 'Online',
 
-  // Detail page
-  TranslationKeys.detailTitle: 'Detail',
-  TranslationKeys.detailArgs: 'Detail args: @args',
-
   // Video call page
   TranslationKeys.videoCallTitle: 'Video Call',
   TranslationKeys.waitingOpponent: 'Waiting for the other side...',

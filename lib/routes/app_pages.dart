@@ -2,8 +2,6 @@ import 'package:get/get.dart';
 import 'package:inke_1v1_demo/pages/h5_web/view.dart';
 import 'package:inke_1v1_demo/pages/game_web/game_web_view.dart';
 
-import '../pages/detail/detail_binding.dart';
-import '../pages/detail/detail_view.dart';
 import '../pages/chat/chat_arguments.dart';
 import '../pages/chat/chat_view.dart';
 import '../pages/user_profile/user_profile_binding.dart';
@@ -63,12 +61,6 @@ class AppPages {
       name: AppRoute.home.path,
       page: () => const HomeView(),
       binding: HomeBinding(),
-      transition: Transition.cupertino,
-    ),
-    GetPage(
-      name: AppRoute.detail.path,
-      page: () => const DetailView(),
-      binding: DetailBinding(),
       transition: Transition.cupertino,
     ),
     GetPage(

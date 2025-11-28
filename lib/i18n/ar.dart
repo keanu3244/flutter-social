@@ -154,10 +154,6 @@ const Map<String, String> ar = {
   TranslationKeys.personalSignature: 'التوقيع الشخصي',
   TranslationKeys.online: 'متصل',
 
-  // Detail page
-  TranslationKeys.detailTitle: 'التفاصيل',
-  TranslationKeys.detailArgs: 'وسائط التفاصيل: @args',
-
   // Video call page
   TranslationKeys.videoCallTitle: 'مكالمة فيديو',
   TranslationKeys.waitingOpponent: 'في انتظار انضمام الطرف الآخر...',

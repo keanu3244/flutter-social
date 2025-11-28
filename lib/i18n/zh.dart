@@ -149,10 +149,6 @@ const Map<String, String> zh = {
   TranslationKeys.personalSignature: '个性签名',
   TranslationKeys.online: '在线',
 
-  // 详情页
-  TranslationKeys.detailTitle: '详情',
-  TranslationKeys.detailArgs: '详情参数：@args',
-
   // 视频通话页
   TranslationKeys.videoCallTitle: '视频通话',
   TranslationKeys.waitingOpponent: '等待对方加入...',

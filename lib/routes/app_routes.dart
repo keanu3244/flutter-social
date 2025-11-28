@@ -6,7 +6,6 @@ enum AppRoute<T> {
   splash('/splash'),
   login('/login'),
   home('/home'),
-  detail('/detail'),
   chat('/chat'),
   userProfile('/user_profile'),
   profileEdit('/profile_edit'),
