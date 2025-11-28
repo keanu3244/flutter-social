@@ -12,6 +12,7 @@ import 'package:get/get.dart';
 import 'package:flutter_keyboard_visibility/flutter_keyboard_visibility.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
 
 import '../../core/error/app_exceptions.dart';
@@ -507,6 +508,8 @@ class ChatLogic extends GetxController implements ChatHistoryController {
       final XFile? file = await _imagePicker.pickImage(
         source: ImageSource.camera,
         imageQuality: 85,
+        maxWidth: 1920,
+        maxHeight: 1920,
       );
       if (file == null) return;
       await sendImageMessage(file);
@@ -599,6 +602,8 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     try {
       _peerProfileCancelToken?.cancel('dispose');
     } catch (_) {}
+    // 异步清理过期图片缓存（不阻塞页面退出）
+    unawaited(cleanOldImageCache());
     super.onClose();
   }
 
@@ -688,6 +693,8 @@ class ChatLogic extends GetxController implements ChatHistoryController {
       final XFile? file = await _imagePicker.pickImage(
         source: ImageSource.gallery,
         imageQuality: 85,
+        maxWidth: 1920,
+        maxHeight: 1920,
       );
       if (file == null) return;
       await sendImageMessage(file);
@@ -736,11 +743,33 @@ class ChatLogic extends GetxController implements ChatHistoryController {
       chatImagesDir.createSync(recursive: true);
     }
 
-    final String fileName = '${DateTime.now().millisecondsSinceEpoch}_${file.name}';
+    final String fileName = '${DateTime.now().millisecondsSinceEpoch}_${path.basename(file.path)}';
     final String targetPath = '${chatImagesDir.path}/$fileName';
     await File(targetPath).writeAsBytes(bytes);
 
     return targetPath;
+  }
+
+  /// 清理超过指定天数的图片缓存。
+  /// 建议在聊天页面退出时调用，异步执行不阻塞 UI。
+  static Future<void> cleanOldImageCache({int days = 7}) async {
+    try {
+      final Directory dir = await getApplicationDocumentsDirectory();
+      final Directory chatImagesDir = Directory('${dir.path}/chat_images');
+      if (!chatImagesDir.existsSync()) return;
+
+      final DateTime threshold = DateTime.now().subtract(Duration(days: days));
+      await for (final FileSystemEntity entity in chatImagesDir.list()) {
+        if (entity is File) {
+          final FileStat stat = await entity.stat();
+          if (stat.modified.isBefore(threshold)) {
+            await entity.delete();
+          }
+        }
+      }
+    } catch (e, s) {
+      appLogger.w('清理图片缓存失败: $e', e, s);
+    }
   }
 
   /// 后台上传图片并发送消息。
@@ -766,7 +795,16 @@ class ChatLogic extends GetxController implements ChatHistoryController {
       unawaited(UserService.to.refreshWalletInfo());
     } catch (e, s) {
       appLogger.e('上传发送图片失败: $e', e, s);
-      // 失败状态已在 repository 中更新
+      // 显式将消息状态更新为 failed，确保用户可以重试
+      // (sendExistingImageMessage 内部已处理其自身异常，但上传或 URL 更新失败时需要在此处理)
+      try {
+        await _resolvedImFacade.updateMessageStatus(
+          pending.rowId,
+          MessageStatus.failed,
+        );
+      } catch (_) {
+        // 忽略状态更新失败，避免掩盖原始错误
+      }
     }
   }
 
@@ -836,24 +874,14 @@ class ChatLogic extends GetxController implements ChatHistoryController {
       return;
     }
 
-    final im.ContactsMessageType? msgType = viewModel.message.msgType;
-    if (msgType == im.ContactsMessageType.image) {
-      // 图片消息重试
-      final LocalMessage local = LocalMessage(
-        rowId: rowId,
-        contactId: _contactKey,
-        localId: viewModel.key,
-        senderUid: viewModel.message.senderUid,
-        receiverUid: viewModel.message.receiverUid,
-        msgType: msgType,
-        status: MessageStatus.failed,
-        createTimeMs: viewModel.message.createTimeMs ?? 0,
-        isRead: true,
-        rawPayload: viewModel.message.content?.toJson() ?? <String, dynamic>{},
-        attachmentLocalPath: viewModel.attachmentLocalPath,
-        isDeleted: false,
-        isSynced: false,
-      );
+    // 直接从数据库查询，避免手动构建 LocalMessage
+    final LocalMessage? local = await _resolvedImFacade.getMessageByRowId(rowId);
+    if (local == null) {
+      feedback.showToast(TranslationKeys.requestFailed.tr);
+      return;
+    }
+
+    if (local.msgType == im.ContactsMessageType.image) {
       await retryImageMessage(local);
     } else {
       // 其他类型消息暂不支持重试

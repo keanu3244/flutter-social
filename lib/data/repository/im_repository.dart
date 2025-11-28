@@ -464,6 +464,12 @@ class ImRepository {
     );
   }
 
+  /// 根据 rowId 获取本地消息。
+  Future<LocalMessage?> getMessageByRowId(int rowId) async {
+    final MessageTableData? msg = await _local.getMessageByRowId(rowId);
+    return msg != null ? _mapMessage(msg) : null;
+  }
+
   Future<void> cacheRemoteConversations(
     List<remote.ContactsData> remotes,
   ) async {

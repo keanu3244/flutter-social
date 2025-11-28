@@ -261,6 +261,11 @@ class ImFacade extends GetxService {
     return _repository.updateMessageStatus(rowId, status);
   }
 
+  /// 根据 rowId 获取本地消息。
+  Future<LocalMessage?> getMessageByRowId(int rowId) {
+    return _repository.getMessageByRowId(rowId);
+  }
+
   Future<ConversationSyncResult> syncConversations({
     required int pageSize,
     required int versionId,
