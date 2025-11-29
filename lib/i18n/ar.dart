@@ -8,7 +8,6 @@ const Map<String, String> ar = {
   TranslationKeys.httpCancel: 'تم إلغاء الطلب',
   TranslationKeys.networkError: 'خطأ في الشبكة',
   TranslationKeys.systemError: 'خطأ في النظام',
-  TranslationKeys.serverError: 'خطأ في الخادم',
   TranslationKeys.unauthorized: 'وصول غير مصرح به',
   TranslationKeys.forbidden: 'الوصول محظور',
   TranslationKeys.notFound: 'المورد غير موجود',
@@ -16,7 +15,6 @@ const Map<String, String> ar = {
   TranslationKeys.internalServerError: 'خطأ داخلي في الخادم',
 
   // Login related
-  TranslationKeys.loginWelcome: 'مرحبًا بعودتك',
   TranslationKeys.loginButton: 'تسجيل الدخول',
   TranslationKeys.loginAgreement:
       'بتسجيل الدخول فإنك توافق على اتفاقية المستخدم وسياسة الخصوصية',
@@ -24,7 +22,6 @@ const Map<String, String> ar = {
   // Login process prompts
   TranslationKeys.loginLoading: 'جاري تسجيل الدخول...',
   TranslationKeys.loginSuccess: 'تم تسجيل الدخول بنجاح',
-  TranslationKeys.loginFailed: 'فشل تسجيل الدخول',
 
   // Home tabs & common
   TranslationKeys.tabVideo: 'فيديو',
@@ -40,7 +37,6 @@ const Map<String, String> ar = {
   TranslationKeys.msgTypeImage: '[صورة]',
   TranslationKeys.msgTypeAudio: '[صوت]',
   TranslationKeys.msgTypeGift: '[هدية]',
-  TranslationKeys.msgTypeTips: '[تنبيه]',
   TranslationKeys.msgTypeCard: '[بطاقة]',
   TranslationKeys.msgTypeShareRoom: '[مشاركة غرفة]',
   TranslationKeys.msgTypeVideoChat: '[مكالمة فيديو]',
@@ -68,24 +64,17 @@ const Map<String, String> ar = {
   // صفحة الدردشة
   TranslationKeys.chatLoadMore: 'عرض رسائل أقدم',
   TranslationKeys.chatLoadingHistory: 'جارٍ تحميل السجل...',
-  TranslationKeys.chatSyncing: 'جارٍ المزامنة...',
   TranslationKeys.chatHoldToTalk: 'اضغط مع الاستمرار للتحدث',
   TranslationKeys.chatReleaseToSend: 'حرر للإرسال',
   TranslationKeys.chatCancelRecording: 'تم إلغاء التسجيل',
   TranslationKeys.chatRecordTooShort: 'التسجيل قصير جدًا',
   TranslationKeys.chatAudioUnavailable: 'الصوت غير متاح',
   TranslationKeys.chatRecordSlideUpHint: 'حرر للإرسال، اسحب للأعلى للإلغاء',
-  TranslationKeys.chatInputPlaceholder: 'اكتب رسالة...',
-  TranslationKeys.chatSend: 'إرسال',
-  TranslationKeys.chatEmojiComingSoon: 'لوحة الرموز التعبيرية قريبًا',
   TranslationKeys.chatEmojiRecentsEmpty: 'لا توجد رموز حديثة بعد',
   TranslationKeys.chatEmojiSearchHint: 'ابحث عن رمز تعبيري',
   TranslationKeys.chatTranslate: 'ترجمة',
   TranslationKeys.chatTranslating: 'جارٍ الترجمة...',
   TranslationKeys.chatTranslateFailed: 'تعذر إتمام الترجمة',
-  TranslationKeys.giftTabPopular: 'شائع',
-  TranslationKeys.giftTabLuxury: 'فاخر',
-  TranslationKeys.giftTabFun: 'مرح',
   TranslationKeys.giftSendButton: 'إرسال',
   TranslationKeys.giftLoadRetry: 'إعادة المحاولة',
   TranslationKeys.giftReceived: 'تم الاستلام',
@@ -109,8 +98,6 @@ const Map<String, String> ar = {
   TranslationKeys.notLoggedIn: 'غير مسجل الدخول',
   TranslationKeys.idLabel: 'المعرف: @uid',
   TranslationKeys.copySuccess: 'تم النسخ: @text',
-  TranslationKeys.profileDeveloping: 'مركز الملف الشخصي قيد التطوير',
-  TranslationKeys.settingsDeveloping: 'صفحة الإعدادات قيد التطوير',
   TranslationKeys.wallet: 'المحفظة',
   TranslationKeys.helpAndFeedback: 'مساعدة وملاحظات',
   TranslationKeys.settings: 'الإعدادات',
@@ -133,36 +120,21 @@ const Map<String, String> ar = {
   TranslationKeys.coinStoreTip:
       'إذا واجهت مشاكل في إعادة الشحن، يُرجى التواصل مع',
   TranslationKeys.coinStoreCustomerService: 'خدمة العملاء',
-  TranslationKeys.coinStoreLoading: 'جارٍ التحميل...',
-  TranslationKeys.coinStoreRemainTime: 'الوقت المتبقي',
-  TranslationKeys.coinStoreIapComingSoon:
-      'قناة الشراء داخل التطبيق قيد الإعداد',
   TranslationKeys.coinStorePaymentSuccess: 'تم الدفع بنجاح',
   TranslationKeys.coinStoreFirstChargeBuyNow: 'اشترِ الآن',
   TranslationKeys.coinStoreFirstChargeBonus: 'مكافأة إضافية',
-  TranslationKeys.coinStoreFirstChargeUnavailable:
-      'عرض الشحن الأول غير متاح حالياً',
   TranslationKeys.coinStoreFirstChargeFaq: 'قواعد العرض',
 
   // Video tab
   TranslationKeys.trending: 'الشائع',
-  TranslationKeys.openProfile: 'فتح الملف: @name (@uid)',
   TranslationKeys.call: 'اتصال',
   TranslationKeys.chat: 'دردشة',
   TranslationKeys.video: 'فيديو',
   TranslationKeys.personalSignature: 'التوقيع الشخصي',
   TranslationKeys.online: 'متصل',
 
-  // Video call page
-  TranslationKeys.videoCallTitle: 'مكالمة فيديو',
-  TranslationKeys.waitingOpponent: 'في انتظار انضمام الطرف الآخر...',
-  TranslationKeys.preparing: 'جارٍ التحضير...',
-  TranslationKeys.waitingConnection: 'في انتظار الاتصال...',
-
   // الإعدادات واللغة
   TranslationKeys.language: 'اللغة',
-  TranslationKeys.languageTitle: 'اختر اللغة',
-  TranslationKeys.languageFollowSystem: 'اتّباع النظام',
   TranslationKeys.languageEnglish: 'الإنجليزية',
   TranslationKeys.languageChinese: 'الصينية المبسطة',
   TranslationKeys.languageArabic: 'العربية',
@@ -203,10 +175,7 @@ const Map<String, String> ar = {
   TranslationKeys.callFreeRetentionTitle: 'المكالمة المجانية تنتهي خلال @seconds ثانية، هل تريد المتابعة؟',
   TranslationKeys.callAccept: 'قبول',
   TranslationKeys.callCamera: 'الكاميرا',
-  TranslationKeys.callMic: 'الميكروفون',
-  TranslationKeys.callSpeaker: 'مكبر الصوت',
   TranslationKeys.callCameraOffHint: 'لقد أوقفت تشغيل الكاميرا',
-  TranslationKeys.callSwitchCamera: 'تبديل',
   TranslationKeys.callBusyNoOperation:
       'مكالمة فيديو قيد التقدم، لا يمكن تنفيذ عمليات',
   TranslationKeys.callEnded: 'تم إنهاء المكالمة',
@@ -216,19 +185,16 @@ const Map<String, String> ar = {
 
   // تعديل الملف الشخصي
   TranslationKeys.profileEditTitle: 'تعديل الملف الشخصي',
-  TranslationKeys.profileAvatarUrl: 'رابط الصورة الرمزية',
   TranslationKeys.profileNickname: 'اللقب',
   TranslationKeys.profileGender: 'الجنس',
   TranslationKeys.profileSignature: 'التوقيع الشخصي',
   TranslationKeys.profileBirth: 'تاريخ الميلاد',
   TranslationKeys.profileSave: 'حفظ',
   TranslationKeys.profileSaveSuccess: 'تم الحفظ بنجاح',
-  TranslationKeys.profileSaveFailed: 'فشل الحفظ، حاول مرة أخرى لاحقًا',
   TranslationKeys.basicData: 'البيانات الأساسية',
   TranslationKeys.profileUserId: 'معرّف المستخدم',
   TranslationKeys.profileNationality: 'الجنسية',
   TranslationKeys.album: 'الألبوم',
-  TranslationKeys.albumAddUrl: 'أدخل رابط الصورة',
   TranslationKeys.albumSelectFromGallery: 'اختر من المعرض',
   TranslationKeys.albumTakePhoto: 'التقط صورة',
   TranslationKeys.albumUploadFailed: 'فشل التحميل، حاول مرة أخرى',

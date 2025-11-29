@@ -6,7 +6,6 @@ class TranslationKeys {
   static const String httpCancel = 'HTTP_CANCEL';
   static const String networkError = 'NETWORK_ERROR';
   static const String systemError = 'SYSTEM_ERROR';
-  static const String serverError = 'SERVER_ERROR';
   static const String unauthorized = 'UNAUTHORIZED';
   static const String forbidden = 'FORBIDDEN';
   static const String notFound = 'NOT_FOUND';
@@ -14,14 +13,12 @@ class TranslationKeys {
   static const String internalServerError = 'INTERNAL_SERVER_ERROR';
 
   // 登录相关（保留登录页面使用的）
-  static const String loginWelcome = 'LOGIN_WELCOME';
   static const String loginButton = 'LOGIN_BUTTON';
   static const String loginAgreement = 'LOGIN_AGREEMENT';
 
   // 登录过程提示
   static const String loginLoading = 'LOGIN_LOADING';
   static const String loginSuccess = 'LOGIN_SUCCESS';
-  static const String loginFailed = 'LOGIN_FAILED';
 
   // 首页 Tab 与公共
   static const String tabVideo = 'TAB_VIDEO';
@@ -37,7 +34,6 @@ class TranslationKeys {
   static const String msgTypeImage = 'MSG_TYPE_IMAGE';
   static const String msgTypeAudio = 'MSG_TYPE_AUDIO';
   static const String msgTypeGift = 'MSG_TYPE_GIFT';
-  static const String msgTypeTips = 'MSG_TYPE_TIPS';
   static const String msgTypeCard = 'MSG_TYPE_CARD';
   static const String msgTypeShareRoom = 'MSG_TYPE_SHARE_ROOM';
   static const String msgTypeVideoChat = 'MSG_TYPE_VIDEO_CHAT';
@@ -65,21 +61,14 @@ class TranslationKeys {
   // 聊天页
   static const String chatLoadMore = 'CHAT_LOAD_MORE';
   static const String chatLoadingHistory = 'CHAT_LOADING_HISTORY';
-  static const String chatSyncing = 'CHAT_SYNCING';
   static const String chatHoldToTalk = 'CHAT_HOLD_TO_TALK';
   static const String chatReleaseToSend = 'CHAT_RELEASE_TO_SEND';
   static const String chatCancelRecording = 'CHAT_CANCEL_RECORDING';
   static const String chatRecordTooShort = 'CHAT_RECORD_TOO_SHORT';
   static const String chatAudioUnavailable = 'CHAT_AUDIO_UNAVAILABLE';
   static const String chatRecordSlideUpHint = 'CHAT_RECORD_SLIDE_UP_HINT';
-  static const String chatInputPlaceholder = 'CHAT_INPUT_PLACEHOLDER';
-  static const String chatSend = 'CHAT_SEND';
-  static const String chatEmojiComingSoon = 'CHAT_EMOJI_COMING_SOON';
   static const String chatEmojiRecentsEmpty = 'CHAT_EMOJI_RECENTS_EMPTY';
   static const String chatEmojiSearchHint = 'CHAT_EMOJI_SEARCH_HINT';
-  static const String giftTabPopular = 'GIFT_TAB_POPULAR';
-  static const String giftTabLuxury = 'GIFT_TAB_LUXURY';
-  static const String giftTabFun = 'GIFT_TAB_FUN';
   static const String giftSendButton = 'GIFT_SEND_BUTTON';
   static const String giftLoadRetry = 'GIFT_LOAD_RETRY';
   static const String giftReceived = 'GIFT_RECEIVED';
@@ -110,8 +99,6 @@ class TranslationKeys {
   static const String notLoggedIn = 'NOT_LOGGED_IN';
   static const String idLabel = 'ID_LABEL'; // 带占位：@uid
   static const String copySuccess = 'COPY_SUCCESS'; // 带占位：@text
-  static const String profileDeveloping = 'PROFILE_DEVELOPING';
-  static const String settingsDeveloping = 'SETTINGS_DEVELOPING';
   static const String wallet = 'WALLET';
   static const String helpAndFeedback = 'HELP_AND_FEEDBACK';
   static const String settings = 'SETTINGS';
@@ -134,37 +121,23 @@ class TranslationKeys {
   static const String coinStoreConfirm = 'COIN_STORE_CONFIRM';
   static const String coinStoreTip = 'COIN_STORE_TIP';
   static const String coinStoreCustomerService = 'COIN_STORE_CUSTOMER_SERVICE';
-  static const String coinStoreLoading = 'COIN_STORE_LOADING';
-  static const String coinStoreRemainTime = 'COIN_STORE_REMAIN_TIME';
-  static const String coinStoreIapComingSoon = 'COIN_STORE_IAP_COMING_SOON';
   static const String coinStorePaymentSuccess = 'COIN_STORE_PAYMENT_SUCCESS';
   static const String coinStoreFirstChargeBuyNow =
       'COIN_STORE_FIRST_CHARGE_BUY_NOW';
   static const String coinStoreFirstChargeBonus =
       'COIN_STORE_FIRST_CHARGE_BONUS';
-  static const String coinStoreFirstChargeUnavailable =
-      'COIN_STORE_FIRST_CHARGE_UNAVAILABLE';
   static const String coinStoreFirstChargeFaq = 'COIN_STORE_FIRST_CHARGE_FAQ';
 
   // 视频 Tab 页
   static const String trending = 'TRENDING';
-  static const String openProfile = 'OPEN_PROFILE'; // 占位：@name, @uid
   static const String call = 'CALL';
   static const String chat = 'CHAT';
   static const String video = 'VIDEO';
   static const String personalSignature = 'PERSONAL_SIGNATURE';
   static const String online = 'ONLINE';
 
-  // 视频通话页
-  static const String videoCallTitle = 'VIDEO_CALL_TITLE';
-  static const String waitingOpponent = 'WAITING_OPPONENT';
-  static const String preparing = 'PREPARING';
-  static const String waitingConnection = 'WAITING_CONNECTION';
-
   // 设置与语言
   static const String language = 'LANGUAGE';
-  static const String languageTitle = 'LANGUAGE_TITLE';
-  static const String languageFollowSystem = 'LANGUAGE_FOLLOW_SYSTEM';
   static const String languageEnglish = 'LANGUAGE_ENGLISH';
   static const String languageChinese = 'LANGUAGE_CHINESE';
   static const String languageArabic = 'LANGUAGE_ARABIC';
@@ -199,14 +172,7 @@ class TranslationKeys {
   static const String callFreeRetentionTitle = 'CALL_FREE_RETENTION_TITLE';
   static const String callAccept = 'CALL_ACCEPT';
   static const String callCamera = 'CALL_CAMERA';
-  static const String callMic = 'CALL_MIC';
-  static const String callSpeaker = 'CALL_SPEAKER';
   static const String callCameraOffHint = 'CALL_CAMERA_OFF_HINT';
-  static const String callSwitchCamera = 'CALL_SWITCH_CAMERA';
-  static const String callMicOn = 'CALL_MIC_ON';
-  static const String callMicOff = 'CALL_MIC_OFF';
-  static const String callSpeakerOn = 'CALL_SPEAKER_ON';
-  static const String callSpeakerOff = 'CALL_SPEAKER_OFF';
   static const String callCameraOn = 'CALL_CAMERA_ON';
   static const String callCameraOff = 'CALL_CAMERA_OFF';
   static const String callEnded = 'CALL_ENDED';
@@ -220,19 +186,16 @@ class TranslationKeys {
 
   // 资料编辑
   static const String profileEditTitle = 'PROFILE_EDIT_TITLE';
-  static const String profileAvatarUrl = 'PROFILE_AVATAR_URL';
   static const String profileNickname = 'PROFILE_NICKNAME';
   static const String profileGender = 'PROFILE_GENDER';
   static const String profileSignature = 'PROFILE_SIGNATURE';
   static const String profileBirth = 'PROFILE_BIRTH';
   static const String profileSave = 'PROFILE_SAVE';
   static const String profileSaveSuccess = 'PROFILE_SAVE_SUCCESS';
-  static const String profileSaveFailed = 'PROFILE_SAVE_FAILED';
   static const String basicData = 'BASIC_DATA';
   static const String profileUserId = 'PROFILE_USER_ID';
   static const String profileNationality = 'PROFILE_NATIONALITY';
   static const String album = 'ALBUM';
-  static const String albumAddUrl = 'ALBUM_ADD_URL';
   static const String albumSelectFromGallery = 'ALBUM_SELECT_FROM_GALLERY';
   static const String albumTakePhoto = 'ALBUM_TAKE_PHOTO';
   static const String albumUploadFailed = 'ALBUM_UPLOAD_FAILED';
