@@ -8,15 +8,15 @@ import '../core/logger/app_logger.dart';
 import '../data/models/pay_models.dart';
 import '../i18n/translation_keys.dart';
 import '../routes/app_routes.dart';
-import '../pages/coin_store/data/coin_store_repository.dart';
-import '../pages/coin_store/first_charge/first_charge_feature.dart';
+import '../data/repository/coin_store_repository.dart';
+import '../features/first_charge/first_charge_feature.dart';
+import '../features/goods/goods_countdown_timer.dart';
 import '../constants/h5_web_link.dart';
 import '../pages/h5_web/h5_web_arguments.dart';
 import 'app_config_service.dart';
 import 'event_bus_service.dart';
 import 'events/order_events.dart';
 import 'purchase_service/purchase_service.dart';
-import '../pages/coin_store/utils/goods_countdown_timer.dart';
 import 'user_service.dart';
 
 /// 金币商店服务：统一维护支付渠道、商品档位与下单能力

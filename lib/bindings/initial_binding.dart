@@ -26,8 +26,10 @@ import '../features/pip/pip_service.dart';
 import '../features/pip/runtime/pip_controller.dart';
 import '../features/call/service/call_service.dart';
 import '../features/pip/call_overlay_controller.dart';
-import '../pages/coin_store/data/coin_store_repository.dart';
-import '../pages/coin_store/first_charge/first_charge_feature.dart';
+import '../pages/chat/chat_navigator_impl.dart';
+import '../data/repository/coin_store_repository.dart';
+import '../features/first_charge/first_charge_feature.dart';
+import '../services/navigation/chat_navigator.dart';
 
 class InitialBinding extends Bindings {
   @override
@@ -67,6 +69,8 @@ class InitialBinding extends Bindings {
     Get.put<ImRepository>(imRepository, permanent: true);
     Get.put<ImFacade>(ImFacade(repository: imRepository), permanent: true);
     Get.put<ImService>(ImService(), permanent: true);
+    // 聊天导航接口，供 GiftNotifyService 等服务使用
+    Get.put<ChatNavigator>(ChatNavigatorImpl(), permanent: true);
     Get.put<GiftNotifyService>(GiftNotifyService(), permanent: true);
     Get.put<MessageNotifyService>(MessageNotifyService(), permanent: true);
     final AppConfigService appConfigService = Get.put<AppConfigService>(

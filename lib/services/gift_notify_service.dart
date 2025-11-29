@@ -3,19 +3,26 @@ import 'dart:async';
 import 'package:get/get.dart';
 
 import '../data/models/im_models.dart' as im;
-import '../pages/chat/chat_arguments.dart';
-import '../pages/chat/chat_logic.dart';
-import '../routes/app_routes.dart';
 import '../services/event_bus_service.dart';
 import '../services/events/gift_notify_event.dart';
+import '../services/navigation/chat_navigator.dart';
 import '../widgets/gift_notify_banner.dart';
 
+/// 礼物通知服务
+///
+/// 监听礼物事件并显示全局通知横幅，点击横幅可跳转到聊天页面。
 class GiftNotifyService extends GetxService {
-  GiftNotifyService();
+  GiftNotifyService({ChatNavigator? chatNavigator})
+      : _chatNavigator = chatNavigator;
 
   static GiftNotifyService get to => Get.find<GiftNotifyService>();
 
   final EventBusService _eventBus = EventBusService.to;
+  final ChatNavigator? _chatNavigator;
+
+  /// 获取 ChatNavigator，懒加载以避免初始化顺序问题
+  ChatNavigator get _navigator =>
+      _chatNavigator ?? Get.find<ChatNavigator>();
 
   StreamSubscription<GiftNotifyEvent>? _subscription;
   final Map<String, Timer> _autoDismissTimers = <String, Timer>{};
@@ -28,7 +35,7 @@ class GiftNotifyService extends GetxService {
 
   void _handleGiftEvent(GiftNotifyEvent event) {
     if (event.senderUid <= 0) return;
-    if (_isChatOpen(event.senderUid)) {
+    if (_navigator.isChatOpen(event.senderUid)) {
       return;
     }
 
@@ -62,19 +69,13 @@ class GiftNotifyService extends GetxService {
   void _openChat(GiftNotifyEvent event) {
     final int sender = event.senderUid;
     if (sender <= 0) return;
-    final ChatArguments args = ChatArguments(
+    _navigator.openChat(
       contactId: event.contactId,
       peerUid: sender,
       peerName: event.senderName,
       peerAvatar: event.senderAvatar ?? '',
       from: im.IMSendMessageFrom.topFloatingWindow,
     );
-    AppRoute.chat.toNamed(arguments: args, preventDuplicates: false);
-  }
-
-  bool _isChatOpen(int peerUid) {
-    final String tag = ChatLogic.buildPeerTag(peerUid);
-    return Get.isRegistered<ChatLogic>(tag: tag);
   }
 
   @override

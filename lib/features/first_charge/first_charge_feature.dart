@@ -1,10 +1,10 @@
 import 'package:get/get.dart';
 
-import '../../../core/logger/app_logger.dart';
-import '../../../data/models/pay_models.dart';
-import '../data/coin_store_repository.dart';
-import '../utils/first_charge_timer.dart';
+import '../../core/logger/app_logger.dart';
+import '../../data/models/pay_models.dart';
+import '../../data/repository/coin_store_repository.dart';
 import 'first_charge_state.dart';
+import 'first_charge_timer.dart';
 
 /// 首充功能服务：集中维护首充商品、倒计时与可见性状态
 class FirstChargeFeature extends GetxService {

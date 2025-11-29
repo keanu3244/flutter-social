@@ -2,10 +2,10 @@ import 'dart:collection';
 
 import 'package:get/get.dart';
 
-import '../../../constants/app.dart';
-import '../../../core/http/request/pay.dart';
-import '../../../data/models/pay_models.dart';
-import '../../../i18n/translation_service.dart';
+import '../../constants/app.dart';
+import '../../core/http/request/pay.dart';
+import '../../i18n/translation_service.dart';
+import '../models/pay_models.dart';
 
 /// 金币商店数据仓库：封装接口访问并在短时间内复用渠道数据
 class CoinStoreRepository {

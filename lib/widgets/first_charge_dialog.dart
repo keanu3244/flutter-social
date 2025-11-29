@@ -18,8 +18,8 @@ import '../i18n/translation_keys.dart';
 import '../services/app_config_service.dart';
 import '../services/goods_service.dart';
 import '../services/first_charge_video_service.dart';
-import '../pages/coin_store/first_charge/first_charge_feature.dart';
-import '../pages/coin_store/first_charge/first_charge_state.dart';
+import '../features/first_charge/first_charge_feature.dart';
+import '../features/first_charge/first_charge_state.dart';
 
 // 以下常量来自 H5 首充弹窗设计稿，用于按比例缩放各类 UI 元素
 const double _kH5BgWidth = 709;

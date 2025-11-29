@@ -1,32 +1,25 @@
 import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
-import 'dart:typed_data';
-import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:flutter_sound/flutter_sound.dart' hide PlayerState, AudioSource;
 import 'package:get/get.dart';
 import 'package:flutter_keyboard_visibility/flutter_keyboard_visibility.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:just_audio/just_audio.dart';
-import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
 
 import '../../core/error/app_exceptions.dart';
 import '../../core/http/request/im.dart' as req;
 import '../../core/http/request/gift.dart' as gift_req;
-import 'package:dio/dio.dart';
-import '../../core/http/request/upload.dart' as upload_req;
 import '../../core/logger/app_logger.dart';
 import '../../core/permissions/permission_manager.dart';
 import '../../data/models/gift_models.dart';
 import '../../data/models/im_local_models.dart';
 import '../../data/models/im_models.dart' as im;
 import '../../data/models/user_models.dart' as um;
-import '../../data/models/upload_models.dart';
 import '../../features/gift_wall/gift_wall_controller.dart';
 import '../../features/gift_wall/gift_wall_coordinator.dart';
 import '../../gen/assets.gen.dart';
@@ -47,12 +40,14 @@ import 'chat_image_registry.dart';
 import 'chat_participant.dart';
 import 'chat_quick_action.dart';
 import 'chat_state.dart';
+import 'controllers/chat_audio_message_controller.dart';
 import 'controllers/chat_gift_float_controller.dart';
+import 'controllers/chat_image_message_controller.dart';
+import 'controllers/chat_peer_info_controller.dart';
 import 'controllers/chat_translation_manager.dart';
 import 'chat_voice_recorder_controller.dart';
 import 'chat_gift_float_constants.dart';
 import 'widgets/chat_history_view.dart';
-import 'widgets/chat_recording_dialog.dart';
 import '../../widgets/gift_selection_sheet.dart';
 import '../../widgets/app_confirm_dialog.dart';
 import '../../widgets/coin_store_bottom_sheet.dart';
@@ -172,12 +167,59 @@ class ChatLogic extends GetxController implements ChatHistoryController {
         exitDuration: kChatGiftFloatExitDuration,
       );
 
+  /// 图片消息控制器
+  late final ChatImageMessageController _imageMessageController =
+      ChatImageMessageController(
+        imFacade: _resolvedImFacade,
+        feedback: feedback,
+        state: state,
+        args: args,
+        contactKey: _contactKey,
+        peerUid: _peerUid,
+        getContactId: () => _contactId,
+        ensureUsages: _ensureUsages,
+        scrollToBottom: _scrollToBottom,
+        imagePicker: _imagePicker,
+      );
+
+  /// 语音消息控制器
+  late final ChatAudioMessageController _audioMessageController =
+      ChatAudioMessageController(
+        imFacade: _resolvedImFacade,
+        feedback: feedback,
+        state: state,
+        args: args,
+        contactKey: _contactKey,
+        peerUid: _peerUid,
+        getContactId: () => _contactId,
+        ensureUsages: _ensureUsages,
+        scrollToBottom: _scrollToBottom,
+        messageKeyBuilder: _messageKey,
+        voiceRecorder: _voiceRecorder,
+        audioPlayer: _audioPlayer,
+      );
+
+  /// 对端信息控制器
+  late final ChatPeerInfoController _peerInfoController =
+      ChatPeerInfoController(
+        imFacade: _resolvedImFacade,
+        imService: _imService,
+        profileRepository: UserProfileRepository(),
+        state: state,
+        contactKey: _contactKey,
+        peerUid: _peerUid,
+        getSelfUid: () => selfUid,
+        getContactId: () => _contactId,
+        updateContactId: (value) {
+          if (value != null && value > 0 && _contactId != value) {
+            _contactId = value;
+          }
+        },
+      );
+
   bool _initialFetched = false;
   bool _hasMoreRemote = true;
   int? _oldestRemoteMsgId;
-  bool _quickMessagesRequested = false;
-  bool _peerProfileRequested = false;
-  bool _peerAlbumRequested = false;
   late final String _contactKey = ImRepository.contactKeyFor(
     peerUid: _peerUid,
     remoteContactId: _contactId,
@@ -188,13 +230,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
   static const int _maxGiftFloatCount = kChatGiftFloatMaxCount;
   static const Duration _giftFloatDisplayDuration =
       kChatGiftFloatDisplayDuration;
-  static const String _recordingDialogTag = 'chat-recording-dialog';
-  bool _recordingDialogVisible = false;
-  Worker? _recordingStateWorker;
   Worker? _autoTranslateWorker;
-  final UserProfileRepository _profileRepository = UserProfileRepository();
-  CancelToken? _peerProfileCancelToken;
-  CancelToken? _peerAlbumCancelToken;
 
   /// 订阅策略：仅监听最近窗口（tail），更早历史按需拉取后放入内存 head。
   /// 这样能明显降低 DB→VM→UI 的重建成本，并保持上拉加载体验。
@@ -436,7 +472,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
       senderAvatar: effectiveSelfAvatar,
     );
     if (_contactId == null) {
-      unawaited(_loadConversationInfoIfNeeded());
+      unawaited(_peerInfoController.loadConversationInfoIfNeeded());
     }
     await UserService.to.refreshWalletInfo();
   }
@@ -554,7 +590,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     textController.addListener(_handleComposerChanged);
     textFocusNode.addListener(_handleTextFocusChange);
     _subscribeMessages();
-    _listenAudioPlayer();
+    _audioMessageController.init();
     _bindAutoTranslateSetting();
     state.keyboardVisible.value = _keyboardVisibilityController.isVisible;
     _keyboardSubscription = _keyboardVisibilityController.onChange.listen((
@@ -565,20 +601,16 @@ class ChatLogic extends GetxController implements ChatHistoryController {
         state.emojiPanelVisible.value = false;
       }
     });
-    _recordingStateWorker = ever<bool>(
-      state.recording,
-      _handleRecordingStatusChanged,
-    );
-    unawaited(_loadPeerProfile());
-    unawaited(_loadPeerAlbums());
+    unawaited(_peerInfoController.loadPeerProfile());
+    unawaited(_peerInfoController.loadPeerAlbums());
     loadInitialMessages();
   }
 
   @override
   void onReady() {
     super.onReady();
-    _clearConversationUnread();
-    _loadConversationInfoIfNeeded();
+    unawaited(_peerInfoController.clearConversationUnread());
+    unawaited(_peerInfoController.loadConversationInfoIfNeeded());
   }
 
   @override
@@ -590,18 +622,14 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     textController.dispose();
     textFocusNode.dispose();
     scrollController.dispose();
-    unawaited(_voiceRecorder.dispose());
-    _audioPlayer.dispose();
     GiftSelectionSheet.close();
     _giftFloatController.dispose(clearBubbles: true);
-    _recordingStateWorker?.dispose();
     _autoTranslateWorker?.dispose();
     _translationManager.dispose();
-    _hideRecordingDialog();
     GiftWallCoordinator.dispose(_giftControllerTag);
-    try {
-      _peerProfileCancelToken?.cancel('dispose');
-    } catch (_) {}
+    _imageMessageController.dispose();
+    _audioMessageController.dispose();
+    _peerInfoController.dispose();
     // 异步清理过期媒体缓存（不阻塞页面退出）
     unawaited(cleanOldMediaCache());
     super.onClose();
@@ -614,7 +642,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     state.initialLoading.value = true;
     try {
       if (_contactId == null) {
-        await _loadConversationInfoIfNeeded();
+        await _peerInfoController.loadConversationInfoIfNeeded();
       }
       await _syncMessagesFromRemote(direction: 1, referenceMsgId: 0, size: 30);
     } catch (e, s) {
@@ -681,74 +709,12 @@ class ChatLogic extends GetxController implements ChatHistoryController {
   }
 
   /// 从相册选择图片并发送。
-  Future<void> pickImageAndSend({bool requirePermission = true}) async {
-    if (requirePermission) {
-      final bool granted = await _ensureUsages(const <PermissionUsage>[
-        PermissionUsage.mediaLibrary,
-      ]);
-      if (!granted) return;
-    }
+  Future<void> pickImageAndSend({bool requirePermission = true}) =>
+      _imageMessageController.pickImageAndSend(requirePermission: requirePermission);
 
-    try {
-      final XFile? file = await _imagePicker.pickImage(
-        source: ImageSource.gallery,
-        imageQuality: 85,
-        maxWidth: 1920,
-        maxHeight: 1920,
-      );
-      if (file == null) return;
-      await sendImageMessage(file);
-    } catch (e, s) {
-      appLogger.e('选择图片失败: $e', e, s);
-      feedback.showToast(TranslationKeys.requestFailed.tr);
-    }
-  }
-
-  /// 解析图片尺寸后，立即插入本地数据库并后台上传发送（优化版）。
-  Future<void> sendImageMessage(XFile file) async {
-    try {
-      // 1. 读取图片信息
-      final Uint8List bytes = await file.readAsBytes();
-      final ui.Image decoded = await decodeImageFromList(bytes);
-
-      // 2. 复制图片到应用文档目录
-      final String localPath = await _copyImageToDocuments(file, bytes);
-
-      // 3. 立即插入本地数据库（UI 立即显示本地图片）
-      final LocalMessage pending = await _resolvedImFacade.insertLocalImageMessage(
-        contactId: _contactKey,
-        peerUid: _peerUid,
-        localPath: localPath,
-        width: decoded.width,
-        height: decoded.height,
-        peerName: _pickNonEmpty(state.peerUser.value?.nick) ?? args.peerName,
-        peerAvatar: _pickNonEmpty(state.peerUser.value?.portrait) ?? args.peerAvatar,
-        isOfficial: state.peerConversationInfo.value?.isOfficial ?? false,
-      );
-
-      // 4. 后台执行上传和发送（不阻塞 UI）
-      unawaited(_uploadAndSendImage(pending, bytes));
-      _scrollToBottom();
-    } catch (e, s) {
-      appLogger.e('发送图片失败: $e', e, s);
-      feedback.showToast(TranslationKeys.requestFailed.tr);
-    }
-  }
-
-  /// 复制图片到应用文档目录，确保文件持久化。
-  Future<String> _copyImageToDocuments(XFile file, Uint8List bytes) async {
-    final Directory dir = await getApplicationDocumentsDirectory();
-    final Directory chatImagesDir = Directory('${dir.path}/chat_images');
-    if (!chatImagesDir.existsSync()) {
-      chatImagesDir.createSync(recursive: true);
-    }
-
-    final String fileName = '${DateTime.now().millisecondsSinceEpoch}_${path.basename(file.path)}';
-    final String targetPath = '${chatImagesDir.path}/$fileName';
-    await File(targetPath).writeAsBytes(bytes);
-
-    return targetPath;
-  }
+  /// 解析图片尺寸后，立即插入本地数据库并后台上传发送。
+  Future<void> sendImageMessage(XFile file) =>
+      _imageMessageController.sendImageMessage(file);
 
   /// 清理超过指定天数的媒体缓存（图片和音频）。
   /// 建议在聊天页面退出时调用，异步执行不阻塞 UI。
@@ -784,200 +750,13 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     }
   }
 
-  /// 复制音频到应用文档目录，确保文件持久化。
-  Future<String> _copyAudioToDocuments(String sourcePath) async {
-    final Directory dir = await getApplicationDocumentsDirectory();
-    final Directory chatAudiosDir = Directory('${dir.path}/chat_audios');
-    if (!chatAudiosDir.existsSync()) {
-      chatAudiosDir.createSync(recursive: true);
-    }
-
-    final String fileName = '${DateTime.now().millisecondsSinceEpoch}_${path.basename(sourcePath)}';
-    final String targetPath = '${chatAudiosDir.path}/$fileName';
-    await File(sourcePath).copy(targetPath);
-
-    // 删除临时文件
-    try {
-      await File(sourcePath).delete();
-    } catch (_) {}
-
-    return targetPath;
-  }
-
-  /// 后台上传图片并发送消息。
-  Future<void> _uploadAndSendImage(LocalMessage pending, Uint8List bytes) async {
-    try {
-      // 上传图片
-      final String url = await _uploadImageBytes(bytes, pending.attachmentLocalPath!);
-
-      // 更新远程 URL
-      await _resolvedImFacade.updateImageMessageUrl(pending.rowId, url);
-
-      // 发送消息
-      await _resolvedImFacade.sendExistingImageMessage(
-        rowId: pending.rowId,
-        contactId: _contactKey,
-        remoteContactId: _contactId,
-        peerUid: _peerUid,
-        isOfficial: state.peerConversationInfo.value?.isOfficial ?? false,
-        from: args.from,
-        peerName: _pickNonEmpty(state.peerUser.value?.nick) ?? args.peerName,
-        peerAvatar: _pickNonEmpty(state.peerUser.value?.portrait) ?? args.peerAvatar,
-      );
-      unawaited(UserService.to.refreshWalletInfo());
-    } catch (e, s) {
-      appLogger.e('上传发送图片失败: $e', e, s);
-      // 显式将消息状态更新为 failed，确保用户可以重试
-      // (sendExistingImageMessage 内部已处理其自身异常，但上传或 URL 更新失败时需要在此处理)
-      try {
-        await _resolvedImFacade.updateMessageStatus(
-          pending.rowId,
-          MessageStatus.failed,
-        );
-      } catch (_) {
-        // 忽略状态更新失败，避免掩盖原始错误
-      }
-    }
-  }
-
-  /// 上传图片字节数据，返回远程 URL。
-  Future<String> _uploadImageBytes(Uint8List bytes, String localPath) async {
-    final String fileName = localPath.split(RegExp(r'[\\/]')).last;
-    final UploadImageResponseData? response = await upload_req.UploadRequest
-        .uploadImage(bytes: bytes, fileName: fileName);
-
-    if (response == null) {
-      throw ServerException(message: TranslationKeys.requestFailed.tr);
-    }
-
-    final String? url = upload_req.UploadRequest.resolveUrl(response);
-    if (url == null || url.isEmpty) {
-      throw ServerException(message: TranslationKeys.requestFailed.tr);
-    }
-    return url;
-  }
-
-  /// 后台上传音频并发送消息。
-  Future<void> _uploadAndSendAudio(LocalMessage pending, Uint8List bytes) async {
-    try {
-      // 上传音频
-      final String fileName = path.basename(pending.attachmentLocalPath!);
-      final UploadImageResponseData response =
-          await upload_req.UploadRequest.uploadMedia(
-            bytes: bytes,
-            fileName: fileName.isEmpty ? 'audio.aac' : fileName,
-            mimeType: 'audio/aac',
-          );
-      final String? url = upload_req.UploadRequest.resolveUrl(response);
-      if (url == null || url.isEmpty) {
-        throw ServerException(message: TranslationKeys.requestFailed.tr);
-      }
-
-      // 更新远程 URL
-      await _resolvedImFacade.updateAudioMessageUrl(pending.rowId, url);
-
-      // 发送消息
-      await _resolvedImFacade.sendExistingAudioMessage(
-        rowId: pending.rowId,
-        contactId: _contactKey,
-        remoteContactId: _contactId,
-        peerUid: _peerUid,
-        isOfficial: state.peerConversationInfo.value?.isOfficial ?? false,
-        from: args.from,
-        peerName: _pickNonEmpty(state.peerUser.value?.nick) ?? args.peerName,
-        peerAvatar: _pickNonEmpty(state.peerUser.value?.portrait) ?? args.peerAvatar,
-      );
-      unawaited(UserService.to.refreshWalletInfo());
-    } catch (e, s) {
-      appLogger.e('上传发送语音失败: $e', e, s);
-      try {
-        await _resolvedImFacade.updateMessageStatus(
-          pending.rowId,
-          MessageStatus.failed,
-        );
-      } catch (_) {}
-    }
-  }
-
   /// 重试发送失败的图片消息。
-  Future<void> retryImageMessage(LocalMessage message) async {
-    final String? localPath = message.attachmentLocalPath;
-    final String? existingUrl = message.rawPayload['image_content']?['url'] as String?;
-
-    // 先将状态改为 pending
-    await _resolvedImFacade.updateMessageStatus(message.rowId, MessageStatus.pending);
-
-    try {
-      if (existingUrl != null && existingUrl.isNotEmpty) {
-        // URL 已有，直接重新发送
-        await _resolvedImFacade.sendExistingImageMessage(
-          rowId: message.rowId,
-          contactId: _contactKey,
-          remoteContactId: _contactId,
-          peerUid: _peerUid,
-          isOfficial: state.peerConversationInfo.value?.isOfficial ?? false,
-          from: args.from,
-          peerName: _pickNonEmpty(state.peerUser.value?.nick) ?? args.peerName,
-          peerAvatar: _pickNonEmpty(state.peerUser.value?.portrait) ?? args.peerAvatar,
-        );
-        unawaited(UserService.to.refreshWalletInfo());
-      } else if (localPath != null && File(localPath).existsSync()) {
-        // 需要重新上传
-        final Uint8List bytes = await File(localPath).readAsBytes();
-        await _uploadAndSendImage(message, bytes);
-      } else {
-        // 本地文件已丢失，无法重试
-        await _resolvedImFacade.updateMessageStatus(
-          message.rowId,
-          MessageStatus.failed,
-        );
-        feedback.showToast(TranslationKeys.requestFailed.tr);
-      }
-    } catch (e, s) {
-      appLogger.e('重试发送图片失败: $e', e, s);
-      // 失败状态已在 repository 中更新
-    }
-  }
+  Future<void> retryImageMessage(LocalMessage message) =>
+      _imageMessageController.retryImageMessage(message);
 
   /// 重试发送失败的语音消息。
-  Future<void> retryAudioMessage(LocalMessage message) async {
-    final String? localPath = message.attachmentLocalPath;
-    final String? existingUrl = message.rawPayload['audio_content']?['url'] as String?;
-
-    // 先将状态改为 pending
-    await _resolvedImFacade.updateMessageStatus(message.rowId, MessageStatus.pending);
-
-    try {
-      if (existingUrl != null && existingUrl.isNotEmpty) {
-        // URL 已有，直接重新发送
-        await _resolvedImFacade.sendExistingAudioMessage(
-          rowId: message.rowId,
-          contactId: _contactKey,
-          remoteContactId: _contactId,
-          peerUid: _peerUid,
-          isOfficial: state.peerConversationInfo.value?.isOfficial ?? false,
-          from: args.from,
-          peerName: _pickNonEmpty(state.peerUser.value?.nick) ?? args.peerName,
-          peerAvatar: _pickNonEmpty(state.peerUser.value?.portrait) ?? args.peerAvatar,
-        );
-        unawaited(UserService.to.refreshWalletInfo());
-      } else if (localPath != null && File(localPath).existsSync()) {
-        // 需要重新上传
-        final Uint8List bytes = await File(localPath).readAsBytes();
-        await _uploadAndSendAudio(message, bytes);
-      } else {
-        // 本地文件已丢失，无法重试
-        await _resolvedImFacade.updateMessageStatus(
-          message.rowId,
-          MessageStatus.failed,
-        );
-        feedback.showToast(TranslationKeys.requestFailed.tr);
-      }
-    } catch (e, s) {
-      appLogger.e('重试发送语音失败: $e', e, s);
-      // 失败状态已在 repository 中更新
-    }
-  }
+  Future<void> retryAudioMessage(LocalMessage message) =>
+      _audioMessageController.retryAudioMessage(message);
 
   /// 重试发送失败的消息（实现 ChatHistoryController 接口）。
   @override
@@ -1005,158 +784,16 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     }
   }
 
-  void updateRecordingCancelHint(bool value) {
-    if (!state.recording.value) {
-      value = false;
-    }
-    if (state.recordingCancelHint.value == value) {
-      return;
-    }
-    state.recordingCancelHint.value = value;
-  }
+  /// 更新录音取消提示状态
+  void updateRecordingCancelHint(bool value) =>
+      _audioMessageController.updateRecordingCancelHint(value);
 
-  void _handleRecordingStatusChanged(bool isRecording) {
-    if (isRecording) {
-      updateRecordingCancelHint(false);
-      _showRecordingDialog();
-      return;
-    }
-    updateRecordingCancelHint(false);
-    _hideRecordingDialog();
-  }
+  /// 启动语音录制
+  Future<void> startRecording() => _audioMessageController.startRecording();
 
-  void _showRecordingDialog() {
-    if (_recordingDialogVisible) return;
-    SmartDialog.show(
-      tag: _recordingDialogTag,
-      alignment: Alignment.center,
-      usePenetrate: true,
-      useAnimation: false,
-      maskColor: Colors.transparent,
-      clickMaskDismiss: false,
-      backType: SmartBackType.block,
-      keepSingle: true,
-      builder: (_) => ChatRecordingDialog(state: state),
-    );
-    _recordingDialogVisible = true;
-  }
-
-  void _hideRecordingDialog() {
-    if (!_recordingDialogVisible) return;
-    SmartDialog.dismiss(tag: _recordingDialogTag);
-    _recordingDialogVisible = false;
-  }
-
-  /// 启动语音录制，并通过回调刷新 UI 状态。
-  Future<void> startRecording() async {
-    final bool granted = await _ensureUsages(const <PermissionUsage>[
-      PermissionUsage.microphone,
-    ]);
-    if (!granted) return;
-
-    final bool ready = await _voiceRecorder.ensureReady();
-    if (!ready) {
-      feedback.showToast(TranslationKeys.requestFailed.tr);
-      return;
-    }
-
-    try {
-      final Directory dir = await getTemporaryDirectory();
-      final String fileName =
-          'chat_${_contactId ?? _peerUid}_${DateTime.now().millisecondsSinceEpoch}.aac';
-      final String path = '${dir.path}${Platform.pathSeparator}$fileName';
-      await _voiceRecorder.start(
-        filePath: path,
-        callbacks: VoiceRecorderCallbacks(
-          onStart: () {
-            state.recording.value = true;
-            state.recordingDurationMs.value = 0;
-            updateRecordingCancelHint(false);
-          },
-          onProgress: (Duration elapsed) {
-            state.recordingDurationMs.value = elapsed.inMilliseconds;
-          },
-          onCancel: () {
-            state.recording.value = false;
-            state.recordingDurationMs.value = 0;
-            updateRecordingCancelHint(false);
-          },
-          onComplete: (_) {
-            state.recording.value = false;
-            updateRecordingCancelHint(false);
-          },
-          onError: (_) {
-            state.recording.value = false;
-            state.recordingDurationMs.value = 0;
-            updateRecordingCancelHint(false);
-          },
-        ),
-      );
-    } catch (e, s) {
-      appLogger.e('开始录音失败: $e', e, s);
-      feedback.showToast(TranslationKeys.requestFailed.tr);
-      state.recording.value = false;
-    }
-  }
-
-  /// 停止录制，依据时长决定是否发送或提示过短。
-  /// 使用"本地先行"模式：消息立即显示，后台异步上传和发送。
-  Future<void> stopRecording({bool discard = false}) async {
-    if (!state.recording.value && !discard) {
-      return;
-    }
-    final VoiceRecordingResult? result = await _voiceRecorder.stop(
-      discard: discard,
-    );
-
-    if (result == null) {
-      return;
-    }
-
-    state.recordingDurationMs.value = 0;
-
-    if (result.duration.inMilliseconds < 600) {
-      try {
-        File(result.path).deleteSync();
-      } catch (e) {
-        appLogger.w('删除短录音失败: $e');
-      }
-      feedback.showToast(TranslationKeys.chatRecordTooShort.tr);
-      return;
-    }
-
-    try {
-      // 1. 复制到持久化目录
-      final String localPath = await _copyAudioToDocuments(result.path);
-
-      // 2. 读取文件字节
-      final Uint8List bytes = await File(localPath).readAsBytes();
-
-      // 3. 计算时长
-      final int durationSeconds = math.max(
-        1,
-        (result.duration.inMilliseconds / 1000).ceil(),
-      );
-
-      // 4. 插入本地消息（pending 状态，UI 立即显示）
-      final LocalMessage pending = await _resolvedImFacade.insertLocalAudioMessage(
-        contactId: _contactKey,
-        peerUid: _peerUid,
-        localPath: localPath,
-        durationSeconds: durationSeconds,
-        peerName: _pickNonEmpty(state.peerUser.value?.nick) ?? args.peerName,
-        peerAvatar: _pickNonEmpty(state.peerUser.value?.portrait) ?? args.peerAvatar,
-        isOfficial: state.peerConversationInfo.value?.isOfficial ?? false,
-      );
-
-      // 5. 后台上传发送（不阻塞 UI）
-      unawaited(_uploadAndSendAudio(pending, bytes));
-      _scrollToBottom();
-    } catch (e, s) {
-      appLogger.e('发送语音失败: $e', e, s);
-      feedback.showToast(TranslationKeys.requestFailed.tr);
-    }
-  }
+  /// 停止录制
+  Future<void> stopRecording({bool discard = false}) =>
+      _audioMessageController.stopRecording(discard: discard);
 
   /// 切换表情面板显隐，并与键盘状态互斥。
   void toggleEmojiPanel() {
@@ -1286,9 +923,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
   }
 
   /// 提前初始化录音器，降低首次启动的延迟。
-  void prewarmRecorder() {
-    unawaited(_voiceRecorder.ensureReady());
-  }
+  void prewarmRecorder() => _audioMessageController.prewarmRecorder();
 
   @override
   Future<void> sendGiftAgain(
@@ -1363,39 +998,8 @@ class ChatLogic extends GetxController implements ChatHistoryController {
 
   /// 控制语音消息播放，支持点击同一条时暂停。
   @override
-  void playVoice(im.ContactsMessageData message) async {
-    final String key = _messageKey(message);
-    final String? currentKey = state.playingMessageKey.value;
-    if (currentKey != null && currentKey == key) {
-      await _audioPlayer.stop();
-      state.playingMessageId.value = null;
-      state.playingMessageKey.value = null;
-      return;
-    }
-
-    final String? url = message.content?.audioContent?.url;
-    if (url == null || url.isEmpty) {
-      feedback.showToast(TranslationKeys.chatAudioUnavailable.tr);
-      return;
-    }
-
-    try {
-      await _audioPlayer.stop();
-      state.playingMessageKey.value = key;
-      state.playingMessageId.value = message.msgId;
-      state.playingMessageUrl.value = url;
-      final AudioSource source = url.startsWith('http')
-          ? AudioSource.uri(Uri.parse(url))
-          : AudioSource.file(url);
-      await _audioPlayer.setAudioSource(source, preload: true);
-      await _audioPlayer.play();
-    } catch (e, s) {
-      appLogger.e('播放语音失败: $e', e, s);
-      feedback.showToast(TranslationKeys.requestFailed.tr);
-      state.playingMessageId.value = null;
-      state.playingMessageKey.value = null;
-      state.playingMessageUrl.value = null;
-    }
+  void playVoice(im.ContactsMessageData message) {
+    _audioMessageController.playVoice(message);
   }
 
   /// 文本框获得焦点时自动收起表情面板。
@@ -1608,7 +1212,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
       final im.ContactsMessageData last = messages.last;
       if (last.contactId != null) {
         if (_updateContactId(last.contactId)) {
-          _syncPeerConversationContactId(last.contactId);
+          _peerInfoController.syncPeerConversationContactId(last.contactId);
         }
       }
     }
@@ -1635,7 +1239,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
           m.status != MessageStatus.failed,
     );
     if (hasUnreadFromPeer) {
-      unawaited(_clearConversationUnread());
+      unawaited(_peerInfoController.clearConversationUnread());
     }
   }
 
@@ -1679,7 +1283,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
       }
       final num? remoteContactId = list.first.contactId;
       if (_updateContactId(remoteContactId)) {
-        _syncPeerConversationContactId(remoteContactId);
+        _peerInfoController.syncPeerConversationContactId(remoteContactId);
       }
       final Iterable<int> remoteIds = list
           .map((im.ContactsMessageData e) => e.msgId)
@@ -1701,193 +1305,6 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     return ChatImageRegistry.buildMessageKey(data);
   }
 
-  /// 页面展示后清零会话未读数，不阻塞主流程。
-  Future<void> _clearConversationUnread() async {
-    if ((_contactId ?? 0) > 0) {
-      try {
-        await _imService.clearConversationUnread(_contactId!);
-      } catch (e, s) {
-        appLogger.w('清空未读失败: $e', e, s);
-      }
-    } else {
-      unawaited(_resolvedImFacade.markConversationRead(_contactKey));
-    }
-  }
-
-  /// 查询关系对话信息
-  Future<void> _loadConversationInfoIfNeeded() async {
-    try {
-      final req.PeerConversationInfo response = await req
-          .ImRequest.fetchPeerConversationInfo(uid: selfUid!, peerId: _peerUid);
-      state.peerConversationInfo.value = response;
-      _updateContactId(response.contactId);
-      _maybeLoadQuickMessages();
-    } catch (e, s) {
-      appLogger.w('查询会话信息失败: $e', e, s);
-    }
-  }
-
-  void _maybeLoadQuickMessages() {
-    final info = state.peerConversationInfo.value;
-    if (info?.isOfficial == true) {
-      state.quickMessages.clear();
-      return;
-    }
-    if (_quickMessagesRequested) return;
-    _quickMessagesRequested = true;
-    unawaited(_loadQuickMessages());
-  }
-
-  Future<void> _loadQuickMessages() async {
-    if (state.quickMessages.isNotEmpty) return;
-    state.quickMessagesLoading.value = true;
-    try {
-      final im.GetQuickMessageResponseData response =
-          await req.ImRequest.getQuickMessage(
-        peerUid: _peerUid,
-        pageType: req.QuickMessagePageType.im,
-      );
-      final List<String> messages = _resolveQuickMessages(response);
-      state.quickMessages.assignAll(messages);
-    } catch (e, s) {
-      appLogger.w('加载快捷语失败: $e', e, s);
-    } finally {
-      state.quickMessagesLoading.value = false;
-    }
-  }
-
-  List<String> _resolveQuickMessages(im.GetQuickMessageResponseData data) {
-    return data.showLang;
-  }
-
-  Future<void> _loadPeerProfile() async {
-    if (_peerProfileRequested) return;
-    if (_peerUid <= 0) return;
-    _peerProfileRequested = true;
-    state.peerInfoLoading.value = true;
-
-    // 本地优先：若有缓存，先回显
-    try {
-      final um.UserInfo? cached = await _profileRepository.readCachedUser(
-        _peerUid,
-      );
-      if (cached != null) {
-        state.peerUser.value = cached;
-        state.peerInfoLoading.value = false;
-      }
-    } catch (e, s) {
-      appLogger.w('读取对端资料缓存失败: $e', e, s);
-    }
-
-    // 并行刷新最新数据
-    _peerProfileCancelToken?.cancel('restart');
-    _peerProfileCancelToken = CancelToken();
-    try {
-      final um.UserInfo info = await _profileRepository.fetchRemoteUser(
-        _peerUid,
-        cancelToken: _peerProfileCancelToken,
-      );
-      state.peerUser.value = info;
-
-      // 同步会话内对端摘要（昵称/头像/官方标记）
-      final LocalConversation? existing = _findLocalConversation();
-      final int peerUid = info.uid.toInt();
-      final String? nextName = _pickNonEmpty(info.nick);
-      final String? nextAvatar = _pickNonEmpty(info.portrait);
-      final bool? nextOfficial =
-          existing == null || existing.isOfficial != info.isOfficial
-          ? info.isOfficial
-          : null;
-      final bool nameChanged =
-          nextName != null &&
-          (existing == null || existing.peerName != nextName);
-      final bool avatarChanged =
-          nextAvatar != null &&
-          (existing == null || existing.peerAvatar != nextAvatar);
-      final bool shouldUpdate =
-          (existing == null || existing.peerUid != peerUid) ||
-          nameChanged ||
-          avatarChanged ||
-          nextOfficial != null;
-
-      if (shouldUpdate) {
-        await _resolvedImFacade.updatePeerProfile(
-          contactId: _contactKey,
-          peerUid: peerUid,
-          peerName: nextName,
-          peerAvatar: nextAvatar,
-          isOfficial: nextOfficial,
-        );
-      }
-
-      final req.PeerConversationInfo? currentInfo =
-          state.peerConversationInfo.value;
-      if (currentInfo != null &&
-          (currentInfo.isOfficial ?? false) != info.isOfficial) {
-        state.peerConversationInfo.value = req.PeerConversationInfo(
-          contactId: currentInfo.contactId,
-          lastReadMsgId: currentInfo.lastReadMsgId,
-          isOfficial: info.isOfficial,
-        );
-      }
-    } on DioException catch (e) {
-      if (e.type != DioExceptionType.cancel) {
-        appLogger.w('刷新聊天对象资料失败: ${e.message}', e, e.stackTrace);
-      }
-    } catch (e, s) {
-      appLogger.w('刷新聊天对象资料失败: $e', e, s);
-    } finally {
-      state.peerInfoLoading.value = false;
-    }
-  }
-
-  Future<void> _loadPeerAlbums() async {
-    if (_peerAlbumRequested) return;
-    if (_peerUid <= 0) return;
-    _peerAlbumRequested = true;
-    state.albumLoading.value = true;
-    try {
-      // 本地优先
-      try {
-        final cached = await _profileRepository.readCachedAlbums(_peerUid);
-        final List<um.UserAlbum> approved = cached
-            .where((a) => a.state == 1)
-            .toList();
-        if (approved.isNotEmpty) {
-          state.peerAlbums.assignAll(approved.take(6));
-          state.albumLoading.value = false;
-        }
-      } catch (e, s) {
-        appLogger.w('读取相册缓存失败: $e', e, s);
-      }
-
-      // 并行刷新
-      _peerAlbumCancelToken?.cancel('restart');
-      _peerAlbumCancelToken = CancelToken();
-      final latest = await _profileRepository.fetchRemoteAlbums(
-        _peerUid,
-        cancelToken: _peerAlbumCancelToken,
-      );
-      final List<um.UserAlbum> approved = latest
-          .where((um.UserAlbum album) => album.state == 1)
-          .toList();
-      state.peerAlbums.assignAll(approved.take(6));
-    } catch (e, s) {
-      appLogger.w('加载相册失败: $e', e, s);
-    } finally {
-      state.albumLoading.value = false;
-    }
-  }
-
-  LocalConversation? _findLocalConversation() {
-    for (final LocalConversation item in _resolvedImFacade.conversations) {
-      if (item.contactId == _contactKey) {
-        return item;
-      }
-    }
-    return null;
-  }
-
   /// 缓存服务器返回的会话 ID。
   bool _updateContactId(num? value) {
     if (value == null || value <= 0) {
@@ -1899,23 +1316,6 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     _contactId = value;
     return true;
   }
-
-  void _syncPeerConversationContactId(num? value) {
-    if (value == null) return;
-    final req.PeerConversationInfo? info = state.peerConversationInfo.value;
-    if (info == null) return;
-    final int resolved = value.toInt();
-    if ((info.contactId ?? 0) == resolved) {
-      return;
-    }
-    state.peerConversationInfo.value = req.PeerConversationInfo(
-      contactId: resolved,
-      lastReadMsgId: info.lastReadMsgId,
-      isOfficial: info.isOfficial,
-    );
-  }
-
-  // 余额不足已在 on ServerException 分支直接处理
 
   /// 带动画滚动到列表底部，适配 keyboard 动画。
   void _scrollToBottom() {
@@ -1929,18 +1329,6 @@ class ChatLogic extends GetxController implements ChatHistoryController {
         duration: const Duration(milliseconds: 250),
         curve: Curves.easeOut,
       );
-    });
-  }
-
-  /// 监听音频播放器状态，播放结束后复位 UI。
-  void _listenAudioPlayer() {
-    _audioPlayer.playerStateStream.listen((PlayerState state) {
-      if (state.processingState == ProcessingState.completed ||
-          state.processingState == ProcessingState.idle) {
-        this.state.playingMessageId.value = null;
-        this.state.playingMessageKey.value = null;
-        this.state.playingMessageUrl.value = null;
-      }
     });
   }
 

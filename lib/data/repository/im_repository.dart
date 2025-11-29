@@ -9,6 +9,8 @@ import '../local/database/im_local_data_source.dart';
 import '../models/im_local_models.dart';
 import '../models/im_models.dart' as remote;
 import '../remote/im_remote_data_source.dart';
+import 'mappers/im_conversation_mapper.dart';
+import 'mappers/im_message_mapper.dart';
 
 class ConversationSyncResult {
   const ConversationSyncResult({
@@ -29,15 +31,21 @@ class ImRepository {
     required ImLocalDataSource local,
     required ImRemoteDataSource remote,
     UserService? userService,
+    ImMessageMapper? messageMapper,
+    ImConversationMapper? conversationMapper,
   }) : _db = database,
        _local = local,
        _remote = remote,
-       _userService = userService ?? UserService.to;
+       _userService = userService ?? UserService.to,
+       _messageMapper = messageMapper ?? const ImMessageMapper(),
+       _conversationMapper = conversationMapper ?? const ImConversationMapper();
 
   final AppDatabase _db;
   final ImLocalDataSource _local;
   final ImRemoteDataSource _remote;
   final UserService _userService;
+  final ImMessageMapper _messageMapper;
+  final ImConversationMapper _conversationMapper;
 
   int? get _selfUid => _userService.uid;
 
@@ -53,19 +61,19 @@ class ImRepository {
 
   Stream<List<LocalConversation>> watchConversations() {
     return _local.watchConversations().map(
-      (rows) => rows.map(_mapConversation).toList(growable: false),
+      (rows) => rows.map(_conversationMapper.mapFromRow).toList(growable: false),
     );
   }
 
   Future<List<LocalConversation>> getConversations() async {
     final rows = await _local.getConversations();
-    return rows.map(_mapConversation).toList(growable: false);
+    return rows.map(_conversationMapper.mapFromRow).toList(growable: false);
   }
 
   Stream<List<LocalMessage>> watchMessages(String contactId) {
     return _local
         .watchMessages(contactId)
-        .map((rows) => rows.map(_mapMessage).toList(growable: false));
+        .map((rows) => rows.map(_messageMapper.mapFromRow).toList(growable: false));
   }
 
   /// 仅监听最近 [limit] 条消息（倒序取，随后在此转换为升序返回）。
@@ -77,7 +85,7 @@ class ImRepository {
         .watchRecentMessages(contactId, limit: limit)
         .map(
           (rows) => rows
-              .map(_mapMessage)
+              .map(_messageMapper.mapFromRow)
               .toList(growable: false)
               .reversed
               .toList(growable: false),
@@ -94,7 +102,7 @@ class ImRepository {
       limit: limit,
       beforeRowId: beforeRowId,
     );
-    return rows.map(_mapMessage).toList(growable: false);
+    return rows.map(_messageMapper.mapFromRow).toList(growable: false);
   }
 
   Future<List<LocalMessage>> fetchMessagesByRemoteIds(
@@ -102,7 +110,7 @@ class ImRepository {
     List<int> msgIds,
   ) async {
     final rows = await _local.getMessagesByRemoteIds(contactId, msgIds);
-    return rows.map(_mapMessage).toList(growable: false);
+    return rows.map(_messageMapper.mapFromRow).toList(growable: false);
   }
 
   /// 批量保存翻译结果（事务内合并 JSON）。
@@ -138,7 +146,7 @@ class ImRepository {
     });
     // 返回更新后的最新数据快照
     final rows = await _local.getMessagesByRowIds(rowIds);
-    return rows.map(_mapMessage).toList(growable: false);
+    return rows.map(_messageMapper.mapFromRow).toList(growable: false);
   }
 
   Future<LocalMessage> insertLocalPendingMessage({
@@ -188,7 +196,7 @@ class ImRepository {
       lastMsgLocalId: Value(localId),
       lastMsgRemoteId: const Value.absent(),
       lastMsgType: Value(msgType.value),
-      lastMsgPreview: Value(_buildPreviewFromPayload(msgType, payload)),
+      lastMsgPreview: Value(_conversationMapper.buildPreviewFromPayload(msgType, payload)),
       lastMsgTimeMs: Value(now),
       lastMsgSenderUid: Value(selfUid),
       unreadCount: const Value(0),
@@ -197,7 +205,7 @@ class ImRepository {
       contactBusType: const Value(0),
       isOfficial: Value(isOfficial),
       extraJson: Value(
-        _encodeLastMessageExtra(
+        _conversationMapper.encodeLastMessageExtra(
           localId: localId,
           msgId: null,
           msgType: msgType,
@@ -211,7 +219,7 @@ class ImRepository {
     );
     await _local.upsertConversations([conversation]);
 
-    return _mapMessage(inserted);
+    return _messageMapper.mapFromRow(inserted);
   }
 
   /// 插入本地图片消息（仅本地路径，无远程 URL），用于优化图片发送体验。
@@ -274,7 +282,7 @@ class ImRepository {
       lastMsgRemoteId: const Value.absent(),
       lastMsgType: Value(remote.ContactsMessageType.image.value),
       lastMsgPreview: Value(
-        _buildPreviewFromPayload(remote.ContactsMessageType.image, payload),
+        _conversationMapper.buildPreviewFromPayload(remote.ContactsMessageType.image, payload),
       ),
       lastMsgTimeMs: Value(now),
       lastMsgSenderUid: Value(selfUid),
@@ -284,7 +292,7 @@ class ImRepository {
       contactBusType: const Value(0),
       isOfficial: Value(isOfficial),
       extraJson: Value(
-        _encodeLastMessageExtra(
+        _conversationMapper.encodeLastMessageExtra(
           localId: localId,
           msgId: null,
           msgType: remote.ContactsMessageType.image,
@@ -298,7 +306,7 @@ class ImRepository {
     );
     await _local.upsertConversations([conversation]);
 
-    return _mapMessage(inserted);
+    return _messageMapper.mapFromRow(inserted);
   }
 
   /// 上传成功后更新消息的远程 URL。
@@ -418,7 +426,7 @@ class ImRepository {
             : const Value.absent(),
         lastMsgType: Value(remote.ContactsMessageType.image.value),
         lastMsgPreview: Value(
-          _buildPreviewFromPayload(remote.ContactsMessageType.image, remotePayload),
+          _conversationMapper.buildPreviewFromPayload(remote.ContactsMessageType.image, remotePayload),
         ),
         lastMsgTimeMs: Value(updatedTime),
         lastMsgSenderUid: Value(_selfUid),
@@ -428,7 +436,7 @@ class ImRepository {
             : const Value.absent(),
         isOfficial: Value(isOfficial),
         extraJson: Value(
-          _encodeLastMessageExtra(
+          _conversationMapper.encodeLastMessageExtra(
             localId: null,
             msgId: response.msgId,
             msgType: remote.ContactsMessageType.image,
@@ -443,7 +451,7 @@ class ImRepository {
       await _local.upsertConversations([conversation]);
 
       final refreshed = await _local.getMessageByRowId(rowId);
-      return refreshed != null ? _mapMessage(refreshed) : _mapMessage(msg);
+      return refreshed != null ? _messageMapper.mapFromRow(refreshed) : _messageMapper.mapFromRow(msg);
     } catch (error) {
       await _local.updateMessageByRowId(
         rowId,
@@ -467,7 +475,7 @@ class ImRepository {
   /// 根据 rowId 获取本地消息。
   Future<LocalMessage?> getMessageByRowId(int rowId) async {
     final MessageTableData? msg = await _local.getMessageByRowId(rowId);
-    return msg != null ? _mapMessage(msg) : null;
+    return msg != null ? _messageMapper.mapFromRow(msg) : null;
   }
 
   /// 插入本地语音消息（pending 状态），用于优化语音发送体验。
@@ -528,7 +536,7 @@ class ImRepository {
       lastMsgRemoteId: const Value.absent(),
       lastMsgType: Value(remote.ContactsMessageType.audio.value),
       lastMsgPreview: Value(
-        _buildPreviewFromPayload(remote.ContactsMessageType.audio, payload),
+        _conversationMapper.buildPreviewFromPayload(remote.ContactsMessageType.audio, payload),
       ),
       lastMsgTimeMs: Value(now),
       lastMsgSenderUid: Value(selfUid),
@@ -538,7 +546,7 @@ class ImRepository {
       contactBusType: const Value(0),
       isOfficial: Value(isOfficial),
       extraJson: Value(
-        _encodeLastMessageExtra(
+        _conversationMapper.encodeLastMessageExtra(
           localId: localId,
           msgId: null,
           msgType: remote.ContactsMessageType.audio,
@@ -552,7 +560,7 @@ class ImRepository {
     );
     await _local.upsertConversations([conversation]);
 
-    return _mapMessage(inserted);
+    return _messageMapper.mapFromRow(inserted);
   }
 
   /// 上传成功后更新语音消息的远程 URL。
@@ -672,7 +680,7 @@ class ImRepository {
             : const Value.absent(),
         lastMsgType: Value(remote.ContactsMessageType.audio.value),
         lastMsgPreview: Value(
-          _buildPreviewFromPayload(remote.ContactsMessageType.audio, remotePayload),
+          _conversationMapper.buildPreviewFromPayload(remote.ContactsMessageType.audio, remotePayload),
         ),
         lastMsgTimeMs: Value(updatedTime),
         lastMsgSenderUid: Value(_selfUid),
@@ -682,7 +690,7 @@ class ImRepository {
             : const Value.absent(),
         isOfficial: Value(isOfficial),
         extraJson: Value(
-          _encodeLastMessageExtra(
+          _conversationMapper.encodeLastMessageExtra(
             localId: null,
             msgId: response.msgId,
             msgType: remote.ContactsMessageType.audio,
@@ -697,7 +705,7 @@ class ImRepository {
       await _local.upsertConversations([conversation]);
 
       final refreshed = await _local.getMessageByRowId(rowId);
-      return refreshed != null ? _mapMessage(refreshed) : _mapMessage(msg);
+      return refreshed != null ? _messageMapper.mapFromRow(refreshed) : _messageMapper.mapFromRow(msg);
     } catch (error) {
       await _local.updateMessageByRowId(
         rowId,
@@ -716,7 +724,7 @@ class ImRepository {
     if (remotes.isEmpty) return;
     final int now = DateTime.now().millisecondsSinceEpoch;
     final companions = remotes
-        .map((e) => _mapConversationCompanion(e, now: now))
+        .map((e) => _conversationMapper.mapRemoteToCompanion(e, now: now))
         .whereType<ConversationTableCompanion>()
         .toList(growable: false);
     if (companions.isEmpty) return;
@@ -729,16 +737,16 @@ class ImRepository {
   ) async {
     if (messages.isEmpty) return;
     final companions = messages
-        .map((e) => _mapRemoteMessageToCompanion(contactId, e))
+        .map((e) => _messageMapper.mapRemoteToCompanion(contactId, e, selfUid: _selfUid))
         .toList(growable: false);
     await _local.insertMessages(companions);
 
-    final remote.ContactsMessageData? latest = _pickLatestMessage(messages);
+    final remote.ContactsMessageData? latest = _messageMapper.pickLatestMessage(messages);
     if (latest == null) return;
 
     final Map<String, dynamic> remotePayload =
         latest.content?.toJson() ?? const <String, dynamic>{};
-    final int latestTime = _resolveMessageTimestamp(latest);
+    final int latestTime = _messageMapper.resolveMessageTimestamp(latest);
     final ConversationTableData? existing = await _local.getConversation(
       contactId,
     );
@@ -756,7 +764,7 @@ class ImRepository {
     }
 
     // 礼物等特殊消息可能带上 peerUid=自己，这里兜底解析真正的对端 UID。
-    final int? latestPeerUid = _resolvePeerUidFromMessage(latest);
+    final int? latestPeerUid = _messageMapper.resolvePeerUidFromMessage(latest, selfUid: _selfUid);
 
     // 提取对端用户的头像和昵称（仅当消息发送者是对端用户时）
     String? peerName;
@@ -784,7 +792,7 @@ class ImRepository {
           ? Value(latest.msgType!.value)
           : const Value.absent(),
       lastMsgPreview: Value(
-        _buildPreviewFromPayload(latest.msgType, remotePayload),
+        _conversationMapper.buildPreviewFromPayload(latest.msgType, remotePayload),
       ),
       lastMsgTimeMs: Value(latestTime),
       lastMsgSenderUid: Value(latest.senderUid),
@@ -793,7 +801,7 @@ class ImRepository {
           ? Value(latest.contactId!.toInt())
           : const Value.absent(),
       extraJson: Value(
-        _encodeLastMessageExtra(
+        _conversationMapper.encodeLastMessageExtra(
           localId: null,
           msgId: latest.msgId,
           msgType: latest.msgType,
@@ -891,7 +899,7 @@ class ImRepository {
                 : const Value.absent(),
             lastMsgType: Value(msgType.value),
             lastMsgPreview: Value(
-              _buildPreviewFromPayload(msgType, remotePayload),
+              _conversationMapper.buildPreviewFromPayload(msgType, remotePayload),
             ),
             lastMsgTimeMs: Value(updatedTime),
             lastMsgSenderUid: Value(_selfUid),
@@ -901,7 +909,7 @@ class ImRepository {
                 : const Value.absent(),
             isOfficial: Value(isOfficial),
             extraJson: Value(
-              _encodeLastMessageExtra(
+              _conversationMapper.encodeLastMessageExtra(
                 localId: null,
                 msgId: response.msgId,
                 msgType: msgType,
@@ -916,7 +924,7 @@ class ImRepository {
       await _local.upsertConversations([conversation]);
 
       final refreshed = await _local.getMessageByRowId(pending.rowId);
-      return refreshed != null ? _mapMessage(refreshed) : pending;
+      return refreshed != null ? _messageMapper.mapFromRow(refreshed) : pending;
     } catch (error) {
       await _local.updateMessageByRowId(
         pending.rowId,
@@ -992,7 +1000,7 @@ class ImRepository {
       MessageTableCompanion(translationsJson: Value(jsonEncode(decoded))),
     );
     final MessageTableData? updated = await _local.getMessageByRowId(rowId);
-    return updated != null ? _mapMessage(updated) : null;
+    return updated != null ? _messageMapper.mapFromRow(updated) : null;
   }
 
   Future<ConversationSyncResult> syncConversationsFromRemote({
@@ -1013,301 +1021,6 @@ class ImRepository {
       nextVersionId: res.nextVersionId ?? versionId,
       nextBusType: res.nextBusType,
     );
-  }
-
-  LocalConversation _mapConversation(ConversationTableData data) {
-    return LocalConversation(
-      contactId: data.contactId,
-      peerUid: data.peerUid,
-      peerName: data.peerName,
-      peerAvatar: data.peerAvatar,
-      contactType: data.contactType,
-      contactBusType: data.contactBusType,
-      remoteContactId: data.remoteContactId,
-      lastMsgLocalId: data.lastMsgLocalId,
-      lastMsgRemoteId: data.lastMsgRemoteId,
-      lastMsgType: remote.ContactsMessageType.fromJson(data.lastMsgType),
-      lastMsgPreview: data.lastMsgPreview,
-      lastMsgTimeMs: data.lastMsgTimeMs,
-      lastMsgSenderUid: data.lastMsgSenderUid,
-      unreadCount: data.unreadCount,
-      unreadGiftCount: data.unreadGiftCount,
-      isOfficial: data.isOfficial,
-      versionId: data.versionId,
-      remoteSyncAt: data.remoteSyncAt,
-      localUpdatedAt: data.localUpdatedAt,
-      draftText: data.draftText,
-      extraJson: data.extraJson,
-      muteFlag: data.muteFlag,
-    );
-  }
-
-  LocalMessage _mapMessage(MessageTableData data) {
-    Map<String, dynamic> payload;
-    try {
-      final decoded = jsonDecode(data.richContentJson);
-      payload = decoded is Map<String, dynamic> ? decoded : <String, dynamic>{};
-    } catch (_) {
-      payload = <String, dynamic>{};
-    }
-    Map<String, String> translations;
-    try {
-      final decoded = jsonDecode(data.translationsJson);
-      if (decoded is Map) {
-        translations = decoded.map(
-          (key, value) => MapEntry(key.toString(), value?.toString() ?? ''),
-        )..removeWhere((key, value) => value.isEmpty);
-      } else {
-        translations = <String, String>{};
-      }
-    } catch (_) {
-      translations = <String, String>{};
-    }
-    return LocalMessage(
-      rowId: data.id,
-      contactId: data.contactId,
-      localId: data.localId,
-      msgId: data.msgId,
-      senderUid: data.senderUid,
-      receiverUid: data.receiverUid,
-      msgType: remote.ContactsMessageType.fromJson(data.msgType),
-      status: MessageStatus.fromValue(data.status),
-      sequence: data.sequence,
-      createTimeMs: data.createTimeMs,
-      updateTimeMs: data.updateTimeMs,
-      isRead: data.isRead,
-      rawPayload: payload,
-      attachmentLocalPath: data.attachmentLocalPath,
-      thumbLocalPath: data.thumbLocalPath,
-      extraJson: data.extraJson,
-      isDeleted: data.isDeleted,
-      isSynced: data.isSynced,
-      translations: translations,
-    );
-  }
-
-  ConversationTableCompanion? _mapConversationCompanion(
-    remote.ContactsData data, {
-    required int now,
-  }) {
-    final num? contactId = data.contactId;
-    final remote.ContactsPeerUserData? peer = data.peerUser;
-    final int? peerUid = peer?.uid;
-    if (contactId == null && peerUid == null) {
-      return null;
-    }
-    final String normalizedContactId = ImRepository.contactKeyFor(
-      peerUid: peerUid,
-      remoteContactId: contactId,
-    );
-    final remote.ContactsMessageData? lastMsg = data.lastMsg;
-    final Map<String, dynamic> jsonPayload = lastMsg?.content?.toJson() ?? {};
-    final remote.ContactsMessageType? msgType = lastMsg?.msgType;
-    final int? lastTime =
-        lastMsg?.updateTimeMs ?? lastMsg?.createTimeMs ?? data.updateTimeMs;
-
-    return ConversationTableCompanion(
-      contactId: Value(normalizedContactId),
-      peerUid: peerUid != null ? Value(peerUid) : const Value.absent(),
-      peerName: peer?.nick != null ? Value(peer!.nick) : const Value.absent(),
-      peerAvatar: peer?.portrait != null
-          ? Value(peer!.portrait)
-          : const Value.absent(),
-      contactType: data.contactType != null
-          ? Value(data.contactType!.value)
-          : const Value.absent(),
-      contactBusType: data.contactBusType != null
-          ? Value(data.contactBusType!)
-          : const Value.absent(),
-      lastMsgLocalId: const Value.absent(),
-      lastMsgRemoteId: lastMsg?.msgId != null
-          ? Value(lastMsg!.msgId)
-          : const Value.absent(),
-      lastMsgType: msgType != null
-          ? Value(msgType.value)
-          : const Value.absent(),
-      lastMsgPreview: Value(_buildPreviewFromPayload(msgType, jsonPayload)),
-      lastMsgTimeMs: lastTime != null ? Value(lastTime) : const Value.absent(),
-      lastMsgSenderUid: lastMsg?.senderUid != null
-          ? Value(lastMsg!.senderUid)
-          : const Value.absent(),
-      unreadCount: Value(data.unreadCount ?? 0),
-      unreadGiftCount: Value(data.unreadGiftCount ?? 0),
-      isOfficial: Value(data.isOfficial ?? false),
-      versionId: Value(data.versionId),
-      remoteSyncAt: Value(data.updateTimeMs),
-      localUpdatedAt: Value(now),
-      draftText: const Value.absent(),
-      remoteContactId: contactId != null
-          ? Value(contactId.toInt())
-          : const Value.absent(),
-      extraJson: lastMsg != null
-          ? Value(
-              _encodeLastMessageExtra(
-                localId: null,
-                msgId: lastMsg.msgId,
-                msgType: lastMsg.msgType,
-                senderUid: lastMsg.senderUid,
-                receiverUid: lastMsg.receiverUid,
-                createTimeMs:
-                    lastMsg.createTimeMs ?? lastMsg.updateTimeMs ?? now,
-                updateTimeMs: lastMsg.updateTimeMs ?? now,
-                payload: jsonPayload,
-              ),
-            )
-          : const Value.absent(),
-      muteFlag: const Value(false),
-    );
-  }
-
-  MessageTableCompanion _mapRemoteMessageToCompanion(
-    String contactId,
-    remote.ContactsMessageData message,
-  ) {
-    final int now = DateTime.now().millisecondsSinceEpoch;
-    final Map<String, dynamic> payload = message.content?.toJson() ?? {};
-    final int? selfUid = _selfUid;
-    final bool isSelfMessage =
-        selfUid != null &&
-        message.senderUid != null &&
-        message.senderUid == selfUid;
-    final MessageStatus status = isSelfMessage
-        ? MessageStatus.sent
-        : MessageStatus.delivered;
-    final int timestamp = message.updateTimeMs ?? message.createTimeMs ?? now;
-    return MessageTableCompanion(
-      contactId: Value(contactId),
-      localId: const Value.absent(),
-      msgId: message.msgId != null
-          ? Value(message.msgId)
-          : const Value.absent(),
-      senderUid: Value(message.senderUid),
-      receiverUid: Value(message.receiverUid),
-      msgType: message.msgType != null
-          ? Value(message.msgType!.value)
-          : const Value.absent(),
-      status: Value(status.value),
-      sequence: message.msgId != null
-          ? Value(message.msgId)
-          : const Value.absent(),
-      createTimeMs: Value(message.createTimeMs ?? timestamp),
-      updateTimeMs: Value(timestamp),
-      isRead: Value(isSelfMessage),
-      richContentJson: Value(jsonEncode(payload)),
-      attachmentLocalPath: const Value.absent(),
-      thumbLocalPath: const Value.absent(),
-      extraJson: const Value.absent(),
-      isDeleted: const Value(false),
-      isSynced: const Value(true),
-    );
-  }
-
-  /// 解析远端消息中的“对端” UID，用于会话归属。
-  /// 优先使用 peerUid，若它指向自身则回退到 sender/receiver。
-  int? _resolvePeerUidFromMessage(remote.ContactsMessageData message) {
-    final int? selfUid = _selfUid;
-    final int? peerUid = message.peerUid;
-    if (peerUid != null && peerUid > 0) {
-      if (selfUid != null && peerUid == selfUid) {
-        return _resolveOtherUid(message, selfUid) ?? peerUid;
-      }
-      return peerUid;
-    }
-    if (selfUid != null) {
-      final int? other = _resolveOtherUid(message, selfUid);
-      if (other != null) {
-        return other;
-      }
-    }
-    return peerUid ?? message.senderUid ?? message.receiverUid;
-  }
-
-  /// 在消息记录里寻找非自己的那一方 UID。
-  int? _resolveOtherUid(remote.ContactsMessageData message, int selfUid) {
-    final int? sender = message.senderUid;
-    final int? receiver = message.receiverUid;
-    if (sender != null && sender != selfUid) {
-      return sender;
-    }
-    if (receiver != null && receiver != selfUid) {
-      return receiver;
-    }
-    return null;
-  }
-
-  remote.ContactsMessageData? _pickLatestMessage(
-    List<remote.ContactsMessageData> messages,
-  ) {
-    remote.ContactsMessageData? latest;
-    int bestTime = -1;
-    for (final remote.ContactsMessageData message in messages) {
-      final int time = _resolveMessageTimestamp(message);
-      if (latest == null ||
-          time > bestTime ||
-          (time == bestTime && (message.msgId ?? 0) > (latest.msgId ?? 0))) {
-        latest = message;
-        bestTime = time;
-      }
-    }
-    return latest;
-  }
-
-  int _resolveMessageTimestamp(remote.ContactsMessageData message) {
-    return message.updateTimeMs ??
-        message.createTimeMs ??
-        DateTime.now().millisecondsSinceEpoch;
-  }
-
-  String? _buildPreviewFromPayload(
-    remote.ContactsMessageType? type,
-    Map<String, dynamic> payload,
-  ) {
-    if (type == null) return null;
-    switch (type) {
-      case remote.ContactsMessageType.text:
-        final Object? textContent = payload['text_content'];
-        if (textContent is Map) {
-          final Object? content = textContent['content'];
-          if (content is String && content.isNotEmpty) {
-            return content;
-          }
-        }
-        return null;
-      case remote.ContactsMessageType.tips:
-        final Object? tipsContent = payload['tips_content'];
-        if (tipsContent is Map) {
-          final Object? tips = tipsContent['tips'];
-          if (tips is String && tips.isNotEmpty) {
-            return tips;
-          }
-        }
-        return null;
-      default:
-        return null;
-    }
-  }
-
-  String _encodeLastMessageExtra({
-    String? localId,
-    int? msgId,
-    remote.ContactsMessageType? msgType,
-    int? senderUid,
-    int? receiverUid,
-    required int createTimeMs,
-    required int updateTimeMs,
-    required Map<String, dynamic> payload,
-  }) {
-    final Map<String, dynamic> data = <String, dynamic>{
-      if (localId != null) 'localId': localId,
-      if (msgId != null) 'msgId': msgId,
-      'msgType': msgType?.value,
-      if (senderUid != null) 'senderUid': senderUid,
-      if (receiverUid != null) 'receiverUid': receiverUid,
-      'createTimeMs': createTimeMs,
-      'updateTimeMs': updateTimeMs,
-      'payload': payload,
-    };
-    return jsonEncode({'lastMsg': data});
   }
 
   num? _tryParseContactId(String raw) {

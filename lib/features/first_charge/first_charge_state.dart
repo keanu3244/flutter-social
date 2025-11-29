@@ -1,4 +1,4 @@
-import '../../../data/models/pay_models.dart';
+import '../../data/models/pay_models.dart';
 
 /// 首充状态模型：用于描述首充弹窗/横幅所需的UI数据
 class FirstChargeState {
