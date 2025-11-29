@@ -5,7 +5,6 @@ import '../../constants/h5_web_link.dart';
 import '../../core/logger/app_logger.dart';
 import '../../core/utils/device_info/app_info_utils.dart';
 import '../../core/utils/device_info/device_info_model.dart';
-import '../../i18n/index.dart';
 import '../../routes/app_routes.dart';
 import '../h5_web/h5_web_arguments.dart';
 
@@ -35,7 +34,7 @@ class AboutUsLogic extends GetxController {
     );
   }
 
-  String get appName => appInfo.value?.appName ?? TranslationKeys.appName.tr;
+  String get appName => appInfo.value?.appName ?? '';
 
   String get versionLabel => appInfo.value?.version ?? '--';
 

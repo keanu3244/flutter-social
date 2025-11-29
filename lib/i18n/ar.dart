@@ -16,7 +16,6 @@ const Map<String, String> ar = {
   TranslationKeys.internalServerError: 'خطأ داخلي في الخادم',
 
   // Login related
-  TranslationKeys.appName: 'إنكي 1v1 عرض',
   TranslationKeys.loginWelcome: 'مرحبًا بعودتك',
   TranslationKeys.loginButton: 'تسجيل الدخول',
   TranslationKeys.loginAgreement:

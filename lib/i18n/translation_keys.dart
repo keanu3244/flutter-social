@@ -14,7 +14,6 @@ class TranslationKeys {
   static const String internalServerError = 'INTERNAL_SERVER_ERROR';
 
   // 登录相关（保留登录页面使用的）
-  static const String appName = 'APP_NAME';
   static const String loginWelcome = 'LOGIN_WELCOME';
   static const String loginButton = 'LOGIN_BUTTON';
   static const String loginAgreement = 'LOGIN_AGREEMENT';

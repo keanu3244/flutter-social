@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 
+import '../core/utils/device_info/app_info_utils.dart';
 import '../gen/assets.gen.dart';
 import '../i18n/index.dart';
 import '../i18n/translation_keys.dart';
@@ -50,7 +51,7 @@ class GiftNotifyBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final EdgeInsets padding = MediaQuery.of(context).padding;
     final theme = Theme.of(context);
-    final String appName = TranslationKeys.appName.tr;
+    final String appName = AppInfoUtils.cachedAppInfo?.appName ?? '';
     final String timeLabel = TimeOfDay.fromDateTime(
       event.timestamp,
     ).format(context);

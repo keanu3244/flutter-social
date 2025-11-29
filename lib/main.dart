@@ -63,7 +63,7 @@ class MyApp extends StatelessWidget {
       designSize: const Size(375, 812),
       minTextAdapt: true,
       builder: (context, child) => GetMaterialApp(
-        title: TranslationKeys.appName.tr,
+        title: AppInfoUtils.cachedAppInfo?.appName ?? '',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light(),
         translations: AppTranslations(),

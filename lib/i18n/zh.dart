@@ -16,7 +16,6 @@ const Map<String, String> zh = {
   TranslationKeys.internalServerError: '服务器内部错误',
 
   // 登录相关
-  TranslationKeys.appName: 'Inke 1v1 演示',
   TranslationKeys.loginWelcome: '欢迎回来',
   TranslationKeys.loginButton: '登录',
   TranslationKeys.loginAgreement: '登录即表示同意用户协议和隐私政策',

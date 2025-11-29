@@ -16,7 +16,6 @@ const Map<String, String> en = {
   TranslationKeys.internalServerError: 'Internal server error',
 
   // Login related
-  TranslationKeys.appName: 'Inke 1v1 Demo',
   TranslationKeys.loginWelcome: 'Welcome Back',
   TranslationKeys.loginButton: 'Login',
   TranslationKeys.loginAgreement:
