@@ -52,4 +52,13 @@ class UserRequest {
       fromJson: (d) => d,
     );
   }
+
+  /// 发送手机验证码
+  static Future<PhoneCodeResponse> sendPhoneCode(PhoneCodeRequest data) async {
+    return _httpClient.postDataOrThrow<PhoneCodeResponse>(
+      UserEndpoints.phoneCode,
+      data: data.toJson(),
+      fromJson: (d) => PhoneCodeResponse.fromJson(d as Map<String, dynamic>),
+    );
+  }
 }

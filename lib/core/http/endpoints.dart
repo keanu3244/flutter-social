@@ -4,6 +4,7 @@ class UserEndpoints {
   static const String getUserInfo = '/api/user/info/get';
   static const String userInfoSearch = '/api/user/info/search';
   static const String userInfoStatus = '/api/user/info/status';
+  static const String phoneCode = '/api/user/account/phone_code';
 }
 
 class ImEndpoints {
@@ -20,8 +21,7 @@ class ImEndpoints {
   static const String contactPeerQuery = '/api/v1/im/contact/peer/query';
   static const String peer1v1MessageSend = '/api/v1/im/message/peer/1v1/send';
   static const String peerReadReceipt = '/api/v1/im/message/peer/read_receipt';
-  static const String videoMessageSend =
-      '/api/v1/im/message/peer/im/message/send';
+  static const String videoMessageSend = '/api/v1/im/message/peer/im/message/send';
   static const String quickMessageQuery = '/api/v1/quick_message/query';
 }
 
@@ -29,8 +29,7 @@ class AppEndpoints {
   static const String translate = '/api/v1/app/translate/get';
   static const String heartbeat = '/api/daily/keepalive';
   static const String appConfig = '/api/app/config';
-  static const String userBehaviorReport =
-      '/api/recommend/video_speed_pair/upload_action';
+  static const String userBehaviorReport = '/api/recommend/video_speed_pair/upload_action';
   static const String activityConfig = '/api/app/active/activity_conf/get';
   static const String joyToken = '/api/v1/joy/get_token';
   static const String signInInfo = '/api/signin/v1/info';
@@ -99,10 +98,8 @@ class PayEndpoints {
   static const String products = '/api/finance/pay/products';
   static const String createOrder = '/api/finance/pay/create';
   static const String orderStatus = '/api/finance/pay/order_status';
-  static const String globalFirstProducts =
-      '/api/finance/pay/global_first/products';
-  static const String appleClientNotice =
-      '/api/finance/pay/apple/client_notice';
+  static const String globalFirstProducts = '/api/finance/pay/global_first/products';
+  static const String appleClientNotice = '/api/finance/pay/apple/client_notice';
 }
 
 /// 在线状态相关接口
