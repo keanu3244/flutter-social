@@ -77,7 +77,8 @@ class AgwCipher {
       ..path = '/'
       ..data = encoded
       ..headers['Content-Type'] = _contentTypeTextPlain
-      ..queryParameters.clear();
+      ..queryParameters.clear()
+      ..extra['agwWrapped'] = true;
 
     return options;
   }
@@ -131,7 +132,8 @@ class AgwCipher {
       ..baseUrl = AgwConfig.agwUri.toString()
       ..path = '/'
       ..data = newFormData
-      ..queryParameters.clear();
+      ..queryParameters.clear()
+      ..extra['agwWrapped'] = true;
 
     // 移除原始 Content-Type，让 dio 重新生成 multipart 头。
     options.headers.removeWhere(
@@ -148,9 +150,7 @@ class AgwCipher {
       return null;
     }
 
-    final hexString = payload is List<int>
-        ? latin1.decode(payload)
-        : payload.toString().trim();
+    final hexString = payload is List<int> ? latin1.decode(payload) : payload.toString().trim();
     if (hexString.isEmpty) {
       return null;
     }

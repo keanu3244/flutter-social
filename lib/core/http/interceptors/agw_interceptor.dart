@@ -1,9 +1,6 @@
-import 'dart:convert';
-
 import 'package:dio/dio.dart';
 
 import '../../logger/app_logger.dart';
-
 import '../agw_cipher.dart';
 
 /// 按照原生客户端的 AGW 协议，对请求与响应进行统一处理。
@@ -15,22 +12,6 @@ class AgwInterceptor extends Interceptor {
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
     try {
-      final Object? requestData = options.data;
-      String? bodyString;
-      if (requestData is Map) {
-        bodyString = jsonEncode(requestData);
-      } else if (requestData is FormData) {
-        bodyString = jsonEncode({
-          for (final MapEntry<String, Object?> entry in requestData.fields)
-            entry.key: entry.value,
-        });
-      } else if (requestData != null) {
-        bodyString = requestData.toString();
-      }
-      appLogger.logger.i(
-        '[HTTP][AGW] ${options.method} ${options.uri} body=${bodyString ?? "<empty>"}',
-      );
-
       final transformed = _cipher.wrapRequest(options);
       super.onRequest(transformed, handler);
     } on DioException catch (error) {
@@ -52,6 +33,7 @@ class AgwInterceptor extends Interceptor {
     try {
       final decoded = _cipher.unwrapResponse(response);
       response.data = decoded;
+      response.requestOptions.extra['agwDecrypted'] = true;
       super.onResponse(response, handler);
     } on DioException catch (error) {
       handler.reject(error);
@@ -66,5 +48,25 @@ class AgwInterceptor extends Interceptor {
         ),
       );
     }
+  }
+
+  @override
+  void onError(DioException err, ErrorInterceptorHandler handler) {
+    final response = err.response;
+    if (response != null && response.data != null) {
+      try {
+        // 失败场景同样尝试解密，方便后续日志输出与错误处理
+        response.data = _cipher.unwrapResponse(response);
+        response.requestOptions.extra['agwDecrypted'] = true;
+      } catch (error, stackTrace) {
+        appLogger.w(
+          '[HTTP][AGW] 解密错误响应失败: ${err.requestOptions.uri}',
+          error,
+          stackTrace,
+        );
+      }
+    }
+
+    super.onError(err, handler);
   }
 }

@@ -10,6 +10,7 @@ import 'interceptors/error_interceptor.dart';
 import 'interceptors/curl_interceptor.dart';
 import '../logger/app_logger.dart';
 import 'interceptors/agw_interceptor.dart';
+import 'interceptors/http_log_interceptor.dart';
 
 export 'package:dio/dio.dart';
 export 'api_response_ext.dart';
@@ -38,6 +39,7 @@ class HttpClient {
   void _setupInterceptors() {
     dio.interceptors.addAll([
       AuthInterceptor(),
+      HttpLogInterceptor(),
       AgwInterceptor(),
       RetryInterceptor(dio: dio),
       ErrorInterceptor(),

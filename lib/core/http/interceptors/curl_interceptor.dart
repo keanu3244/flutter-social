@@ -9,7 +9,8 @@ class CurlInterceptor extends Interceptor {
 
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
-    if (printCurl) {
+    final isAgwWrapped = options.extra['agwWrapped'] == true;
+    if (printCurl && !isAgwWrapped) {
       final curl = _generateCurlCommand(options);
       appLogger.logger.d('cURL: $curl');
     }
