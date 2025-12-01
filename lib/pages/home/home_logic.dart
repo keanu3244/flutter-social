@@ -48,7 +48,7 @@ class HomeLogic extends GetxController {
   void _initializeTabs() {
     tabs = <HomeTab>[
       HomeTab(
-        label: TranslationKeys.tabVideo.tr,
+        labelKey: TranslationKeys.tabVideo,
         builder: () => const KeepAliveWrapper(child: VideoTabView()),
         icon: Assets.images.tabbarVideo.image(
           width: 40.w,
@@ -62,7 +62,7 @@ class HomeLogic extends GetxController {
         ),
       ),
       HomeTab(
-        label: TranslationKeys.tabMessage.tr,
+        labelKey: TranslationKeys.tabMessage,
         builder: () => const KeepAliveWrapper(child: MessageTabView()),
         icon: Assets.images.tabbarMessage.image(
           width: 40.w,
@@ -76,7 +76,7 @@ class HomeLogic extends GetxController {
         ),
       ),
       HomeTab(
-        label: TranslationKeys.tabMe.tr,
+        labelKey: TranslationKeys.tabMe,
         builder: () => const KeepAliveWrapper(child: MeTabView()),
         icon: Assets.images.tabbarMe.image(
           width: 40.w,

@@ -48,18 +48,20 @@ class HomeView extends GetView<HomeLogic> {
   }
 
   BottomNavigationBarItem _buildBottomNavItem(int index, HomeTab tab) {
+    // 动态获取翻译，支持语言切换后自动更新
+    final label = tab.labelKey.tr;
     // message tab 在索引 1，需要显示未读数
     if (index == 1) {
       return BottomNavigationBarItem(
         icon: _MessageTabIcon(icon: tab.icon),
         activeIcon: _MessageTabIcon(icon: tab.activeIcon),
-        label: tab.label,
+        label: label,
       );
     }
     return BottomNavigationBarItem(
       icon: tab.icon,
       activeIcon: tab.activeIcon,
-      label: tab.label,
+      label: label,
     );
   }
 }
