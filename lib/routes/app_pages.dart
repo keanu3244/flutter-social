@@ -16,6 +16,8 @@ import '../pages/language/language_binding.dart';
 import '../pages/language/language_view.dart';
 import '../pages/login/login_binding.dart';
 import '../pages/login/login_view.dart';
+import '../pages/phone_login/phone_login_binding.dart';
+import '../pages/phone_login/phone_login_view.dart';
 import '../pages/splash/splash_view.dart';
 import '../pages/profile_edit/profile_edit_binding.dart';
 import '../pages/profile_edit/profile_edit_view.dart';
@@ -56,6 +58,12 @@ class AppPages {
       page: () => const LoginView(),
       binding: LoginBinding(),
       transition: Transition.noTransition,
+    ),
+    GetPage(
+      name: AppRoute.phoneLogin.path,
+      page: () => const PhoneLoginView(),
+      binding: PhoneLoginBinding(),
+      transition: Transition.cupertino,
     ),
     GetPage(
       name: AppRoute.home.path,

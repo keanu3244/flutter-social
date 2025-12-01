@@ -22,6 +22,19 @@ const Map<String, String> zh = {
   TranslationKeys.loginLoading: '登录中...',
   TranslationKeys.loginSuccess: '登录成功',
 
+  // 手机号登录
+  TranslationKeys.phoneLogin: '手机号登录',
+  TranslationKeys.phoneNumber: '手机号',
+  TranslationKeys.verificationCode: '验证码',
+  TranslationKeys.sendCode: '获取验证码',
+  TranslationKeys.resendCode: '重新获取',
+  TranslationKeys.phoneLoginButton: '登录',
+  TranslationKeys.phoneNumberHint: '请输入手机号',
+  TranslationKeys.verificationCodeHint: '请输入验证码',
+  TranslationKeys.codeSentSuccess: '验证码已发送',
+  TranslationKeys.phoneNumberRequired: '请输入手机号',
+  TranslationKeys.verificationCodeRequired: '请输入验证码',
+
   // 首页 Tab 与公共
   TranslationKeys.tabVideo: '视频',
   TranslationKeys.tabMessage: '消息',

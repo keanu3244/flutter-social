@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 enum AppRoute<T> {
   splash('/splash'),
   login('/login'),
+  phoneLogin('/phone_login'),
   home('/home'),
   chat('/chat'),
   userProfile('/user_profile'),

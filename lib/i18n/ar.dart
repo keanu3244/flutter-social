@@ -23,6 +23,19 @@ const Map<String, String> ar = {
   TranslationKeys.loginLoading: 'جاري تسجيل الدخول...',
   TranslationKeys.loginSuccess: 'تم تسجيل الدخول بنجاح',
 
+  // Phone login
+  TranslationKeys.phoneLogin: 'تسجيل الدخول بالهاتف',
+  TranslationKeys.phoneNumber: 'رقم الهاتف',
+  TranslationKeys.verificationCode: 'رمز التحقق',
+  TranslationKeys.sendCode: 'إرسال الرمز',
+  TranslationKeys.resendCode: 'إعادة إرسال',
+  TranslationKeys.phoneLoginButton: 'تسجيل الدخول',
+  TranslationKeys.phoneNumberHint: 'أدخل رقم هاتفك',
+  TranslationKeys.verificationCodeHint: 'أدخل رمز التحقق',
+  TranslationKeys.codeSentSuccess: 'تم إرسال رمز التحقق',
+  TranslationKeys.phoneNumberRequired: 'الرجاء إدخال رقم الهاتف',
+  TranslationKeys.verificationCodeRequired: 'الرجاء إدخال رمز التحقق',
+
   // Home tabs & common
   TranslationKeys.tabVideo: 'فيديو',
   TranslationKeys.tabMessage: 'رسائل',

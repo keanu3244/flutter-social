@@ -20,6 +20,19 @@ class TranslationKeys {
   static const String loginLoading = 'LOGIN_LOADING';
   static const String loginSuccess = 'LOGIN_SUCCESS';
 
+  // 手机号登录
+  static const String phoneLogin = 'PHONE_LOGIN';
+  static const String phoneNumber = 'PHONE_NUMBER';
+  static const String verificationCode = 'VERIFICATION_CODE';
+  static const String sendCode = 'SEND_CODE';
+  static const String resendCode = 'RESEND_CODE';
+  static const String phoneLoginButton = 'PHONE_LOGIN_BUTTON';
+  static const String phoneNumberHint = 'PHONE_NUMBER_HINT';
+  static const String verificationCodeHint = 'VERIFICATION_CODE_HINT';
+  static const String codeSentSuccess = 'CODE_SENT_SUCCESS';
+  static const String phoneNumberRequired = 'PHONE_NUMBER_REQUIRED';
+  static const String verificationCodeRequired = 'VERIFICATION_CODE_REQUIRED';
+
   // 首页 Tab 与公共
   static const String tabVideo = 'TAB_VIDEO';
   static const String tabMessage = 'TAB_MESSAGE';

@@ -23,6 +23,19 @@ const Map<String, String> en = {
   TranslationKeys.loginLoading: 'Logging in... ',
   TranslationKeys.loginSuccess: 'Login successful',
 
+  // Phone login
+  TranslationKeys.phoneLogin: 'Phone Login',
+  TranslationKeys.phoneNumber: 'Phone Number',
+  TranslationKeys.verificationCode: 'Verification Code',
+  TranslationKeys.sendCode: 'Send Code',
+  TranslationKeys.resendCode: 'Resend',
+  TranslationKeys.phoneLoginButton: 'Login',
+  TranslationKeys.phoneNumberHint: 'Enter your phone number',
+  TranslationKeys.verificationCodeHint: 'Enter verification code',
+  TranslationKeys.codeSentSuccess: 'Verification code sent',
+  TranslationKeys.phoneNumberRequired: 'Please enter phone number',
+  TranslationKeys.verificationCodeRequired: 'Please enter verification code',
+
   // Home tabs & common
   TranslationKeys.tabVideo: 'Video',
   TranslationKeys.tabMessage: 'Message',

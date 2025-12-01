@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import '../../constants/app_colors.dart';
 import '../../i18n/index.dart';
+import '../../routes/app_routes.dart';
 import 'login_logic.dart';
 
 class LoginView extends GetView<LoginLogic> {
@@ -64,6 +66,20 @@ class LoginView extends GetView<LoginLogic> {
                               fontWeight: FontWeight.w600,
                             ),
                           ),
+                  ),
+                ),
+              ),
+              SizedBox(height: 16.h),
+
+              // 手机号登录入口
+              GestureDetector(
+                onTap: () => AppRoute.phoneLogin.toNamed(),
+                child: Text(
+                  TranslationKeys.phoneLogin.tr,
+                  style: TextStyle(
+                    fontSize: 14.sp,
+                    color: AppColor.primaryColorPrimary.color,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
               ),

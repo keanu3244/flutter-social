@@ -70,6 +70,7 @@ dependencies:
   svgaplayer_flutter_rhr: 2.2.1 #  svg动画
   flutter_svg: 2.0.9
   encrypt: 5.0.3 # 加密
+  crypto: 3.0.6 # MD5 加密
   emoji_picker_flutter: 4.3.0 # 表情面板
   flutter_inappwebview: 6.1.5
   flutter_localizations:
