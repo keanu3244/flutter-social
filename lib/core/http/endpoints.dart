@@ -3,6 +3,7 @@ class UserEndpoints {
   static const String singleLogin = '/api/user/account/single_login';
   static const String getUserInfo = '/api/user/info/get';
   static const String userInfoSearch = '/api/user/info/search';
+  static const String userInfoStatus = '/api/user/info/status';
 }
 
 class ImEndpoints {

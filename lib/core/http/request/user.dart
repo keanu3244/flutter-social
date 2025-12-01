@@ -44,4 +44,12 @@ class UserRequest {
           um.GetUserInfoSearchResponseData.fromJson(d as Map<String, dynamic>),
     );
   }
+
+  /// 获取用户信息状态
+  static Future<dynamic> getUserInfoStatus() async {
+    return _httpClient.postDataOrThrow<dynamic>(
+      UserEndpoints.userInfoStatus,
+      fromJson: (d) => d,
+    );
+  }
 }
