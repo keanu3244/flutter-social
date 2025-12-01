@@ -94,3 +94,59 @@ class PhoneCodeResponse {
     );
   }
 }
+
+/// 手机号登录请求
+class PhoneLoginRequest {
+  /// 验证码发送结果id（发送验证码接口返回数据）
+  final String requestId;
+
+  /// md5加密手机号&验证码，加密格式：md5(手机号#验证码)
+  final String secret;
+
+  /// 公钥加密后手机号码
+  final String phone;
+
+  /// 手机号区码
+  final String phoneArea;
+
+  /// 手机号区码对应国家编码
+  final String phoneCountry;
+
+  /// 验证码
+  final String code;
+
+  /// sim卡国家编码
+  final String simCountry;
+
+  /// sim卡运营商
+  final String simOper;
+
+  /// 时区
+  final String timezone;
+
+  PhoneLoginRequest({
+    required this.requestId,
+    required this.secret,
+    required this.phone,
+    required this.phoneArea,
+    required this.phoneCountry,
+    required this.code,
+    required this.simCountry,
+    required this.simOper,
+    required this.timezone,
+  });
+
+  Map<String, dynamic> toJson() {
+    return {
+      'request_id': requestId,
+      'secret': secret,
+      'phone': phone,
+      'phone_area': phoneArea,
+      'phone_country': phoneCountry,
+      'code': code,
+      'sim_country': simCountry,
+      'sim_oper': simOper,
+      'timezone': timezone,
+    };
+  }
+}

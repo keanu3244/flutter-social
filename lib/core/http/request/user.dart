@@ -61,4 +61,13 @@ class UserRequest {
       fromJson: (d) => PhoneCodeResponse.fromJson(d as Map<String, dynamic>),
     );
   }
+
+  /// 手机号登录
+  static Future<LoginResponse> phoneLogin(PhoneLoginRequest data) async {
+    return _httpClient.postDataOrThrow<LoginResponse>(
+      UserEndpoints.phoneLogin,
+      data: data.toJson(),
+      fromJson: (d) => LoginResponse.fromJson(d as Map<String, dynamic>),
+    );
+  }
 }

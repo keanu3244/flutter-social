@@ -5,6 +5,7 @@ class UserEndpoints {
   static const String userInfoSearch = '/api/user/info/search';
   static const String userInfoStatus = '/api/user/info/status';
   static const String phoneCode = '/api/user/account/phone_code';
+  static const String phoneLogin = '/api/user/account/phone_login';
 }
 
 class ImEndpoints {
