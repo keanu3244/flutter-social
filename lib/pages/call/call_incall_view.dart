@@ -487,23 +487,25 @@ class CallInCallContent extends GetView<CallInCallLogic> {
                         ),
                       ),
                     ),
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: Padding(
-                        padding: EdgeInsetsDirectional.only(start: 16.w),
-                        child: Obx(() {
-                          if (!Get.isRegistered<CallInCallLogic>()) {
-                            return const SizedBox.shrink();
-                          }
-                          final List<ChatGiftFloatData> bubbles = controller
-                              .giftFloatBubbles
-                              .toList(growable: false);
-                          if (bubbles.isEmpty) return const SizedBox.shrink();
-                          return ChatGiftFloatOverlay(entries: bubbles);
-                        }),
+                    // 使用 Expanded 约束中间区域，避免礼物浮层过多时溢出
+                    Expanded(
+                      child: Align(
+                        alignment: AlignmentDirectional.topStart,
+                        child: Padding(
+                          padding: EdgeInsetsDirectional.only(start: 16.w),
+                          child: Obx(() {
+                            if (!Get.isRegistered<CallInCallLogic>()) {
+                              return const SizedBox.shrink();
+                            }
+                            final List<ChatGiftFloatData> bubbles = controller
+                                .giftFloatBubbles
+                                .toList(growable: false);
+                            if (bubbles.isEmpty) return const SizedBox.shrink();
+                            return ChatGiftFloatOverlay(entries: bubbles);
+                          }),
+                        ),
                       ),
                     ),
-                    const Spacer(),
                     Container(
                       height: 260.h,
                       decoration: const BoxDecoration(
