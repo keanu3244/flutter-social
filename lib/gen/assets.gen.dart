@@ -47,6 +47,18 @@ class $AssetsImagesGen {
   /// File path: assets/images/call_ico.png
   AssetGenImage get callIco => const AssetGenImage('assets/images/call_ico.png');
 
+  /// File path: assets/images/call_incoming_success.png
+  AssetGenImage get callIncomingSuccess => const AssetGenImage('assets/images/call_incoming_success.png');
+
+  /// File path: assets/images/call_missed.png
+  AssetGenImage get callMissed => const AssetGenImage('assets/images/call_missed.png');
+
+  /// File path: assets/images/call_outgoing_success.png
+  AssetGenImage get callOutgoingSuccess => const AssetGenImage('assets/images/call_outgoing_success.png');
+
+  /// File path: assets/images/call_tab_call_ico.png
+  AssetGenImage get callTabCallIco => const AssetGenImage('assets/images/call_tab_call_ico.png');
+
   /// File path: assets/images/camera_ico.png
   AssetGenImage get cameraIco => const AssetGenImage('assets/images/camera_ico.png');
 
@@ -263,6 +275,10 @@ class $AssetsImagesGen {
     callBtnPng,
     callBtnSvga,
     callIco,
+    callIncomingSuccess,
+    callMissed,
+    callOutgoingSuccess,
+    callTabCallIco,
     cameraIco,
     chatBtn,
     chatBtn2,

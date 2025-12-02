@@ -220,4 +220,13 @@ const Map<String, String> en = {
   TranslationKeys.textEditSave: 'save',
   TranslationKeys.textEditNicknamePlaceholder: 'Enter your nickname',
   TranslationKeys.textEditSignaturePlaceholder: 'Enter your bio',
+
+  // Call records page
+  TranslationKeys.closeFriend: 'Close Friend',
+  TranslationKeys.closeFriendEmptyTip: 'No close friends yet',
+  TranslationKeys.callRecords: 'Call Records',
+  TranslationKeys.ingoingCall: 'Ingoing call',
+  TranslationKeys.outgoingCall: 'Outgoing call',
+  TranslationKeys.callTabMessage: 'Message',
+  TranslationKeys.callTabCall: 'Call',
 };

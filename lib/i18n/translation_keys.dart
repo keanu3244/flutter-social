@@ -220,4 +220,13 @@ class TranslationKeys {
       'TEXT_EDIT_NICKNAME_PLACEHOLDER';
   static const String textEditSignaturePlaceholder =
       'TEXT_EDIT_SIGNATURE_PLACEHOLDER';
+
+  // 通话记录页
+  static const String closeFriend = 'CLOSE_FRIEND';
+  static const String closeFriendEmptyTip = 'CLOSE_FRIEND_EMPTY_TIP';
+  static const String callRecords = 'CALL_RECORDS';
+  static const String ingoingCall = 'INGOING_CALL';
+  static const String outgoingCall = 'OUTGOING_CALL';
+  static const String callTabMessage = 'CALL_TAB_MESSAGE';
+  static const String callTabCall = 'CALL_TAB_CALL';
 }

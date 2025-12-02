@@ -216,4 +216,13 @@ const Map<String, String> zh = {
   TranslationKeys.textEditSave: '保存',
   TranslationKeys.textEditNicknamePlaceholder: '填写你的昵称',
   TranslationKeys.textEditSignaturePlaceholder: '填写你的个人介绍',
+
+  // 通话记录页
+  TranslationKeys.closeFriend: '亲密好友',
+  TranslationKeys.closeFriendEmptyTip: '暂无亲密好友',
+  TranslationKeys.callRecords: '通话记录',
+  TranslationKeys.ingoingCall: '来电',
+  TranslationKeys.outgoingCall: '去电',
+  TranslationKeys.callTabMessage: '消息',
+  TranslationKeys.callTabCall: '通话',
 };

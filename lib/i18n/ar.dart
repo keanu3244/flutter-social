@@ -217,4 +217,13 @@ const Map<String, String> ar = {
   TranslationKeys.textEditSave: 'حفظ',
   TranslationKeys.textEditNicknamePlaceholder: 'أدخل اسمك المستعار',
   TranslationKeys.textEditSignaturePlaceholder: 'أدخل نبذة عنك',
+
+  // صفحة سجل المكالمات
+  TranslationKeys.closeFriend: 'صديق مقرب',
+  TranslationKeys.closeFriendEmptyTip: 'لا يوجد أصدقاء مقربون بعد',
+  TranslationKeys.callRecords: 'سجل المكالمات',
+  TranslationKeys.ingoingCall: 'مكالمة واردة',
+  TranslationKeys.outgoingCall: 'مكالمة صادرة',
+  TranslationKeys.callTabMessage: 'رسائل',
+  TranslationKeys.callTabCall: 'مكالمة',
 };
