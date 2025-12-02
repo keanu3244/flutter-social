@@ -939,8 +939,8 @@ class _ChatAppBarLeading extends StatelessWidget {
               child: Center(
                 child: RtlMirror(
                   child: Assets.images.leftArrowIco.image(
-                    width: 12.w,
-                    height: 20.w,
+                    width: 8.w,
+                    height: 13.w,
                     color: AppColor.textColorText10.color,
                     matchTextDirection: true,
                   ),
