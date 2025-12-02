@@ -7,7 +7,6 @@ import 'api_response_ext.dart';
 import 'interceptors/auth_interceptor.dart';
 import 'interceptors/retry_interceptor.dart';
 import 'interceptors/error_interceptor.dart';
-import 'interceptors/curl_interceptor.dart';
 import '../logger/app_logger.dart';
 import 'interceptors/agw_interceptor.dart';
 import 'interceptors/http_log_interceptor.dart';
@@ -39,11 +38,10 @@ class HttpClient {
   void _setupInterceptors() {
     dio.interceptors.addAll([
       AuthInterceptor(),
-      HttpLogInterceptor(),
+      HttpLogInterceptor(), // 日志拦截器在 AGW 之前，记录原始请求信息
       AgwInterceptor(),
       RetryInterceptor(dio: dio),
       ErrorInterceptor(),
-      CurlInterceptor(printCurl: true),
     ]);
   }
 
@@ -381,23 +379,4 @@ class HttpClient {
     );
   }
 
-  /// 生成curl命令字符串
-  String getCurlCommand(
-    String method,
-    String path, {
-    Object? data,
-    Map<String, dynamic>? queryParameters,
-    Map<String, dynamic>? headers,
-  }) {
-    final options = RequestOptions(
-      method: method,
-      path: path,
-      baseUrl: dio.options.baseUrl,
-      data: data,
-      queryParameters: queryParameters ?? {},
-      headers: {...dio.options.headers, ...(headers ?? {})},
-    );
-
-    return CurlInterceptor.getCurlCommand(options);
-  }
 }
