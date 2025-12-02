@@ -5,11 +5,14 @@ import 'package:get/get.dart';
 import '../../../../../constants/app_colors.dart';
 import '../../../../../constants/to_user_profile_from.dart';
 import '../../../../../core/utils/date/date_time_extensions.dart';
+import '../../../../../data/models/im_models.dart' as im;
 import '../../../../../data/models/link_models.dart';
 import '../../../../../data/models/user_models.dart';
 import '../../../../../features/call/service/call_service.dart';
 import '../../../../../gen/assets.gen.dart';
 import '../../../../../i18n/index.dart';
+import '../../../../../pages/chat/chat_arguments.dart';
+import '../../../../../pages/user_profile/user_profile_route.dart';
 import '../../../../../routes/app_routes.dart';
 import '../../../../../widgets/cached_image_helper.dart';
 import 'call_tab_logic.dart';
@@ -302,17 +305,23 @@ class _CallRecordItem extends StatelessWidget {
   }
 
   void _onRecordTap() {
-    AppRoute.chat.toNamed(arguments: {
-      'peerId': record.uid,
-      'from': 0,
-    });
+    AppRoute.chat.toNamed(
+      arguments: ChatArguments(
+        peerUid: record.uid,
+        peerName: record.nick,
+        peerAvatar: record.portrait,
+        from: im.IMSendMessageFrom.other,
+      ),
+    );
   }
 
   void _onAvatarTap() {
-    AppRoute.userProfile.toNamed(arguments: {
-      'toId': record.uid,
-      'from': ToUserProfileFrom.homeCallRecordAvatar,
-    });
+    AppRoute.userProfile.toNamed(
+      arguments: UserProfileArguments(
+        uid: record.uid,
+        from: ToUserProfileFrom.homeCallRecordAvatar,
+      ),
+    );
   }
 
   void _onCallTap() {
