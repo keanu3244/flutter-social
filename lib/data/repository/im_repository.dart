@@ -202,7 +202,8 @@ class ImRepository {
       unreadCount: const Value(0),
       localUpdatedAt: Value(now),
       remoteContactId: const Value.absent(),
-      contactBusType: const Value(0),
+      // 保持 Value.absent() 以避免覆盖已存在会话的置顶状态
+      contactBusType: const Value.absent(),
       isOfficial: Value(isOfficial),
       extraJson: Value(
         _conversationMapper.encodeLastMessageExtra(
@@ -289,7 +290,8 @@ class ImRepository {
       unreadCount: const Value(0),
       localUpdatedAt: Value(now),
       remoteContactId: const Value.absent(),
-      contactBusType: const Value(0),
+      // 保持 Value.absent() 以避免覆盖已存在会话的置顶状态
+      contactBusType: const Value.absent(),
       isOfficial: Value(isOfficial),
       extraJson: Value(
         _conversationMapper.encodeLastMessageExtra(
@@ -543,7 +545,8 @@ class ImRepository {
       unreadCount: const Value(0),
       localUpdatedAt: Value(now),
       remoteContactId: const Value.absent(),
-      contactBusType: const Value(0),
+      // 保持 Value.absent() 以避免覆盖已存在会话的置顶状态
+      contactBusType: const Value.absent(),
       isOfficial: Value(isOfficial),
       extraJson: Value(
         _conversationMapper.encodeLastMessageExtra(
