@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
@@ -21,6 +22,11 @@ import 'features/pip/overlay/call_overlay_nav_observer.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // 强制竖屏模式
+  await SystemChrome.setPreferredOrientations([
+    DeviceOrientation.portraitUp,
+    DeviceOrientation.portraitDown,
+  ]);
   await Future.wait([
     AppInfoUtils.init(),
     DeviceInfoUtils.init(),
