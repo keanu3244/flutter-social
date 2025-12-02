@@ -91,18 +91,30 @@ class _ConversationListViewState extends State<ConversationListView> {
 
   /// 构建会话列表
   Widget _buildConversationList(List<im.ContactsData> list) {
-    return ListView.builder(
-      padding: EdgeInsets.zero,
-      itemCount: list.length,
-      itemExtent: 80.w,
-      itemBuilder: (context, index) {
-        final item = list[index];
-        return ConversationTile(
-          conversation: item,
-          onTap: () => _handleItemTap(item),
-          onLongPress: () => _handleLongPress(item),
-        );
+    return NotificationListener<ScrollNotification>(
+      onNotification: (notification) {
+        // 监听滚动状态，用于在线状态刷新的防抖控制
+        if (notification is ScrollStartNotification) {
+          _controller.setScrolling(true);
+        } else if (notification is ScrollEndNotification) {
+          _controller.setScrolling(false);
+        }
+        return false;
       },
+      child: ListView.builder(
+        padding: EdgeInsets.zero,
+        itemCount: list.length,
+        itemExtent: 80.w,
+        itemBuilder: (context, index) {
+          final item = list[index];
+          return ConversationTile(
+            conversation: item,
+            controller: _controller,
+            onTap: () => _handleItemTap(item),
+            onLongPress: () => _handleLongPress(item),
+          );
+        },
+      ),
     );
   }
 
