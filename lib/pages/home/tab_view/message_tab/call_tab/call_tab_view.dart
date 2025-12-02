@@ -62,10 +62,15 @@ class _CallTabViewState extends State<CallTabView>
             SliverToBoxAdapter(
               child: const CloseFriendList(),
             ),
-            // 通话记录列表
+            // 通话记录标题
             SliverToBoxAdapter(
-              child: const CallRecordList(),
+              child: const CallRecordListHeader(),
             ),
+            SliverToBoxAdapter(
+              child: SizedBox(height: 12.w),
+            ),
+            // 通话记录列表（懒加载）
+            const CallRecordSliverList(),
             // 底部安全区域
             SliverToBoxAdapter(
               child: SizedBox(height: 20.w),

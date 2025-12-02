@@ -17,66 +17,88 @@ import '../../../../../routes/app_routes.dart';
 import '../../../../../widgets/cached_image_helper.dart';
 import 'call_tab_logic.dart';
 
-/// 通话记录列表组件
-class CallRecordList extends StatelessWidget {
-  const CallRecordList({super.key});
+/// 通话记录列表标题组件（用于 SliverToBoxAdapter）
+class CallRecordListHeader extends StatelessWidget {
+  const CallRecordListHeader({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 16.w),
+      child: Text(
+        TranslationKeys.callRecords.tr,
+        style: TextStyle(
+          fontSize: 18.sp,
+          fontWeight: FontWeight.w600,
+          color: AppColor.textColorText9.color,
+        ),
+      ),
+    );
+  }
+}
+
+/// 通话记录空状态组件（用于 SliverToBoxAdapter）
+class CallRecordEmptyState extends StatelessWidget {
+  const CallRecordEmptyState({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: 60.w),
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Assets.images.emptyIco.image(
+              width: 140.w,
+              height: 140.w,
+            ),
+            SizedBox(height: 16.w),
+            Text(
+              TranslationKeys.noData.tr,
+              style: TextStyle(
+                fontSize: 12.sp,
+                color: AppColor.textColorText5.color,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// 通话记录列表 item 固定高度: padding(11.w * 2) + 头像(58.w) = 80.w
+double get _callRecordItemHeight => 80.w;
+
+/// 通话记录列表组件（Sliver 版本，支持懒加载）
+class CallRecordSliverList extends StatelessWidget {
+  const CallRecordSliverList({super.key});
 
   @override
   Widget build(BuildContext context) {
     final CallTabLogic logic = Get.find<CallTabLogic>();
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // 标题
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16.w),
-          child: Text(
-            TranslationKeys.callRecords.tr,
-            style: TextStyle(
-              fontSize: 18.sp,
-              fontWeight: FontWeight.w600,
-              color: AppColor.textColorText9.color,
-            ),
-          ),
-        ),
-        SizedBox(height: 12.w),
-        // 列表
-        Obx(() {
-          // 空状态
-          if (logic.callRecords.isEmpty && !logic.callRecordsLoading.value) {
-            return Padding(
-              padding: EdgeInsets.symmetric(vertical: 60.w),
-              child: Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Assets.images.emptyIco.image(
-                      width: 140.w,
-                      height: 140.w,
-                    ),
-                    SizedBox(height: 16.w),
-                    Text(
-                      TranslationKeys.noData.tr,
-                      style: TextStyle(
-                        fontSize: 12.sp,
-                        color: AppColor.textColorText5.color,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          }
+    return Obx(() {
+      final records = logic.callRecords;
 
-          return Column(
-            children: logic.callRecords.map((record) {
-              return _CallRecordItem(record: record, logic: logic);
-            }).toList(),
+      // 空状态时返回空 Sliver
+      if (records.isEmpty && !logic.callRecordsLoading.value) {
+        return const SliverToBoxAdapter(child: CallRecordEmptyState());
+      }
+
+      // 使用 SliverFixedExtentList 优化性能（固定高度无需布局计算）
+      return SliverFixedExtentList.builder(
+        itemExtent: _callRecordItemHeight,
+        itemCount: records.length,
+        itemBuilder: (context, index) {
+          return _CallRecordItem(
+            record: records[index],
+            logic: logic,
           );
-        }),
-      ],
-    );
+        },
+      );
+    });
   }
 }
 

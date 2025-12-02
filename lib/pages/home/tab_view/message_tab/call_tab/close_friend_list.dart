@@ -74,15 +74,21 @@ class CloseFriendList extends StatelessWidget {
               );
             }
 
-            // 好友列表
-            return ListView.separated(
+            // 好友列表 - 使用 prototypeItem 优化布局计算
+            return ListView.builder(
               scrollDirection: Axis.horizontal,
               padding: EdgeInsets.symmetric(horizontal: 16.w),
               itemCount: logic.closeFriends.length,
-              separatorBuilder: (context, index) => SizedBox(width: 12.w),
+              // 固定宽度: item 88.w + 右侧间距 12.w = 100.w
+              itemExtent: 100.w,
+              // 禁用 KeepAlive 减少内存占用
+              addAutomaticKeepAlives: false,
               itemBuilder: (context, index) {
                 final friend = logic.closeFriends[index];
-                return _CloseFriendItem(friend: friend, logic: logic);
+                return Padding(
+                  padding: EdgeInsetsDirectional.only(end: 12.w),
+                  child: _CloseFriendItem(friend: friend, logic: logic),
+                );
               },
             );
           }),
