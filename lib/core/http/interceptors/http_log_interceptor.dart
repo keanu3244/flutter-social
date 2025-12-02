@@ -1,12 +1,16 @@
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
+import 'package:logger/logger.dart';
 
 import '../../logger/app_logger.dart';
 import '../agw_cipher.dart';
 
 /// HTTP 日志拦截器
 /// 提供结构化、易读的请求/响应日志输出
+///
+/// 性能优化：在构建日志内容之前会检查日志级别，
+/// 生产环境下 debug 级别日志不会执行任何字符串拼接操作
 class HttpLogInterceptor extends Interceptor {
   HttpLogInterceptor({AgwCipher? cipher}) : _cipher = cipher ?? const AgwCipher();
 
@@ -26,20 +30,28 @@ class HttpLogInterceptor extends Interceptor {
 
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
+    // 记录请求开始时间（用于计算耗时，即使不输出日志也需要）
+    options.extra[_kRequestStartTime] = DateTime.now().millisecondsSinceEpoch;
+
+    // 性能优化：如果 debug 级别不会输出，跳过所有日志构建操作
+    if (!appLogger.isLoggable(Level.debug)) {
+      handler.next(options);
+      return;
+    }
+
     final uri = options.uri;
     final method = options.method;
     final headers = Map<String, dynamic>.from(options.headers);
     final query = Map<String, dynamic>.from(options.queryParameters);
     final body = _normalizeBody(options.data);
 
-    // 保存原始请求信息
+    // 保存原始请求信息（用于响应日志）
     options
       ..extra[_kOriginalUri] = uri.toString()
       ..extra[_kOriginalMethod] = method
       ..extra[_kOriginalHeaders] = headers
       ..extra[_kOriginalQuery] = query
-      ..extra[_kOriginalBody] = body
-      ..extra[_kRequestStartTime] = DateTime.now().millisecondsSinceEpoch;
+      ..extra[_kOriginalBody] = body;
 
     // 构建请求日志
     final buffer = StringBuffer();
@@ -78,9 +90,26 @@ class HttpLogInterceptor extends Interceptor {
 
   @override
   void onResponse(Response response, ResponseInterceptorHandler handler) {
+    final statusCode = response.statusCode ?? 0;
+
+    // 根据状态码确定日志级别
+    final Level logLevel;
+    if (statusCode >= 200 && statusCode < 300) {
+      logLevel = Level.debug;
+    } else if (statusCode >= 400 && statusCode < 500) {
+      logLevel = Level.warning;
+    } else {
+      logLevel = Level.info;
+    }
+
+    // 性能优化：如果该级别不会输出，跳过日志构建
+    if (!appLogger.isLoggable(logLevel)) {
+      handler.next(response);
+      return;
+    }
+
     final origin = _buildOrigin(response.requestOptions);
     final duration = _calculateDuration(response.requestOptions);
-    final statusCode = response.statusCode ?? 0;
     final statusIcon = _getStatusIcon(statusCode);
 
     // 尝试解密响应数据
@@ -98,7 +127,7 @@ class HttpLogInterceptor extends Interceptor {
     _appendMultiLine(buffer, _formatJson(data));
     _appendDivider(buffer, '└');
 
-    // 根据状态码选择日志级别
+    // 根据状态码选择日志级别输出
     if (statusCode >= 200 && statusCode < 300) {
       appLogger.d(buffer.toString());
     } else if (statusCode >= 400 && statusCode < 500) {
@@ -112,6 +141,13 @@ class HttpLogInterceptor extends Interceptor {
 
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) {
+    // 性能优化：如果 error 级别不会输出，跳过日志构建
+    // 注意：error 级别在生产环境通常都会输出
+    if (!appLogger.isLoggable(Level.error)) {
+      handler.next(err);
+      return;
+    }
+
     final origin = _buildOrigin(err.requestOptions);
     final duration = _calculateDuration(err.requestOptions);
     final response = err.response;

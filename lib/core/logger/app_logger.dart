@@ -7,11 +7,13 @@ class AppLogger {
   factory AppLogger() => _instance;
 
   late final Logger _logger;
+  late final _AppLogFilter _filter;
 
   AppLogger._() {
+    _filter = _AppLogFilter();
     _logger = Logger(
       // Ensure logs appear in all modes based on our policy
-      filter: _AppLogFilter(),
+      filter: _filter,
       // Human‑readable pretty output
       printer: PrettyPrinter(
         methodCount: 1,
@@ -27,6 +29,10 @@ class AppLogger {
   }
 
   Logger get logger => _logger;
+
+  /// 检查指定级别的日志是否会被输出
+  /// 用于在构建复杂日志内容之前进行前置检查，避免无效计算
+  bool isLoggable(Level level) => _filter.isLoggable(level);
 
   // 便捷方法
   void v(dynamic message, [dynamic error, StackTrace? stackTrace]) =>
@@ -67,16 +73,19 @@ class _DeveloperLogOutput extends LogOutput {
 }
 
 class _AppLogFilter extends LogFilter {
+  // 缓存环境判断结果，避免重复计算
+  static const bool _isProduction = bool.fromEnvironment('dart.vm.product');
+  static const bool _debugOverride = bool.fromEnvironment('DEBUG', defaultValue: false);
+
   @override
-  bool shouldLog(LogEvent event) {
+  bool shouldLog(LogEvent event) => isLoggable(event.level);
+
+  /// 检查指定级别是否可输出日志
+  bool isLoggable(Level level) {
     // 在生产环境中：默认仅显示警告及以上；可用 DEBUG=true 放开
-    if (const bool.fromEnvironment('dart.vm.product')) {
-      const bool debugOverride = bool.fromEnvironment(
-        'DEBUG',
-        defaultValue: false,
-      );
-      if (debugOverride) return true;
-      return event.level.index >= Level.warning.index;
+    if (_isProduction) {
+      if (_debugOverride) return true;
+      return level.index >= Level.warning.index;
     }
     // 在开发环境中显示所有日志
     return true;
