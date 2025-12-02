@@ -6,18 +6,19 @@ import 'package:get/get.dart';
 
 import '../../constants/app_colors.dart';
 import '../../data/models/user_models.dart' as um;
-import '../../i18n/index.dart';
 import '../../gen/assets.gen.dart';
+import '../../i18n/index.dart';
+import '../../services/im_service.dart';
+import '../../widgets/cached_image_helper.dart';
 import '../../widgets/global_action_sheet.dart';
 import '../../widgets/rtl_mirror.dart';
-import '../../widgets/cached_image_helper.dart';
 import 'chat_arguments.dart';
 import 'chat_logic.dart';
-import 'chat_state.dart';
 import 'chat_quick_action.dart';
+import 'chat_state.dart';
 import 'widgets/chat_emoji_panel.dart';
-import 'widgets/chat_history_view.dart';
 import 'widgets/chat_gift_float_overlay.dart';
+import 'widgets/chat_history_view.dart';
 
 /// Chat 页面主体，拼装 AppBar、历史列表与输入工具栏。
 class ChatView extends StatefulWidget {
@@ -56,6 +57,11 @@ class _ChatViewState extends State<ChatView> {
         backgroundColor: const Color(0xFFF5F5F5),
         resizeToAvoidBottomInset: true,
         appBar: AppBar(
+          automaticallyImplyLeading: false,
+          leadingWidth: 80.w,
+          leading: _ChatAppBarLeading(
+            currentPeerUid: widget.args.peerUid,
+          ),
           title: Text(
             widget.args.peerName,
             maxLines: 1,
@@ -95,15 +101,10 @@ class _ChatViewState extends State<ChatView> {
               child: Obx(() {
                 // 计算是否显示快捷语栏，此处仍需Obx为了更新ChatHistoryView的底部padding
                 final bool emojiVisible = logic.state.emojiPanelVisible.value;
-                final bool isOfficial =
-                    logic.state.peerConversationInfo.value?.isOfficial ?? false;
-                final List<String> quickMessages = logic.state.quickMessages
-                    .toList(growable: false);
-                final bool quickLoading =
-                    logic.state.quickMessagesLoading.value;
-                final bool showQuickBar = !emojiVisible &&
-                    !isOfficial &&
-                    (quickLoading || quickMessages.isNotEmpty);
+                final bool isOfficial = logic.state.peerConversationInfo.value?.isOfficial ?? false;
+                final List<String> quickMessages = logic.state.quickMessages.toList(growable: false);
+                final bool quickLoading = logic.state.quickMessagesLoading.value;
+                final bool showQuickBar = !emojiVisible && !isOfficial && (quickLoading || quickMessages.isNotEmpty);
 
                 return Stack(
                   fit: StackFit.expand,
@@ -263,7 +264,7 @@ class _ChatProfileCard extends StatelessWidget {
                                               ),
                                             ],
                                           ),
-                                      ),
+                                        ),
                                       if ((peer.countryFlag ?? '').isNotEmpty)
                                         CachedImageHelper.squareImage(
                                           url: peer.countryFlag!,
@@ -271,14 +272,12 @@ class _ChatProfileCard extends StatelessWidget {
                                           borderRadius: 4.w,
                                           fit: BoxFit.contain,
                                         ),
-                                      if ((peer.countryFlag ?? '').isNotEmpty &&
-                                          (peer.countryName ?? '').isNotEmpty)
+                                      if ((peer.countryFlag ?? '').isNotEmpty && (peer.countryName ?? '').isNotEmpty)
                                         Container(
                                           width: 2.w,
                                           height: 2.w,
                                           decoration: ShapeDecoration(
-                                            color:
-                                                AppColor.textColorText7.color,
+                                            color: AppColor.textColorText7.color,
                                             shape: OvalBorder(),
                                           ),
                                         ),
@@ -288,8 +287,7 @@ class _ChatProfileCard extends StatelessWidget {
                                             peer.countryName ?? '',
                                             style: TextStyle(
                                               fontSize: 12.sp,
-                                              color:
-                                                  AppColor.textColorText8.color,
+                                              color: AppColor.textColorText8.color,
                                               fontWeight: FontWeight.w500,
                                             ),
                                             maxLines: 1,
@@ -319,8 +317,7 @@ class _ChatProfileCard extends StatelessWidget {
                         scrollDirection: Axis.horizontal,
                         reverse: isRtl,
                         itemCount: albums.length,
-                        separatorBuilder: (BuildContext context, int _) =>
-                            SizedBox(width: 8.w),
+                        separatorBuilder: (BuildContext context, int _) => SizedBox(width: 8.w),
                         itemBuilder: (BuildContext context, int index) {
                           final um.UserAlbum album = albums[index];
                           return CachedImageHelper.squareImage(
@@ -426,14 +423,11 @@ class _ChatInputBar extends StatelessWidget {
       final int recordingMs = state.recordingDurationMs.value;
       // 快捷操作列表由逻辑层动态给出，便于后续增删
       final List<ChatQuickAction> actions = logic.quickActions;
-      final bool isOfficial =
-          state.peerConversationInfo.value?.isOfficial ?? false;
+      final bool isOfficial = state.peerConversationInfo.value?.isOfficial ?? false;
       final List<ChatQuickAction> visibleActions = isOfficial
           ? actions
                 .where(
-                  (ChatQuickAction action) =>
-                      action.type != ChatQuickActionType.videoCall &&
-                      action.type != ChatQuickActionType.gift,
+                  (ChatQuickAction action) => action.type != ChatQuickActionType.videoCall && action.type != ChatQuickActionType.gift,
                 )
                 .toList(growable: false)
           : actions;
@@ -541,9 +535,7 @@ class _ChatInputBar extends StatelessWidget {
                     _SendButton(
                       sending: state.sending.value,
                       enabled: !voiceMode && canSend,
-                      onTap: !voiceMode && canSend
-                          ? () => logic.sendTextMessage()
-                          : null,
+                      onTap: !voiceMode && canSend ? () => logic.sendTextMessage() : null,
                     ),
                   ],
                 ),
@@ -556,9 +548,7 @@ class _ChatInputBar extends StatelessWidget {
                     onBackspace: logic.removeEmoji,
                   ),
                 ),
-              if (!emojiVisible &&
-                  !keyboardVisible &&
-                  visibleActions.isNotEmpty)
+              if (!emojiVisible && !keyboardVisible && visibleActions.isNotEmpty)
                 Padding(
                   padding: EdgeInsets.only(bottom: 12.w),
                   child: _ChatActionPanel(
@@ -656,10 +646,7 @@ class _ChatActionPanel extends StatelessWidget {
     if (actions.isEmpty) return const SizedBox.shrink();
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
-        final double maxWidth =
-            constraints.hasBoundedWidth && constraints.maxWidth.isFinite
-            ? constraints.maxWidth
-            : MediaQuery.sizeOf(context).width;
+        final double maxWidth = constraints.hasBoundedWidth && constraints.maxWidth.isFinite ? constraints.maxWidth : MediaQuery.sizeOf(context).width;
         final double itemWidth = maxWidth / 4;
 
         return SizedBox(
@@ -874,8 +861,7 @@ class _ChatGiftFloatOverlayWrapper extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Obx(() {
-      final List<ChatGiftFloatData> giftFloats =
-          logic.state.giftFloatBubbles.toList(growable: false);
+      final List<ChatGiftFloatData> giftFloats = logic.state.giftFloatBubbles.toList(growable: false);
       if (giftFloats.isEmpty) {
         return const SizedBox.shrink();
       }
@@ -923,6 +909,109 @@ class _QuickMessageBarWrapper extends StatelessWidget {
         loading: quickLoading,
         isRtl: isRtl,
         onTap: logic.onQuickMessageTap,
+      ),
+    );
+  }
+}
+
+/// 聊天页面 AppBar 左侧组件：返回按钮 + 未读数徽章
+class _ChatAppBarLeading extends StatelessWidget {
+  const _ChatAppBarLeading({required this.currentPeerUid});
+
+  /// 当前聊天对象的 UID，用于计算排除当前会话后的未读数
+  final num currentPeerUid;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsetsDirectional.only(start: 16.w),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 2.w,
+        children: [
+          // 返回按钮 - 使用项目图标资源
+          GestureDetector(
+            onTap: () => Get.back(),
+            behavior: HitTestBehavior.opaque,
+            child: SizedBox(
+              width: 26.w,
+              height: 44.w,
+              child: Center(
+                child: RtlMirror(
+                  child: Assets.images.leftArrowIco.image(
+                    width: 12.w,
+                    height: 20.w,
+                    color: AppColor.textColorText10.color,
+                    matchTextDirection: true,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          // 未读数徽章
+          Obx(() {
+            // 获取总未读数
+            final int totalUnread = ImService.to.totalUnread.value;
+            // 获取当前会话的未读数并排除
+            final int currentUnread = _getCurrentConversationUnread();
+            final int displayUnread = (totalUnread - currentUnread).clamp(0, 999);
+
+            if (displayUnread <= 0) {
+              return const SizedBox.shrink();
+            }
+
+            return _UnreadBadge(count: displayUnread);
+          }),
+        ],
+      ),
+    );
+  }
+
+  /// 获取当前会话的未读数
+  int _getCurrentConversationUnread() {
+    final conversations = ImService.to.conversations;
+    for (final conv in conversations) {
+      if (conv.peerUser?.uid == currentPeerUid) {
+        return conv.unreadCount ?? 0;
+      }
+    }
+    return 0;
+  }
+}
+
+/// 未读数徽章组件
+/// 设计规格：
+/// - 1-9: 18x18 圆形
+/// - 10-99: 自适应宽度胶囊形，高度固定 18
+/// - 99+: 自适应宽度胶囊形，高度固定 18
+class _UnreadBadge extends StatelessWidget {
+  const _UnreadBadge({required this.count});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final String displayText = count > 99 ? '99+' : '$count';
+    // 根据文本长度判断是否为圆形：单字符为圆形，多字符为胶囊形
+    final bool isCircle = displayText.length == 1;
+
+    return Container(
+      height: 18.w,
+      constraints: BoxConstraints(minWidth: 18.w),
+      padding: isCircle ? EdgeInsets.zero : EdgeInsets.symmetric(horizontal: 6.w),
+      decoration: BoxDecoration(
+        color: AppColor.secondaryColorSecondaryRed.color,
+        borderRadius: BorderRadius.circular(9.w),
+      ),
+      alignment: Alignment.center,
+      child: Text(
+        displayText,
+        style: TextStyle(
+          fontSize: 11.sp,
+          fontWeight: FontWeight.w500,
+          color: Colors.white,
+          height: 1,
+        ),
       ),
     );
   }
