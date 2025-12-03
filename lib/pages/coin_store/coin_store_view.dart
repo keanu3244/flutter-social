@@ -65,7 +65,7 @@ class CoinStoreView extends GetView<GoodsService> {
                             padding: EdgeInsets.symmetric(horizontal: 16.w),
                             child: FirstChargeBanner(goods: controller),
                           ),
-                          SizedBox(height: 18.w),
+                          SizedBox(height: 8.w),
                           Padding(
                             padding: EdgeInsets.symmetric(horizontal: 16.w),
                             child: ProductGrid(controller: controller),

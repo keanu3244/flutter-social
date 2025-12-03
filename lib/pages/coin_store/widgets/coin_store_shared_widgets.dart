@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -9,18 +7,19 @@ import '../../../data/models/pay_models.dart';
 import '../../../gen/assets.gen.dart';
 import '../../../i18n/translation_keys.dart';
 import '../../../services/goods_service.dart';
-import '../../../widgets/first_charge_dialog.dart';
 import '../../../services/user_service.dart';
-
-import 'channel_tile.dart';
+import '../../../widgets/first_charge_dialog.dart';
 import 'channel_skeleton.dart';
-import 'product_tile.dart';
+import 'channel_tile.dart';
 import 'product_skeleton.dart';
+import 'product_tile.dart';
 
 /// 小节标题
 class SectionHeader extends StatelessWidget {
   const SectionHeader({super.key, required this.title});
+
   final String title;
+
   @override
   Widget build(BuildContext context) {
     return Text(
@@ -37,6 +36,7 @@ class SectionHeader extends StatelessWidget {
 /// 钱包卡片
 class WalletCard extends StatelessWidget {
   const WalletCard({super.key});
+
   @override
   Widget build(BuildContext context) {
     return Align(
@@ -78,13 +78,13 @@ class WalletCard extends StatelessWidget {
 /// 渠道网格
 class ChannelGrid extends StatelessWidget {
   const ChannelGrid({super.key, required this.controller});
+
   final GoodsService controller;
 
   @override
   Widget build(BuildContext context) {
     return Obx(() {
-      final bool loading =
-          controller.channelLoading.value && controller.channels.isEmpty;
+      final bool loading = controller.channelLoading.value && controller.channels.isEmpty;
       if (loading) return const ChannelGridSkeleton();
 
       final List<MannerItem> channels = controller.channels;
@@ -102,50 +102,33 @@ class ChannelGrid extends StatelessWidget {
         );
       }
 
-      return LayoutBuilder(
-        builder: (context, constraints) {
-          const int columns = 2;
-          final double crossSpacing = 12.w;
-          final double mainSpacing = 8.w;
-          final double itemHeight = 38.w;
-          final double availableWidth = constraints.maxWidth - crossSpacing;
-          final double childAspectRatio =
-              (availableWidth / columns) / itemHeight;
-          final int rows = (channels.length / columns).ceil();
-          final double totalHeight =
-              rows * itemHeight + math.max(0, rows - 1) * mainSpacing;
-          final double maxHeight = 138.w;
-          final double height = math.min(totalHeight, maxHeight);
-          final bool scrollable = totalHeight > maxHeight;
+      // 使用自适应高度，让渠道网格根据内容自动展开，外层 ListView 统一处理滚动
+      const int columns = 2;
+      final double crossSpacing = 12.w;
+      final double mainSpacing = 8.w;
+      final double itemHeight = 38.w;
 
-          return SizedBox(
-            height: height,
-            child: GridView.builder(
-              padding: EdgeInsets.zero,
-              physics: scrollable
-                  ? const BouncingScrollPhysics()
-                  : const NeverScrollableScrollPhysics(),
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: columns,
-                crossAxisSpacing: crossSpacing,
-                mainAxisSpacing: mainSpacing,
-                childAspectRatio: childAspectRatio,
-              ),
-              itemCount: channels.length,
-              itemBuilder: (context, index) {
-                final MannerItem item = channels[index];
-                return Obx(() {
-                  final bool selected =
-                      controller.selectedChannelIndex.value == index;
-                  return ChannelTile(
-                    channel: item,
-                    selected: selected,
-                    onTap: () => controller.selectChannel(item),
-                  );
-                });
-              },
-            ),
-          );
+      return GridView.builder(
+        padding: EdgeInsets.zero,
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: columns,
+          crossAxisSpacing: crossSpacing,
+          mainAxisSpacing: mainSpacing,
+          mainAxisExtent: itemHeight,
+        ),
+        itemCount: channels.length,
+        itemBuilder: (context, index) {
+          final MannerItem item = channels[index];
+          return Obx(() {
+            final bool selected = controller.selectedChannelIndex.value == index;
+            return ChannelTile(
+              channel: item,
+              selected: selected,
+              onTap: () => controller.selectChannel(item),
+            );
+          });
         },
       );
     });
@@ -155,6 +138,7 @@ class ChannelGrid extends StatelessWidget {
 /// 支付渠道外层容器（整体卡片样式，不针对单个渠道项）
 class PaymentChannelsContainer extends StatelessWidget {
   const PaymentChannelsContainer({super.key, required this.child});
+
   final Widget child;
 
   @override
@@ -188,6 +172,7 @@ class PaymentChannelsContainer extends StatelessWidget {
 /// 商品网格
 class ProductGrid extends StatelessWidget {
   const ProductGrid({super.key, required this.controller});
+
   final GoodsService controller;
 
   @override
@@ -210,52 +195,34 @@ class ProductGrid extends StatelessWidget {
         );
       }
 
-      return LayoutBuilder(
-        builder: (context, constraints) {
-          const int columns = 3;
-          final double crossSpacing = 10.w;
-          final double mainSpacing = 10.w;
-          final double availableWidth =
-              constraints.maxWidth - crossSpacing * (columns - 1);
-          final double itemWidth = availableWidth / columns;
-          final double itemHeight = 88.w;
-          final double childAspectRatio = itemWidth / itemHeight;
-          final int rows = (products.length / columns).ceil();
-          final double totalHeight =
-              rows * itemHeight + math.max(0, rows - 1) * mainSpacing;
-          final double maxHeight = 274.w;
-          final double height = math.min(totalHeight, maxHeight);
-          final bool scrollable = totalHeight > maxHeight;
+      // 使用自适应高度，让商品网格根据内容自动展开，外层 ListView 统一处理滚动
+      const int columns = 3;
+      final double crossSpacing = 10.w;
+      final double mainSpacing = 10.w;
+      final double itemHeight = 88.w;
 
-          return SizedBox(
-            height: height,
-            child: GridView.builder(
-              padding: EdgeInsets.zero,
-              physics: scrollable
-                  ? const BouncingScrollPhysics()
-                  : const NeverScrollableScrollPhysics(),
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: columns,
-                crossAxisSpacing: crossSpacing,
-                mainAxisSpacing: mainSpacing,
-                childAspectRatio: childAspectRatio,
-              ),
-              itemCount: products.length,
-              itemBuilder: (context, index) {
-                final ProductItem item = products[index];
-                return Obx(() {
-                  final bool selected =
-                      controller.selectedProductIndex.value == index;
-                  return ProductTile(
-                    product: item,
-                    selected: selected,
-                    controller: controller,
-                    onTap: () => controller.selectProduct(item),
-                  );
-                });
-              },
-            ),
-          );
+      return GridView.builder(
+        padding: EdgeInsets.only(top: 10.w),
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: columns,
+          crossAxisSpacing: crossSpacing,
+          mainAxisSpacing: mainSpacing,
+          mainAxisExtent: itemHeight,
+        ),
+        itemCount: products.length,
+        itemBuilder: (context, index) {
+          final ProductItem item = products[index];
+          return Obx(() {
+            final bool selected = controller.selectedProductIndex.value == index;
+            return ProductTile(
+              product: item,
+              selected: selected,
+              controller: controller,
+              onTap: () => controller.selectProduct(item),
+            );
+          });
         },
       );
     });
@@ -265,6 +232,7 @@ class ProductGrid extends StatelessWidget {
 /// 首充横幅
 class FirstChargeBanner extends StatefulWidget {
   const FirstChargeBanner({super.key, required this.goods});
+
   final GoodsService goods;
 
   @override
@@ -279,9 +247,7 @@ class _FirstChargeBannerState extends State<FirstChargeBanner> {
   void initState() {
     super.initState();
     final state = widget.goods.firstChargeFeature.state.value;
-    final int initialIndex = state.products.isNotEmpty
-        ? state.selectedIndex.clamp(0, state.products.length - 1).toInt()
-        : 0;
+    final int initialIndex = state.products.isNotEmpty ? state.selectedIndex.clamp(0, state.products.length - 1).toInt() : 0;
     _pageController = PageController(initialPage: initialIndex);
   }
 
@@ -306,12 +272,8 @@ class _FirstChargeBannerState extends State<FirstChargeBanner> {
         widget.goods.trackFirstRechargeEnterShow();
       }
 
-      final bannerImage = isRtl
-          ? Assets.images.coinStoreBannerAr
-          : Assets.images.coinStoreBanner;
-      final int currentIndex = items.isEmpty
-          ? 0
-          : firstChargeState.selectedIndex.clamp(0, items.length - 1).toInt();
+      final bannerImage = isRtl ? Assets.images.coinStoreBannerAr : Assets.images.coinStoreBanner;
+      final int currentIndex = items.isEmpty ? 0 : firstChargeState.selectedIndex.clamp(0, items.length - 1).toInt();
       final String countdownText = firstChargeState.countdownText;
 
       return SizedBox(
@@ -403,9 +365,7 @@ class _FirstChargeBannerState extends State<FirstChargeBanner> {
                     height: 6.w,
                     margin: EdgeInsets.symmetric(horizontal: 3.w),
                     decoration: BoxDecoration(
-                      color: active
-                          ? Colors.white
-                          : Colors.white.withValues(alpha: 0.5),
+                      color: active ? Colors.white : Colors.white.withValues(alpha: 0.5),
                       borderRadius: BorderRadius.circular(3.w),
                     ),
                   );
@@ -427,11 +387,15 @@ class BottomActionBar extends StatelessWidget {
     this.horizontalPadding,
     this.fullWidth = false,
   });
+
   final GoodsService controller;
+
   // 底部容器左右内边距，未指定则默认 16.w；在底部弹窗中可传 0 去除左右间距
   final double? horizontalPadding;
+
   // 是否让按钮占满整行（配合 horizontalPadding=0 用于底部弹窗）
   final bool fullWidth;
+
   @override
   Widget build(BuildContext context) {
     return Align(
@@ -457,10 +421,7 @@ class BottomActionBar extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Obx(() {
-              final bool enabled =
-                  controller.selectedProduct.value != null &&
-                  !(controller.productLoading.value ||
-                      controller.channelLoading.value);
+              final bool enabled = controller.selectedProduct.value != null && !(controller.productLoading.value || controller.channelLoading.value);
               final ButtonStyle style =
                   FilledButton.styleFrom(
                     shape: RoundedRectangleBorder(
