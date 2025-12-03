@@ -34,33 +34,10 @@ import '../../pip/pip_service.dart';
 import '../../pip/call_overlay_controller.dart';
 import 'package:inke_1v1_demo/pages/call/call_incall_logic.dart';
 import 'package:inke_1v1_demo/pages/call/call_ringing_logic.dart';
+import 'package:inke_1v1_demo/services/events/call_events.dart';
+import '../domain/call_end_reason.dart';
 
-/// 通话结束原因（用于调试与问题追踪，不参与业务逻辑分支）。
-enum CallEndReason {
-  /// 用户在通话页主动点击挂断。
-  manualHangup,
-
-  /// 来电阶段选择拒接。
-  rejectIncoming,
-
-  /// 主叫方在响铃阶段主动取消。
-  cancelOutgoing,
-
-  /// 后端/对端发出的挂断事件（media.hung-up）。
-  remoteHungUp,
-
-  /// 后端/对端发出的取消事件（media.cancel）。
-  mediaCancel,
-
-  /// 呼叫阶段 60 秒超时未接通。
-  ringingTimeout,
-
-  /// 接听接口返回未接受或失败后强制结束。
-  answerRejected,
-
-  /// 其它未分类/兜底场景。
-  unknown,
-}
+export '../domain/call_end_reason.dart';
 // permission handling is unified in PermissionManager
 
 /// 通话服务：
@@ -706,12 +683,23 @@ class CallService extends GetxService {
         Get.delete<CallRingingLogic>(force: true);
       }
     } catch (_) {}
+    // 保存当前会话信息用于事件
+    final liveId = _current.value?.liveId;
+    final peerUid = _peerUser.value?.uid.toInt();
+
     // 回到空闲，清掉 session
     _current.value = null;
     _peerFetchCancel?.cancel('call ended');
     _peerFetchCancel = null;
     _peerUser.value = null;
     _state.value = CallState.idle;
+
+    // 派发通话结束事件，由订阅方处理后续逻辑（如刷新通话记录）
+    EventBusService.to.fire(CallEndedEvent(
+      reason: reason,
+      liveId: liveId,
+      peerUid: peerUid,
+    ));
   }
 
   /// 开始播放响铃音效（循环播放），用于来电与呼出响铃阶段。

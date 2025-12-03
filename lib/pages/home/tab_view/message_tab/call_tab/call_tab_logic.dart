@@ -11,6 +11,8 @@ import '../../../../../data/models/intimate_models.dart';
 import '../../../../../data/models/link_models.dart';
 import '../../../../../data/models/online_status_models.dart';
 import '../../../../../routes/app_routes.dart';
+import '../../../../../services/event_bus_service.dart';
+import '../../../../../services/events/call_events.dart';
 import '../../../../../services/route_visibility_service.dart';
 import '../../../../home/home_logic.dart';
 
@@ -49,8 +51,7 @@ class CallTabLogic extends GetxController with WidgetsBindingObserver {
   // ======================== 在线状态管理 ========================
 
   /// 在线状态映射表
-  final RxMap<int, OnlineStatusData?> onlineStatusMap =
-      <int, OnlineStatusData?>{}.obs;
+  final RxMap<int, OnlineStatusData?> onlineStatusMap = <int, OnlineStatusData?>{}.obs;
 
   /// 在线状态刷新定时器
   Timer? _onlineStatusTimer;
@@ -64,28 +65,42 @@ class CallTabLogic extends GetxController with WidgetsBindingObserver {
   /// 监听路由可见性
   Worker? _routeWorker;
 
+  /// 通话结束事件订阅
+  StreamSubscription<CallEndedEvent>? _callEndedSubscription;
+
   HomeLogic? _homeLogic;
   RouteVisibilityService? _routeService;
 
   /// 当前消息 Tab 是否激活（index = 1）
-  bool get _isMessageTabActive =>
-      (_homeLogic?.selectedTabIndex.value ?? 0) == 1;
+  bool get _isMessageTabActive => (_homeLogic?.selectedTabIndex.value ?? 0) == 1;
 
   /// 当前页面是否可见
-  bool get _isPageVisible =>
-      _isMessageTabActive && (_routeService?.isHomeOnTop ?? true);
+  bool get _isPageVisible => _isMessageTabActive && (_routeService?.isHomeOnTop ?? true);
 
   @override
   void onInit() {
     super.onInit();
     _initOnlineStatusManagement();
+    _initCallEndedListener();
     // 首次加载数据
     loadCloseFriends();
     loadCallRecords(refresh: true);
   }
 
+  /// 初始化通话结束事件监听
+  void _initCallEndedListener() {
+    _callEndedSubscription = EventBusService.to.listen<CallEndedEvent>((event) {
+      appLogger.i('[CallTabLogic] received CallEndedEvent: $event');
+      // 延迟刷新，确保后端数据已更新
+      Future.delayed(const Duration(milliseconds: 500), () {
+        refreshAll();
+      });
+    });
+  }
+
   @override
   void onClose() {
+    _callEndedSubscription?.cancel();
     _disposeOnlineStatusManagement();
     super.onClose();
   }
@@ -167,9 +182,7 @@ class CallTabLogic extends GetxController with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
 
     _homeLogic = Get.isRegistered<HomeLogic>() ? Get.find<HomeLogic>() : null;
-    _routeService = Get.isRegistered<RouteVisibilityService>()
-        ? Get.find<RouteVisibilityService>()
-        : null;
+    _routeService = Get.isRegistered<RouteVisibilityService>() ? Get.find<RouteVisibilityService>() : null;
 
     if (_homeLogic != null) {
       if (_isPageVisible) {
@@ -273,8 +286,7 @@ class CallTabLogic extends GetxController with WidgetsBindingObserver {
 
   /// 刷新亲密好友的在线状态
   Future<void> _refreshOnlineStatusForCloseFriends() async {
-    final List<int> uids =
-        closeFriends.where((f) => f.uid > 0).map((f) => f.uid).toList();
+    final List<int> uids = closeFriends.where((f) => f.uid > 0).map((f) => f.uid).toList();
     if (uids.isEmpty) return;
 
     try {
@@ -289,8 +301,7 @@ class CallTabLogic extends GetxController with WidgetsBindingObserver {
 
   /// 刷新通话记录的在线状态
   Future<void> _refreshOnlineStatusForCallRecords() async {
-    final List<int> uids =
-        callRecords.where((r) => r.uid > 0).map((r) => r.uid).toList();
+    final List<int> uids = callRecords.where((r) => r.uid > 0).map((r) => r.uid).toList();
     if (uids.isEmpty) return;
 
     try {
