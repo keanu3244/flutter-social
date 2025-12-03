@@ -3,16 +3,16 @@ import 'dart:async';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 
+import '../constants/h5_web_link.dart';
 import '../core/http/request/pay.dart';
 import '../core/logger/app_logger.dart';
 import '../data/models/pay_models.dart';
-import '../i18n/translation_keys.dart';
-import '../routes/app_routes.dart';
 import '../data/repository/coin_store_repository.dart';
 import '../features/first_charge/first_charge_feature.dart';
 import '../features/goods/goods_countdown_timer.dart';
-import '../constants/h5_web_link.dart';
+import '../i18n/translation_keys.dart';
 import '../pages/h5_web/h5_web_arguments.dart';
+import '../routes/app_routes.dart';
 import 'app_config_service.dart';
 import 'event_bus_service.dart';
 import 'events/order_events.dart';
@@ -59,6 +59,7 @@ class GoodsService extends GetxService {
   static const int _maxOrderPollingAttempts = 20;
   static const Duration _orderPollingInterval = Duration(seconds: 3);
   StreamSubscription<OrderNotificationEvent>? _orderNotificationSub;
+
   // 监听登录态变化：登录后自动刷新金币商店；登出后清空状态
   Worker? _uidWorker;
 
@@ -206,9 +207,7 @@ class GoodsService extends GetxService {
       }
 
       final int nextIndex = fetched.indexWhere(
-        (e) =>
-            e.mannerId == selectedChannel.value?.mannerId &&
-            e.subChannel == selectedChannel.value?.subChannel,
+        (e) => e.mannerId == selectedChannel.value?.mannerId && e.subChannel == selectedChannel.value?.subChannel,
       );
       if (nextIndex >= 0) {
         selectedChannelIndex.value = nextIndex;
@@ -258,12 +257,11 @@ class GoodsService extends GetxService {
     _latestProductRequestKey = requestKey;
     productLoading.value = true;
     try {
-      final GetProductsListResponse productResponse = await _repository
-          .fetchProducts(
-            uid: uid,
-            manner: manner,
-            subChannel: channel.subChannel,
-          );
+      final GetProductsListResponse productResponse = await _repository.fetchProducts(
+        uid: uid,
+        manner: manner,
+        subChannel: channel.subChannel,
+      );
       if (_latestProductRequestKey != requestKey) {
         return;
       }
@@ -276,9 +274,7 @@ class GoodsService extends GetxService {
       } else {
         final ProductItem? defaultProduct = _pickDefaultProduct(products);
         selectedProduct.value = defaultProduct ?? products.first;
-        selectedProductIndex.value = defaultProduct != null
-            ? products.indexOf(defaultProduct)
-            : 0;
+        selectedProductIndex.value = defaultProduct != null ? products.indexOf(defaultProduct) : 0;
         _updateGoodsCountdownByProducts(products);
       }
 
@@ -357,21 +353,30 @@ class GoodsService extends GetxService {
   Future<void> openHistory() async {
     final Uri url = H5WebLink.financeGoldRecord.toUri();
     await AppRoute.h5web.toNamed(
-      arguments: H5WebArguments(url: url.toString()),
+      arguments: H5WebArguments(
+        url: url.toString(),
+        isAppendedOriginalParams: true,
+      ),
     );
   }
 
   Future<void> openCustomerService() async {
     final Uri url = H5WebLink.helpAndFeedback.toUri();
     await AppRoute.h5web.toNamed(
-      arguments: H5WebArguments(url: url.toString()),
+      arguments: H5WebArguments(
+        url: url.toString(),
+        isAppendedOriginalParams: true,
+      ),
     );
   }
 
   Future<void> openFirstChargeRule() async {
     final Uri url = H5WebLink.firstDepositRule.toUri();
     await AppRoute.h5web.toNamed(
-      arguments: H5WebArguments(url: url.toString()),
+      arguments: H5WebArguments(
+        url: url.toString(),
+        isAppendedOriginalParams: true,
+      ),
     );
   }
 
