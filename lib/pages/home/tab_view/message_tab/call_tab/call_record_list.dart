@@ -16,6 +16,7 @@ import '../../../../../pages/user_profile/user_profile_route.dart';
 import '../../../../../routes/app_routes.dart';
 import '../../../../../widgets/cached_image_helper.dart';
 import 'call_tab_logic.dart';
+import 'call_tab_skeleton.dart';
 
 /// 通话记录列表标题组件（用于 SliverToBoxAdapter）
 class CallRecordListHeader extends StatelessWidget {
@@ -81,9 +82,15 @@ class CallRecordSliverList extends StatelessWidget {
 
     return Obx(() {
       final records = logic.callRecords;
+      final isLoading = logic.callRecordsLoading.value;
+
+      // 加载中状态 - 显示骨架屏
+      if (isLoading && records.isEmpty) {
+        return const CallRecordSliverSkeleton(itemCount: 5);
+      }
 
       // 空状态时返回空 Sliver
-      if (records.isEmpty && !logic.callRecordsLoading.value) {
+      if (records.isEmpty) {
         return const SliverToBoxAdapter(child: CallRecordEmptyState());
       }
 

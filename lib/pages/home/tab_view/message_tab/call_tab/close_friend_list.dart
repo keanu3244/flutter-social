@@ -11,6 +11,7 @@ import '../../../../../i18n/index.dart';
 import '../../../../../routes/app_routes.dart';
 import '../../../../../widgets/cached_image_helper.dart';
 import 'call_tab_logic.dart';
+import 'call_tab_skeleton.dart';
 
 /// 亲密好友列表组件
 class CloseFriendList extends StatelessWidget {
@@ -40,21 +41,10 @@ class CloseFriendList extends StatelessWidget {
         SizedBox(
           height: 126.w,
           child: Obx(() {
-            // 加载中状态
+            // 加载中状态 - 显示骨架屏
             if (logic.closeFriendsLoading.value &&
                 logic.closeFriends.isEmpty) {
-              return Center(
-                child: SizedBox(
-                  width: 24.w,
-                  height: 24.w,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2.w,
-                    valueColor: AlwaysStoppedAnimation<Color>(
-                      AppColor.primaryColorPrimary.color,
-                    ),
-                  ),
-                ),
-              );
+              return const CloseFriendListSkeleton();
             }
 
             // 空状态
