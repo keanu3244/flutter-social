@@ -5,6 +5,7 @@ import '../../constants/app_colors.dart';
 import 'home_logic.dart';
 import 'models/home_tab.dart';
 import '../../services/im_service.dart';
+import 'widgets/home_first_charge_floating.dart';
 
 class HomeView extends GetView<HomeLogic> {
   const HomeView({super.key});
@@ -12,13 +13,19 @@ class HomeView extends GetView<HomeLogic> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Obx(
-        () => PageView(
-          controller: controller.pageController,
-          physics: const NeverScrollableScrollPhysics(),
-          onPageChanged: controller.onPageChanged,
-          children: controller.tabs.map((tab) => tab.builder()).toList(),
-        ),
+      body: Stack(
+        children: [
+          Obx(
+            () => PageView(
+              controller: controller.pageController,
+              physics: const NeverScrollableScrollPhysics(),
+              onPageChanged: controller.onPageChanged,
+              children: controller.tabs.map((tab) => tab.builder()).toList(),
+            ),
+          ),
+          // 首充浮窗
+          const HomeFirstChargeFloating(),
+        ],
       ),
       bottomNavigationBar: Obx(
         () => BottomNavigationBar(

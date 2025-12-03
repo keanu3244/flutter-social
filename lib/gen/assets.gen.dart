@@ -359,6 +359,14 @@ class $AssetsImagesFirstChargeGen {
   /// File path: assets/images/first_charge/coins.png
   AssetGenImage get coins => const AssetGenImage('assets/images/first_charge/coins.png');
 
+  /// File path: assets/images/first_charge/homepage_floating_window.png
+  AssetGenImage get homepageFloatingWindow =>
+      const AssetGenImage('assets/images/first_charge/homepage_floating_window.png');
+
+  /// File path: assets/images/first_charge/homepage_floating_window_ar.png
+  AssetGenImage get homepageFloatingWindowAr =>
+      const AssetGenImage('assets/images/first_charge/homepage_floating_window_ar.png');
+
   /// File path: assets/images/first_charge/popup_ar.png
   AssetGenImage get popupAr => const AssetGenImage('assets/images/first_charge/popup_ar.png');
 
@@ -390,6 +398,8 @@ class $AssetsImagesFirstChargeGen {
   List<dynamic> get values => [
     closeIcon,
     coins,
+    homepageFloatingWindow,
+    homepageFloatingWindowAr,
     popupAr,
     popupEn,
     question,
