@@ -312,15 +312,20 @@ class CallService extends GetxService {
     }
   }
 
-  /// 来电阶段拒接（业务要求：调用 hang-up 接口，而非 answer(false)）
+  /// 来电阶段拒接（调用 answer 接口，accepted 传 false）
   Future<void> rejectIncoming() async {
     final CallSession? s = _current.value;
     if (s == null) return;
     if (_state.value != CallState.ringingIncoming) return;
     try {
-      await LinkRequest.hangup(liveId: s.liveId);
+      await LinkRequest.answer(
+        peerId: s.peerUid,
+        liveId: s.liveId,
+        accepted: false,
+        mediaType: s.mediaType.value,
+      );
     } catch (e, st) {
-      appLogger.e('rejectIncoming(hangup) failed: $e', e, st);
+      appLogger.e('rejectIncoming failed: $e', e, st);
     } finally {
       _endAndClose(reason: CallEndReason.rejectIncoming);
     }
