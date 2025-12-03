@@ -6,8 +6,8 @@ import '../../constants/app_colors.dart';
 import '../../gen/assets.gen.dart';
 import '../../i18n/index.dart';
 import '../../routes/app_routes.dart';
-import '../../widgets/app_confirm_dialog.dart';
 import '../../services/user_service.dart';
+import '../../widgets/app_confirm_dialog.dart';
 import 'settings_logic.dart';
 
 /// 设置页视图
@@ -28,8 +28,9 @@ class _SettingsViewState extends State<SettingsView> {
   @override
   Widget build(BuildContext context) {
     // 计算当前语言显示文案
+    // 特殊逻辑：中文界面下显示 English，其他语言显示原生名称
     final String langCode = TranslationService.to.currentLanguage;
-    final String currentLanguageLabel = AppLocales.labelOf(langCode);
+    final String currentLanguageLabel = langCode == 'zh' ? 'English' : AppLocales.labelOf(langCode);
 
     return Scaffold(
       appBar: AppBar(
