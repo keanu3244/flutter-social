@@ -417,6 +417,8 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
           );
           // 发送成功后关闭礼物弹窗
           GiftSelectionSheet.close();
+          // 刷新金币余额
+          unawaited(UserService.to.refreshWalletInfo());
         } catch (e) {
           SmartDialog.showToast(TranslationKeys.requestFailed.tr);
           appLogger.e('payGiftOrder failed: $e');
