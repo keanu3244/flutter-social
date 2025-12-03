@@ -1090,6 +1090,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
       appLogger.e('发送消息失败: ${e.message}', e, stack);
       // 状态码 20000：余额不足 → 拉起充值弹窗
       if (e.statusCode == 20000) {
+        dismissKeyboard();
         CoinStoreBottomSheet.show(from: RechargeFrom.messageIm);
       }
       // 无论何种服务端错误，都提示文案
