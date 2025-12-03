@@ -185,7 +185,9 @@ const Map<String, String> en = {
   TranslationKeys.callHangup: 'Hang up',
   TranslationKeys.callHangupConfirm: 'Are you sure to hang up?',
   TranslationKeys.callContinue: 'Continue call',
-  TranslationKeys.callFreeRetentionTitle: 'Free call ends in @seconds s. Continue?',
+  TranslationKeys.callFreeRetentionTitle:
+      "Wait, don't go just yet! You still have @seconds s of @freeText video call time left.",
+  TranslationKeys.callFreeText: 'FREE',
   TranslationKeys.callAccept: 'Accept',
   TranslationKeys.callCamera: 'Camera',
   TranslationKeys.callCameraOffHint: 'You have turned off the camera',

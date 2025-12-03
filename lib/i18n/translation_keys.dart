@@ -183,6 +183,7 @@ class TranslationKeys {
   static const String callHangupConfirm = 'CALL_HANGUP_CONFIRM';
   static const String callContinue = 'CALL_CONTINUE';
   static const String callFreeRetentionTitle = 'CALL_FREE_RETENTION_TITLE';
+  static const String callFreeText = 'CALL_FREE_TEXT'; // 免费
   static const String callAccept = 'CALL_ACCEPT';
   static const String callCamera = 'CALL_CAMERA';
   static const String callCameraOffHint = 'CALL_CAMERA_OFF_HINT';

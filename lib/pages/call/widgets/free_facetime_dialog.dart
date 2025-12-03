@@ -161,47 +161,77 @@ class FreeFacetimeDialog extends StatelessWidget {
 
   Widget _buildRichTitle(int seconds) {
     final String secondsText = seconds.toString();
+    final String freeText = TranslationKeys.callFreeText.tr;
     final String tpl = TranslationKeys.callFreeRetentionTitle.trParams(
-      {'seconds': secondsText},
+      {'seconds': secondsText, 'freeText': freeText},
     );
-    // 简单高亮数字部分，适配当前三语文案格式
-    final List<TextSpan> spans = [];
-    final idx = tpl.indexOf(secondsText);
-    if (idx >= 0) {
-      spans.add(TextSpan(
-        text: tpl.substring(0, idx),
-        style: TextStyle(
-          fontSize: 18.sp,
-          fontWeight: FontWeight.w600,
-          color: AppColor.textColorText9.color,
-        ),
-      ));
-      spans.add(TextSpan(
+
+    // 高亮秒数和"免费"文案
+    final normalStyle = TextStyle(
+      fontSize: 18.sp,
+      fontWeight: FontWeight.w600,
+      color: AppColor.textColorText9.color,
+    );
+    final highlightStyle = TextStyle(
+      fontSize: 18.sp,
+      fontWeight: FontWeight.w700,
+      color: AppColor.primaryColorPrimary.color,
+    );
+
+    // 收集所有需要高亮的文本及其位置
+    final highlights = <({int start, int end, String text})>[];
+
+    final secondsIdx = tpl.indexOf(secondsText);
+    if (secondsIdx >= 0) {
+      highlights.add((
+        start: secondsIdx,
+        end: secondsIdx + secondsText.length,
         text: secondsText,
-        style: TextStyle(
-          fontSize: 18.sp,
-          fontWeight: FontWeight.w700,
-          color: AppColor.primaryColorPrimary.color,
-        ),
-      ));
-      spans.add(TextSpan(
-        text: tpl.substring(idx + secondsText.length),
-        style: TextStyle(
-          fontSize: 18.sp,
-          fontWeight: FontWeight.w600,
-          color: AppColor.textColorText9.color,
-        ),
-      ));
-    } else {
-      spans.add(TextSpan(
-        text: tpl,
-        style: TextStyle(
-          fontSize: 18.sp,
-          fontWeight: FontWeight.w600,
-          color: AppColor.textColorText9.color,
-        ),
       ));
     }
+
+    final freeIdx = tpl.indexOf(freeText);
+    if (freeIdx >= 0) {
+      highlights.add((
+        start: freeIdx,
+        end: freeIdx + freeText.length,
+        text: freeText,
+      ));
+    }
+
+    // 按位置排序
+    highlights.sort((a, b) => a.start.compareTo(b.start));
+
+    // 构建 TextSpan 列表
+    final List<TextSpan> spans = [];
+    int currentPos = 0;
+
+    for (final h in highlights) {
+      // 添加高亮前的普通文本
+      if (h.start > currentPos) {
+        spans.add(TextSpan(
+          text: tpl.substring(currentPos, h.start),
+          style: normalStyle,
+        ));
+      }
+      // 添加高亮文本
+      spans.add(TextSpan(text: h.text, style: highlightStyle));
+      currentPos = h.end;
+    }
+
+    // 添加最后一段普通文本
+    if (currentPos < tpl.length) {
+      spans.add(TextSpan(
+        text: tpl.substring(currentPos),
+        style: normalStyle,
+      ));
+    }
+
+    // 如果没有找到任何高亮内容，显示原始文本
+    if (spans.isEmpty) {
+      spans.add(TextSpan(text: tpl, style: normalStyle));
+    }
+
     return RichText(textAlign: TextAlign.center, text: TextSpan(children: spans));
   }
 }

@@ -185,7 +185,9 @@ const Map<String, String> ar = {
   TranslationKeys.callHangup: 'إنهاء',
   TranslationKeys.callHangupConfirm: 'هل أنت متأكد من إنهاء المكالمة؟',
   TranslationKeys.callContinue: 'متابعة المكالمة',
-  TranslationKeys.callFreeRetentionTitle: 'المكالمة المجانية تنتهي خلال @seconds ثانية، هل تريد المتابعة؟',
+  TranslationKeys.callFreeRetentionTitle:
+      'انتظر، لا تذهب الآن! لا يزال لديك @seconds ثانية من وقت مكالمة الفيديو @freeText.',
+  TranslationKeys.callFreeText: 'المجانية',
   TranslationKeys.callAccept: 'قبول',
   TranslationKeys.callCamera: 'الكاميرا',
   TranslationKeys.callCameraOffHint: 'لقد أوقفت تشغيل الكاميرا',
