@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:get/get.dart';
 
 import '../constants/storage_keys.dart';
@@ -5,14 +7,18 @@ import '../core/storage/storage_service.dart';
 import '../core/logger/app_logger.dart';
 import '../core/http/request/user.dart' as req;
 import '../core/http/request/finance.dart' as finance_request;
+import '../data/models/im_models.dart';
 import '../data/models/user_models.dart' as um;
 import '../data/repository/im_repository.dart';
+import 'event_bus_service.dart';
+import 'events/im_events.dart';
 
 class UserService extends GetxService {
   static UserService get to => Get.find();
   static const int _maxInitRetry = 3;
 
   final StorageService _storage = StorageService();
+  StreamSubscription<ImGlobalClientMessageEvent>? _globalClientSub;
 
   final RxnInt _uid = RxnInt();
   final RxnString _session = RxnString();
@@ -60,7 +66,28 @@ class UserService extends GetxService {
     }
     // 初始化时计算一次（此时 ever 可能还未生效）
     _updateLoginState();
+
+    // 监听全局客户端事件（金币更新等）
+    _globalClientSub = EventBusService.to
+        .on<ImGlobalClientMessageEvent>()
+        .listen(_onGlobalClientEvent);
+
     super.onInit();
+  }
+
+  void _onGlobalClientEvent(ImGlobalClientMessageEvent event) {
+    for (final msg in event.linkMsgs) {
+      if (msg.tp == GlobalClientLinkMsgType.goldCoinUpdate) {
+        appLogger.d('收到金币更新通知，刷新钱包信息');
+        refreshWalletInfo();
+      }
+    }
+  }
+
+  @override
+  void onClose() {
+    _globalClientSub?.cancel();
+    super.onClose();
   }
 
   Future<void> setAuth({required int uid, required String session}) async {

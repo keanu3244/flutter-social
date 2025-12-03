@@ -1602,18 +1602,34 @@ class SocketGlobalClientMessageData {
   };
 }
 
+/// 全局客户端消息类型
+enum GlobalClientLinkMsgType {
+  /// 金币更新
+  goldCoinUpdate('gold_coin_update');
+
+  final String value;
+  const GlobalClientLinkMsgType(this.value);
+
+  static GlobalClientLinkMsgType? fromJson(dynamic v) => v is String
+      ? GlobalClientLinkMsgType.values.firstWhere(
+          (e) => e.value == v,
+          orElse: () => GlobalClientLinkMsgType.goldCoinUpdate,
+        )
+      : null;
+}
+
 class SocketGlobalClientLinkMsg {
-  final String? tp; // 'gold_coin_update'
+  final GlobalClientLinkMsgType? tp;
   final int? uid;
   const SocketGlobalClientLinkMsg({this.tp, this.uid});
 
   factory SocketGlobalClientLinkMsg.fromJson(Map<String, dynamic> json) =>
       SocketGlobalClientLinkMsg(
-        tp: json['tp']?.toString(),
+        tp: GlobalClientLinkMsgType.fromJson(json['tp']),
         uid: json['uid'] as int?,
       );
 
-  Map<String, dynamic> toJson() => {'tp': tp, 'uid': uid};
+  Map<String, dynamic> toJson() => {'tp': tp?.value, 'uid': uid};
 }
 
 class SocketWishlistGiftMessageData {
@@ -1649,14 +1665,30 @@ class SocketWishlistGiftMessageData {
   };
 }
 
+/// 心愿单礼物消息类型
+enum WishlistGiftLinkMsgType {
+  /// 发送心愿单礼物弹窗
+  sendWishlistGiftPop('send_wishlist_gift_pop');
+
+  final String value;
+  const WishlistGiftLinkMsgType(this.value);
+
+  static WishlistGiftLinkMsgType? fromJson(dynamic v) => v is String
+      ? WishlistGiftLinkMsgType.values.firstWhere(
+          (e) => e.value == v,
+          orElse: () => WishlistGiftLinkMsgType.sendWishlistGiftPop,
+        )
+      : null;
+}
+
 class SocketWishlistGiftLinkMsg {
-  final String? tp; // 'send_wishlist_gift_pop'
+  final WishlistGiftLinkMsgType? tp;
   final SocketWishlistGiftInfo? giftInfo;
   const SocketWishlistGiftLinkMsg({this.tp, this.giftInfo});
 
   factory SocketWishlistGiftLinkMsg.fromJson(Map<String, dynamic> json) =>
       SocketWishlistGiftLinkMsg(
-        tp: json['tp']?.toString(),
+        tp: WishlistGiftLinkMsgType.fromJson(json['tp']),
         giftInfo: json['gift_info'] == null
             ? null
             : SocketWishlistGiftInfo.fromJson(
@@ -1664,7 +1696,8 @@ class SocketWishlistGiftLinkMsg {
               ),
       );
 
-  Map<String, dynamic> toJson() => {'tp': tp, 'gift_info': giftInfo?.toJson()};
+  Map<String, dynamic> toJson() =>
+      {'tp': tp?.value, 'gift_info': giftInfo?.toJson()};
 }
 
 class SocketWishlistGiftInfo {

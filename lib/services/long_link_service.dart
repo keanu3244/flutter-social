@@ -61,6 +61,28 @@ class MySocketListener extends SocketListener {
             onLogin(data.ms!);
           }
         }
+        if (message.b?.ev == SocketEvent.globalClient && message.ms != null) {
+          // 处理全局客户端消息（如金币更新等）
+          final data =
+              SocketMessageData<SocketGlobalClientMessageData>.fromJson(
+            result.responseDict!,
+            parseMs: (json) => SocketGlobalClientMessageData.fromJson(json),
+          );
+          if (data.ms != null && data.ms!.isNotEmpty) {
+            onGlobalClient(data.ms!);
+          }
+        }
+        if (message.b?.ev == SocketEvent.wishlistGift && message.ms != null) {
+          // 处理心愿单礼物消息
+          final data =
+              SocketMessageData<SocketWishlistGiftMessageData>.fromJson(
+            result.responseDict!,
+            parseMs: (json) => SocketWishlistGiftMessageData.fromJson(json),
+          );
+          if (data.ms != null && data.ms!.isNotEmpty) {
+            onWishlistGift(data.ms!);
+          }
+        }
       }
     }
   }
@@ -80,6 +102,16 @@ class MySocketListener extends SocketListener {
   void onLogin(List<SocketLoginMessageData> data) {
     appLogger.logger.i('收到登录事件: $data');
     _eventBus.fire(ImLoginMessageEvent(messages: data));
+  }
+
+  void onGlobalClient(List<SocketGlobalClientMessageData> data) {
+    appLogger.logger.i('收到全局客户端事件: $data');
+    _eventBus.fire(ImGlobalClientMessageEvent(messages: data));
+  }
+
+  void onWishlistGift(List<SocketWishlistGiftMessageData> data) {
+    appLogger.logger.i('收到心愿单礼物事件: $data');
+    _eventBus.fire(ImWishlistGiftMessageEvent(messages: data));
   }
 }
 
