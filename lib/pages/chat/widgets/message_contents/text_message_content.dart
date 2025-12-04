@@ -56,8 +56,10 @@ class TextMessageContent extends StatelessWidget {
     final bool loading = translation?.loading ?? false;
     final bool hasResult = translation?.hasResult ?? false;
     final bool error = translation?.error ?? false;
+    // 仅在有翻译结果或失败时展示翻译区块；
+    // “翻译中”状态只通过按钮展示，气泡内不再单独显示。
     final bool showTranslationSection =
-        !isMine && translation != null && (loading || hasResult || error);
+        !isMine && translation != null && (hasResult || error);
     if (showTranslationSection) {
       children.add(
         _TranslationSection(
