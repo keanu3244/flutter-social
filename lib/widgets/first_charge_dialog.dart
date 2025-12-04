@@ -47,10 +47,6 @@ const double _kH5ButtonBottom = 0;
 /// 对话框样式常量：集中管理颜色、渐变等样式定义
 class _DialogStyles {
   // 渐变色
-  static const List<Color> buttonGradient = [
-    Color(0xFFFF9126),
-    Color(0xFFFF5D1C),
-  ];
   static const List<Color> coinBadgeGradient = [
     Color(0xFF7F5DFF),
     Color(0xFFE35BFF),
