@@ -13,13 +13,13 @@ import 'package:video_player/video_player.dart';
 import '../constants/app_colors.dart';
 import '../data/models/pay_models.dart';
 import '../data/models/product_item_ext.dart';
+import '../features/first_charge/first_charge_feature.dart';
+import '../features/first_charge/first_charge_state.dart';
 import '../gen/assets.gen.dart';
 import '../i18n/translation_keys.dart';
 import '../services/app_config_service.dart';
-import '../services/goods_service.dart';
 import '../services/first_charge_video_service.dart';
-import '../features/first_charge/first_charge_feature.dart';
-import '../features/first_charge/first_charge_state.dart';
+import '../services/goods_service.dart';
 
 // 以下常量来自 H5 首充弹窗设计稿，用于按比例缩放各类 UI 元素
 const double _kH5BgWidth = 709;
@@ -82,6 +82,7 @@ class _PurchaseButton extends StatelessWidget {
     this.showBuyNowText = true,
     this.height,
     this.priceColor = Colors.white,
+    this.verticalPriceLayout = false,
   });
 
   final ProductItem product;
@@ -90,6 +91,7 @@ class _PurchaseButton extends StatelessWidget {
   final bool showBuyNowText;
   final double? height;
   final Color priceColor;
+  final bool verticalPriceLayout;
 
   @override
   Widget build(BuildContext context) {
@@ -105,11 +107,6 @@ class _PurchaseButton extends StatelessWidget {
           height: height ?? 52.w,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular((height ?? 52.w) / 2),
-            gradient: LinearGradient(
-              colors: _DialogStyles.buttonGradient,
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-            ),
           ),
           padding: EdgeInsets.symmetric(horizontal: 18.w),
           child: Center(
@@ -136,31 +133,59 @@ class _PurchaseButton extends StatelessWidget {
                         ),
                         SizedBox(height: 2.w),
                       ],
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            product.formattedPayPrice(currency),
-                            style: _DialogStyles.priceTextStyle(
-                              18.sp,
-                            ).copyWith(color: priceColor),
-                          ),
-                          if (showOrigin) ...[
-                            SizedBox(width: 6.w),
+                      // 根据 verticalPriceLayout 决定价格布局方向
+                      if (verticalPriceLayout)
+                        // 垂直布局：价格在上，原价在下（视频弹窗样式）
+                        Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
                             Text(
-                              product.formattedOriginPrice(currency),
-                              style: TextStyle(
-                                fontSize: 12.sp,
-                                color: Colors.white.withValues(alpha: 0.72),
-                                fontWeight: FontWeight.w600,
-                                decoration: TextDecoration.lineThrough,
-                                decorationColor:
-                                    AppColor.opacityColorWhite70.color,
-                              ),
+                              product.formattedPayPrice(currency),
+                              style: _DialogStyles.priceTextStyle(
+                                18.sp,
+                              ).copyWith(color: priceColor),
                             ),
+                            if (showOrigin) ...[
+                              SizedBox(height: 1.5.w),
+                              Text(
+                                product.formattedOriginPrice(currency),
+                                style: TextStyle(
+                                  fontSize: 12.sp,
+                                  color: Colors.white.withValues(alpha: 0.72),
+                                  fontWeight: FontWeight.w600,
+                                  decoration: TextDecoration.lineThrough,
+                                  decorationColor: AppColor.opacityColorWhite70.color,
+                                ),
+                              ),
+                            ],
                           ],
-                        ],
-                      ),
+                        )
+                      else
+                        // 水平布局：价格和原价并排（图文弹窗样式）
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              product.formattedPayPrice(currency),
+                              style: _DialogStyles.priceTextStyle(
+                                18.sp,
+                              ).copyWith(color: priceColor),
+                            ),
+                            if (showOrigin) ...[
+                              SizedBox(width: 6.w),
+                              Text(
+                                product.formattedOriginPrice(currency),
+                                style: TextStyle(
+                                  fontSize: 12.sp,
+                                  color: Colors.white.withValues(alpha: 0.72),
+                                  fontWeight: FontWeight.w600,
+                                  decoration: TextDecoration.lineThrough,
+                                  decorationColor: AppColor.opacityColorWhite70.color,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
                     ],
                   ),
           ),
@@ -222,6 +247,7 @@ class _FirstChargeDialogState extends State<FirstChargeDialog> {
   int _currentIndex = 0;
 
   GoodsService get _goods => widget.goods;
+
   FirstChargeFeature get _feature => widget.feature;
 
   @override
@@ -252,13 +278,10 @@ class _FirstChargeDialogState extends State<FirstChargeDialog> {
           if (!state.available || items.isEmpty) {
             return const SizedBox.shrink();
           }
-          final int serviceIndex = state.selectedIndex
-              .clamp(0, items.length - 1)
-              .toInt();
+          final int serviceIndex = state.selectedIndex.clamp(0, items.length - 1).toInt();
           if (_currentIndex != serviceIndex) {
             _currentIndex = serviceIndex;
-            if (_pageController.hasClients &&
-                _pageController.page?.round() != serviceIndex) {
+            if (_pageController.hasClients && _pageController.page?.round() != serviceIndex) {
               _pageController.jumpToPage(serviceIndex);
             }
           }
@@ -280,9 +303,7 @@ class _FirstChargeDialogState extends State<FirstChargeDialog> {
   Widget _buildGraphicDialog(BuildContext context, List<ProductItem> items) {
     final bool isRtl = Directionality.of(context) == TextDirection.rtl;
     final ProductItem product = items[_currentIndex];
-    final AssetGenImage background = isRtl
-        ? Assets.images.firstCharge.popupAr
-        : Assets.images.firstCharge.popupEn;
+    final AssetGenImage background = isRtl ? Assets.images.firstCharge.popupAr : Assets.images.firstCharge.popupEn;
 
     return Container(
       width: 328.w,
@@ -467,7 +488,7 @@ class _GraphicCard extends StatelessWidget {
                 top: 4.w,
                 left: isRtl ? null : 0,
                 right: isRtl ? 0 : null,
-                child: _GraphicTimer(feature: feature),
+                child: _GraphicTimer(feature: feature, scale: 1),
               ),
               // 问号图标（装饰性，不可点击）
               Positioned(
@@ -772,9 +793,10 @@ class _VideoDialogBodyState extends State<_VideoDialogBody> {
     final bool isRtl = Directionality.of(context) == TextDirection.rtl;
     final VideoPlayerController? video = _videoHandle?.controller;
     final layout = _VideoLayout(widget.maxWidth);
-    final double questionSpacing = 12.w;
-    final double actIconTop = 90.w;
-    final double actIconHorizontal = 6.w;
+    // 根据 Figma 设计稿精确计算折扣标签位置
+    // 设计稿中折扣标签距离屏幕右边缘约 14.5px，距顶部 135px
+    final double actIconTop = 50.w;
+    final double actIconRight = 15.w;
 
     return SizedBox(
       width: widget.maxWidth,
@@ -810,8 +832,8 @@ class _VideoDialogBodyState extends State<_VideoDialogBody> {
           ),
           Positioned(
             top: actIconTop,
-            right: isRtl ? null : actIconHorizontal,
-            left: isRtl ? actIconHorizontal : null,
+            right: isRtl ? null : actIconRight,
+            left: isRtl ? actIconRight : null,
             child: _ActIcon(
               actIcon: widget.product.actIcon,
               scale: layout.scale,
@@ -827,34 +849,15 @@ class _VideoDialogBodyState extends State<_VideoDialogBody> {
               scale: layout.scale,
             ),
           ),
-          // 顶部倒计时与规则入口
+          // 顶部倒计时
           Positioned(
-            top: layout.countdownTop,
+            top: layout.countdownTop + 2.w,
             left: isRtl ? null : layout.countdownOffset,
             right: isRtl ? layout.countdownOffset : null,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              textDirection: isRtl ? TextDirection.rtl : TextDirection.ltr,
-              children: [
-                _GraphicTimer(feature: widget.feature, scale: layout.scale),
-                SizedBox(width: questionSpacing),
-                GestureDetector(
-                  onTap: widget.goods.openFirstChargeRule,
-                  child: SvgPicture.asset(
-                    Assets.images.firstCharge.question,
-                    width: 18.w,
-                    height: 18.w,
-                    colorFilter: const ColorFilter.mode(
-                      Colors.white,
-                      BlendMode.srcIn,
-                    ),
-                  ),
-                ),
-              ],
-            ),
+            child: _GraphicTimer(feature: widget.feature, scale: layout.scale),
           ),
 
-          // 底部按钮：视频样式使用透明背景按钮
+          // 底部按钮：视频样式使用垂直价格布局
           Positioned(
             bottom: layout.buttonBottom,
             left: isRtl ? null : layout.buttonLeft,
@@ -868,6 +871,7 @@ class _VideoDialogBodyState extends State<_VideoDialogBody> {
               showBuyNowText: false,
               height: layout.buttonHeight,
               priceColor: AppColor.textColorText0.color,
+              verticalPriceLayout: true, // 视频弹窗使用垂直价格布局
             ),
           ),
         ],
@@ -891,8 +895,7 @@ class _VideoDialogBodyState extends State<_VideoDialogBody> {
     return FutureBuilder<void>(
       future: _initFuture,
       builder: (context, snapshot) {
-        if (snapshot.connectionState != ConnectionState.done ||
-            snapshot.hasError) {
+        if (snapshot.connectionState != ConnectionState.done || snapshot.hasError) {
           return Container(
             color: Colors.black.withValues(alpha: 0.15),
             alignment: Alignment.center,
@@ -927,9 +930,7 @@ class _ActIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (actIcon == null ||
-        actIcon!.isEmpty ||
-        actIcon!.toLowerCase().endsWith('.svga')) {
+    if (actIcon == null || actIcon!.isEmpty || actIcon!.toLowerCase().endsWith('.svga')) {
       return const SizedBox.shrink();
     }
     final double width = 397.44 * scale;
@@ -953,41 +954,98 @@ class _VideoCoinBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final double arrowWidth = 16.w * scale;
+    final double arrowHeight = 7.w * scale;
+    final double radius = 22.r * scale;
+    final EdgeInsets contentPadding = EdgeInsets.fromLTRB(
+      16.w * scale,
+      8.w * scale,
+      16.w * scale,
+      8.w * scale + arrowHeight, // 底部预留箭头高度，避免内容下沉
+    );
+
     return Align(
       alignment: Alignment.center,
-      child: Container(
-        padding: EdgeInsets.symmetric(
-          horizontal: 16.w * scale,
-          vertical: 8.w * scale,
+      child: ClipPath(
+        clipBehavior: Clip.antiAlias,
+        clipper: _CoinBadgeClipper(
+          arrowWidth: arrowWidth,
+          arrowHeight: arrowHeight,
+          radius: radius,
         ),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(colors: _DialogStyles.coinBadgeGradient),
-          borderRadius: BorderRadius.circular(22.r * scale),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 6.w * scale,
-          children: [
-            Assets.images.firstCharge.videoCoin.image(
-              width: 22.w * scale,
-              height: 22.w * scale,
-            ),
-            Text(
-              product.formattedTotalCoins,
-              style: TextStyle(
-                fontSize: 18.sp * scale,
-                color: Colors.white,
-                fontWeight: FontWeight.w700,
+        child: Container(
+          padding: contentPadding,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(colors: _DialogStyles.coinBadgeGradient),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 6.w * scale,
+            children: [
+              // 金币图标（根据 Figma 设计稿调整为 15px）
+              Assets.images.firstCharge.videoCoin.image(
+                width: 15.w * scale,
+                height: 15.w * scale,
               ),
-            ),
-            Assets.images.firstCharge.videoVector.image(
-              width: 12.w * scale,
-              height: 12.w * scale,
-            ),
-          ],
+              // 金币数量文字（根据 Figma 设计稿调整为 16px）
+              Text(
+                product.formattedTotalCoins,
+                style: TextStyle(
+                  fontSize: 16.sp * scale,
+                  color: Colors.white,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
+  }
+}
+
+/// 金币徽章裁剪器：支持底部等腰三角与圆角矩形一体成型
+class _CoinBadgeClipper extends CustomClipper<Path> {
+  _CoinBadgeClipper({
+    required this.arrowWidth,
+    required this.arrowHeight,
+    required this.radius,
+  });
+
+  final double arrowWidth;
+  final double arrowHeight;
+  final double radius;
+
+  @override
+  Path getClip(Size size) {
+    final Path path = Path();
+    final double rectHeight = size.height - arrowHeight;
+    final double centerX = size.width / 2;
+    final double halfArrow = arrowWidth / 2;
+    final double effectiveRadius = [
+      radius,
+      rectHeight / 2,
+      size.width / 2, // 防止宽度过窄时半径溢出
+    ].reduce((a, b) => a < b ? a : b);
+
+    // 使用 RRect 保证圆角与设计稿一致，再叠加三角形
+    final Rect rect = Rect.fromLTWH(0, 0, size.width, rectHeight);
+    path.addRRect(RRect.fromRectAndRadius(rect, Radius.circular(effectiveRadius)));
+
+    // 底部等腰三角
+    path.moveTo(centerX - halfArrow, rectHeight);
+    path.lineTo(centerX, rectHeight + arrowHeight);
+    path.lineTo(centerX + halfArrow, rectHeight);
+    path.close();
+
+    return path;
+  }
+
+  @override
+  bool shouldReclip(covariant _CoinBadgeClipper oldClipper) {
+    return arrowWidth != oldClipper.arrowWidth ||
+        arrowHeight != oldClipper.arrowHeight ||
+        radius != oldClipper.radius;
   }
 }
 
@@ -1018,9 +1076,7 @@ class _PageIndicator extends StatelessWidget {
           height: 8.w,
           margin: EdgeInsets.symmetric(horizontal: 3.w),
           decoration: BoxDecoration(
-            color: active
-                ? AppColor.primaryColorPrimary.color
-                : AppColor.primaryColorPrimary.color.withValues(alpha: 0.3),
+            color: active ? AppColor.primaryColorPrimary.color : AppColor.primaryColorPrimary.color.withValues(alpha: 0.3),
             borderRadius: BorderRadius.circular(4.w),
           ),
         );
@@ -1061,9 +1117,7 @@ class _IconCircleButton extends StatelessWidget {
         onTap: onTap,
         child: Padding(
           padding: EdgeInsets.all(6.w),
-          child: tooltip == null || tooltip!.isEmpty
-              ? iconWidget
-              : Tooltip(message: tooltip!, child: iconWidget),
+          child: tooltip == null || tooltip!.isEmpty ? iconWidget : Tooltip(message: tooltip!, child: iconWidget),
         ),
       ),
     );
