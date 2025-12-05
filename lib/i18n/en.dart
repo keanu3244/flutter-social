@@ -17,6 +17,13 @@ const Map<String, String> en = {
   // Login related
   TranslationKeys.loginButton: 'Login',
   TranslationKeys.loginAgreement: 'By logging in, you agree to the User Agreement and Privacy Policy',
+  TranslationKeys.loginFastButton: 'Fast Login',
+  TranslationKeys.loginOrLoginWith: 'Or login with',
+  TranslationKeys.loginCantLogin: "Can't Login?",
+  TranslationKeys.loginAgreementPrefix: 'by signing up you are agreeing to our ',
+  TranslationKeys.loginPrivacyPolicy: 'privacy policy ',
+  TranslationKeys.loginAgreementAnd: 'and ',
+  TranslationKeys.loginTermsOfService: 'terms of service',
 
   // Login process prompts
   TranslationKeys.loginLoading: 'Logging in... ',

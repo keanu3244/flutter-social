@@ -15,6 +15,13 @@ class TranslationKeys {
   // 登录相关（保留登录页面使用的）
   static const String loginButton = 'LOGIN_BUTTON';
   static const String loginAgreement = 'LOGIN_AGREEMENT';
+  static const String loginFastButton = 'LOGIN_FAST_BUTTON';
+  static const String loginOrLoginWith = 'LOGIN_OR_LOGIN_WITH';
+  static const String loginCantLogin = 'LOGIN_CANT_LOGIN';
+  static const String loginAgreementPrefix = 'LOGIN_AGREEMENT_PREFIX';
+  static const String loginPrivacyPolicy = 'LOGIN_PRIVACY_POLICY';
+  static const String loginAgreementAnd = 'LOGIN_AGREEMENT_AND';
+  static const String loginTermsOfService = 'LOGIN_TERMS_OF_SERVICE';
 
   // 登录过程提示
   static const String loginLoading = 'LOGIN_LOADING';

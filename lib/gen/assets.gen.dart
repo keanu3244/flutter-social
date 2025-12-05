@@ -201,6 +201,12 @@ class $AssetsImagesGen {
   /// File path: assets/images/left_arrow_ico.png
   AssetGenImage get leftArrowIco => const AssetGenImage('assets/images/left_arrow_ico.png');
 
+  /// File path: assets/images/login_btn_ico.png
+  AssetGenImage get loginBtnIco => const AssetGenImage('assets/images/login_btn_ico.png');
+
+  /// File path: assets/images/login_head_bg.png
+  AssetGenImage get loginHeadBg => const AssetGenImage('assets/images/login_head_bg.png');
+
   /// File path: assets/images/male_ico.png
   AssetGenImage get maleIco => const AssetGenImage('assets/images/male_ico.png');
 
@@ -325,6 +331,8 @@ class $AssetsImagesGen {
     keyboardIco,
     languageIco,
     leftArrowIco,
+    loginBtnIco,
+    loginHeadBg,
     maleIco,
     microphoneIco,
     moreIco,

@@ -34,6 +34,8 @@ enum AppColor {
   textColorText3(Color(0xFFCCCCCC)), // ----text-color-text-3
   textColorText2(Color(0xFFE6E6E6)), // ----text-color-text-2
   textColorText0(Color(0xFFFFFFFF)), // ----text-color-text-0
+  textColorTextBlack1(Color(0xFF111111)), // ----text-color-text-black-1
+  textColorTextBlack3(Color(0xFF777777)), // ----text-color-text-black-3
 
   // 填充 / 背景
   fillColorFillPrimary(Color(0xFFFFF2E8)), // ----fill-color-fill-primary
@@ -89,6 +91,9 @@ enum AppColor {
   opacityColorBlack50(
     Color(0x80000000),
   ), // ----opacity-color-black-50 rgba(0,0,0,0.5)
+  opacityColorBlack60(
+    Color(0x99000000),
+  ), // ----opacity-color-black-60 rgba(0,0,0,0.6)
   opacityColorBlack0(
     Color(0x00000000),
   ), // ----opacity-color-black-0 rgba(0,0,0,0)
@@ -114,7 +119,16 @@ enum AppColor {
   orangeOrange4(Color(0xFFFFBD66)), // ----orange-orange-4
   maleColor(Color(0xFF00B9F3)), // ----male-color
   femaleColor(Color(0xFFFF5981)), // ----female-color
-  colorGray300(Color(0xFFD1D5DB)); // ----color-gray-300
+  colorGray300(Color(0xFFD1D5DB)), // ----color-gray-300
+
+  // 登录页渐变
+  buttonColorFastLoginStart(Color(0xFFFFBB64)), // ----button-color-fast-login-start
+  buttonColorFastLoginMiddle(Color(0xFFFF9F41)), // ----button-color-fast-login-middle
+  buttonColorFastLoginEnd(Color(0xFFFF8521)), // ----button-color-fast-login-end
+  loginBgStart(Color(0xFF332301)), // ----login-bg-start
+  loginBgEnd(Color(0xFF201609)), // ----login-bg-end
+  loginSubText(Color(0xFFBFA684)), // ----login-sub-text
+  loginDivider(Color(0xFF6E6253)); // ----login-divider
 
   const AppColor(this.color);
 

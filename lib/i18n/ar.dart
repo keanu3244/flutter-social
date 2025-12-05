@@ -17,6 +17,13 @@ const Map<String, String> ar = {
   // Login related
   TranslationKeys.loginButton: 'تسجيل الدخول',
   TranslationKeys.loginAgreement: 'بتسجيل الدخول فإنك توافق على اتفاقية المستخدم وسياسة الخصوصية',
+  TranslationKeys.loginFastButton: 'تسجيل دخول سريع',
+  TranslationKeys.loginOrLoginWith: 'أو سجّل الدخول عبر',
+  TranslationKeys.loginCantLogin: 'لا يمكنك تسجيل الدخول؟',
+  TranslationKeys.loginAgreementPrefix: 'بالتسجيل فإنك توافق على ',
+  TranslationKeys.loginPrivacyPolicy: 'سياسة الخصوصية ',
+  TranslationKeys.loginAgreementAnd: 'و ',
+  TranslationKeys.loginTermsOfService: 'شروط الخدمة',
 
   // Login process prompts
   TranslationKeys.loginLoading: 'جاري تسجيل الدخول...',

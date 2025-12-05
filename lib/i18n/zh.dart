@@ -17,6 +17,13 @@ const Map<String, String> zh = {
   // 登录相关
   TranslationKeys.loginButton: '登录',
   TranslationKeys.loginAgreement: '登录即表示同意用户协议和隐私政策',
+  TranslationKeys.loginFastButton: '快速登录',
+  TranslationKeys.loginOrLoginWith: '或使用以下方式登录',
+  TranslationKeys.loginCantLogin: '无法登录？',
+  TranslationKeys.loginAgreementPrefix: '登录或注册即表示同意',
+  TranslationKeys.loginPrivacyPolicy: '《隐私政策》',
+  TranslationKeys.loginAgreementAnd: '和',
+  TranslationKeys.loginTermsOfService: '《服务条款》',
 
   // 登录过程提示
   TranslationKeys.loginLoading: '登录中...',

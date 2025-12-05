@@ -17,6 +17,13 @@ const Map<String, String> de = {
   // Login related
   TranslationKeys.loginButton: 'Anmelden',
   TranslationKeys.loginAgreement: 'Mit der Anmeldung stimmen Sie den Nutzungsbedingungen und der Datenschutzrichtlinie zu',
+  TranslationKeys.loginFastButton: 'Schneller Login',
+  TranslationKeys.loginOrLoginWith: 'Oder anmelden mit',
+  TranslationKeys.loginCantLogin: 'Du kannst dich nicht anmelden?',
+  TranslationKeys.loginAgreementPrefix: 'Mit der Registrierung stimmst du unserer ',
+  TranslationKeys.loginPrivacyPolicy: 'Datenschutzerklärung ',
+  TranslationKeys.loginAgreementAnd: 'und ',
+  TranslationKeys.loginTermsOfService: 'Nutzungsbedingungen zu',
 
   // Login process prompts
   TranslationKeys.loginLoading: 'Anmeldung läuft...',
