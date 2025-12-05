@@ -72,6 +72,9 @@ class CallService extends GetxService {
   // 去重：已处理过的 (liveId,tp) 组合 + 时间，便于定期清理
   final LinkedHashMap<String, DateTime> _handledMarks = LinkedHashMap<String, DateTime>();
 
+  // 标记是否正在执行结束通话操作（挂断/取消），防止期间处理 media.answer/connected 导致状态紊乱
+  bool _isEnding = false;
+
   late final StreamSubscription _subscription;
 
   /// 最近一次结束通话的原因（仅用于调试与问题分析）。
@@ -301,11 +304,13 @@ class CallService extends GetxService {
     final CallSession? s = _current.value;
     if (s == null) return;
     if (_state.value != CallState.ringingOutgoing) return;
+    _isEnding = true;
     try {
       await LinkRequest.cancelCall(peerId: s.peerUid, liveId: s.liveId);
     } catch (e, st) {
       appLogger.e('cancelOutgoing failed: $e', e, st);
     } finally {
+      _isEnding = false;
       _endAndClose(reason: CallEndReason.cancelOutgoing);
     }
   }
@@ -315,6 +320,7 @@ class CallService extends GetxService {
     final CallSession? s = _current.value;
     if (s == null) return;
     if (_state.value != CallState.ringingIncoming) return;
+    _isEnding = true;
     try {
       await LinkRequest.answer(
         peerId: s.peerUid,
@@ -325,6 +331,7 @@ class CallService extends GetxService {
     } catch (e, st) {
       appLogger.e('rejectIncoming failed: $e', e, st);
     } finally {
+      _isEnding = false;
       _endAndClose(reason: CallEndReason.rejectIncoming);
     }
   }
@@ -336,11 +343,13 @@ class CallService extends GetxService {
     if (_state.value != CallState.inCall && _state.value != CallState.connecting) {
       return;
     }
+    _isEnding = true;
     try {
       await LinkRequest.hangup(liveId: s.liveId);
     } catch (e, st) {
       appLogger.e('hangup failed: $e', e, st);
     } finally {
+      _isEnding = false;
       _endAndClose(reason: CallEndReason.manualHangup);
     }
   }
@@ -464,6 +473,11 @@ class CallService extends GetxService {
     required String liveId,
     required im.SocketMediaLongLinkMessageData data,
   }) {
+    // 结束操作进行中时忽略接听消息，避免状态紊乱
+    if (_isEnding) {
+      appLogger.w('[CallService] Ignore media.answer: ending in progress, liveId=$liveId');
+      return;
+    }
     final CallSession? s = _current.value;
     if (s == null || s.liveId != liveId) return;
     // accepted=true -> 进入通话页；否则结束
@@ -510,9 +524,14 @@ class CallService extends GetxService {
         CallUiOverlayController.to.state.value = CallUiOverlayState.connecting;
       } catch (_) {}
       // 绑定远端画布（重试几次以应对引擎尚未就绪）
+      // 捕获当前 liveId 用于异步任务中校验会话有效性
+      final String currentLiveId = liveId;
       Future<void>(() async {
         for (int i = 0; i < 5; i++) {
           await Future<void>.delayed(Duration(milliseconds: i == 0 ? 0 : 120));
+          // 校验会话是否仍然有效，避免挂断后继续绑定画布
+          if (_current.value?.liveId != currentLiveId) break;
+          if (_isEnding || _state.value == CallState.idle || _state.value == CallState.ended) break;
           if (!Get.isRegistered<CallInCallLogic>()) continue;
           final l = Get.find<CallInCallLogic>();
           if (l.remoteCanvasWidget != null) break;
@@ -563,6 +582,11 @@ class CallService extends GetxService {
   }
 
   void _handleMediaConnected({required String liveId}) {
+    // 结束操作进行中时忽略连接消息，避免状态紊乱
+    if (_isEnding) {
+      appLogger.w('[CallService] Ignore media.connected: ending in progress, liveId=$liveId');
+      return;
+    }
     final CallSession? s = _current.value;
     if (s == null || s.liveId != liveId) return;
     if (_state.value == CallState.connecting) {
@@ -580,11 +604,16 @@ class CallService extends GetxService {
         }
       } catch (_) {}
       // 确保远端画布已绑定并开始播放
+      // 捕获当前 liveId 用于异步任务中校验会话有效性
+      final String currentLiveId = liveId;
       Future<void>(() async {
         try {
-          if (!Get.isRegistered<CallInCallLogic>()) return;
-          final logic = Get.find<CallInCallLogic>();
           for (int i = 0; i < 5; i++) {
+            // 校验会话是否仍然有效
+            if (_current.value?.liveId != currentLiveId) break;
+            if (_isEnding || _state.value == CallState.idle || _state.value == CallState.ended) break;
+            if (!Get.isRegistered<CallInCallLogic>()) return;
+            final logic = Get.find<CallInCallLogic>();
             if (logic.remoteCanvasWidget != null) break;
             await logic.attachRemoteTo(CanvasHost.full);
             if (logic.remoteCanvasWidget != null) break;
