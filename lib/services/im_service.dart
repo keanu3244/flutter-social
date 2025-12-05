@@ -1,13 +1,22 @@
 import 'dart:async';
 
+import 'package:drift/drift.dart' as drift;
 import 'package:get/get.dart';
 
 import '../core/http/request/im.dart' as req;
 import '../core/logger/app_logger.dart';
+import '../data/local/database/app_database.dart';
+import '../data/local/database/im_local_data_source.dart';
 import '../data/models/im_local_models.dart';
 import '../data/models/im_models.dart' as im;
 import '../data/repository/im_repository.dart';
 import 'im_facade.dart';
+
+/// 官方账号固定 UID
+const int kOfficialAccountUid = 100000;
+
+/// 官方账号 contactBusType
+const int kOfficialAccountBusType = 100;
 
 /// IM 全局服务
 /// - 负责：
@@ -76,6 +85,8 @@ class ImService extends GetxService {
         lastBusType = result.nextBusType;
         hasMore = result.hasMore;
       }
+      // 同步完成后，确保官方账号会话存在
+      await _ensureOfficialAccountConversation();
       appLogger.i('IM 会话同步完成');
     } catch (e, s) {
       appLogger.e('拉取会话列表失败: $e', e, s);
@@ -83,6 +94,42 @@ class ImService extends GetxService {
     } finally {
       isFetchingConversations.value = false;
     }
+  }
+
+  /// 确保官方账号会话存在
+  /// 如果本地会话列表中没有官方账号（uid: 100000），则插入一条
+  Future<void> _ensureOfficialAccountConversation() async {
+    final String officialContactKey = ImRepository.contactKeyFor(
+      peerUid: kOfficialAccountUid,
+    );
+
+    // 检查本地是否已存在官方账号会话
+    final bool exists = _facade.conversations.any(
+      (item) =>
+          item.peerUid == kOfficialAccountUid ||
+          item.contactId == officialContactKey,
+    );
+
+    if (exists) {
+      appLogger.d('官方账号会话已存在，跳过插入');
+      return;
+    }
+
+    // 插入官方账号会话
+    final int now = DateTime.now().millisecondsSinceEpoch;
+    final ConversationTableCompanion companion = ConversationTableCompanion(
+      contactId: drift.Value(officialContactKey),
+      peerUid: const drift.Value(kOfficialAccountUid),
+      contactBusType: const drift.Value(kOfficialAccountBusType),
+      isOfficial: const drift.Value(true),
+      unreadCount: const drift.Value(0),
+      unreadGiftCount: const drift.Value(0),
+      localUpdatedAt: drift.Value(now),
+    );
+
+    final ImLocalDataSource local = Get.find<ImLocalDataSource>();
+    await local.upsertConversations([companion]);
+    appLogger.i('已插入官方账号会话: uid=$kOfficialAccountUid');
   }
 
   /// 刷新全局总未读数（以服务端为准）
