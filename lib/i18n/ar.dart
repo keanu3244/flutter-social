@@ -186,8 +186,12 @@ const Map<String, String> ar = {
   TranslationKeys.callAccept: 'قبول',
   TranslationKeys.callCamera: 'الكاميرا',
   TranslationKeys.callCameraOffHint: 'لقد أوقفت تشغيل الكاميرا',
-  TranslationKeys.callBusyNoOperation: 'مكالمة فيديو قيد التقدم، لا يمكن تنفيذ عمليات',
+  TranslationKeys.callCameraOn: 'الكاميرا مفعلة',
+  TranslationKeys.callCameraOff: 'الكاميرا معطلة',
   TranslationKeys.callEnded: 'تم إنهاء المكالمة',
+  TranslationKeys.callBusyNoOperation: 'مكالمة فيديو قيد التقدم، لا يمكن تنفيذ عمليات',
+  TranslationKeys.recharge: 'إعادة الشحن',
+
   // الجنس
   TranslationKeys.genderMale: 'ذكر',
   TranslationKeys.genderFemale: 'أنثى',
