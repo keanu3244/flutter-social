@@ -138,9 +138,30 @@ const Map<String, String> en = {
   TranslationKeys.coinStoreTip: 'If you encounter top up issues, please contact',
   TranslationKeys.coinStoreCustomerService: 'Customer Service',
   TranslationKeys.coinStorePaymentSuccess: 'Payment successful',
-  TranslationKeys.coinStoreFirstChargeBuyNow: 'Buy now',
+  TranslationKeys.coinStoreFirstChargeBuyNow: 'Buy Now',
   TranslationKeys.coinStoreFirstChargeBonus: 'Bonus',
   TranslationKeys.coinStoreFirstChargeFaq: 'Rules',
+  TranslationKeys.coinStoreFirstChargeRemainingTime: 'Remaining Time',
+  TranslationKeys.coinStoreFirstChargeRuleContent: """1. Activity Period
+The recharge benefit activity will be held from [Start Date] to [End Date]. All recharges made within this period are eligible for the corresponding benefits.
+
+2. Eligibility
+- This activity is open to all registered users of our [App Name/Platform Name].
+- Users must have a valid account in good standing on the platform to participate in the recharge activity.
+
+3. Recharge Rewards
+- Tier 1 Recharge:
+  · For users who recharge [Amount 1], they will receive [Reward 1]. For example, if a user recharges \$10, they will get 100 bonus coins.
+- Tier 2 Recharge:
+  · When a user recharges [Amount 2], they are eligible for [Reward 2]. Such as recharging \$50, users will receive a special in-app item and 500 bonus coins.
+- Tier 3 Recharge:
+  · For those who recharge [Amount 3], the reward is [Reward 3]. For instance, a recharge of \$100 will entitle the user to a VIP membership for one month and 1000 bonus coins.
+
+4. Reward Claiming
+Rewards will be automatically credited to the user's account within [Time Limit] after the successful recharge. For example, bonus coins will be added to the user's wallet within 24 hours. In the case of in-app items or VIP memberships, they will be activated immediately for the user to use.
+
+5. Terms and Conditions
+The platform reserves the right to modify or cancel the activity at any time. In such a case, users will be notified in advance through in-app announcements or other appropriate channels. Any attempt to manipulate the recharge process or abuse the activity rules may result in the forfeiture of rewards and possible account suspension. The interpretation of these activity rules is subject to the platform. If users have any questions regarding the activity, they can contact our customer support team at [Contact Information]. This activity is not applicable in conjunction with other ongoing promotions, unless otherwise stated.""",
 
   // Video tab
   TranslationKeys.trending: 'Trending',

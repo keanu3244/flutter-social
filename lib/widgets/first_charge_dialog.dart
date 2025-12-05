@@ -295,41 +295,18 @@ class _FirstChargeDialogState extends State<FirstChargeDialog> {
     );
   }
 
-  /// 图文弹窗样式（样式一）：保持 H5 原有的背景、金币徽章与按钮布局
+  /// 图文弹窗样式（样式一）：根据 Figma 设计稿 7498-24225 实现
   Widget _buildGraphicDialog(BuildContext context, List<ProductItem> items) {
     final bool isRtl = Directionality.of(context) == TextDirection.rtl;
-    final ProductItem product = items[_currentIndex];
     final AssetGenImage background = isRtl ? Assets.images.firstCharge.popupAr : Assets.images.firstCharge.popupEn;
 
-    return Container(
-      width: 328.w,
-      padding: EdgeInsets.fromLTRB(20.w, 16.w, 20.w, 20.w),
-      decoration: BoxDecoration(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(32.r),
-      ),
+    return SizedBox(
+      width: 375.w,
       child: Column(
         mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              _IconCircleButton(
-                icon: Icons.help_outline,
-                onTap: _goods.openFirstChargeRule,
-                tooltip: TranslationKeys.coinStoreFirstChargeFaq.tr,
-              ),
-              SizedBox(width: 12.w),
-              _IconCircleButton(
-                icon: Icons.close,
-                onTap: FirstChargeDialog.dismiss,
-              ),
-            ],
-          ),
-          SizedBox(height: 14.w),
           SizedBox(
-            height: 226.w,
+            height: 420.w,
             child: PageView.builder(
               controller: _pageController,
               onPageChanged: (index) {
@@ -352,6 +329,8 @@ class _FirstChargeDialogState extends State<FirstChargeDialog> {
             _PageIndicator(
               length: items.length,
               currentIndex: _currentIndex,
+              activeColor: Colors.white,
+              inactiveColor: Colors.white.withValues(alpha: 0.5),
               onTap: (index) {
                 if (index == _currentIndex) return;
                 _pageController.animateToPage(
@@ -361,9 +340,7 @@ class _FirstChargeDialogState extends State<FirstChargeDialog> {
                 );
               },
             ),
-          ] else
-            SizedBox(height: 16.w),
-          _GraphicDescription(product: product),
+          ],
         ],
       ),
     );
@@ -448,7 +425,7 @@ class _FirstChargeDialogState extends State<FirstChargeDialog> {
 // 图文样式组件
 // ============================================================================
 
-/// 首充图文样式卡片：复刻 H5 中的普通样式布局
+/// 首充图文样式卡片（样式一）：根据 Figma 设计稿 7498-24225 实现
 class _GraphicCard extends StatelessWidget {
   const _GraphicCard({
     required this.product,
@@ -466,124 +443,314 @@ class _GraphicCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(28.r),
-      child: Container(
-        decoration: BoxDecoration(
-          image: DecorationImage(
-            image: background.provider(),
-            fit: BoxFit.cover,
-          ),
-        ),
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 18.w),
-          child: Stack(
-            children: [
-              // 倒计时
-              Positioned(
-                top: 4.w,
-                left: isRtl ? null : 0,
-                right: isRtl ? 0 : null,
-                child: _GraphicTimer(feature: feature, scale: 1),
+    final BorderRadius borderRadius = BorderRadius.circular(30.w);
+    return Container(
+      child: ClipRRect(
+        borderRadius: borderRadius,
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: background.image(
+                fit: BoxFit.fill,
               ),
-              // 问号图标（装饰性，不可点击）
-              Positioned(
-                top: 0,
-                right: isRtl ? null : 0,
-                left: isRtl ? 0 : null,
+            ),
+            // 帮助按钮（右上角）
+            Positioned(
+              top: 14.w,
+              right: isRtl ? null : 22.w,
+              left: isRtl ? 22.w : null,
+              child: GestureDetector(
+                onTap: goods.openFirstChargeRule,
                 child: SvgPicture.asset(
                   Assets.images.firstCharge.question,
-                  width: 26.w,
-                  height: 26.w,
+                  width: 24.w,
+                  height: 24.w,
                   colorFilter: const ColorFilter.mode(
                     Colors.white,
                     BlendMode.srcIn,
                   ),
                 ),
               ),
-              // 中间金币展示区
-              Align(alignment: Alignment.center, child: _buildCoinDisplay()),
-              // 底部购买按钮
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 0,
-                child: _PurchaseButton(
-                  product: product,
-                  controller: goods,
-                  onTap: () => goods.confirmFirstCharge(product),
+            ),
+            // 关闭按钮（保证无论遮罩是否可点均可退出）
+            Positioned(
+              top: 12.w,
+              right: 12.w,
+              child: GestureDetector(
+                onTap: FirstChargeDialog.dismiss,
+                child: Assets.images.firstCharge.closeIcon.image(
+                  width: 24.w,
+                  height: 24.w,
                 ),
               ),
-            ],
-          ),
+            ),
+            // 倒计时背景 + 文字（top: 128px）
+            Positioned(
+              top: 128.w,
+              left: 48.w,
+              right: 48.w,
+              child: Container(
+                height: 16.5.w,
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [
+                      Color(0xFFE8B575), // 左侧橙黄色
+                      Color(0xFFF5D89A), // 中间浅黄色
+                      Color(0xFFE8B575), // 右侧橙黄色
+                    ],
+                    stops: [0.0, 0.5, 1.0],
+                  ),
+                  borderRadius: BorderRadius.circular(8.r),
+                ),
+                alignment: Alignment.center,
+                child: _GraphicCountdown(feature: feature),
+              ),
+            ),
+            // 金币背景光效（top: 148px）
+            Positioned(
+              top: 148.w,
+              left: 0,
+              right: 0,
+              child: Center(
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Assets.images.firstCharge.coinBg.image(
+                      width: 160.w,
+                      height: 160.w,
+                      fit: BoxFit.contain,
+                    ),
+                    Opacity(
+                      opacity: 0.6,
+                      child: Assets.images.firstCharge.coinBg.image(
+                        width: 160.w,
+                        height: 160.w,
+                        fit: BoxFit.contain,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            // 金币图标（top: 178px，在背景中居中）
+            Positioned(
+              top: 178.w,
+              left: 0,
+              right: 0,
+              child: Center(
+                child: Assets.images.firstCharge.coins.image(
+                  width: 100.w,
+                  height: 100.w,
+                  fit: BoxFit.contain,
+                ),
+              ),
+            ),
+            // 金币数量（top: 278px）
+            Positioned(
+              top: 278.w,
+              left: 0,
+              right: 0,
+              child: _buildCoinAmount(),
+            ),
+            // 划线价（top: 312px，即 50% + 102px）
+            if (product.shouldShowOriginPrice)
+              Positioned(
+                top: 312.w,
+                left: 0,
+                right: 0,
+                child: Center(
+                  child: Text(
+                    product.formattedBaseCoins,
+                    style: TextStyle(
+                      fontSize: 15.sp,
+                      fontWeight: FontWeight.w400,
+                      fontFamily: FontFamily.avenirNext,
+                      color: AppColor.textColorText5.color,
+                      decoration: TextDecoration.lineThrough,
+                      decorationColor: AppColor.textColorText5.color,
+                      height: 1,
+                    ),
+                  ),
+                ),
+              ),
+            // 底部购买按钮
+            Positioned(
+              left: 48.w,
+              right: 48.w,
+              bottom: 33.w,
+              child: _GraphicPurchaseButton(
+                product: product,
+                controller: goods,
+                onTap: () => goods.confirmFirstCharge(product),
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
 
-  /// 构建金币展示区域（图标、数量、奖励标签）
-  Widget _buildCoinDisplay() {
-    return Column(
+  /// 构建金币数量展示区域（数量 + 星星图标）
+  Widget _buildCoinAmount() {
+    return Row(
       mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        // 金币图标
-        Assets.images.firstCharge.coins.image(
-          width: 124.w,
-          height: 124.w,
+        Text(
+          product.formattedTotalCoins,
+          style: TextStyle(
+            fontSize: 25.sp,
+            fontWeight: FontWeight.w700,
+            fontFamily: FontFamily.avenirNext,
+            color: AppColor.primaryColorPrimaryDark.color,
+          ),
+        ),
+        SizedBox(width: 2.w),
+        Assets.images.firstCharge.star.image(
+          width: 16.w,
+          height: 16.w,
           fit: BoxFit.contain,
         ),
-        SizedBox(height: 12.w),
-        // 金币数量徽章
-        Container(
-          padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 4.w),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.85),
-            borderRadius: BorderRadius.circular(18.r),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                product.formattedTotalCoins,
-                style: TextStyle(
-                  fontSize: 22.sp,
-                  fontWeight: FontWeight.w700,
-                  color: AppColor.textColorText10.color,
-                ),
-              ),
-              SizedBox(width: 6.w),
-              Assets.images.firstCharge.star.image(
-                width: 18.w,
-                height: 18.w,
-                fit: BoxFit.contain,
-              ),
-            ],
-          ),
-        ),
-        SizedBox(height: 8.w),
-        // 奖励标签（仅在有奖励时显示）
-        if (product.hasBonus)
-          Container(
-            padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.w),
-            decoration: BoxDecoration(
-              color: _DialogStyles.bonusBackgroundColor,
-              borderRadius: BorderRadius.circular(14.r),
-            ),
-            child: Text(
-              '${TranslationKeys.coinStoreFirstChargeBonus.tr} +${product.formattedBonusCoins}',
-              style: TextStyle(
-                fontSize: 12.sp,
-                color: Colors.white,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
       ],
     );
   }
 }
 
-/// 倒计时徽标：展示剩余时间
+/// 样式一倒计时组件：白色文字居中显示 "Remaining Time    00 :12: 51"
+class _GraphicCountdown extends StatelessWidget {
+  const _GraphicCountdown({required this.feature});
+
+  final FirstChargeFeature feature;
+
+  @override
+  Widget build(BuildContext context) {
+    return Obx(() {
+      final String time = feature.countdownText;
+      // 格式化时间为 "00 :12: 51" 格式（数字之间有空格）
+      final String formattedTime = _formatTimeWithSpaces(time);
+      return Text.rich(
+        TextSpan(
+          children: [
+            TextSpan(
+              text: '${TranslationKeys.coinStoreFirstChargeRemainingTime.tr}    ',
+              style: TextStyle(
+                fontSize: 12.sp,
+                fontWeight: FontWeight.w400,
+                fontFamily: FontFamily.avenirNext,
+                color: Colors.white,
+              ),
+            ),
+            TextSpan(
+              text: formattedTime,
+              style: TextStyle(
+                fontSize: 12.sp,
+                fontWeight: FontWeight.w700,
+                fontFamily: FontFamily.avenirNext,
+                color: Colors.white,
+              ),
+            ),
+          ],
+        ),
+        textAlign: TextAlign.center,
+      );
+    });
+  }
+
+  /// 将时间格式化为 "00 :12: 51" 格式
+  String _formatTimeWithSpaces(String time) {
+    // 假设输入格式为 "00:12:51" 或类似格式
+    final parts = time.split(':');
+    if (parts.length == 3) {
+      return '${parts[0]} :${parts[1]}: ${parts[2]}';
+    }
+    return time;
+  }
+}
+
+/// 样式一购买按钮：使用图片背景 first_charge_purchase_btn_bg.png
+class _GraphicPurchaseButton extends StatelessWidget {
+  const _GraphicPurchaseButton({
+    required this.product,
+    required this.controller,
+    required this.onTap,
+  });
+
+  final ProductItem product;
+  final GoodsService controller;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final String currency = product.currencySymbol ?? '';
+
+    return Obx(() {
+      final bool loading = controller.confirming.value;
+      return GestureDetector(
+        onTap: loading ? null : onTap,
+        behavior: HitTestBehavior.opaque,
+        child: SizedBox(
+          height: 48.w,
+          child: Stack(
+            children: [
+              // 按钮背景图片
+              Positioned.fill(
+                child: Assets.images.firstCharge.firstChargePurchaseBtnBg.image(
+                  fit: BoxFit.fill,
+                ),
+              ),
+              // 文字层
+              Positioned.fill(
+                child: Center(
+                  child: loading
+                      ? SizedBox(
+                          width: 18.w,
+                          height: 18.w,
+                          child: const CircularProgressIndicator(
+                            strokeWidth: 2,
+                            valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                          ),
+                        )
+                      : Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            // Buy Now（18px，位于中间偏上）
+                            Padding(
+                              padding: EdgeInsets.only(bottom: 2.w),
+                              child: Text(
+                                TranslationKeys.coinStoreFirstChargeBuyNow.tr,
+                                style: TextStyle(
+                                  fontSize: 18.sp,
+                                  fontWeight: FontWeight.w600,
+                                  fontFamily: FontFamily.avenirNext,
+                                  color: Colors.white,
+                                  height: 1,
+                                ),
+                              ),
+                            ),
+                            // 价格（12px，70%透明度白色）
+                            Text(
+                              product.formattedPayPrice(currency),
+                              style: TextStyle(
+                                fontSize: 12.sp,
+                                fontWeight: FontWeight.w600,
+                                fontFamily: FontFamily.avenirNext,
+                                color: Colors.white.withValues(alpha: 0.7),
+                                height: 1,
+                              ),
+                            ),
+                          ],
+                        ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    });
+  }
+}
+
+/// 样式二倒计时徽标：展示剩余时间（视频弹窗使用）
 class _GraphicTimer extends StatelessWidget {
   const _GraphicTimer({required this.feature, this.scale = 1});
 
@@ -592,7 +759,6 @@ class _GraphicTimer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // 纯文本样式（图文弹窗、视频弹窗徽章使用）
     return Obx(
       () => Text(
         feature.countdownText,
@@ -1052,26 +1218,35 @@ class _PageIndicator extends StatelessWidget {
     required this.length,
     required this.currentIndex,
     this.onTap,
+    this.activeColor,
+    this.inactiveColor,
   });
 
   final int length;
   final int currentIndex;
   final ValueChanged<int>? onTap;
+  final Color? activeColor;
+  final Color? inactiveColor;
 
   @override
   Widget build(BuildContext context) {
+    final Color activeDotColor = activeColor ?? AppColor.primaryColorPrimary.color;
+    final Color inactiveDotColor = inactiveColor ?? AppColor.primaryColorPrimary.color.withValues(alpha: 0.3);
+    final double dotHeight = 6.w;
+    final double activeWidth = 12.w;
+    final double inactiveWidth = 6.w;
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: List.generate(length, (index) {
         final bool active = index == currentIndex;
         final Widget dot = AnimatedContainer(
           duration: const Duration(milliseconds: 200),
-          width: active ? 12.w : 8.w,
-          height: 8.w,
+          width: active ? activeWidth : inactiveWidth,
+          height: dotHeight,
           margin: EdgeInsets.symmetric(horizontal: 3.w),
           decoration: BoxDecoration(
-            color: active ? AppColor.primaryColorPrimary.color : AppColor.primaryColorPrimary.color.withValues(alpha: 0.3),
-            borderRadius: BorderRadius.circular(4.w),
+            color: active ? activeDotColor : inactiveDotColor,
+            borderRadius: BorderRadius.circular(dotHeight / 2),
           ),
         );
         if (onTap == null) return dot;

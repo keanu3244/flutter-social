@@ -141,6 +141,27 @@ const Map<String, String> zh = {
   TranslationKeys.coinStoreFirstChargeBuyNow: '立即购买',
   TranslationKeys.coinStoreFirstChargeBonus: '额外赠送',
   TranslationKeys.coinStoreFirstChargeFaq: '活动规则',
+  TranslationKeys.coinStoreFirstChargeRemainingTime: '剩余时间',
+  TranslationKeys.coinStoreFirstChargeRuleContent: """1. 活动时间
+本次充值优惠活动时间为 [Start Date] 至 [End Date]，期间充值均可享受对应权益。
+
+2. 参与资格
+- 活动面向 [App Name/Platform Name] 所有注册用户开放；
+- 用户需使用状态正常的有效账号方可参与充值活动。
+
+3. 充值奖励
+- 档位 1：
+  · 充值 [Amount 1]，可获得 [Reward 1]。示例：充值 10 美元可获赠 100 金币。
+- 档位 2：
+  · 充值 [Amount 2]，可获得 [Reward 2]。示例：充值 50 美元可获得特别道具及 500 金币。
+- 档位 3：
+  · 充值 [Amount 3]，可获得 [Reward 3]。示例：充值 100 美元可享 1 个月 VIP + 1000 金币。
+
+4. 发放说明
+奖励将在成功充值后 [Time Limit] 内自动发放，例如赠币会在 24 小时内充值到账；道具或 VIP 将即时生效。
+
+5. 条款与条件
+平台有权随时修改或取消活动，变更会提前通过站内公告等渠道通知。任何违规刷单或滥用行为将导致奖励取消并可能冻结账号。活动解释权归平台所有。如有疑问请通过 [Contact Information] 联系客服。本活动不可与其他优惠同享，除非另有说明。""",
 
   // 视频 Tab 页
   TranslationKeys.trending: '推荐',

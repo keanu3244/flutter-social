@@ -371,13 +371,7 @@ class GoodsService extends GetxService {
   }
 
   Future<void> openFirstChargeRule() async {
-    final Uri url = H5WebLink.firstDepositRule.toUri();
-    await AppRoute.h5web.toNamed(
-      arguments: H5WebArguments(
-        url: url.toString(),
-        isAppendedOriginalParams: true,
-      ),
-    );
+    await AppRoute.firstChargeRule.toNamed();
   }
 
   void setFirstChargeIndex(int index) {

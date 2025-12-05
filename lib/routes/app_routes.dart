@@ -18,7 +18,8 @@ enum AppRoute<T> {
   language('/language'),
   aboutUs('/about_us'),
   h5web('/h5web'),
-  gameWeb('/game_web');
+  gameWeb('/game_web'),
+  firstChargeRule('/first_charge_rule');
 
   const AppRoute(this.path);
 
