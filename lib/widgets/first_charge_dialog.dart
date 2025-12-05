@@ -295,7 +295,7 @@ class _FirstChargeDialogState extends State<FirstChargeDialog> {
     );
   }
 
-  /// 图文弹窗样式：保持 H5 原有的背景、金币徽章与按钮布局
+  /// 图文弹窗样式（样式一）：保持 H5 原有的背景、金币徽章与按钮布局
   Widget _buildGraphicDialog(BuildContext context, List<ProductItem> items) {
     final bool isRtl = Directionality.of(context) == TextDirection.rtl;
     final ProductItem product = items[_currentIndex];
@@ -369,7 +369,7 @@ class _FirstChargeDialogState extends State<FirstChargeDialog> {
     );
   }
 
-  /// 视频弹窗样式：按设计稿比例渲染视频容器及装饰元素
+  /// 视频弹窗样式（样式二）：按设计稿比例渲染视频容器及装饰元素
   Widget _buildVideoDialog(
     BuildContext context,
     List<ProductItem> items,
@@ -791,7 +791,7 @@ class _VideoDialogBodyState extends State<_VideoDialogBody> {
     final layout = _VideoLayout(widget.maxWidth);
     // 根据 Figma 设计稿精确计算折扣标签位置
     // 设计稿中折扣标签距离屏幕右边缘约 14.5px，距顶部 135px
-    final double actIconTop = 50.w;
+    final double actIconTop = 88.w;
     final double actIconRight = 15.w;
 
     return SizedBox(
@@ -950,14 +950,14 @@ class _VideoCoinBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final double arrowWidth = 16.w * scale;
-    final double arrowHeight = 7.w * scale;
-    final double radius = 22.r * scale;
+    final double arrowWidth = 20.w * scale;
+    final double arrowHeight = 11.w * scale;
+    final double radius = 26.r * scale;
     final EdgeInsets contentPadding = EdgeInsets.fromLTRB(
-      16.w * scale,
-      8.w * scale,
-      16.w * scale,
-      8.w * scale + arrowHeight, // 底部预留箭头高度，避免内容下沉
+      10.w * scale,
+      2.w * scale,
+      10.w * scale,
+      2.w * scale + arrowHeight, // 底部预留箭头高度，避免内容下沉
     );
 
     return Align(
@@ -978,16 +978,16 @@ class _VideoCoinBadge extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             spacing: 6.w * scale,
             children: [
-              // 金币图标（根据 Figma 设计稿调整为 15px）
+              // 金币图标（根据 Figma 设计稿调整为 19px）
               Assets.images.firstCharge.videoCoin.image(
-                width: 15.w * scale,
-                height: 15.w * scale,
+                width: 19.w * scale,
+                height: 19.w * scale,
               ),
-              // 金币数量文字（根据 Figma 设计稿调整为 16px）
+              // 金币数量文字（根据 Figma 设计稿调整为 20px）
               Text(
                 product.formattedTotalCoins,
                 style: TextStyle(
-                  fontSize: 16.sp * scale,
+                  fontSize: 20.sp * scale,
                   color: Colors.white,
                   fontWeight: FontWeight.w700,
                 ),
@@ -1039,9 +1039,7 @@ class _CoinBadgeClipper extends CustomClipper<Path> {
 
   @override
   bool shouldReclip(covariant _CoinBadgeClipper oldClipper) {
-    return arrowWidth != oldClipper.arrowWidth ||
-        arrowHeight != oldClipper.arrowHeight ||
-        radius != oldClipper.radius;
+    return arrowWidth != oldClipper.arrowWidth || arrowHeight != oldClipper.arrowHeight || radius != oldClipper.radius;
   }
 }
 
