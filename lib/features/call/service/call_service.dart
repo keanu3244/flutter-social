@@ -1,40 +1,37 @@
 import 'dart:async';
 import 'dart:collection';
 
-import 'package:get/get.dart';
+import 'package:audio_session/audio_session.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
-import 'package:just_audio/just_audio.dart';
-import 'package:audio_session/audio_session.dart';
-
+import 'package:get/get.dart';
 import 'package:inke_1v1_demo/core/logger/app_logger.dart';
 import 'package:inke_1v1_demo/data/models/im_models.dart' as im;
-import 'package:inke_1v1_demo/services/event_bus_service.dart';
-import 'package:inke_1v1_demo/services/events/im_events.dart';
-import 'package:inke_1v1_demo/services/user_service.dart';
-
-import '../../../core/http/request/link.dart';
-import '../../../data/models/link_models.dart';
-import '../../../data/models/user_models.dart' as um;
-import '../../../core/http/request/user.dart' as user_req;
-import '../../../core/permissions/permission_manager.dart';
-import '../../../core/error/app_exceptions.dart';
-import '../../../core/storage/storage_service.dart';
-import '../../../constants/recharge_from.dart';
-import '../../../constants/storage_keys.dart';
-import '../../../i18n/translation_keys.dart';
-import '../../../widgets/coin_store_bottom_sheet.dart';
-import '../../../gen/assets.gen.dart';
-import '../../call/domain/call_role.dart';
-import '../../../data/models/user_models.dart' show AppI18nShowLangExtension;
-import '../../call/domain/call_session.dart';
-import '../../call/domain/call_state.dart';
-import '../coordinator/call_coordinator.dart';
-import '../../pip/pip_service.dart';
-import '../../pip/call_overlay_controller.dart';
 import 'package:inke_1v1_demo/pages/call/call_incall_logic.dart';
 import 'package:inke_1v1_demo/pages/call/call_ringing_logic.dart';
+import 'package:inke_1v1_demo/services/event_bus_service.dart';
 import 'package:inke_1v1_demo/services/events/call_events.dart';
+import 'package:inke_1v1_demo/services/events/im_events.dart';
+import 'package:inke_1v1_demo/services/user_service.dart';
+import 'package:just_audio/just_audio.dart';
+
+import '../../../constants/recharge_from.dart';
+import '../../../core/error/app_exceptions.dart';
+import '../../../core/http/request/link.dart';
+import '../../../core/http/request/user.dart' as user_req;
+import '../../../core/permissions/permission_manager.dart';
+import '../../../data/models/link_models.dart';
+import '../../../data/models/user_models.dart' as um;
+import '../../../data/models/user_models.dart' show AppI18nShowLangExtension;
+import '../../../gen/assets.gen.dart';
+import '../../../i18n/translation_keys.dart';
+import '../../../widgets/coin_store_bottom_sheet.dart';
+import '../../call/domain/call_role.dart';
+import '../../call/domain/call_session.dart';
+import '../../call/domain/call_state.dart';
+import '../../pip/call_overlay_controller.dart';
+import '../../pip/pip_service.dart';
+import '../coordinator/call_coordinator.dart';
 import '../domain/call_end_reason.dart';
 
 export '../domain/call_end_reason.dart';
@@ -54,9 +51,13 @@ class CallService extends GetxService {
   final Rx<um.UserInfo?> _peerUser = Rx<um.UserInfo?>(null);
 
   CallSession? get current => _current.value;
+
   CallState get state => _state.value;
+
   um.UserInfo? get peerUser => _peerUser.value;
+
   Stream<um.UserInfo?> watchPeerUser() => _peerUser.stream;
+
   Stream<CallState> watchState() => _state.stream;
 
   /// 响铃音频播放器，仅在响铃阶段使用。
@@ -69,22 +70,21 @@ class CallService extends GetxService {
   CancelToken? _peerFetchCancel;
 
   // 去重：已处理过的 (liveId,tp) 组合 + 时间，便于定期清理
-  final LinkedHashMap<String, DateTime> _handledMarks =
-      LinkedHashMap<String, DateTime>();
+  final LinkedHashMap<String, DateTime> _handledMarks = LinkedHashMap<String, DateTime>();
 
   late final StreamSubscription _subscription;
 
   /// 最近一次结束通话的原因（仅用于调试与问题分析）。
   CallEndReason? _lastEndReason;
+
   CallEndReason? get lastEndReason => _lastEndReason;
 
-  // 全局摄像头偏好（默认开），用于没有会话时的初始值与会话默认值；持久化到本地
-  final RxBool cameraPreferredOn =
-      (StorageService().read<bool>(StorageKey.cameraPreferredOn) ?? true).obs;
+  // 全局摄像头偏好（默认开），仅在当前会话周期内有效，不做持久化
+  final RxBool cameraPreferredOn = true.obs;
+
   bool get cameraPreferredDefault => cameraPreferredOn.value;
 
   Future<void> setCameraPreferred(bool on) async {
-    await StorageService().write(StorageKey.cameraPreferredOn, on);
     cameraPreferredOn.value = on;
     final CallSession? s = _current.value;
     if (s != null) {
@@ -95,8 +95,7 @@ class CallService extends GetxService {
 
   /// 切换摄像头偏好：优先以当前会话值为基准，否则以全局默认为基准
   void toggleCameraPreferred() {
-    final bool base =
-        _current.value?.cameraOnPreferred ?? cameraPreferredOn.value;
+    final bool base = _current.value?.cameraOnPreferred ?? cameraPreferredOn.value;
     unawaited(setCameraPreferred(!base));
   }
 
@@ -104,9 +103,6 @@ class CallService extends GetxService {
   void onInit() {
     super.onInit();
     _subscription = _bus.on<ImMediaMessageEvent>().listen(_onMediaEvents);
-    // 启动时从本地恢复一次全局偏好
-    cameraPreferredOn.value =
-        StorageService().read<bool>(StorageKey.cameraPreferredOn) ?? true;
   }
 
   @override
@@ -163,12 +159,8 @@ class CallService extends GetxService {
       final CallSession session = CallSession(
         liveId: res.liveId,
         peerUid: peerUid,
-        peerNickname: (info.nick.trim().isNotEmpty
-            ? info.nick.trim()
-            : peerUid.toString()),
-        peerAvatar: (info.portrait.trim().isNotEmpty
-            ? info.portrait.trim()
-            : ''),
+        peerNickname: (info.nick.trim().isNotEmpty ? info.nick.trim() : peerUid.toString()),
+        peerAvatar: (info.portrait.trim().isNotEmpty ? info.portrait.trim() : ''),
         role: CallRole.caller,
         mediaType: mediaType,
         costUnit: res.costUnit.toInt(),
@@ -341,8 +333,7 @@ class CallService extends GetxService {
   Future<void> hangup() async {
     final CallSession? s = _current.value;
     if (s == null) return;
-    if (_state.value != CallState.inCall &&
-        _state.value != CallState.connecting) {
+    if (_state.value != CallState.inCall && _state.value != CallState.connecting) {
       return;
     }
     try {
@@ -540,8 +531,7 @@ class CallService extends GetxService {
   void _handleMediaCancel({required String liveId}) {
     final CallSession? s = _current.value;
     if (s == null || s.liveId != liveId) return;
-    if (_state.value == CallState.ringingIncoming ||
-        _state.value == CallState.ringingOutgoing) {
+    if (_state.value == CallState.ringingIncoming || _state.value == CallState.ringingOutgoing) {
       appLogger.i('[CallService] media.cancel → end, liveId=$liveId');
       try {
         SmartDialog.showToast(TranslationKeys.callEnded.tr);
@@ -560,8 +550,7 @@ class CallService extends GetxService {
     // 若是通话中收到挂断，检查余额是否低于当前通话单价，低于则引导充值
     if (wasInCall) {
       try {
-        final int have = (UserService.to.walletInfo?.coinMap?.gold ?? 0)
-            .toInt();
+        final int have = (UserService.to.walletInfo?.coinMap?.gold ?? 0).toInt();
         final int price = (s.costUnit ?? 0).toInt();
         if (have < price && price > 0) {
           // 弹出金币商店（来源：通话中余额不足）
@@ -610,9 +599,7 @@ class CallService extends GetxService {
 
   void _enterRinging(CallSession session, {required bool outgoing}) {
     _current.value = session;
-    _state.value = outgoing
-        ? CallState.ringingOutgoing
-        : CallState.ringingIncoming;
+    _state.value = outgoing ? CallState.ringingOutgoing : CallState.ringingIncoming;
     // 仅主叫需要响铃超时；来电不做超时处理
     if (outgoing) {
       _startTimeout();
@@ -705,12 +692,17 @@ class CallService extends GetxService {
     _peerUser.value = null;
     _state.value = CallState.idle;
 
+    // 通话结束后重置摄像头偏好为默认开启
+    cameraPreferredOn.value = true;
+
     // 派发通话结束事件，由订阅方处理后续逻辑（如刷新通话记录）
-    EventBusService.to.fire(CallEndedEvent(
-      reason: reason,
-      liveId: liveId,
-      peerUid: peerUid,
-    ));
+    EventBusService.to.fire(
+      CallEndedEvent(
+        reason: reason,
+        liveId: liveId,
+        peerUid: peerUid,
+      ),
+    );
   }
 
   /// 开始播放响铃音效（循环播放），用于来电与呼出响铃阶段。
@@ -724,15 +716,13 @@ class CallService extends GetxService {
         AudioSessionConfiguration(
           // iOS：采用播放模式，并强制使用扬声器输出
           avAudioSessionCategory: AVAudioSessionCategory.playAndRecord,
-          avAudioSessionCategoryOptions:
-              AVAudioSessionCategoryOptions.defaultToSpeaker,
+          avAudioSessionCategoryOptions: AVAudioSessionCategoryOptions.defaultToSpeaker,
           // Android：使用“铃声/提示音”语义，获取短暂音频焦点
           androidAudioAttributes: const AndroidAudioAttributes(
             contentType: AndroidAudioContentType.music,
             usage: AndroidAudioUsage.notificationRingtone,
           ),
-          androidAudioFocusGainType:
-              AndroidAudioFocusGainType.gainTransientMayDuck,
+          androidAudioFocusGainType: AndroidAudioFocusGainType.gainTransientMayDuck,
           androidWillPauseWhenDucked: false,
         ),
       );
@@ -785,13 +775,9 @@ extension _CallServicePeer on CallService {
       final CallSession? s = _current.value;
       if (s != null) {
         final String rawNick = info.nick;
-        final String newNick = rawNick.trim().isNotEmpty
-            ? rawNick.trim()
-            : s.peerNickname;
+        final String newNick = rawNick.trim().isNotEmpty ? rawNick.trim() : s.peerNickname;
         final String rawAvatar = info.portrait;
-        final String newAvatar = rawAvatar.trim().isNotEmpty
-            ? rawAvatar.trim()
-            : s.peerAvatar;
+        final String newAvatar = rawAvatar.trim().isNotEmpty ? rawAvatar.trim() : s.peerAvatar;
         if (newNick != s.peerNickname || newAvatar != s.peerAvatar) {
           s.peerNickname = newNick;
           s.peerAvatar = newAvatar;

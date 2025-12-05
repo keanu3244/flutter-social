@@ -219,11 +219,18 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
     // 初始化摄像头状态按全局偏好，并与之保持同步
     ever<bool>(service.cameraPreferredOn, (bool on) async {
       try {
-        await ZegoExpressEngine.instance.enableCamera(on);
         if (on) {
-          unawaited(attachPreviewTo(CanvasHost.full));
+          // 开启摄像头：先释放旧画布，再启用摄像头并重建预览画布
+          // 这样可以避免残留的旧画布导致黑屏/卡画面
+          await _detachPreview();
+          await ZegoExpressEngine.instance.enableCamera(true);
+          // 短暂延迟确保摄像头启用生效后再绑定预览
+          await Future<void>.delayed(const Duration(milliseconds: 50));
+          await attachPreviewTo(CanvasHost.full);
         } else {
-          unawaited(_applyDummyImagePath());
+          // 关闭摄像头：先配置占位图，再关闭摄像头并释放预览画布
+          await _applyDummyImagePath();
+          await ZegoExpressEngine.instance.enableCamera(false);
           await _detachPreview();
         }
       } catch (e) {
