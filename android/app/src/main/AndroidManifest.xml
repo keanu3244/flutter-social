@@ -39,7 +39,7 @@
     
     <!-- 允许HTTP网络请求 -->
     <application
-        android:label="Shero"
+        android:label="YoCall"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:usesCleartextTraffic="true"
