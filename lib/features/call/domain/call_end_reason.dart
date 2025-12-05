@@ -21,6 +21,9 @@ enum CallEndReason {
   /// 接听接口返回未接受或失败后强制结束。
   answerRejected,
 
+  /// 接听失败（dn_err=400）导致来电结束。
+  answerFailed,
+
   /// 其它未分类/兜底场景。
   unknown,
 }

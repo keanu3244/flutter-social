@@ -261,6 +261,12 @@ class CallService extends GetxService {
       }
     } on ServerException catch (e, st) {
       appLogger.e('answerIncoming failed: ${e.message}', e, st);
+      // 业务码 400：接听失败 → 弹 toast 并关闭来电状态
+      if (e.statusCode == 400 && accepted) {
+        SmartDialog.showToast(e.message);
+        _endAndClose(reason: CallEndReason.answerFailed);
+        return;
+      }
       // 业务码 20000：余额不足 → 弹 toast 并拉起金币商店弹窗（来源：接听来电）
       if (e.statusCode == 20000 && accepted) {
         // 业务要求：toast 先弹，再拉起金币商店
