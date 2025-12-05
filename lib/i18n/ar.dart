@@ -16,8 +16,7 @@ const Map<String, String> ar = {
 
   // Login related
   TranslationKeys.loginButton: 'تسجيل الدخول',
-  TranslationKeys.loginAgreement:
-      'بتسجيل الدخول فإنك توافق على اتفاقية المستخدم وسياسة الخصوصية',
+  TranslationKeys.loginAgreement: 'بتسجيل الدخول فإنك توافق على اتفاقية المستخدم وسياسة الخصوصية',
 
   // Login process prompts
   TranslationKeys.loginLoading: 'جاري تسجيل الدخول...',
@@ -103,8 +102,7 @@ const Map<String, String> ar = {
 
   // Permissions
   TranslationKeys.permissionDialogTitle: 'طلب الإذن',
-  TranslationKeys.permissionDialogMessage:
-      'تم رفض بعض الأذونات نهائيًا. يرجى تمكينها من إعدادات النظام للمتابعة.',
+  TranslationKeys.permissionDialogMessage: 'تم رفض بعض الأذونات نهائيًا. يرجى تمكينها من إعدادات النظام للمتابعة.',
   TranslationKeys.permissionDialogSettings: 'فتح الإعدادات',
 
   // Me tab
@@ -130,8 +128,7 @@ const Map<String, String> ar = {
   TranslationKeys.coinStoreNoChannels: 'لا توجد قنوات متاحة',
   TranslationKeys.coinStoreNoProducts: 'لا توجد باقات متاحة',
   TranslationKeys.coinStoreConfirm: 'تأكيد إعادة الشحن',
-  TranslationKeys.coinStoreTip:
-      'إذا واجهت مشاكل في إعادة الشحن، يُرجى التواصل مع',
+  TranslationKeys.coinStoreTip: 'إذا واجهت مشاكل في إعادة الشحن، يُرجى التواصل مع',
   TranslationKeys.coinStoreCustomerService: 'خدمة العملاء',
   TranslationKeys.coinStorePaymentSuccess: 'تم الدفع بنجاح',
   TranslationKeys.coinStoreFirstChargeBuyNow: 'اشترِ الآن',
@@ -174,8 +171,7 @@ const Map<String, String> ar = {
   TranslationKeys.erFooterMessage: 'آخر تحديث: %T',
   TranslationKeys.chatGiftMultiplySymbol: 'x',
   TranslationKeys.chatCardClickToView: 'انقر للعرض',
-  TranslationKeys.chatClearConfirmMessage:
-      'هل أنت متأكد من مسح سجل الدردشة مع هذا المستخدم؟',
+  TranslationKeys.chatClearConfirmMessage: 'هل أنت متأكد من مسح سجل الدردشة مع هذا المستخدم؟',
   TranslationKeys.chatClearConfirmButton: 'تأكيد',
   TranslationKeys.chatClearCloseButton: 'إغلاق',
 
@@ -185,14 +181,12 @@ const Map<String, String> ar = {
   TranslationKeys.callHangup: 'إنهاء',
   TranslationKeys.callHangupConfirm: 'هل أنت متأكد من إنهاء المكالمة؟',
   TranslationKeys.callContinue: 'متابعة المكالمة',
-  TranslationKeys.callFreeRetentionTitle:
-      'انتظر، لا تذهب الآن! لا يزال لديك @seconds ثانية من وقت مكالمة الفيديو @freeText.',
+  TranslationKeys.callFreeRetentionTitle: 'انتظر، لا تذهب الآن! لا يزال لديك @seconds ثانية من وقت مكالمة الفيديو @freeText.',
   TranslationKeys.callFreeText: 'المجانية',
   TranslationKeys.callAccept: 'قبول',
   TranslationKeys.callCamera: 'الكاميرا',
   TranslationKeys.callCameraOffHint: 'لقد أوقفت تشغيل الكاميرا',
-  TranslationKeys.callBusyNoOperation:
-      'مكالمة فيديو قيد التقدم، لا يمكن تنفيذ عمليات',
+  TranslationKeys.callBusyNoOperation: 'مكالمة فيديو قيد التقدم، لا يمكن تنفيذ عمليات',
   TranslationKeys.callEnded: 'تم إنهاء المكالمة',
   // الجنس
   TranslationKeys.genderMale: 'ذكر',

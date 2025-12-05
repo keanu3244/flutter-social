@@ -119,8 +119,7 @@ class TranslationKeys {
   static const String aboutPrivacyAgreement = 'ABOUT_PRIVACY_AGREEMENT';
   static const String aboutUserAgreement = 'ABOUT_USER_AGREEMENT';
   static const String aboutApplicationVersion = 'ABOUT_APPLICATION_VERSION';
-  static const String aboutEnterOfficialWebsite =
-      'ABOUT_ENTER_OFFICIAL_WEBSITE';
+  static const String aboutEnterOfficialWebsite = 'ABOUT_ENTER_OFFICIAL_WEBSITE';
   static const String logout = 'LOGOUT';
   static const String exitThisAccount = 'EXIT_THIS_ACCOUNT';
 
@@ -135,10 +134,8 @@ class TranslationKeys {
   static const String coinStoreTip = 'COIN_STORE_TIP';
   static const String coinStoreCustomerService = 'COIN_STORE_CUSTOMER_SERVICE';
   static const String coinStorePaymentSuccess = 'COIN_STORE_PAYMENT_SUCCESS';
-  static const String coinStoreFirstChargeBuyNow =
-      'COIN_STORE_FIRST_CHARGE_BUY_NOW';
-  static const String coinStoreFirstChargeBonus =
-      'COIN_STORE_FIRST_CHARGE_BONUS';
+  static const String coinStoreFirstChargeBuyNow = 'COIN_STORE_FIRST_CHARGE_BUY_NOW';
+  static const String coinStoreFirstChargeBonus = 'COIN_STORE_FIRST_CHARGE_BONUS';
   static const String coinStoreFirstChargeFaq = 'COIN_STORE_FIRST_CHARGE_FAQ';
 
   // 视频 Tab 页
@@ -190,8 +187,7 @@ class TranslationKeys {
   static const String callCameraOn = 'CALL_CAMERA_ON';
   static const String callCameraOff = 'CALL_CAMERA_OFF';
   static const String callEnded = 'CALL_ENDED';
-  static const String callBusyNoOperation =
-      'CALL_BUSY_NO_OPERATION'; // 视频通话进行中，暂无法操作
+  static const String callBusyNoOperation = 'CALL_BUSY_NO_OPERATION'; // 视频通话进行中，暂无法操作
   static const String recharge = 'RECHARGE';
 
   // 性别显示
@@ -217,10 +213,8 @@ class TranslationKeys {
 
   // 文本编辑页
   static const String textEditSave = 'TEXT_EDIT_SAVE';
-  static const String textEditNicknamePlaceholder =
-      'TEXT_EDIT_NICKNAME_PLACEHOLDER';
-  static const String textEditSignaturePlaceholder =
-      'TEXT_EDIT_SIGNATURE_PLACEHOLDER';
+  static const String textEditNicknamePlaceholder = 'TEXT_EDIT_NICKNAME_PLACEHOLDER';
+  static const String textEditSignaturePlaceholder = 'TEXT_EDIT_SIGNATURE_PLACEHOLDER';
 
   // 通话记录页
   static const String closeFriend = 'CLOSE_FRIEND';

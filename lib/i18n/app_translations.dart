@@ -3,6 +3,10 @@ import 'package:get/get.dart';
 import 'en.dart';
 import 'zh.dart';
 import 'ar.dart';
+import 'fr.dart';
+import 'de.dart';
+import 'es.dart';
+import 'pt.dart';
 
 class AppTranslations extends Translations {
   @override
@@ -11,5 +15,13 @@ class AppTranslations extends Translations {
     'en': en,
     'zh': zh,
     'ar': ar,
+    // 法语
+    'fr': fr,
+    // 德语
+    'de': de,
+    // 西班牙语
+    'es': es,
+    // 葡萄牙语
+    'pt': pt,
   };
 }

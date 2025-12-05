@@ -10,11 +10,14 @@ class AppLocales {
     'en': 'English',
     'zh': '简体中文',
     'ar': 'العربية',
+    'fr': 'Français',
+    'de': 'Deutsch',
+    'es': 'Español',
+    'pt': 'Português',
   };
 
   /// supportedLocales 列表由 Map 的 key 推导
-  static List<Locale> get supported =>
-      labelKeys.keys.map((code) => Locale(code)).toList(growable: false);
+  static List<Locale> get supported => labelKeys.keys.map((code) => Locale(code)).toList(growable: false);
 
   /// 返回指定语言码的原生名称；未知 code 回退为 code 本身。
   static String labelOf(String code) {

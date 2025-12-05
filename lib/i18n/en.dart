@@ -16,8 +16,7 @@ const Map<String, String> en = {
 
   // Login related
   TranslationKeys.loginButton: 'Login',
-  TranslationKeys.loginAgreement:
-      'By logging in, you agree to the User Agreement and Privacy Policy',
+  TranslationKeys.loginAgreement: 'By logging in, you agree to the User Agreement and Privacy Policy',
 
   // Login process prompts
   TranslationKeys.loginLoading: 'Logging in... ',
@@ -103,8 +102,7 @@ const Map<String, String> en = {
 
   // Permissions
   TranslationKeys.permissionDialogTitle: 'Permission Required',
-  TranslationKeys.permissionDialogMessage:
-      'Some permissions are permanently denied. Please enable them in system settings to continue.',
+  TranslationKeys.permissionDialogMessage: 'Some permissions are permanently denied. Please enable them in system settings to continue.',
   TranslationKeys.permissionDialogSettings: 'Open Settings',
 
   // Me tab
@@ -130,8 +128,7 @@ const Map<String, String> en = {
   TranslationKeys.coinStoreNoChannels: 'No channels available',
   TranslationKeys.coinStoreNoProducts: 'No packages available',
   TranslationKeys.coinStoreConfirm: 'Confirm recharge',
-  TranslationKeys.coinStoreTip:
-      'If you encounter top up issues, please contact',
+  TranslationKeys.coinStoreTip: 'If you encounter top up issues, please contact',
   TranslationKeys.coinStoreCustomerService: 'Customer Service',
   TranslationKeys.coinStorePaymentSuccess: 'Payment successful',
   TranslationKeys.coinStoreFirstChargeBuyNow: 'Buy now',
@@ -174,8 +171,7 @@ const Map<String, String> en = {
   TranslationKeys.erFooterMessage: 'Last update: %T',
   TranslationKeys.chatGiftMultiplySymbol: 'x',
   TranslationKeys.chatCardClickToView: 'Click to view',
-  TranslationKeys.chatClearConfirmMessage:
-      'Are you sure to clear the chat history with this user?',
+  TranslationKeys.chatClearConfirmMessage: 'Are you sure to clear the chat history with this user?',
   TranslationKeys.chatClearConfirmButton: 'Confirm',
   TranslationKeys.chatClearCloseButton: 'Closed',
 
@@ -185,8 +181,7 @@ const Map<String, String> en = {
   TranslationKeys.callHangup: 'Hang up',
   TranslationKeys.callHangupConfirm: 'Are you sure to hang up?',
   TranslationKeys.callContinue: 'Continue call',
-  TranslationKeys.callFreeRetentionTitle:
-      "Wait, don't go just yet! You still have @seconds s of @freeText video call time left.",
+  TranslationKeys.callFreeRetentionTitle: "Wait, don't go just yet! You still have @seconds s of @freeText video call time left.",
   TranslationKeys.callFreeText: 'FREE',
   TranslationKeys.callAccept: 'Accept',
   TranslationKeys.callCamera: 'Camera',
