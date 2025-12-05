@@ -200,7 +200,7 @@ class _ConversationTileState extends State<ConversationTile> {
       spacing: 10.w,
       children: [
         Text(
-          conversation.updateTimeMs!.toSmartDateString(),
+          conversation.updateTimeMs?.toSmartDateString() ?? '',
           style: TextStyle(
             fontSize: 12.sp,
             color: AppColor.textColorText5.color,
