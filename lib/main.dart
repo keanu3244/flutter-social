@@ -9,8 +9,6 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:easy_refresh/easy_refresh.dart';
 
 import 'bindings/initial_binding.dart';
-import 'core/storage/storage_service.dart';
-import 'constants/storage_keys.dart';
 import 'core/utils/device_info/index.dart';
 import 'i18n/index.dart';
 import 'routes/app_pages.dart';
@@ -61,10 +59,6 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final savedLang = StorageService().read<String>(StorageKey.languageCode);
-    final Locale? initLocale = (savedLang != null && savedLang.isNotEmpty)
-        ? Locale(savedLang)
-        : Get.deviceLocale;
     return ScreenUtilInit(
       designSize: const Size(375, 812),
       minTextAdapt: true,
@@ -73,7 +67,7 @@ class MyApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light(),
         translations: AppTranslations(),
-        locale: initLocale,
+        locale: TranslationService.getInitialLocale(),
         // 使用语言码作为 Key，回退语言改为不含国家码
         fallbackLocale: const Locale('en'),
         initialBinding: InitialBinding(),
