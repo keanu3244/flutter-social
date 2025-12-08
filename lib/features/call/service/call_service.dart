@@ -3,6 +3,7 @@ import 'dart:collection';
 
 import 'package:audio_session/audio_session.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:inke_1v1_demo/core/logger/app_logger.dart';
@@ -74,6 +75,9 @@ class CallService extends GetxService {
 
   // 标记是否正在执行结束通话操作（挂断/取消），防止期间处理 media.answer/connected 导致状态紊乱
   bool _isEnding = false;
+
+  // 标记正在处理的来电 liveId（用于处理来电期间收到取消/挂断的竞态）
+  String? _pendingIncomingLiveId;
 
   late final StreamSubscription _subscription;
 
@@ -372,19 +376,24 @@ class CallService extends GetxService {
       _shrinkHandledMarks();
       switch (link.tp) {
         case im.MediaLongLinkMsgType.mediaCall:
+          // 收到来电 长链，自己呼叫不会触发，只有收到对方来电才会触发这个长链
           // 先拉取用户信息，再展示来电 UI（避免小窗中信息不全）
           unawaited(_handleMediaCall(liveId: liveId, data: link));
           break;
         case im.MediaLongLinkMsgType.mediaAnswer:
+          // 应答长链，自己接听或对方接听都会触发
           _handleMediaAnswer(liveId: liveId, data: link);
           break;
         case im.MediaLongLinkMsgType.mediaCancel:
+          // 对方取消呼叫会收到这个长链
           _handleMediaCancel(liveId: liveId);
           break;
         case im.MediaLongLinkMsgType.mediaHungUp:
+          // 挂断长链，自己挂断或对方挂断都会触发这个长链
           _handleMediaHungUp(liveId: liveId);
           break;
         case im.MediaLongLinkMsgType.mediaConnected:
+          // 连线成功 长链，不管是自己呼叫对方还是对方呼叫自己只要连线成功都会触发
           _handleMediaConnected(liveId: liveId);
           break;
         default:
@@ -439,6 +448,9 @@ class CallService extends GetxService {
       );
       return;
     }
+    // 标记正在处理的来电，用于检测处理期间收到的取消/挂断消息
+    _pendingIncomingLiveId = liveId;
+
     final int myUid = UserService.to.uid ?? 0;
     // senderUid 是对方；receiverUid 可能是我
     final int peerUid = (data.senderUid ?? 0).toInt();
@@ -466,6 +478,16 @@ class CallService extends GetxService {
     } catch (e) {
       appLogger.w('peer info fetch timeout/fail before ringing: $e');
     }
+
+    // 检查处理期间是否已被取消/挂断（pending 标记被清除）
+    if (_pendingIncomingLiveId != liveId) {
+      appLogger.w(
+        '[CallService] incoming call cancelled/hungup during fetch, liveId=$liveId',
+      );
+      return;
+    }
+    // 清除 pending 标记，正式进入响铃
+    _pendingIncomingLiveId = null;
     _enterRinging(session, outgoing: false);
   }
 
@@ -548,18 +570,43 @@ class CallService extends GetxService {
   }
 
   void _handleMediaCancel({required String liveId}) {
+    // 结束操作进行中时忽略取消消息，避免状态紊乱
+    if (_isEnding) {
+      appLogger.w('[CallService] Ignore media.cancel: ending in progress, liveId=$liveId');
+      return;
+    }
+    // 检查是否是正在处理中的来电被取消（来电处理期间收到取消）
+    if (_pendingIncomingLiveId == liveId) {
+      appLogger.i('[CallService] media.cancel for pending incoming, liveId=$liveId');
+      _pendingIncomingLiveId = null; // 清除标记，让 _handleMediaCall 退出
+      return; // 不需要 _endAndClose，因为还没进入响铃
+    }
     final CallSession? s = _current.value;
     if (s == null || s.liveId != liveId) return;
     if (_state.value == CallState.ringingIncoming || _state.value == CallState.ringingOutgoing) {
       appLogger.i('[CallService] media.cancel → end, liveId=$liveId');
-      try {
-        SmartDialog.showToast(TranslationKeys.callEnded.tr);
-      } catch (_) {}
+      // 延迟显示 Toast，避免 Overlay 还未稳定时调用导致 assertion 错误
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        try {
+          SmartDialog.showToast(TranslationKeys.callEnded.tr);
+        } catch (_) {}
+      });
       _endAndClose(reason: CallEndReason.mediaCancel);
     }
   }
 
   void _handleMediaHungUp({required String liveId}) {
+    // 结束操作进行中时忽略挂断消息，避免状态紊乱
+    if (_isEnding) {
+      appLogger.w('[CallService] Ignore media.hung-up: ending in progress, liveId=$liveId');
+      return;
+    }
+    // 检查是否是正在处理中的来电被挂断（来电处理期间收到挂断）
+    if (_pendingIncomingLiveId == liveId) {
+      appLogger.i('[CallService] media.hung-up for pending incoming, liveId=$liveId');
+      _pendingIncomingLiveId = null; // 清除标记，让 _handleMediaCall 退出
+      return; // 不需要 _endAndClose，因为还没进入响铃
+    }
     final CallSession? s = _current.value;
     if (s == null || s.liveId != liveId) return; // 不同会话的挂断忽略
     appLogger.i('[CallService] media.hung-up → end, liveId=$liveId');
@@ -677,6 +724,11 @@ class CallService extends GetxService {
   }
 
   void _endAndClose({CallEndReason reason = CallEndReason.unknown}) {
+    // 幂等性保护：已经结束或空闲状态时不重复执行
+    if (_state.value == CallState.idle || _state.value == CallState.ended) {
+      appLogger.w('[CallService] endAndClose ignored: already ended/idle, reason=$reason');
+      return;
+    }
     _cancelTimeout();
     // 结束通话时确保停止响铃
     unawaited(_stopRingtone());
