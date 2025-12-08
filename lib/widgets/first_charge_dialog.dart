@@ -265,34 +265,31 @@ class _FirstChargeDialogState extends State<FirstChargeDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: Center(
-        child: Obx(() {
-          final FirstChargeState state = _feature.state.value;
-          final List<ProductItem> items = state.products;
-          if (!state.available || items.isEmpty) {
-            return const SizedBox.shrink();
-          }
-          final int serviceIndex = state.selectedIndex.clamp(0, items.length - 1).toInt();
-          if (_currentIndex != serviceIndex) {
-            _currentIndex = serviceIndex;
-            if (_pageController.hasClients && _pageController.page?.round() != serviceIndex) {
-              _pageController.jumpToPage(serviceIndex);
-            }
-          }
-          final int style = _appConfigService.firstChargePopupStyle;
-          if (style == 1) {
-            return _buildVideoDialog(
-              context,
-              items,
-              _appConfigService.firstChargeVideos,
-            );
-          }
-          return _buildGraphicDialog(context, items);
-        }),
-      ),
-    );
+    // 移除 Material + Center 包裹，避免拦截遮罩层点击事件
+    // SmartDialog 会通过 alignment: Alignment.center 自动居中内容
+    return Obx(() {
+      final FirstChargeState state = _feature.state.value;
+      final List<ProductItem> items = state.products;
+      if (!state.available || items.isEmpty) {
+        return const SizedBox.shrink();
+      }
+      final int serviceIndex = state.selectedIndex.clamp(0, items.length - 1).toInt();
+      if (_currentIndex != serviceIndex) {
+        _currentIndex = serviceIndex;
+        if (_pageController.hasClients && _pageController.page?.round() != serviceIndex) {
+          _pageController.jumpToPage(serviceIndex);
+        }
+      }
+      final int style = _appConfigService.firstChargePopupStyle;
+      if (style == 1) {
+        return _buildVideoDialog(
+          context,
+          items,
+          _appConfigService.firstChargeVideos,
+        );
+      }
+      return _buildGraphicDialog(context, items);
+    });
   }
 
   /// 图文弹窗样式（样式一）：根据 Figma 设计稿 7498-24225 实现
