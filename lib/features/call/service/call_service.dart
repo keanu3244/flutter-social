@@ -64,6 +64,8 @@ class CallService extends GetxService {
   /// 响铃音频播放器，仅在响铃阶段使用。
   final AudioPlayer _ringPlayer = AudioPlayer();
   bool _isRinging = false;
+  // 标记是否已请求停止铃声（用于处理异步启动期间的停止请求竞态）
+  bool _ringtoneStopRequested = false;
 
   // 呼叫/来电 60s 超时
   static const Duration _ringingTimeout = Duration(seconds: 60);
@@ -790,6 +792,8 @@ class CallService extends GetxService {
   Future<void> _startRingtone() async {
     // 已在响铃中则不重复启动
     if (_isRinging) return;
+    // 清除停止请求标记，开始新的响铃流程
+    _ringtoneStopRequested = false;
     try {
       // 为响铃单独配置一次音频会话，尽量走扬声器播放
       final AudioSession session = await AudioSession.instance;
@@ -798,7 +802,7 @@ class CallService extends GetxService {
           // iOS：采用播放模式，并强制使用扬声器输出
           avAudioSessionCategory: AVAudioSessionCategory.playAndRecord,
           avAudioSessionCategoryOptions: AVAudioSessionCategoryOptions.defaultToSpeaker,
-          // Android：使用“铃声/提示音”语义，获取短暂音频焦点
+          // Android：使用"铃声/提示音"语义，获取短暂音频焦点
           androidAudioAttributes: const AndroidAudioAttributes(
             contentType: AndroidAudioContentType.music,
             usage: AndroidAudioUsage.notificationRingtone,
@@ -814,6 +818,11 @@ class CallService extends GetxService {
       await _ringPlayer.setAsset(Assets.audio.bgmMediaCallWaiting);
       // 单曲循环播放，直到状态机显式停止
       await _ringPlayer.setLoopMode(LoopMode.one);
+      // 在播放前检查是否已请求停止（处理异步配置期间收到的停止请求）
+      if (_ringtoneStopRequested) {
+        appLogger.i('[CallService] ringtone start cancelled by stop request');
+        return;
+      }
       // 从此刻起认为处于响铃中，便于外部调用幂等停止
       _isRinging = true;
       await _ringPlayer.play();
@@ -827,10 +836,14 @@ class CallService extends GetxService {
 
   /// 停止响铃播放。
   Future<void> _stopRingtone() async {
-    if (!_isRinging) return;
+    // 设置停止请求标记，防止异步启动期间的竞态（启动流程会检查此标记）
+    _ringtoneStopRequested = true;
+    // 无论 _isRinging 状态，都尝试停止播放器，确保铃声被关闭
     try {
       await _ringPlayer.stop();
-      appLogger.i('[CallService] ringtone stopped');
+      if (_isRinging) {
+        appLogger.i('[CallService] ringtone stopped');
+      }
     } catch (e, st) {
       appLogger.e('[CallService] stop ringtone failed: $e', e, st);
     } finally {
