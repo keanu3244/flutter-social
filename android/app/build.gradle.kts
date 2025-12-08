@@ -22,7 +22,7 @@ configurations.all {
 }
 
 android {
-    namespace = "com.example.inke_1v1_demo"
+    namespace = "com.yoyocall.klfchtsnig"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -37,7 +37,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.inke_1v1_demo"
+        applicationId = "com.yoyocall.klfchtsnig"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

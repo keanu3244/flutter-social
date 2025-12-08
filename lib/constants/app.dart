@@ -4,7 +4,7 @@ import '../core/utils/device_info/app_info_utils.dart';
 import '../data/models/app_options.dart';
 
 class AppConstants {
-  static String get cv => 'YOCALL${AppInfoUtils.cachedAppInfo?.version}0_${Platform.isIOS ? "Iphone" : "Android"}';
+  static String get cv => 'MOTOMEET${AppInfoUtils.cachedAppInfo?.version}0_${Platform.isIOS ? "Iphone" : "Android"}';
 
   /// 解析 cv 前缀（大写字母）并转换为小写，用于构建 H5 域名路径段
   static String get cvPrefixLowercase {

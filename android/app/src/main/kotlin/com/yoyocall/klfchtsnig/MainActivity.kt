@@ -1,4 +1,4 @@
-package com.example.inke_1v1_demo
+package com.yoyocall.klfchtsnig
 
 import io.flutter.embedding.android.FlutterActivity
 
