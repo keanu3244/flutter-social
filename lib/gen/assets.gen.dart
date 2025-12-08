@@ -253,6 +253,9 @@ class $AssetsImagesGen {
   /// File path: assets/images/setting_ico.png
   AssetGenImage get settingIco => const AssetGenImage('assets/images/setting_ico.png');
 
+  /// File path: assets/images/splash_app.png
+  AssetGenImage get splashApp => const AssetGenImage('assets/images/splash_app.png');
+
   /// File path: assets/images/tabbar_me.png
   AssetGenImage get tabbarMe => const AssetGenImage('assets/images/tabbar_me.png');
 
@@ -348,6 +351,7 @@ class $AssetsImagesGen {
     selfSoundWaveIco,
     sendIco,
     settingIco,
+    splashApp,
     tabbarMe,
     tabbarMeActive,
     tabbarMessage,

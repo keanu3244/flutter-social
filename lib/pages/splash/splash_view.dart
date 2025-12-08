@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../core/logger/app_logger.dart';
+import '../../gen/assets.gen.dart';
 import '../../routes/app_routes.dart';
 import '../../services/user_service.dart';
 import '../../services/im_service.dart';
@@ -21,9 +22,6 @@ class _SplashViewState extends State<SplashView> {
 
   void _checkLoginStatus() async {
     try {
-      // 延迟一下，模拟启动页效果
-      await Future.delayed(const Duration(seconds: 1));
-
       final userService = Get.find<UserService>();
       if (userService.isLoggedIn.value) {
         // 已登录，初始化 IM 相关数据（会话列表 + 全局未读）
@@ -53,11 +51,10 @@ class _SplashViewState extends State<SplashView> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [const CircularProgressIndicator()],
-        ),
+      body: Assets.images.splashApp.image(
+        width: double.infinity,
+        height: double.infinity,
+        fit: BoxFit.contain,
       ),
     );
   }
