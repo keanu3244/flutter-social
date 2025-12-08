@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 import '../../constants/app_colors.dart';
+import '../../core/utils/device_info/app_info_utils.dart';
 import '../../gen/assets.gen.dart';
 import '../../i18n/index.dart';
 import 'login_logic.dart';
@@ -118,7 +119,7 @@ class _Logo extends StatelessWidget {
   }
 }
 
-/// App 标题 "Yocall"
+/// App 标题（从系统获取应用名称）
 class _AppTitle extends StatelessWidget {
   const _AppTitle();
 
@@ -126,9 +127,8 @@ class _AppTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Text(
-        'Yocall',
+        AppInfoUtils.cachedAppInfo?.appName ?? '',
         style: TextStyle(
-          fontFamily: 'Black Han Sans',
           fontSize: 24.sp,
           fontWeight: FontWeight.w400,
           color: Colors.white,
@@ -138,7 +138,7 @@ class _AppTitle extends StatelessWidget {
   }
 }
 
-/// 操作区域（仅 Fast Login 按钮）
+/// 操作区域（Fast Login 按钮，固定宽度 327 居中）
 class _ActionArea extends StatelessWidget {
   const _ActionArea({required this.controller});
 
@@ -146,7 +146,10 @@ class _ActionArea extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _FastLoginButton(controller: controller);
+    return SizedBox(
+      width: 327.w,
+      child: _FastLoginButton(controller: controller),
+    );
   }
 }
 
@@ -188,23 +191,25 @@ class _FastLoginButton extends StatelessWidget {
                     ),
                   ),
                 )
-              : Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+              : Stack(
+                  alignment: Alignment.center,
                   children: [
-                    // 闪电图标：容器 24x24，图标 20x22，位于 left:2, top:1
-                    SizedBox(
-                      width: 24.w,
-                      height: 24.w,
-                      child: Padding(
-                        padding: EdgeInsets.only(left: 2.w, top: 1.w),
-                        child: Assets.images.loginBtnIco.image(
-                          width: 20.w,
-                          height: 22.w,
+                    // 闪电图标：固定在左侧
+                    Positioned(
+                      left: 24.w,
+                      child: SizedBox(
+                        width: 24.w,
+                        height: 24.w,
+                        child: Padding(
+                          padding: EdgeInsets.only(left: 2.w, top: 1.w),
+                          child: Assets.images.loginBtnIco.image(
+                            width: 20.w,
+                            height: 22.w,
+                          ),
                         ),
                       ),
                     ),
-                    SizedBox(width: 10.w),
-                    // 文字
+                    // 文字居中
                     Text(
                       TranslationKeys.loginFastButton.tr,
                       style: TextStyle(
@@ -241,14 +246,10 @@ class _AgreementSectionState extends State<_AgreementSection> {
   @override
   void initState() {
     super.initState();
-    _prefixRecognizer = TapGestureRecognizer()
-      ..onTap = widget.controller.toggleAgreement;
-    _privacyRecognizer = TapGestureRecognizer()
-      ..onTap = widget.controller.openPrivacyPolicy;
-    _andRecognizer = TapGestureRecognizer()
-      ..onTap = widget.controller.toggleAgreement;
-    _termsRecognizer = TapGestureRecognizer()
-      ..onTap = widget.controller.openTermsOfService;
+    _prefixRecognizer = TapGestureRecognizer()..onTap = widget.controller.toggleAgreement;
+    _privacyRecognizer = TapGestureRecognizer()..onTap = widget.controller.openPrivacyPolicy;
+    _andRecognizer = TapGestureRecognizer()..onTap = widget.controller.toggleAgreement;
+    _termsRecognizer = TapGestureRecognizer()..onTap = widget.controller.openTermsOfService;
   }
 
   @override
@@ -266,33 +267,31 @@ class _AgreementSectionState extends State<_AgreementSection> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // 复选框
-        Obx(() => GestureDetector(
-              onTap: widget.controller.toggleAgreement,
-              child: Container(
-                width: 16.w,
-                height: 16.w,
-                margin: EdgeInsets.only(top: 2.w, right: 8.w),
-                decoration: BoxDecoration(
-                  color: widget.controller.isAgreementAccepted.value
-                      ? AppColor.primaryColorPrimary.color
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(4.r),
-                  border: Border.all(
-                    color: widget.controller.isAgreementAccepted.value
-                        ? AppColor.primaryColorPrimary.color
-                        : _textGray,
-                    width: 1.5.w,
-                  ),
+        Obx(
+          () => GestureDetector(
+            onTap: widget.controller.toggleAgreement,
+            child: Container(
+              width: 16.w,
+              height: 16.w,
+              margin: EdgeInsets.only(top: 2.w, right: 8.w),
+              decoration: BoxDecoration(
+                color: widget.controller.isAgreementAccepted.value ? AppColor.primaryColorPrimary.color : Colors.transparent,
+                borderRadius: BorderRadius.circular(4.r),
+                border: Border.all(
+                  color: widget.controller.isAgreementAccepted.value ? AppColor.primaryColorPrimary.color : _textGray,
+                  width: 1.5.w,
                 ),
-                child: widget.controller.isAgreementAccepted.value
-                    ? Icon(
-                        Icons.check,
-                        size: 12.w,
-                        color: Colors.white,
-                      )
-                    : null,
               ),
-            )),
+              child: widget.controller.isAgreementAccepted.value
+                  ? Icon(
+                      Icons.check,
+                      size: 12.w,
+                      color: Colors.white,
+                    )
+                  : null,
+            ),
+          ),
+        ),
         // 协议文字
         Expanded(
           child: Text.rich(
