@@ -4,6 +4,7 @@ import 'package:drift/drift.dart' as drift;
 import 'package:get/get.dart';
 
 import '../core/http/request/im.dart' as req;
+import '../core/http/request/user.dart' as user_req;
 import '../core/logger/app_logger.dart';
 import '../data/local/database/app_database.dart';
 import '../data/local/database/im_local_data_source.dart';
@@ -98,7 +99,9 @@ class ImService extends GetxService {
 
   /// 确保官方账号会话存在
   /// 如果本地会话列表中没有官方账号（uid: 100000），则插入一条
-  Future<void> _ensureOfficialAccountConversation() async {
+  /// 获取资料失败时会进行重试，最多重试 3 次
+  Future<void> _ensureOfficialAccountConversation({int retryCount = 0}) async {
+    const int maxRetries = 3;
     final String officialContactKey = ImRepository.contactKeyFor(
       peerUid: kOfficialAccountUid,
     );
@@ -115,11 +118,35 @@ class ImService extends GetxService {
       return;
     }
 
-    // 插入官方账号会话
+    // 先获取官方账号资料
+    String? nick;
+    String? portrait;
+    try {
+      final userInfo = await user_req.UserRequest.getUserInfo(kOfficialAccountUid);
+      nick = userInfo.nick.trim();
+      portrait = userInfo.portrait.trim();
+      if (nick.isEmpty) nick = null;
+      if (portrait.isEmpty) portrait = null;
+    } catch (e, s) {
+      appLogger.w('获取官方账号资料失败 (第 ${retryCount + 1} 次): $e', e, s);
+      // 获取失败时进行重试
+      if (retryCount < maxRetries) {
+        final delay = Duration(seconds: 2 << retryCount); // 指数退避: 2s, 4s, 8s
+        appLogger.d('将在 ${delay.inSeconds} 秒后重试获取官方账号资料');
+        Future.delayed(delay, () => _ensureOfficialAccountConversation(retryCount: retryCount + 1));
+      } else {
+        appLogger.e('获取官方账号资料失败，已达到最大重试次数 $maxRetries');
+      }
+      return;
+    }
+
+    // 插入官方账号会话（包含头像和昵称）
     final int now = DateTime.now().millisecondsSinceEpoch;
     final ConversationTableCompanion companion = ConversationTableCompanion(
       contactId: drift.Value(officialContactKey),
       peerUid: const drift.Value(kOfficialAccountUid),
+      peerName: drift.Value(nick),
+      peerAvatar: drift.Value(portrait),
       contactBusType: const drift.Value(kOfficialAccountBusType),
       isOfficial: const drift.Value(true),
       unreadCount: const drift.Value(0),
@@ -129,7 +156,7 @@ class ImService extends GetxService {
 
     final ImLocalDataSource local = Get.find<ImLocalDataSource>();
     await local.upsertConversations([companion]);
-    appLogger.i('已插入官方账号会话: uid=$kOfficialAccountUid');
+    appLogger.i('已插入官方账号会话: uid=$kOfficialAccountUid, nick=$nick');
   }
 
   /// 刷新全局总未读数（以服务端为准）
