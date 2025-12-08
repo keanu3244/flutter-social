@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 import '../../constants/app_colors.dart';
+import '../../gen/assets.gen.dart';
 import '../../i18n/translation_keys.dart';
 
 /// 首充规则页：遵循 Figma 7498-24573 的排版与背景
@@ -20,21 +21,26 @@ class FirstChargeRuleView extends StatelessWidget {
       fontWeight: FontWeight.w500,
     );
 
+    // 与首页相同的背景图高度计算
+    final double screenWidth = MediaQuery.of(context).size.width;
+    final double headerHeight = screenWidth * (801 / 1501);
+
     return Scaffold(
       backgroundColor: Colors.white,
       body: Stack(
         children: [
-          // 顶部渐变背景
-          Container(
-            height: 200.w,
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Color(0xFFFFE6D2),
-                  Colors.transparent,
-                ],
+          // 顶部背景图，与首页保持一致
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: SizedBox(
+              width: double.infinity,
+              height: headerHeight,
+              child: Assets.images.headBg.image(
+                fit: BoxFit.cover,
+                width: double.infinity,
+                height: headerHeight,
               ),
             ),
           ),
