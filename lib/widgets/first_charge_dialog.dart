@@ -472,38 +472,32 @@ class _GraphicCard extends StatelessWidget {
                 ),
               ),
             ),
-            // 关闭按钮（保证无论遮罩是否可点均可退出）
-            Positioned(
-              top: 12.w,
-              right: 12.w,
-              child: GestureDetector(
-                onTap: FirstChargeDialog.dismiss,
-                child: Assets.images.firstCharge.closeIcon.image(
-                  width: 24.w,
-                  height: 24.w,
-                ),
-              ),
-            ),
             // 倒计时背景 + 文字（top: 128px）
             Positioned(
               top: 128.w,
-              left: 48.w,
-              right: 48.w,
-              child: Container(
-                height: 16.5.w,
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [
-                      Color(0xFFE8B575), // 左侧橙黄色
-                      Color(0xFFF5D89A), // 中间浅黄色
-                      Color(0xFFE8B575), // 右侧橙黄色
-                    ],
-                    stops: [0.0, 0.5, 1.0],
+              left: 0,
+              right: 0,
+              child: Center(
+                child: Container(
+                  width: 279.w,
+                  height: 18.5.w,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.centerLeft,
+                      end: Alignment.centerRight,
+                      colors: const [
+                        Color(0x00C08030), // 左侧透明
+                        Color(0xB2E48E2C), // 中间金橙色
+                        Color(0xB2E58F2D), // 中间金橙色
+                        Color(0x00C08030), // 右侧透明
+                      ],
+                      stops: const [0.0, 0.35, 0.65, 1.0],
+                    ),
+                    border: Border.all(width: 0.50, color: Colors.white),
                   ),
-                  borderRadius: BorderRadius.circular(8.r),
+                  alignment: Alignment.center,
+                  child: _GraphicCountdown(feature: feature),
                 ),
-                alignment: Alignment.center,
-                child: _GraphicCountdown(feature: feature),
               ),
             ),
             // 金币背景光效（top: 148px）
@@ -636,7 +630,6 @@ class _GraphicCountdown extends StatelessWidget {
               style: TextStyle(
                 fontSize: 12.sp,
                 fontWeight: FontWeight.w400,
-                fontFamily: FontFamily.avenirNext,
                 color: Colors.white,
               ),
             ),
@@ -645,7 +638,6 @@ class _GraphicCountdown extends StatelessWidget {
               style: TextStyle(
                 fontSize: 12.sp,
                 fontWeight: FontWeight.w700,
-                fontFamily: FontFamily.avenirNext,
                 color: Colors.white,
               ),
             ),
