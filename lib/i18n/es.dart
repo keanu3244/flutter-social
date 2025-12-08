@@ -29,6 +29,13 @@ const Map<String, String> es = {
   TranslationKeys.loginLoading: 'Iniciando sesión...',
   TranslationKeys.loginSuccess: 'Inicio de sesión exitoso',
 
+  // Login agreement dialog
+  TranslationKeys.loginAgreementDialogTitle: 'Acuerdo de Usuario',
+  TranslationKeys.loginAgreementDialogMessagePrefix: 'Por favor lea y acepte nuestra ',
+  TranslationKeys.loginAgreementDialogMessageSuffix: ' antes de continuar.',
+  TranslationKeys.loginAgreementDialogConfirm: 'Aceptar y Continuar',
+  TranslationKeys.loginAgreementDialogCancel: 'Cancelar',
+
   // Phone login
   TranslationKeys.phoneLogin: 'Inicio de sesión por teléfono',
   TranslationKeys.phoneNumber: 'Número de teléfono',

@@ -28,7 +28,10 @@ enum StorageKey {
 
   /// 首页主播推荐列表缓存（仅缓存最新一页）
   /// 说明：为保障兼容性，键名增加版本号，后续结构调整只需升级版本后缀。
-  homeRecommendListCache('home_recommend_list_cache_v1');
+  homeRecommendListCache('home_recommend_list_cache_v1'),
+
+  /// 登录协议确认状态（用户是否已同意协议）
+  loginAgreementAccepted('login_agreement_accepted');
 
   const StorageKey(this.value);
 

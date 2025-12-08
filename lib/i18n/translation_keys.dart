@@ -27,6 +27,13 @@ class TranslationKeys {
   static const String loginLoading = 'LOGIN_LOADING';
   static const String loginSuccess = 'LOGIN_SUCCESS';
 
+  // 登录协议弹窗
+  static const String loginAgreementDialogTitle = 'LOGIN_AGREEMENT_DIALOG_TITLE';
+  static const String loginAgreementDialogMessagePrefix = 'LOGIN_AGREEMENT_DIALOG_MESSAGE_PREFIX';
+  static const String loginAgreementDialogMessageSuffix = 'LOGIN_AGREEMENT_DIALOG_MESSAGE_SUFFIX';
+  static const String loginAgreementDialogConfirm = 'LOGIN_AGREEMENT_DIALOG_CONFIRM';
+  static const String loginAgreementDialogCancel = 'LOGIN_AGREEMENT_DIALOG_CANCEL';
+
   // 手机号登录
   static const String phoneLogin = 'PHONE_LOGIN';
   static const String phoneNumber = 'PHONE_NUMBER';

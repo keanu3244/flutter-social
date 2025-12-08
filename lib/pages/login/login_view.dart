@@ -1,3 +1,5 @@
+import 'package:app_icon_provider/app_icon_provider.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -6,13 +8,6 @@ import '../../constants/app_colors.dart';
 import '../../gen/assets.gen.dart';
 import '../../i18n/index.dart';
 import 'login_logic.dart';
-
-// ============ 设计稿资源 ============
-
-// Logo 图片
-const String _logoImg1 = 'https://www.figma.com/api/mcp/asset/c6408c68-9de7-4f2c-b0e3-f5d93a504834';
-const String _logoImg2 = 'https://www.figma.com/api/mcp/asset/bf2ee0a2-e001-4eeb-9dc6-093f917b716d';
-const String _logoImg3 = 'https://www.figma.com/api/mcp/asset/83758f1a-bf91-44b0-802c-d4ba0af8db24';
 
 // ============ 颜色常量 ============
 
@@ -29,7 +24,7 @@ class LoginView extends GetView<LoginLogic> {
     return Scaffold(
       body: Container(
         width: 375.w,
-        height: 812.h,
+        height: double.infinity,
         decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
@@ -37,51 +32,49 @@ class LoginView extends GetView<LoginLogic> {
             colors: [_bgGradientStart, _bgGradientEnd],
           ),
         ),
-        child: SafeArea(
-          child: Column(
-            children: [
-              // 顶部区域：背景图 + Logo + 标题（使用 Stack 实现重叠效果）
-              SizedBox(
-                height: 502.h,
-                child: Stack(
-                  children: [
-                    // 顶部背景图
-                    Assets.images.loginHeadBg.image(
-                      width: 375.w,
-                      fit: BoxFit.fitWidth,
+        child: Column(
+          children: [
+            // 顶部区域：背景图 + Logo + 标题（使用 Stack 实现重叠效果）
+            SizedBox(
+              height: 502.h,
+              child: Stack(
+                children: [
+                  // 顶部背景图
+                  Assets.images.loginHeadBg.image(
+                    width: 375.w,
+                    fit: BoxFit.fitWidth,
+                  ),
+                  // Logo + 标题
+                  Positioned(
+                    top: 357.h,
+                    left: 0,
+                    right: 0,
+                    child: Column(
+                      children: [
+                        const _Logo(),
+                        SizedBox(height: 25.h),
+                        const _AppTitle(),
+                      ],
                     ),
-                    // Logo + 标题
-                    Positioned(
-                      top: 357.h,
-                      left: 0,
-                      right: 0,
-                      child: Column(
-                        children: [
-                          const _Logo(),
-                          SizedBox(height: 25.h),
-                          const _AppTitle(),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-              // 撑开中间空间，让底部内容靠下
-              const Spacer(),
-              // 操作区域
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16.w),
-                child: _ActionArea(controller: controller),
-              ),
-              SizedBox(height: 16.h),
-              // 协议文字
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16.w),
-                child: const _AgreementText(),
-              ),
-              SizedBox(height: 16.w),
-            ],
-          ),
+            ),
+            // 撑开中间空间，让底部内容靠下
+            const Spacer(),
+            // 操作区域
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16.w),
+              child: _ActionArea(controller: controller),
+            ),
+            SizedBox(height: 16.h),
+            // 协议文字（带复选框）
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16.w),
+              child: _AgreementSection(controller: controller),
+            ),
+            SizedBox(height: 16.w + MediaQuery.of(context).padding.bottom),
+          ],
         ),
       ),
     );
@@ -108,35 +101,17 @@ class _Logo extends StatelessWidget {
               blurRadius: 54.r,
               offset: Offset(0, 5.h),
             ),
+            BoxShadow(
+              color: _logoShadowColor,
+              blurRadius: 34.r,
+              offset: Offset(0, 5.h),
+            ),
           ],
         ),
-        child: ClipRRect(
+        child: AppIconImage(
+          size: 84.w,
           borderRadius: BorderRadius.circular(7.r),
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              Image.network(_logoImg1, fit: BoxFit.cover),
-              Image.network(_logoImg2, fit: BoxFit.cover),
-              Image.network(_logoImg3, fit: BoxFit.cover),
-              // 半透明边框叠加
-              Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(7.r),
-                  border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.5),
-                    width: 3.w,
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: _logoShadowColor,
-                      blurRadius: 34.r,
-                      offset: Offset(0, 5.h),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
+          placeholderColor: Colors.white,
         ),
       ),
     );
@@ -186,7 +161,7 @@ class _FastLoginButton extends StatelessWidget {
     return Obx(() {
       final loading = controller.isLoading.value;
       return GestureDetector(
-        onTap: loading ? null : controller.login,
+        onTap: loading ? null : controller.onLoginTap,
         child: Container(
           height: 56.h,
           decoration: BoxDecoration(
@@ -247,41 +222,118 @@ class _FastLoginButton extends StatelessWidget {
   }
 }
 
-/// 协议文字
-class _AgreementText extends StatelessWidget {
-  const _AgreementText();
+/// 协议区域（复选框 + 协议文字）
+class _AgreementSection extends StatefulWidget {
+  const _AgreementSection({required this.controller});
+
+  final LoginLogic controller;
+
+  @override
+  State<_AgreementSection> createState() => _AgreementSectionState();
+}
+
+class _AgreementSectionState extends State<_AgreementSection> {
+  late final TapGestureRecognizer _prefixRecognizer;
+  late final TapGestureRecognizer _privacyRecognizer;
+  late final TapGestureRecognizer _andRecognizer;
+  late final TapGestureRecognizer _termsRecognizer;
+
+  @override
+  void initState() {
+    super.initState();
+    _prefixRecognizer = TapGestureRecognizer()
+      ..onTap = widget.controller.toggleAgreement;
+    _privacyRecognizer = TapGestureRecognizer()
+      ..onTap = widget.controller.openPrivacyPolicy;
+    _andRecognizer = TapGestureRecognizer()
+      ..onTap = widget.controller.toggleAgreement;
+    _termsRecognizer = TapGestureRecognizer()
+      ..onTap = widget.controller.openTermsOfService;
+  }
+
+  @override
+  void dispose() {
+    _prefixRecognizer.dispose();
+    _privacyRecognizer.dispose();
+    _andRecognizer.dispose();
+    _termsRecognizer.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Text.rich(
-      TextSpan(
-        children: [
-          TextSpan(text: TranslationKeys.loginAgreementPrefix.tr),
-          TextSpan(
-            text: TranslationKeys.loginPrivacyPolicy.tr,
-            style: TextStyle(
-              color: AppColor.primaryColorPrimary.color,
-              decoration: TextDecoration.underline,
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // 复选框
+        Obx(() => GestureDetector(
+              onTap: widget.controller.toggleAgreement,
+              child: Container(
+                width: 16.w,
+                height: 16.w,
+                margin: EdgeInsets.only(top: 2.w, right: 8.w),
+                decoration: BoxDecoration(
+                  color: widget.controller.isAgreementAccepted.value
+                      ? AppColor.primaryColorPrimary.color
+                      : Colors.transparent,
+                  borderRadius: BorderRadius.circular(4.r),
+                  border: Border.all(
+                    color: widget.controller.isAgreementAccepted.value
+                        ? AppColor.primaryColorPrimary.color
+                        : _textGray,
+                    width: 1.5.w,
+                  ),
+                ),
+                child: widget.controller.isAgreementAccepted.value
+                    ? Icon(
+                        Icons.check,
+                        size: 12.w,
+                        color: Colors.white,
+                      )
+                    : null,
+              ),
+            )),
+        // 协议文字
+        Expanded(
+          child: Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(
+                  text: TranslationKeys.loginAgreementPrefix.tr,
+                  recognizer: _prefixRecognizer,
+                ),
+                TextSpan(
+                  text: TranslationKeys.loginPrivacyPolicy.tr,
+                  style: TextStyle(
+                    color: AppColor.primaryColorPrimary.color,
+                    decoration: TextDecoration.underline,
+                  ),
+                  recognizer: _privacyRecognizer,
+                ),
+                TextSpan(
+                  text: TranslationKeys.loginAgreementAnd.tr,
+                  recognizer: _andRecognizer,
+                ),
+                TextSpan(
+                  text: TranslationKeys.loginTermsOfService.tr,
+                  style: TextStyle(
+                    color: AppColor.primaryColorPrimary.color,
+                    decoration: TextDecoration.underline,
+                  ),
+                  recognizer: _termsRecognizer,
+                ),
+              ],
+              style: TextStyle(
+                fontFamily: 'Inter',
+                fontSize: 12.sp,
+                fontWeight: FontWeight.w400,
+                height: 20 / 12,
+                color: _textGray,
+              ),
             ),
           ),
-          TextSpan(text: TranslationKeys.loginAgreementAnd.tr),
-          TextSpan(
-            text: TranslationKeys.loginTermsOfService.tr,
-            style: TextStyle(
-              color: AppColor.primaryColorPrimary.color,
-              decoration: TextDecoration.underline,
-            ),
-          ),
-        ],
-        style: TextStyle(
-          fontFamily: 'Inter',
-          fontSize: 12.sp,
-          fontWeight: FontWeight.w400,
-          height: 20 / 12,
-          color: _textGray,
         ),
-      ),
-      textAlign: TextAlign.center,
+      ],
     );
   }
 }

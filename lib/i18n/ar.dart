@@ -29,6 +29,13 @@ const Map<String, String> ar = {
   TranslationKeys.loginLoading: 'جاري تسجيل الدخول...',
   TranslationKeys.loginSuccess: 'تم تسجيل الدخول بنجاح',
 
+  // Login agreement dialog
+  TranslationKeys.loginAgreementDialogTitle: 'اتفاقية المستخدم',
+  TranslationKeys.loginAgreementDialogMessagePrefix: 'يرجى قراءة والموافقة على ',
+  TranslationKeys.loginAgreementDialogMessageSuffix: ' قبل المتابعة.',
+  TranslationKeys.loginAgreementDialogConfirm: 'موافق والمتابعة',
+  TranslationKeys.loginAgreementDialogCancel: 'إلغاء',
+
   // Phone login
   TranslationKeys.phoneLogin: 'تسجيل الدخول بالهاتف',
   TranslationKeys.phoneNumber: 'رقم الهاتف',

@@ -8,18 +8,21 @@ import '../constants/app_colors.dart';
 class AppConfirmDialog extends StatelessWidget {
   const AppConfirmDialog({
     super.key,
-    required this.message,
+    this.message,
+    this.messageWidget,
     this.title,
     this.confirmText,
     this.closeText,
     this.onConfirm,
     this.onClose,
-  });
+  }) : assert(message != null || messageWidget != null,
+            'message 或 messageWidget 必须至少提供一个');
 
   static const String _defaultTag = 'app-confirm-dialog';
 
   final String? title;
-  final String message;
+  final String? message;
+  final Widget? messageWidget;
   final String? confirmText;
   final String? closeText;
   final VoidCallback? onConfirm;
@@ -27,13 +30,16 @@ class AppConfirmDialog extends StatelessWidget {
 
   static Future<void> show({
     String? title,
-    required String message,
+    String? message,
+    Widget? messageWidget,
     String? confirmText,
     String? closeText,
     VoidCallback? onConfirm,
     VoidCallback? onClose,
     bool barrierDismissible = true,
   }) {
+    assert(message != null || messageWidget != null,
+        'message 或 messageWidget 必须至少提供一个');
     return SmartDialog.show(
       tag: _defaultTag,
       alignment: Alignment.center,
@@ -43,6 +49,7 @@ class AppConfirmDialog extends StatelessWidget {
       builder: (_) => AppConfirmDialog(
         title: title,
         message: message,
+        messageWidget: messageWidget,
         confirmText: confirmText,
         closeText: closeText,
         onConfirm: () {
@@ -89,14 +96,15 @@ class AppConfirmDialog extends StatelessWidget {
                   ),
                 ),
               ],
-              Text(
-                message,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 14.sp,
-                  color: AppColor.textColorText9.color,
-                ),
-              ),
+              messageWidget ??
+                  Text(
+                    message ?? '',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 14.sp,
+                      color: AppColor.textColorText9.color,
+                    ),
+                  ),
               ElevatedButton(
                 onPressed: onConfirm,
                 style: ElevatedButton.styleFrom(

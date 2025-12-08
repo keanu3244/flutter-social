@@ -29,6 +29,13 @@ const Map<String, String> zh = {
   TranslationKeys.loginLoading: '登录中...',
   TranslationKeys.loginSuccess: '登录成功',
 
+  // 登录协议弹窗
+  TranslationKeys.loginAgreementDialogTitle: '用户协议',
+  TranslationKeys.loginAgreementDialogMessagePrefix: '请先阅读并同意我们的',
+  TranslationKeys.loginAgreementDialogMessageSuffix: '。',
+  TranslationKeys.loginAgreementDialogConfirm: '同意并继续',
+  TranslationKeys.loginAgreementDialogCancel: '取消',
+
   // 手机号登录
   TranslationKeys.phoneLogin: '手机号登录',
   TranslationKeys.phoneNumber: '手机号',
