@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+
 import '../../core/logger/app_logger.dart';
 import '../../gen/assets.gen.dart';
 import '../../routes/app_routes.dart';
-import '../../services/user_service.dart';
 import '../../services/im_service.dart';
+import '../../services/user_service.dart';
 
 class SplashView extends StatefulWidget {
   const SplashView({super.key});
@@ -17,7 +18,8 @@ class _SplashViewState extends State<SplashView> {
   @override
   void initState() {
     super.initState();
-    _checkLoginStatus();
+    // 使用 addPostFrameCallback 确保在首帧渲染完成后再执行导航，避免 build 阶段调用 setState
+    WidgetsBinding.instance.addPostFrameCallback((_) => _checkLoginStatus());
   }
 
   void _checkLoginStatus() async {
@@ -54,7 +56,7 @@ class _SplashViewState extends State<SplashView> {
       body: Assets.images.splashApp.image(
         width: double.infinity,
         height: double.infinity,
-        fit: BoxFit.contain,
+        fit: BoxFit.cover,
       ),
     );
   }
