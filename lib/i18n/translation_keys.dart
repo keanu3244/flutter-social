@@ -152,7 +152,6 @@ class TranslationKeys {
   static const String coinStoreFirstChargeBonus = 'COIN_STORE_FIRST_CHARGE_BONUS';
   static const String coinStoreFirstChargeFaq = 'COIN_STORE_FIRST_CHARGE_FAQ';
   static const String coinStoreFirstChargeRemainingTime = 'COIN_STORE_FIRST_CHARGE_REMAINING_TIME';
-  static const String coinStoreFirstChargeRuleContent = 'COIN_STORE_FIRST_CHARGE_RULE_CONTENT';
 
   // 视频 Tab 页
   static const String trending = 'TRENDING';

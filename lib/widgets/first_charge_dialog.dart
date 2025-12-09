@@ -4,7 +4,6 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:inke_1v1_demo/gen/fonts.gen.dart';
 import 'package:video_player/video_player.dart';
@@ -450,25 +449,7 @@ class _GraphicCard extends StatelessWidget {
               fit: BoxFit.fill,
             ),
           ),
-            // 帮助按钮（右上角）
-            Positioned(
-              top: 14.w,
-              right: isRtl ? null : 22.w,
-              left: isRtl ? 22.w : null,
-              child: GestureDetector(
-                onTap: goods.openFirstChargeRule,
-                child: SvgPicture.asset(
-                  Assets.images.firstCharge.question,
-                  width: 24.w,
-                  height: 24.w,
-                  colorFilter: const ColorFilter.mode(
-                    Colors.white,
-                    BlendMode.srcIn,
-                  ),
-                ),
-              ),
-            ),
-            // 倒计时背景 + 文字（top: 128px）
+          // 倒计时背景 + 文字（top: 128px）
             Positioned(
               top: 128.w,
               left: 0,

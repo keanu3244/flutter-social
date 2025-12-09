@@ -370,10 +370,6 @@ class GoodsService extends GetxService {
     );
   }
 
-  Future<void> openFirstChargeRule() async {
-    await AppRoute.firstChargeRule.toNamed();
-  }
-
   void setFirstChargeIndex(int index) {
     _firstChargeFeature.selectIndex(index);
   }

@@ -392,9 +392,6 @@ class $AssetsImagesFirstChargeGen {
   /// File path: assets/images/first_charge/popup_en.png
   AssetGenImage get popupEn => const AssetGenImage('assets/images/first_charge/popup_en.png');
 
-  /// File path: assets/images/first_charge/question.svg
-  String get question => 'assets/images/first_charge/question.svg';
-
   /// File path: assets/images/first_charge/star.png
   AssetGenImage get star => const AssetGenImage('assets/images/first_charge/star.png');
 
@@ -414,7 +411,7 @@ class $AssetsImagesFirstChargeGen {
   AssetGenImage get videoVector => const AssetGenImage('assets/images/first_charge/video_vector.png');
 
   /// List of all assets
-  List<dynamic> get values => [
+  List<AssetGenImage> get values => [
     closeIcon,
     coinBg,
     coins,
@@ -423,7 +420,6 @@ class $AssetsImagesFirstChargeGen {
     homepageFloatingWindowAr,
     popupAr,
     popupEn,
-    question,
     star,
     videoBgAr,
     videoBgEn,
