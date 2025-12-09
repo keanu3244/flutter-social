@@ -7,6 +7,7 @@ import '../../../data/models/pay_models.dart';
 import '../../../services/goods_service.dart';
 import '../../../gen/assets.gen.dart';
 import '../../../widgets/app_image.dart';
+import '../../../widgets/encrypted_asset_image.dart';
 
 /// 商品卡片：根据档位展示金币与价格，并联动首充倒计时
 class ProductTile extends StatelessWidget {
@@ -110,7 +111,9 @@ class _NormalProductCard extends StatelessWidget {
                 height: 20.h,
                 decoration: BoxDecoration(
                   image: DecorationImage(
-                    image: Assets.images.coinStoreCountDownBg.provider(),
+                    image: EncryptedAssetImage(
+                      Assets.images.coinStoreCountDownBg.path,
+                    ),
                     fit: BoxFit.cover,
                   ),
                 ),
@@ -228,7 +231,10 @@ class _ColorProductCard extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        image: DecorationImage(image: background.provider(), fit: BoxFit.cover),
+        image: DecorationImage(
+          image: EncryptedAssetImage(background.path),
+          fit: BoxFit.cover,
+        ),
       ),
       child: Column(
         children: [
@@ -240,7 +246,9 @@ class _ColorProductCard extends StatelessWidget {
                 height: 20.h,
                 decoration: BoxDecoration(
                   image: DecorationImage(
-                    image: Assets.images.coinStoreCountDownBg.provider(),
+                    image: EncryptedAssetImage(
+                      Assets.images.coinStoreCountDownBg.path,
+                    ),
                     fit: BoxFit.cover,
                   ),
                 ),

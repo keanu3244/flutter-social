@@ -9,6 +9,7 @@ import '../../../i18n/translation_keys.dart';
 import '../../../services/goods_service.dart';
 import '../../../services/user_service.dart';
 import '../../../widgets/app_image.dart';
+import '../../../widgets/encrypted_asset_image.dart';
 import '../../../widgets/first_charge_dialog.dart';
 import 'channel_skeleton.dart';
 import 'channel_tile.dart';
@@ -49,7 +50,9 @@ class WalletCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(8.r),
           color: AppColor.primaryColorPrimary.color,
           image: DecorationImage(
-            image: Assets.images.coinStoreCoinCardBgIcon.provider(),
+            image: EncryptedAssetImage(
+              Assets.images.coinStoreCoinCardBgIcon.path,
+            ),
             alignment: Alignment.center,
             fit: BoxFit.cover,
           ),
@@ -299,7 +302,7 @@ class _FirstChargeBannerState extends State<FirstChargeBanner> {
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(8.r),
                       image: DecorationImage(
-                        image: bannerImage.provider(),
+                        image: EncryptedAssetImage(bannerImage.path),
                         fit: BoxFit.cover,
                       ),
                     ),

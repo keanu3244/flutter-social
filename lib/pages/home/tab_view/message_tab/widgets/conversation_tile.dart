@@ -8,6 +8,7 @@ import '../../../../../data/models/im_models.dart' as im;
 import '../../../../../data/models/status_models.dart';
 import '../../../../../gen/assets.gen.dart';
 import '../../../../../widgets/cached_image_helper.dart';
+import '../../../../../widgets/encrypted_asset_image.dart';
 import 'conversation_list_controller.dart';
 
 /// 会话列表单项组件
@@ -87,7 +88,9 @@ class _ConversationTileState extends State<ConversationTile> {
           color: Colors.transparent,
           image: showBg
               ? DecorationImage(
-                  image: Assets.images.conversationListItemBg.provider(),
+                  image: EncryptedAssetImage(
+                    Assets.images.conversationListItemBg.path,
+                  ),
                   fit: BoxFit.cover,
                 )
               : null,

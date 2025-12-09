@@ -11,6 +11,7 @@ import '../../../data/models/user_models.dart';
 import '../../../gen/assets.gen.dart';
 import '../../../i18n/index.dart';
 import '../../../widgets/app_image.dart';
+import '../../../widgets/encrypted_asset_image.dart';
 
 /// 用户基本信息与签名区域，保持与原页面一致的展示效果。
 class UserProfileInfoSection extends StatelessWidget {
@@ -272,7 +273,9 @@ class _Signature extends StatelessWidget {
       width: double.infinity,
       decoration: BoxDecoration(
         image: DecorationImage(
-          image: Assets.images.personalizedSignatureBackground.provider(),
+          image: EncryptedAssetImage(
+            Assets.images.personalizedSignatureBackground.path,
+          ),
           fit: BoxFit.cover,
         ),
         borderRadius: BorderRadius.circular(16.r),

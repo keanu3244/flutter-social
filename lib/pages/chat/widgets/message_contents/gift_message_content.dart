@@ -10,6 +10,7 @@ import '../../../../gen/assets.gen.dart';
 import '../../../../gen/fonts.gen.dart';
 import '../../../../i18n/translation_keys.dart';
 import '../../../../widgets/app_image.dart';
+import '../../../../widgets/encrypted_asset_image.dart';
 import '../../utils/chat_direction.dart';
 
 const String _giftQtyPopupTag = 'gift-qty-popup';
@@ -87,7 +88,7 @@ class GiftMessageContent extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: borderRadius,
         image: DecorationImage(
-          image: Assets.images.giftMsgBg3x.provider(),
+          image: EncryptedAssetImage(Assets.images.giftMsgBg3x.path),
           fit: BoxFit.cover,
           matchTextDirection: true,
         ),

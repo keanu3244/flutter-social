@@ -10,6 +10,7 @@ import '../i18n/index.dart';
 import '../i18n/translation_keys.dart';
 import '../services/events/gift_notify_event.dart';
 import 'app_image.dart';
+import 'encrypted_asset_image.dart';
 
 class GiftNotifyBanner extends StatelessWidget {
   const GiftNotifyBanner({
@@ -75,7 +76,7 @@ class GiftNotifyBanner extends StatelessWidget {
             child: DecoratedBox(
               decoration: BoxDecoration(
                 image: DecorationImage(
-                  image: const AssetImage(
+                  image: const EncryptedAssetImage(
                     'assets/images/get_gift_notification_bg.png',
                   ),
                   fit: BoxFit.cover,

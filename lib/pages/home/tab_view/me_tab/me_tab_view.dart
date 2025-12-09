@@ -4,17 +4,19 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:inke_1v1_demo/data/models/user_models.dart';
-import '../../../../constants/app_colors.dart';
-import 'me_tab_logic.dart';
 import 'package:inke_1v1_demo/gen/assets.gen.dart';
-import '../../../../services/user_service.dart';
+
+import '../../../../constants/app_colors.dart';
+import '../../../../constants/h5_web_link.dart';
 import '../../../../core/logger/app_logger.dart';
 import '../../../../i18n/index.dart';
-import '../../../../routes/app_routes.dart';
-import '../../../../constants/h5_web_link.dart';
 import '../../../../pages/h5_web/h5_web_arguments.dart';
+import '../../../../routes/app_routes.dart';
+import '../../../../services/user_service.dart';
 import '../../../../widgets/app_image.dart';
 import '../../../../widgets/cached_image_helper.dart';
+import '../../../../widgets/encrypted_asset_image.dart';
+import 'me_tab_logic.dart';
 
 class MeTabView extends StatefulWidget {
   const MeTabView({super.key});
@@ -104,8 +106,7 @@ class _UserHeaderCard extends StatelessWidget {
       final info = UserService.to.userInfo;
       final portrait = info?.portrait ?? '';
       final nick = info?.nick ?? TranslationKeys.notLoggedIn.tr;
-      final uid =
-          info?.uid.toString() ?? (UserService.to.uid?.toString() ?? '-');
+      final uid = info?.uid.toString() ?? (UserService.to.uid?.toString() ?? '-');
       return GestureDetector(
         behavior: HitTestBehavior.opaque, // 让整块区域都能响应点击跳转
         onTap: () => _goSelfCenter(),
@@ -235,7 +236,7 @@ class _WalletCard extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16.r),
             image: DecorationImage(
-              image: Assets.images.coinCardBg.provider(),
+              image: EncryptedAssetImage(Assets.images.coinCardBg.path),
               fit: BoxFit.contain,
               matchTextDirection: true,
             ),

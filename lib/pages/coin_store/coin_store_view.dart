@@ -8,6 +8,7 @@ import '../../i18n/index.dart';
 import '../../gen/assets.gen.dart';
 import '../../services/goods_service.dart';
 import './widgets/coin_store_shared_widgets.dart';
+import '../../widgets/encrypted_asset_image.dart';
 
 class CoinStoreView extends GetView<GoodsService> {
   const CoinStoreView({super.key});
@@ -25,7 +26,7 @@ class CoinStoreView extends GetView<GoodsService> {
           decoration: BoxDecoration(
             color: Colors.white,
             image: DecorationImage(
-              image: Assets.images.headBg.provider(),
+              image: EncryptedAssetImage(Assets.images.headBg.path),
               fit: BoxFit.fitWidth,
               alignment: Alignment.topCenter,
             ),
