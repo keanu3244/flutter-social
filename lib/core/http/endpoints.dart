@@ -87,6 +87,7 @@ class LinkEndpoints {
 }
 
 class IntimateEndpoints {
+  /// 亲密联系人列表
   static const String list = '/api/v1/intimate/list';
 }
 
