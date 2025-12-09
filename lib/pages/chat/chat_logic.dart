@@ -26,6 +26,7 @@ import '../../gen/assets.gen.dart';
 import '../../i18n/index.dart';
 import '../../routes/app_routes.dart';
 import '../../services/app_config_service.dart';
+import '../../services/event_bus_service.dart';
 import '../../services/im_facade.dart';
 import '../../services/im_service.dart';
 import '../../services/user_service.dart';
@@ -54,8 +55,10 @@ import '../../widgets/coin_store_bottom_sheet.dart';
 import '../../constants/recharge_from.dart';
 import '../../constants/h5_web_link.dart';
 import '../h5_web/h5_web_arguments.dart';
+import '../../features/call/domain/call_end_reason.dart';
 import '../../features/call/service/call_service.dart';
 import '../../data/models/link_models.dart' as link_models;
+import '../../services/events/call_events.dart';
 
 /// 对当前用户信息的最小依赖抽象，便于测试与解耦。
 abstract class ChatUserProvider {
@@ -81,8 +84,7 @@ class _UserServiceAdapter implements ChatUserProvider {
 
 /// 聊天页面的核心业务控制器，负责消息收发、语音录制、快捷操作等。
 class ChatLogic extends GetxController implements ChatHistoryController {
-  static String buildTag(ChatArguments arguments) =>
-      buildPeerTag(arguments.peerUid.toInt());
+  static String buildTag(ChatArguments arguments) => buildPeerTag(arguments.peerUid.toInt());
 
   static String buildPeerTag(int peerUid) => 'peer_$peerUid';
 
@@ -97,22 +99,16 @@ class ChatLogic extends GetxController implements ChatHistoryController {
   }) : _contactId = args.contactId,
        _giftControllerTag = 'gift_wall_${args.peerUid}',
        feedback = feedbackService ?? const SmartDialogFeedbackService(),
-       _voiceRecorder =
-           voiceRecorder ?? VoiceRecorderController(FlutterSoundRecorder()),
+       _voiceRecorder = voiceRecorder ?? VoiceRecorderController(FlutterSoundRecorder()),
        _imageRegistry = ChatImageRegistry(
          contactId: (args.contactId ?? -args.peerUid.toInt()).toInt(),
        ),
        _imService = imService ?? ImService.to,
        _imFacade = imFacade,
-       _userProvider =
-           userProvider ??
-           (userService != null
-               ? _UserServiceAdapter(userService)
-               : _UserServiceAdapter(UserService.to)) {
+       _userProvider = userProvider ?? (userService != null ? _UserServiceAdapter(userService) : _UserServiceAdapter(UserService.to)) {
     final bool? officialFlag = args.isOfficial;
     if (officialFlag != null) {
-      final req.PeerConversationInfo? existing =
-          state.peerConversationInfo.value;
+      final req.PeerConversationInfo? existing = state.peerConversationInfo.value;
       state.peerConversationInfo.value = req.PeerConversationInfo(
         contactId: (_contactId ?? existing?.contactId)?.toInt(),
         lastReadMsgId: existing?.lastReadMsgId,
@@ -144,78 +140,72 @@ class ChatLogic extends GetxController implements ChatHistoryController {
   final ImFacade? _imFacade;
   ImFacade get _resolvedImFacade => _imFacade ?? ImFacade.to;
   final ChatUserProvider _userProvider;
-  final KeyboardVisibilityController _keyboardVisibilityController =
-      KeyboardVisibilityController();
+  final KeyboardVisibilityController _keyboardVisibilityController = KeyboardVisibilityController();
   StreamSubscription<bool>? _keyboardSubscription;
   StreamSubscription<List<LocalMessage>>? _messageSubscription;
+  StreamSubscription<CallEndedEvent>? _callEndedSubscription;
   final AppConfigService _appConfigService = AppConfigService.to;
   final TranslationService _translationService = TranslationService.to;
-  late final ChatTranslationManager _translationManager =
-      ChatTranslationManager(
-        imFacade: _resolvedImFacade,
-        appConfigService: _appConfigService,
-        translationService: _translationService,
-        states: state.translationStates,
-        onManualFailure: () =>
-            feedback.showToast(TranslationKeys.chatTranslateFailed.tr),
-      );
-  late final ChatGiftFloatController _giftFloatController =
-      ChatGiftFloatController(
-        state: state,
-        maxBubbleCount: _maxGiftFloatCount,
-        displayDuration: _giftFloatDisplayDuration,
-        exitDuration: kChatGiftFloatExitDuration,
-      );
+  late final ChatTranslationManager _translationManager = ChatTranslationManager(
+    imFacade: _resolvedImFacade,
+    appConfigService: _appConfigService,
+    translationService: _translationService,
+    states: state.translationStates,
+    onManualFailure: () => feedback.showToast(TranslationKeys.chatTranslateFailed.tr),
+  );
+  late final ChatGiftFloatController _giftFloatController = ChatGiftFloatController(
+    state: state,
+    maxBubbleCount: _maxGiftFloatCount,
+    displayDuration: _giftFloatDisplayDuration,
+    exitDuration: kChatGiftFloatExitDuration,
+  );
 
   /// 图片消息控制器
-  late final ChatImageMessageController _imageMessageController =
-      ChatImageMessageController(
-        imFacade: _resolvedImFacade,
-        feedback: feedback,
-        state: state,
-        args: args,
-        contactKey: _contactKey,
-        peerUid: _peerUid,
-        getContactId: () => _contactId,
-        ensureUsages: _ensureUsages,
-        scrollToBottom: _scrollToBottom,
-        imagePicker: _imagePicker,
-      );
+  late final ChatImageMessageController _imageMessageController = ChatImageMessageController(
+    imFacade: _resolvedImFacade,
+    feedback: feedback,
+    state: state,
+    args: args,
+    contactKey: _contactKey,
+    peerUid: _peerUid,
+    getContactId: () => _contactId,
+    ensureUsages: _ensureUsages,
+    scrollToBottom: _scrollToBottom,
+    imagePicker: _imagePicker,
+  );
 
   /// 语音消息控制器
-  late final ChatAudioMessageController _audioMessageController =
-      ChatAudioMessageController(
-        imFacade: _resolvedImFacade,
-        feedback: feedback,
-        state: state,
-        args: args,
-        contactKey: _contactKey,
-        peerUid: _peerUid,
-        getContactId: () => _contactId,
-        ensureUsages: _ensureUsages,
-        scrollToBottom: _scrollToBottom,
-        messageKeyBuilder: _messageKey,
-        voiceRecorder: _voiceRecorder,
-        audioPlayer: _audioPlayer,
-      );
+  late final ChatAudioMessageController _audioMessageController = ChatAudioMessageController(
+    imFacade: _resolvedImFacade,
+    feedback: feedback,
+    state: state,
+    args: args,
+    contactKey: _contactKey,
+    peerUid: _peerUid,
+    getContactId: () => _contactId,
+    ensureUsages: _ensureUsages,
+    scrollToBottom: _scrollToBottom,
+    messageKeyBuilder: _messageKey,
+    voiceRecorder: _voiceRecorder,
+    audioPlayer: _audioPlayer,
+  );
 
   /// 对端信息控制器
-  late final ChatPeerInfoController _peerInfoController =
-      ChatPeerInfoController(
-        imFacade: _resolvedImFacade,
-        imService: _imService,
-        profileRepository: UserProfileRepository(),
-        state: state,
-        contactKey: _contactKey,
-        peerUid: _peerUid,
-        getSelfUid: () => selfUid,
-        getContactId: () => _contactId,
-        updateContactId: (value) {
-          if (value != null && value > 0 && _contactId != value) {
-            _contactId = value;
-          }
-        },
-      );
+  late final ChatPeerInfoController _peerInfoController = ChatPeerInfoController(
+    imFacade: _resolvedImFacade,
+    imService: _imService,
+    profileRepository: UserProfileRepository(),
+    state: state,
+    contactKey: _contactKey,
+    peerUid: _peerUid,
+    getSelfUid: () => selfUid,
+    getContactId: () => _contactId,
+    updateContactId: (value) {
+      if (value != null && value > 0 && _contactId != value) {
+        _contactId = value;
+      }
+    },
+  );
 
   bool _initialFetched = false;
   bool _hasMoreRemote = true;
@@ -228,8 +218,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
   final Set<String> _runningActions = <String>{};
   static const String _videoCallActionKey = 'video-call';
   static const int _maxGiftFloatCount = kChatGiftFloatMaxCount;
-  static const Duration _giftFloatDisplayDuration =
-      kChatGiftFloatDisplayDuration;
+  static const Duration _giftFloatDisplayDuration = kChatGiftFloatDisplayDuration;
   Worker? _autoTranslateWorker;
 
   /// 订阅策略：仅监听最近窗口（tail），更早历史按需拉取后放入内存 head。
@@ -251,8 +240,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
   int? get selfUid => _userProvider.uid;
   String get selfAvatar => _userProvider.portrait ?? '';
   String get selfDisplayName => _userProvider.nick ?? '';
-  String get effectiveSelfAvatar =>
-      selfAvatar.isNotEmpty ? selfAvatar : _userProvider.portrait ?? '';
+  String get effectiveSelfAvatar => selfAvatar.isNotEmpty ? selfAvatar : _userProvider.portrait ?? '';
   num? get contactId => _contactId;
   int get _peerUid => args.peerUid.toInt();
   @override
@@ -271,9 +259,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _visibleFlushScheduled = false;
       if (_visibleBuffer.isEmpty) return;
-      final List<String> fresh = _visibleBuffer
-          .where((k) => !_reportedVisibleKeys.contains(k))
-          .toList(growable: false);
+      final List<String> fresh = _visibleBuffer.where((k) => !_reportedVisibleKeys.contains(k)).toList(growable: false);
       _visibleBuffer.clear();
       if (fresh.isEmpty) return;
       _reportedVisibleKeys.addAll(fresh);
@@ -394,11 +380,10 @@ class ChatLogic extends GetxController implements ChatHistoryController {
         onExecute: () async {
           final BuildContext? context = Get.context;
           if (context != null) {
-            final GiftWallController giftController =
-                GiftWallCoordinator.ensureController(
-                  tag: _giftControllerTag,
-                  fromType: GiftFromType.im,
-                );
+            final GiftWallController giftController = GiftWallCoordinator.ensureController(
+              tag: _giftControllerTag,
+              fromType: GiftFromType.im,
+            );
             await GiftSelectionSheet.show(
               context,
               controller: giftController,
@@ -590,6 +575,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     textController.addListener(_handleComposerChanged);
     textFocusNode.addListener(_handleTextFocusChange);
     _subscribeMessages();
+    _subscribeCallEndedEvents();
     _audioMessageController.init();
     _bindAutoTranslateSetting();
     state.keyboardVisible.value = _keyboardVisibilityController.isVisible;
@@ -619,6 +605,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     textFocusNode.removeListener(_handleTextFocusChange);
     _keyboardSubscription?.cancel();
     _messageSubscription?.cancel();
+    _callEndedSubscription?.cancel();
     textController.dispose();
     textFocusNode.dispose();
     scrollController.dispose();
@@ -709,12 +696,10 @@ class ChatLogic extends GetxController implements ChatHistoryController {
   }
 
   /// 从相册选择图片并发送。
-  Future<void> pickImageAndSend({bool requirePermission = true}) =>
-      _imageMessageController.pickImageAndSend(requirePermission: requirePermission);
+  Future<void> pickImageAndSend({bool requirePermission = true}) => _imageMessageController.pickImageAndSend(requirePermission: requirePermission);
 
   /// 解析图片尺寸后，立即插入本地数据库并后台上传发送。
-  Future<void> sendImageMessage(XFile file) =>
-      _imageMessageController.sendImageMessage(file);
+  Future<void> sendImageMessage(XFile file) => _imageMessageController.sendImageMessage(file);
 
   /// 清理超过指定天数的媒体缓存（图片和音频）。
   /// 建议在聊天页面退出时调用，异步执行不阻塞 UI。
@@ -751,12 +736,10 @@ class ChatLogic extends GetxController implements ChatHistoryController {
   }
 
   /// 重试发送失败的图片消息。
-  Future<void> retryImageMessage(LocalMessage message) =>
-      _imageMessageController.retryImageMessage(message);
+  Future<void> retryImageMessage(LocalMessage message) => _imageMessageController.retryImageMessage(message);
 
   /// 重试发送失败的语音消息。
-  Future<void> retryAudioMessage(LocalMessage message) =>
-      _audioMessageController.retryAudioMessage(message);
+  Future<void> retryAudioMessage(LocalMessage message) => _audioMessageController.retryAudioMessage(message);
 
   /// 重试发送失败的消息（实现 ChatHistoryController 接口）。
   @override
@@ -785,15 +768,13 @@ class ChatLogic extends GetxController implements ChatHistoryController {
   }
 
   /// 更新录音取消提示状态
-  void updateRecordingCancelHint(bool value) =>
-      _audioMessageController.updateRecordingCancelHint(value);
+  void updateRecordingCancelHint(bool value) => _audioMessageController.updateRecordingCancelHint(value);
 
   /// 启动语音录制
   Future<void> startRecording() => _audioMessageController.startRecording();
 
   /// 停止录制
-  Future<void> stopRecording({bool discard = false}) =>
-      _audioMessageController.stopRecording(discard: discard);
+  Future<void> stopRecording({bool discard = false}) => _audioMessageController.stopRecording(discard: discard);
 
   /// 切换表情面板显隐，并与键盘状态互斥。
   void toggleEmojiPanel() {
@@ -815,12 +796,8 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     final TextSelection selection = value.selection;
 
     final bool hasSelection = selection.isValid;
-    final int start = hasSelection
-        ? selection.start.clamp(0, value.text.length)
-        : value.text.length;
-    final int end = hasSelection
-        ? selection.end.clamp(0, value.text.length)
-        : value.text.length;
+    final int start = hasSelection ? selection.start.clamp(0, value.text.length) : value.text.length;
+    final int end = hasSelection ? selection.end.clamp(0, value.text.length) : value.text.length;
     final String newText = value.text.replaceRange(start, end, emoji);
 
     textController.value = TextEditingValue(
@@ -1041,10 +1018,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     final Iterable<String> keys = list
         .getRange(start, list.length)
         .where(
-          (vm) =>
-              !vm.isMine &&
-              (vm.message.msgType ?? im.ContactsMessageType.text) ==
-                  im.ContactsMessageType.text,
+          (vm) => !vm.isMine && (vm.message.msgType ?? im.ContactsMessageType.text) == im.ContactsMessageType.text,
         )
         .map((vm) => vm.key);
     reportVisibleKeys(keys.toList(growable: false));
@@ -1057,22 +1031,17 @@ class ChatLogic extends GetxController implements ChatHistoryController {
   }) async {
     final Map<String, dynamic> payload = Map<String, dynamic>.from(content);
 
-    if (type == im.ContactsMessageType.audio &&
-        content['audio_content'] is Map &&
-        (content['audio_content']['duration'] == null)) {
+    if (type == im.ContactsMessageType.audio && content['audio_content'] is Map && (content['audio_content']['duration'] == null)) {
       // 兜底时长信息
       content['audio_content']['duration'] = 1;
     }
 
     state.sending.value = true;
     try {
-      final bool isOfficial =
-          state.peerConversationInfo.value?.isOfficial ?? false;
+      final bool isOfficial = state.peerConversationInfo.value?.isOfficial ?? false;
       final um.UserInfo? peerInfo = state.peerUser.value;
-      final String? resolvedName =
-          _pickNonEmpty(peerInfo?.nick) ?? _pickNonEmpty(args.peerName);
-      final String? resolvedAvatar =
-          _pickNonEmpty(peerInfo?.portrait) ?? _pickNonEmpty(args.peerAvatar);
+      final String? resolvedName = _pickNonEmpty(peerInfo?.nick) ?? _pickNonEmpty(args.peerName);
+      final String? resolvedAvatar = _pickNonEmpty(peerInfo?.portrait) ?? _pickNonEmpty(args.peerAvatar);
       await _resolvedImFacade.sendMessage(
         contactId: _contactKey,
         remoteContactId: _contactId,
@@ -1097,9 +1066,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
       feedback.showToast(e.message);
     } catch (error, stack) {
       appLogger.e('发送消息失败: $error', error, stack);
-      final AppException exception = error is AppException
-          ? error
-          : ExceptionHandler.handleError(error);
+      final AppException exception = error is AppException ? error : ExceptionHandler.handleError(error);
       feedback.showToast(exception.message);
     } finally {
       state.sending.value = false;
@@ -1114,9 +1081,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
           (List<LocalMessage> locals) {
             // 记录 tail 的边界（如需扩展可用），当前未使用
             // 过滤 olderHead 中在 tail 内已存在的项，移除重复
-            final Set<String> tailKeys = locals
-                .map((lm) => _messageKey(_mapLocalMessage(lm)))
-                .toSet();
+            final Set<String> tailKeys = locals.map((lm) => _messageKey(_mapLocalMessage(lm))).toSet();
             _olderHeadLocals.removeWhere(
               (h) => tailKeys.contains(_messageKey(_mapLocalMessage(h))),
             );
@@ -1127,9 +1092,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
             ];
 
             // 记录更新前存在的消息 key，帮助判定新增消息。
-            final Set<String> previousKeys = state.messages
-                .map((vm) => vm.key)
-                .toSet();
+            final Set<String> previousKeys = state.messages.map((vm) => vm.key).toSet();
 
             final List<ChatMessageBundle> bundles = <ChatMessageBundle>[];
             final List<ChatMessageViewModel> viewModels = combined
@@ -1139,8 +1102,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
                   bundles.add(
                     ChatMessageBundle(key: key, local: local, remote: msg),
                   );
-                  final bool isMine =
-                      msg.senderUid != null && msg.senderUid == selfUid;
+                  final bool isMine = msg.senderUid != null && msg.senderUid == selfUid;
                   return ChatMessageViewModel(
                     key: key,
                     message: msg,
@@ -1153,9 +1115,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
                 .toList(growable: false);
             state.initialLoading.value = false;
             state.messages.assignAll(viewModels);
-            final List<im.ContactsMessageData> remotes = viewModels
-                .map((vm) => vm.message)
-                .toList(growable: false);
+            final List<im.ContactsMessageData> remotes = viewModels.map((vm) => vm.message).toList(growable: false);
             _imageRegistry.syncMessages(remotes);
             _refreshMessagePointers(remotes);
             state.hasMore.value = _hasMoreRemote;
@@ -1178,6 +1138,45 @@ class ChatLogic extends GetxController implements ChatHistoryController {
             appLogger.e('监听消息流失败: $error', error, stack);
           },
         );
+  }
+
+  /// 订阅通话结束事件：
+  /// - 场景：自己作为主叫在聊天页发起呼叫并在响铃阶段取消。
+  /// - 由于该场景长链不会下发 IM 通话记录消息，这里在通话结束后
+  ///   主动拉取当前会话的最新消息并写入本地数据库，依赖现有消息流驱动 UI 刷新。
+  void _subscribeCallEndedEvents() {
+    _callEndedSubscription?.cancel();
+    _callEndedSubscription = EventBusService.to.listen<CallEndedEvent>((CallEndedEvent event) {
+      final int? peerUid = event.peerUid;
+      if (peerUid == null || peerUid != _peerUid) {
+        return;
+      }
+      if (event.reason != CallEndReason.cancelOutgoing) {
+        return;
+      }
+      // 仅在当前会话已建立消息监听时才刷新，避免无意义的接口调用。
+      if (_messageSubscription == null) {
+        return;
+      }
+      unawaited(_refreshLatestMessagesAfterCall());
+    });
+  }
+
+  /// 通话取消后主动拉取最新消息：
+  /// - 以当前已知的最大 msgId 为基准向前拉取，减少重复。
+  /// - 服务端如返回通话记录类消息，将被写入本地并通过监听刷新 UI。
+  Future<void> _refreshLatestMessagesAfterCall() async {
+    try {
+      final Iterable<int> remoteIds = state.messages.map((ChatMessageViewModel vm) => vm.message.msgId).whereType<int>().where((int id) => id > 0);
+      final int referenceMsgId = remoteIds.isNotEmpty ? remoteIds.reduce(math.max) : 0;
+      await _syncMessagesFromRemote(
+        direction: 1,
+        referenceMsgId: referenceMsgId,
+        size: 20,
+      );
+    } catch (e, s) {
+      appLogger.e('刷新通话后聊天消息失败: $e', e, s);
+    }
   }
 
   im.ContactsMessageData _mapLocalMessage(LocalMessage local) {
@@ -1217,10 +1216,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
         }
       }
     }
-    final Iterable<int> remoteIds = messages
-        .map((im.ContactsMessageData e) => e.msgId)
-        .whereType<int>()
-        .where((int id) => id > 0);
+    final Iterable<int> remoteIds = messages.map((im.ContactsMessageData e) => e.msgId).whereType<int>().where((int id) => id > 0);
     if (remoteIds.isNotEmpty) {
       _oldestRemoteMsgId = remoteIds.reduce(math.min);
     } else {
@@ -1233,11 +1229,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     final int? self = selfUid;
     if (self == null) return;
     final bool hasUnreadFromPeer = locals.any(
-      (LocalMessage m) =>
-          m.senderUid != null &&
-          m.senderUid != self &&
-          !m.isRead &&
-          m.status != MessageStatus.failed,
+      (LocalMessage m) => m.senderUid != null && m.senderUid != self && !m.isRead && m.status != MessageStatus.failed,
     );
     if (hasUnreadFromPeer) {
       unawaited(_peerInfoController.clearConversationUnread());
@@ -1258,18 +1250,14 @@ class ChatLogic extends GetxController implements ChatHistoryController {
       peerId: _peerUid,
       from: args.from,
     );
-    final List<im.ContactsMessageData> list =
-        res.list ?? <im.ContactsMessageData>[];
+    final List<im.ContactsMessageData> list = res.list ?? <im.ContactsMessageData>[];
     if (list.isNotEmpty) {
       await _resolvedImFacade.cacheRemoteMessages(
         contactId: _contactKey,
         messages: list,
       );
       // 将插入到 DB 的旧消息读取出来补充到 olderHead（升序）
-      final List<int> ids = list
-          .map((e) => e.msgId)
-          .whereType<int>()
-          .toList(growable: false);
+      final List<int> ids = list.map((e) => e.msgId).whereType<int>().toList(growable: false);
       if (ids.isNotEmpty) {
         final fetched = await _resolvedImFacade.loadByRemoteIds(
           _contactKey,
@@ -1286,10 +1274,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
       if (_updateContactId(remoteContactId)) {
         _peerInfoController.syncPeerConversationContactId(remoteContactId);
       }
-      final Iterable<int> remoteIds = list
-          .map((im.ContactsMessageData e) => e.msgId)
-          .whereType<int>()
-          .where((int id) => id > 0);
+      final Iterable<int> remoteIds = list.map((im.ContactsMessageData e) => e.msgId).whereType<int>().where((int id) => id > 0);
       if (remoteIds.isNotEmpty) {
         final int minId = remoteIds.reduce(math.min);
         if (_oldestRemoteMsgId == null || minId < _oldestRemoteMsgId!) {
