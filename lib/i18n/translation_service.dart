@@ -8,47 +8,59 @@ import 'supported_locales.dart';
 class TranslationService {
   static TranslationService get to => Get.find<TranslationService>();
 
-  /// 获取初始化语言
-  ///
-  /// 逻辑说明：
-  /// - 已有存储的语言偏好 → 直接使用
-  /// - 首次启动 → 使用系统语言并持久化，之后不再跟随系统自动切换
-  static Locale getInitialLocale() {
-    final storage = StorageService();
-    final savedLang = storage.read<String>(StorageKey.languageCode);
+  static final _storage = StorageService();
 
-    if (savedLang != null && savedLang.isNotEmpty) {
-      final locale = Locale(savedLang);
-      // 应用语言设置
-      Get.updateLocale(locale);
-      return locale;
+  /// 缓存的应用语言
+  static Locale? _cachedLocale;
+
+  /// 获取已保存的语言（用于 localeResolutionCallback 拦截系统语言变化）
+  static Locale getSavedLocale() {
+    // 优先返回内存中的缓存，避免频繁读写本地存储
+    if (_cachedLocale != null) {
+      return _cachedLocale!;
     }
 
-    // 首次启动：获取系统语言
-    final deviceLocale = Get.deviceLocale;
-    final systemLangCode = deviceLocale?.languageCode ?? 'en';
+    // 若缓存为空，则从本地存储中恢复；找不到时回退到英文
+    final savedLang = _storage.read<String>(StorageKey.languageCode);
+    if (savedLang != null && savedLang.isNotEmpty) {
+      _cachedLocale = Locale(savedLang);
+      return _cachedLocale!;
+    }
 
-    // 检查系统语言是否在支持列表中，不在则回退到英文
-    final supportedCodes = AppLocales.labelKeys.keys.toSet();
-    final langToUse =
-        supportedCodes.contains(systemLangCode) ? systemLangCode : 'en';
+    return const Locale('en');
+  }
 
-    // 存储语言偏好，确保之后启动不再跟随系统语言变化
-    storage.write(StorageKey.languageCode, langToUse);
+  /// 应用初始语言（在 GetMaterialApp.onInit 中调用）
+  ///
+  /// 首次启动使用系统语言并持久化，之后使用已保存的语言
+  static void applyInitialLocale() {
+    if (_cachedLocale != null) {
+      Get.updateLocale(_cachedLocale!);
+      return;
+    }
 
-    final locale = Locale(langToUse);
-    // 应用语言设置
-    Get.updateLocale(locale);
-    return locale;
+    final savedLang = _storage.read<String>(StorageKey.languageCode);
+    if (savedLang != null && savedLang.isNotEmpty) {
+      _cachedLocale = Locale(savedLang);
+    } else {
+      // 首次启动：使用系统语言，不支持则回退到英文
+      final systemLang = Get.deviceLocale?.languageCode ?? 'en';
+      final langToUse =
+          AppLocales.labelKeys.containsKey(systemLang) ? systemLang : 'en';
+      _storage.write(StorageKey.languageCode, langToUse);
+      _cachedLocale = Locale(langToUse);
+    }
+
+    Get.updateLocale(_cachedLocale!);
   }
 
   /// 切换语言
-  void changeLocale(String languageCode, [String? countryCode]) {
-    Get.updateLocale(Locale(languageCode, countryCode));
+  void changeLocale(String languageCode) {
+    _cachedLocale = Locale(languageCode);
+    _storage.write(StorageKey.languageCode, languageCode);
+    Get.updateLocale(_cachedLocale!);
   }
 
-  /// 获取当前语言
-  String get currentLanguage {
-    return Get.locale?.languageCode ?? 'en';
-  }
+  /// 当前语言代码
+  String get currentLanguage => Get.locale?.languageCode ?? 'en';
 }

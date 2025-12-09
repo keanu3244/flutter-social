@@ -25,7 +25,7 @@ class LanguageLogic extends GetxController {
 
   void choose(String code) {
     selected.value = code;
+    // changeLocale 内部已处理持久化和缓存更新
     TranslationService.to.changeLocale(code);
-    _storage.write(StorageKey.languageCode, code);
   }
 }
