@@ -18,7 +18,10 @@ class TranslationService {
     final savedLang = storage.read<String>(StorageKey.languageCode);
 
     if (savedLang != null && savedLang.isNotEmpty) {
-      return Locale(savedLang);
+      final locale = Locale(savedLang);
+      // 应用语言设置
+      Get.updateLocale(locale);
+      return locale;
     }
 
     // 首次启动：获取系统语言
@@ -33,7 +36,10 @@ class TranslationService {
     // 存储语言偏好，确保之后启动不再跟随系统语言变化
     storage.write(StorageKey.languageCode, langToUse);
 
-    return Locale(langToUse);
+    final locale = Locale(langToUse);
+    // 应用语言设置
+    Get.updateLocale(locale);
+    return locale;
   }
 
   /// 切换语言
