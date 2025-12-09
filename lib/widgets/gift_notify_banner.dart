@@ -1,3 +1,4 @@
+import 'package:app_icon_provider/app_icon_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
@@ -88,14 +89,9 @@ class GiftNotifyBanner extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        ClipRRect(
+                        AppIconImage(
+                          size: 18.w,
                           borderRadius: BorderRadius.circular(6.r),
-                          child: AppImage.asset(
-                            name: Assets.images.chatBtn.path,
-                            width: 18.w,
-                            height: 18.w,
-                            fit: BoxFit.cover,
-                          ),
                         ),
                         SizedBox(width: 6.w),
                         Expanded(
