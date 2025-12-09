@@ -26,6 +26,7 @@ import '../../../data/models/user_models.dart' as um;
 import '../../../data/models/user_models.dart' show AppI18nShowLangExtension;
 import '../../../gen/assets.gen.dart';
 import '../../../i18n/translation_keys.dart';
+import '../../../services/encrypted_asset_loader.dart';
 import '../../../widgets/coin_store_bottom_sheet.dart';
 import '../../call/domain/call_role.dart';
 import '../../call/domain/call_session.dart';
@@ -814,8 +815,10 @@ class CallService extends GetxService {
       await session.setActive(true);
       // 确保之前的播放状态被重置
       await _ringPlayer.stop();
-      // 使用本地资源作为音频源
-      await _ringPlayer.setAsset(Assets.audio.bgmMediaCallWaiting);
+      // 使用解密后的本地文件作为音频源
+      final ringFile = EncryptedAssetLoader.instance
+          .getCachedFile(Assets.audio.bgmMediaCallWaiting);
+      await _ringPlayer.setFilePath(ringFile.path);
       // 单曲循环播放，直到状态机显式停止
       await _ringPlayer.setLoopMode(LoopMode.one);
       // 在播放前检查是否已请求停止（处理异步配置期间收到的停止请求）

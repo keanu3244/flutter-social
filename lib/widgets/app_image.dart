@@ -5,6 +5,7 @@ import 'package:extended_image/extended_image.dart';
 import 'package:flutter/material.dart';
 
 import '../constants/app_colors.dart';
+import '../services/encrypted_asset_loader.dart';
 
 /// 图片源类型
 enum AppImageType {
@@ -774,34 +775,41 @@ class AppImage extends StatelessWidget {
           loadStateChanged: loadStateChanged ?? _defaultLoadStateChanged,
         );
       case AppImageType.asset:
-        return ExtendedImage.asset(
-          assetName!,
-          width: width,
-          height: height,
-          fit: fit,
-          color: color,
-          colorBlendMode: colorBlendMode,
-          alignment: alignment,
-          repeat: repeat,
-          matchTextDirection: matchTextDirection,
-          gaplessPlayback: gaplessPlayback,
-          filterQuality: filterQuality,
-          clearMemoryCacheIfFailed: clearMemoryCacheIfFailed,
-          clearMemoryCacheWhenDispose: clearMemoryCacheWhenDispose,
-          cacheWidth: cacheWidth,
-          cacheHeight: cacheHeight,
-          compressionRatio: compressionRatio,
-          maxBytes: maxBytes,
-          enableLoadState: enableLoadState,
-          beforePaintImage: beforePaintImage,
-          afterPaintImage: afterPaintImage,
-          mode: mode,
-          initGestureConfigHandler: initGestureConfigHandler,
-          onDoubleTap: onDoubleTap,
-          enableSlideOutPage: enableSlideOutPage,
-          heroBuilderForSlidingPage: heroBuilderForSlidingPage,
-          loadStateChanged: loadStateChanged ?? _defaultLoadStateChanged,
-        );
+        // 使用加密资源包解出的本地文件进行显示，如出现异常则退回占位图。
+        try {
+          final encryptedFile =
+              EncryptedAssetLoader.instance.getCachedFile(assetName!);
+          return ExtendedImage.file(
+            encryptedFile,
+            width: width,
+            height: height,
+            fit: fit,
+            color: color,
+            colorBlendMode: colorBlendMode,
+            alignment: alignment,
+            repeat: repeat,
+            matchTextDirection: matchTextDirection,
+            gaplessPlayback: gaplessPlayback,
+            filterQuality: filterQuality,
+            clearMemoryCacheIfFailed: clearMemoryCacheIfFailed,
+            clearMemoryCacheWhenDispose: clearMemoryCacheWhenDispose,
+            cacheWidth: cacheWidth,
+            cacheHeight: cacheHeight,
+            compressionRatio: compressionRatio,
+            maxBytes: maxBytes,
+            enableLoadState: enableLoadState,
+            beforePaintImage: beforePaintImage,
+            afterPaintImage: afterPaintImage,
+            mode: mode,
+            initGestureConfigHandler: initGestureConfigHandler,
+            onDoubleTap: onDoubleTap,
+            enableSlideOutPage: enableSlideOutPage,
+            heroBuilderForSlidingPage: heroBuilderForSlidingPage,
+            loadStateChanged: loadStateChanged ?? _defaultLoadStateChanged,
+          );
+        } catch (_) {
+          return _buildPlaceholder();
+        }
       case AppImageType.memory:
         return ExtendedImage.memory(
           bytes!,

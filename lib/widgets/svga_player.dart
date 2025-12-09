@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:svgaplayer_flutter_rhr/svgaplayer_flutter.dart';
 
+import '../services/encrypted_asset_loader.dart';
 import 'rtl_mirror.dart';
 
 /// SVGA 通用播放器，统一支持网络、资产、本地文件三种来源。
@@ -156,12 +157,19 @@ class _SvgaPlayerState extends State<SvgaPlayer>
       case SvgaSourceType.network:
         return SVGAParser.shared.decodeFromURL(source.path);
       case SvgaSourceType.asset:
-        return SVGAParser.shared.decodeFromAssets(source.path);
+        return _loadFromEncryptedAsset(source.path);
       case SvgaSourceType.file:
         return File(
           source.path,
         ).readAsBytes().then(SVGAParser.shared.decodeFromBuffer);
     }
+  }
+
+  /// 通过加密资源加载器获取 SVGA 文件，如失败则回退到直接从 assets 加载。
+  Future<MovieEntity> _loadFromEncryptedAsset(String assetPath) async {
+    final file = EncryptedAssetLoader.instance.getCachedFile(assetPath);
+    final bytes = await file.readAsBytes();
+    return SVGAParser.shared.decodeFromBuffer(bytes);
   }
 }
 

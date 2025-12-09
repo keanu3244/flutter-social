@@ -11,6 +11,7 @@ import 'package:easy_refresh/easy_refresh.dart';
 import 'bindings/initial_binding.dart';
 import 'core/utils/device_info/index.dart';
 import 'i18n/index.dart';
+import 'services/encrypted_asset_loader.dart';
 import 'routes/app_pages.dart';
 import 'services/route_visibility_service.dart';
 import 'routes/app_routes.dart';
@@ -51,6 +52,10 @@ void main() async {
     noMoreText: TranslationKeys.erFooterNoMore.tr,
     messageText: TranslationKeys.erFooterMessage.tr,
   );
+  // 在进入应用前预热加密资源包，避免业务侧感知解密与解压过程。
+  // 使用当前应用版本号作为资源版本标识。
+  final bundleVersion = AppInfoUtils.cachedAppInfo?.version;
+  await EncryptedAssetLoader.instance.preload(bundleVersion: bundleVersion);
   runApp(const MyApp());
 }
 
