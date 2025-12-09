@@ -8,6 +8,7 @@ import '../../../gen/assets.gen.dart';
 import '../../../i18n/translation_keys.dart';
 import '../../../services/goods_service.dart';
 import '../../../services/user_service.dart';
+import '../../../widgets/app_image.dart';
 import '../../../widgets/first_charge_dialog.dart';
 import 'channel_skeleton.dart';
 import 'channel_tile.dart';
@@ -57,7 +58,7 @@ class WalletCard extends StatelessWidget {
         child: Row(
           spacing: 16.w,
           children: [
-            Assets.images.coinsIco.image(width: 42.w, height: 42.w),
+            AppImage.asset(name: Assets.images.coinsIco.path, width: 42.w, height: 42.w),
             Obx(
               () => Text(
                 UserService.to.goldDisplay,
@@ -329,7 +330,8 @@ class _FirstChargeBannerState extends State<FirstChargeBanner> {
                             mainAxisAlignment: MainAxisAlignment.center,
                             spacing: 2.w,
                             children: [
-                              Assets.images.coinStoreTime.image(
+                              AppImage.asset(
+                                name: Assets.images.coinStoreTime.path,
                                 width: 12.w,
                                 height: 12.w,
                                 fit: BoxFit.contain,

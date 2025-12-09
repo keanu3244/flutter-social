@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import '../../../features/first_charge/first_charge_feature.dart';
 import '../../../gen/assets.gen.dart';
 import '../../../services/goods_service.dart';
+import '../../../widgets/app_image.dart';
 import '../../../widgets/first_charge_dialog.dart';
 
 /// 首页首充浮窗组件
@@ -39,7 +40,8 @@ class HomeFirstChargeFloating extends StatelessWidget {
               goods.trackFirstRechargeEnterClick();
               FirstChargeDialog.show(goods, feature);
             },
-            child: floatingImage.image(
+            child: AppImage.asset(
+              name: floatingImage.path,
               width: 76.w,
               height: 76.w,
               fit: BoxFit.contain,

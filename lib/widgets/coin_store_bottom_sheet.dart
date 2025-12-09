@@ -11,6 +11,7 @@ import '../core/logger/app_logger.dart';
 import '../pages/coin_store/widgets/coin_store_shared_widgets.dart';
 import '../services/user_service.dart';
 import '../gen/assets.gen.dart';
+import 'app_image.dart';
 
 /// 金币商店底部弹窗
 /// 内容与金币商店页面一致，但不包含顶部的钱包余额卡片。
@@ -118,7 +119,7 @@ class _SheetHeader extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.max,
               children: [
-                Assets.images.coinsIco.image(width: 16.w, height: 16.w),
+                AppImage.asset(name: Assets.images.coinsIco.path, width: 16.w, height: 16.w),
                 SizedBox(width: 6.w),
                 Expanded(
                   child: Obx(

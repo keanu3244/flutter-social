@@ -8,6 +8,7 @@ import 'dart:math' as math;
 import '../../i18n/index.dart';
 import '../../constants/app_colors.dart';
 import '../../features/call/service/call_service.dart';
+import '../../widgets/app_image.dart';
 import 'call_incall_logic.dart';
 import '../chat/chat_state.dart';
 import '../chat/widgets/chat_gift_float_overlay.dart';
@@ -183,7 +184,8 @@ class CallInCallContent extends GetView<CallInCallLogic> {
                         shape: BoxShape.circle,
                       ),
                       padding: EdgeInsets.all(4.w),
-                      child: Assets.images.facetimeCameraSwitchOutline.image(
+                      child: AppImage.asset(
+                        name: Assets.images.facetimeCameraSwitchOutline.path,
                         fit: BoxFit.contain,
                         width: 22.w,
                         height: 22.w,
@@ -223,7 +225,8 @@ class CallInCallContent extends GetView<CallInCallLogic> {
                       CallUiOverlayController.to.toPipMini();
                     },
                     behavior: HitTestBehavior.opaque,
-                    child: Assets.images.facetimePipEnterOutline.image(
+                    child: AppImage.asset(
+                      name: Assets.images.facetimePipEnterOutline.path,
                       width: 24.w,
                       height: 24.w,
                       fit: BoxFit.contain,
@@ -268,7 +271,8 @@ class CallInCallContent extends GetView<CallInCallLogic> {
                         spacing: 4.w,
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Assets.images.coinsIco.image(
+                          AppImage.asset(
+                            name: Assets.images.coinsIco.path,
                             width: 16.w,
                             height: 16.w,
                             fit: BoxFit.contain,
@@ -400,12 +404,14 @@ class CallInCallContent extends GetView<CallInCallLogic> {
                             Obx(
                               () => _buildControlButton(
                                 iconWidget: CallService.to.cameraPreferredOn.value
-                                    ? Assets.images.facetimeVideoOnOutline.image(
+                                    ? AppImage.asset(
+                                        name: Assets.images.facetimeVideoOnOutline.path,
                                         width: 24.w,
                                         height: 24.w,
                                         fit: BoxFit.contain,
                                       )
-                                    : Assets.images.facetimeVideoOffOutline.image(
+                                    : AppImage.asset(
+                                        name: Assets.images.facetimeVideoOffOutline.path,
                                         width: 24.w,
                                         height: 24.w,
                                         fit: BoxFit.contain,
@@ -600,7 +606,8 @@ class CallInCallContent extends GetView<CallInCallLogic> {
                 ),
               ),
               SizedBox(width: 8.w),
-              Assets.images.facetimeEmojiIco.image(
+              AppImage.asset(
+                name: Assets.images.facetimeEmojiIco.path,
                 width: 20.w,
                 height: 20.w,
                 fit: BoxFit.contain,
@@ -681,7 +688,8 @@ class CallInCallContent extends GetView<CallInCallLogic> {
                             ),
                           )
                         : Center(
-                            child: Assets.images.facetimeCallEnd.image(
+                            child: AppImage.asset(
+                              name: Assets.images.facetimeCallEnd.path,
                               width: 24.w,
                               height: 24.w,
                               fit: BoxFit.contain,
@@ -710,7 +718,8 @@ class CallInCallContent extends GetView<CallInCallLogic> {
           onTap: onTap,
           child: Ink(
             decoration: const BoxDecoration(shape: BoxShape.circle),
-            child: Assets.images.giftBtn.image(
+            child: AppImage.asset(
+              name: Assets.images.giftBtn.path,
               width: 40.w,
               height: 40.w,
               fit: BoxFit.contain,
@@ -926,7 +935,8 @@ class _CallInputSheetState extends State<_CallInputSheet> {
                       width: 28.w,
                       height: 28.w,
                       child: Center(
-                        child: Assets.images.facetimeEmojiIco.image(
+                        child: AppImage.asset(
+                          name: Assets.images.facetimeEmojiIco.path,
                           width: 22.w,
                           height: 22.w,
                           fit: BoxFit.contain,
@@ -964,7 +974,8 @@ class _CallInputSheetState extends State<_CallInputSheet> {
                             ),
                           ),
                         )
-                      : Assets.images.sendIco.image(
+                      : AppImage.asset(
+                          name: Assets.images.sendIco.path,
                           width: 22.w,
                           height: 22.w,
                           fit: BoxFit.contain,

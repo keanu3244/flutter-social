@@ -1,4 +1,3 @@
-import 'package:extended_image/extended_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -7,6 +6,7 @@ import '../../../constants/app_colors.dart';
 import '../../../data/models/pay_models.dart';
 import '../../../services/goods_service.dart';
 import '../../../gen/assets.gen.dart';
+import '../../../widgets/app_image.dart';
 
 /// 商品卡片：根据档位展示金币与价格，并联动首充倒计时
 class ProductTile extends StatelessWidget {
@@ -55,11 +55,10 @@ class ProductTile extends StatelessWidget {
               top: -18.h,
               left: 0,
               right: 0,
-              child: ExtendedImage.network(
-                resolvedIcon,
+              child: AppImage.network(
+                url: resolvedIcon,
                 height: 48.h,
                 fit: BoxFit.contain,
-                cache: true,
               ),
             ),
         ],
@@ -137,7 +136,8 @@ class _NormalProductCard extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Assets.images.coinStoreCoinIcon.image(
+                    AppImage.asset(
+                      name: Assets.images.coinStoreCoinIcon.path,
                       width: 16.w,
                       height: 16.w,
                     ),
@@ -266,7 +266,8 @@ class _ColorProductCard extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Assets.images.coinStoreCoinIcon.image(
+                    AppImage.asset(
+                      name: Assets.images.coinStoreCoinIcon.path,
                       width: 16.w,
                       height: 16.w,
                     ),

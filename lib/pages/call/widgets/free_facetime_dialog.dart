@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import '../../../constants/app_colors.dart';
 import '../../../i18n/index.dart';
 import '../../../gen/assets.gen.dart';
+import '../../../widgets/app_image.dart';
 
 /// 通话免费体验挽留弹窗，参考 h5-b FreeFacetimeDialog。
 class FreeFacetimeDialog extends StatelessWidget {
@@ -74,7 +75,8 @@ class FreeFacetimeDialog extends StatelessWidget {
               SizedBox(height: 18.w),
               ClipRRect(
                 borderRadius: BorderRadius.circular(16.r),
-                child: Assets.images.freeFacetimeImg.image(
+                child: AppImage.asset(
+                  name: Assets.images.freeFacetimeImg.path,
                   width: 280.w,
                   height: 200.w,
                   fit: BoxFit.cover,

@@ -13,6 +13,7 @@ import '../../../../../gen/assets.gen.dart';
 import '../../../../../i18n/index.dart';
 import '../../../../../pages/chat/chat_arguments.dart';
 import '../../../../../pages/user_profile/user_profile_route.dart';
+import '../../../../../widgets/app_image.dart';
 import '../../../../../routes/app_routes.dart';
 import '../../../../../widgets/cached_image_helper.dart';
 import 'call_tab_logic.dart';
@@ -50,7 +51,8 @@ class CallRecordEmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Assets.images.emptyIco.image(
+            AppImage.asset(
+              name: Assets.images.emptyIco.path,
               width: 140.w,
               height: 140.w,
             ),
@@ -234,7 +236,8 @@ class _CallRecordItem extends StatelessWidget {
                       shape: BoxShape.circle,
                     ),
                     child: Center(
-                      child: Assets.images.callTabCallIco.image(
+                      child: AppImage.asset(
+                        name: Assets.images.callTabCallIco.path,
                         width: 16.w,
                         height: 16.w,
                       ),
@@ -271,7 +274,7 @@ class _CallRecordItem extends StatelessWidget {
       icon = Assets.images.callMissed;
     }
 
-    return icon.image(width: 20.w, height: 20.w);
+    return AppImage.asset(name: icon.path, width: 20.w, height: 20.w);
   }
 
   /// 构建通话描述文案

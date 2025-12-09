@@ -8,6 +8,7 @@ import '../../constants/app_colors.dart';
 import '../../core/utils/device_info/app_info_utils.dart';
 import '../../gen/assets.gen.dart';
 import '../../i18n/index.dart';
+import '../../widgets/app_image.dart';
 import 'login_logic.dart';
 
 // ============ 颜色常量 ============
@@ -41,7 +42,8 @@ class LoginView extends GetView<LoginLogic> {
               child: Stack(
                 children: [
                   // 顶部背景图
-                  Assets.images.loginHeadBg.image(
+                  AppImage.asset(
+                    name: Assets.images.loginHeadBg.path,
                     width: 375.w,
                     fit: BoxFit.fitWidth,
                   ),
@@ -202,7 +204,8 @@ class _FastLoginButton extends StatelessWidget {
                         height: 24.w,
                         child: Padding(
                           padding: EdgeInsets.only(left: 2.w, top: 1.w),
-                          child: Assets.images.loginBtnIco.image(
+                          child: AppImage.asset(
+                            name: Assets.images.loginBtnIco.path,
                             width: 20.w,
                             height: 22.w,
                           ),

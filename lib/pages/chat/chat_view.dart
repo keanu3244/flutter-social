@@ -9,6 +9,7 @@ import '../../data/models/user_models.dart' as um;
 import '../../gen/assets.gen.dart';
 import '../../i18n/index.dart';
 import '../../services/im_service.dart';
+import '../../widgets/app_image.dart';
 import '../../widgets/cached_image_helper.dart';
 import '../../widgets/global_action_sheet.dart';
 import '../../widgets/rtl_mirror.dart';
@@ -248,7 +249,8 @@ class _ChatProfileCard extends StatelessWidget {
                                             mainAxisSize: MainAxisSize.min,
                                             spacing: 2.w,
                                             children: [
-                                              peer.gender!.icon.image(
+                                              AppImage.asset(
+                                                name: peer.gender!.icon.path,
                                                 width: 12.w,
                                                 height: 12.w,
                                                 color: Colors.white,
@@ -453,13 +455,15 @@ class _ChatInputBar extends StatelessWidget {
                       size: 28.w,
                       backgroundColor: Colors.transparent,
                       icon: voiceMode
-                          ? Assets.images.keyboardIco.image(
+                          ? AppImage.asset(
+                              name: Assets.images.keyboardIco.path,
                               width: 28.w,
                               height: 28.w,
                               color: AppColor.textColorText9.color,
                               matchTextDirection: true,
                             )
-                          : Assets.images.microphoneIco.image(
+                          : AppImage.asset(
+                              name: Assets.images.microphoneIco.path,
                               width: 28.w,
                               height: 28.w,
                               color: AppColor.textColorText9.color,
@@ -520,7 +524,8 @@ class _ChatInputBar extends StatelessWidget {
                                                   size: 24.w,
                                                   color: Colors.black54,
                                                 )
-                                              : Assets.images.emojiIco.image(
+                                              : AppImage.asset(
+                                                  name: Assets.images.emojiIco.path,
                                                   width: 28.w,
                                                   height: 28.w,
                                                 ),
@@ -622,7 +627,8 @@ class _SendButton extends StatelessWidget {
         width: 40.w,
         height: 40.w,
         child: Center(
-          child: Assets.images.sendIco.image(
+          child: AppImage.asset(
+            name: Assets.images.sendIco.path,
             width: 28.w,
             height: 28.w,
             color: !enabled || sending ? const Color(0xFFB3B3B3) : null,
@@ -938,7 +944,8 @@ class _ChatAppBarLeading extends StatelessWidget {
               height: 44.w,
               child: Center(
                 child: RtlMirror(
-                  child: Assets.images.leftArrowIco.image(
+                  child: AppImage.asset(
+                    name: Assets.images.leftArrowIco.path,
                     width: 8.w,
                     height: 13.w,
                     color: AppColor.textColorText10.color,

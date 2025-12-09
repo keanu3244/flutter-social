@@ -6,6 +6,7 @@ import 'tab_view/video_tab/video_tab_view.dart';
 import 'tab_view/message_tab/message_tab_view.dart';
 import 'tab_view/me_tab/me_tab_view.dart';
 import 'package:inke_1v1_demo/gen/assets.gen.dart';
+import '../../widgets/app_image.dart';
 import '../../widgets/keep_alive_wrapper.dart';
 import '../../i18n/index.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -50,12 +51,14 @@ class HomeLogic extends GetxController {
       HomeTab(
         labelKey: TranslationKeys.tabVideo,
         builder: () => const KeepAliveWrapper(child: VideoTabView()),
-        icon: Assets.images.tabbarVideo.image(
+        icon: AppImage.asset(
+          name: Assets.images.tabbarVideo.path,
           width: 40.w,
           height: 40.w,
           matchTextDirection: true,
         ),
-        activeIcon: Assets.images.tabbarVideoActive.image(
+        activeIcon: AppImage.asset(
+          name: Assets.images.tabbarVideoActive.path,
           width: 40.w,
           height: 40.w,
           matchTextDirection: true,
@@ -64,12 +67,14 @@ class HomeLogic extends GetxController {
       HomeTab(
         labelKey: TranslationKeys.tabMessage,
         builder: () => const KeepAliveWrapper(child: MessageTabView()),
-        icon: Assets.images.tabbarMessage.image(
+        icon: AppImage.asset(
+          name: Assets.images.tabbarMessage.path,
           width: 40.w,
           height: 40.w,
           matchTextDirection: true,
         ),
-        activeIcon: Assets.images.tabbarMessageActive.image(
+        activeIcon: AppImage.asset(
+          name: Assets.images.tabbarMessageActive.path,
           width: 40.w,
           height: 40.w,
           matchTextDirection: true,
@@ -78,12 +83,14 @@ class HomeLogic extends GetxController {
       HomeTab(
         labelKey: TranslationKeys.tabMe,
         builder: () => const KeepAliveWrapper(child: MeTabView()),
-        icon: Assets.images.tabbarMe.image(
+        icon: AppImage.asset(
+          name: Assets.images.tabbarMe.path,
           width: 40.w,
           height: 40.w,
           matchTextDirection: true,
         ),
-        activeIcon: Assets.images.tabbarMeActive.image(
+        activeIcon: AppImage.asset(
+          name: Assets.images.tabbarMeActive.path,
           width: 40.w,
           height: 40.w,
           matchTextDirection: true,

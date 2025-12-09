@@ -8,6 +8,7 @@ import '../../i18n/index.dart';
 import '../../routes/app_routes.dart';
 import '../../services/user_service.dart';
 import '../../widgets/app_confirm_dialog.dart';
+import '../../widgets/app_image.dart';
 import 'settings_logic.dart';
 
 /// 设置页视图
@@ -54,7 +55,8 @@ class _SettingsViewState extends State<SettingsView> {
               spacing: 12.w,
               children: [
                 _entry(
-                  icon: Assets.images.languageIco.image(
+                  icon: AppImage.asset(
+                    name: Assets.images.languageIco.path,
                     width: 24.w,
                     height: 24.w,
                     fit: BoxFit.contain,
@@ -72,7 +74,8 @@ class _SettingsViewState extends State<SettingsView> {
                           color: AppColor.textColorText9.color,
                         ),
                       ),
-                      Assets.images.rightArrowIco.image(
+                      AppImage.asset(
+                        name: Assets.images.rightArrowIco.path,
                         width: 16.w,
                         height: 16.w,
                         fit: BoxFit.contain,
@@ -84,13 +87,15 @@ class _SettingsViewState extends State<SettingsView> {
                   onTap: () => AppRoute.language.toNamed(),
                 ),
                 _entry(
-                  icon: Assets.images.aboutUsIco.image(
+                  icon: AppImage.asset(
+                    name: Assets.images.aboutUsIco.path,
                     width: 24.w,
                     height: 24.w,
                     fit: BoxFit.contain,
                   ),
                   title: TranslationKeys.aboutUs.tr,
-                  trailing: Assets.images.rightArrowIco.image(
+                  trailing: AppImage.asset(
+                    name: Assets.images.rightArrowIco.path,
                     width: 16.w,
                     height: 16.w,
                     fit: BoxFit.contain,

@@ -7,6 +7,7 @@ import '../../../../../data/models/im_models.dart' as im;
 import '../../../../../gen/assets.gen.dart';
 import '../../../../../i18n/index.dart';
 import '../../../../../routes/app_routes.dart';
+import '../../../../../widgets/app_image.dart';
 import '../../../../../widgets/global_action_sheet.dart';
 import '../../../../chat/chat_arguments.dart';
 import 'conversation_list_controller.dart';
@@ -69,7 +70,8 @@ class _ConversationListViewState extends State<ConversationListView> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Assets.images.emptyIco.image(
+              AppImage.asset(
+                name: Assets.images.emptyIco.path,
                 width: 120.w,
                 height: 120.w,
                 fit: BoxFit.contain,

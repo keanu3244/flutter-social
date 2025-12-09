@@ -1,7 +1,7 @@
+import 'package:extended_image/extended_image.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:extended_image/extended_image.dart';
 import 'dart:ui' as ui;
 
 import '../call_incall_logic.dart';
@@ -9,6 +9,7 @@ import '../../../features/call/service/call_service.dart';
 import '../../../services/user_service.dart';
 import '../../../i18n/translation_keys.dart';
 import '../../../constants/app_colors.dart';
+import '../../../widgets/app_image.dart';
 
 class PreviewCanvasView extends StatefulWidget {
   final CanvasHost host;
@@ -61,9 +62,8 @@ class _PreviewCanvasViewState extends State<PreviewCanvasView> {
       children: [
         // 背景：自己的头像高斯模糊
         if (avatar.isNotEmpty)
-          ExtendedImage.network(
-            avatar,
-            cache: true,
+          AppImage.network(
+            url: avatar,
             fit: BoxFit.cover,
             loadStateChanged: (state) {
               if (state.extendedImageLoadState == LoadState.completed) {

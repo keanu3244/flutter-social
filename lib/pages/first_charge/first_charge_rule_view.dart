@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import '../../constants/app_colors.dart';
 import '../../gen/assets.gen.dart';
 import '../../i18n/translation_keys.dart';
+import '../../widgets/app_image.dart';
 
 /// 首充规则页：遵循 Figma 7498-24573 的排版与背景
 class FirstChargeRuleView extends StatelessWidget {
@@ -37,7 +38,8 @@ class FirstChargeRuleView extends StatelessWidget {
             child: SizedBox(
               width: double.infinity,
               height: headerHeight,
-              child: Assets.images.headBg.image(
+              child: AppImage.asset(
+                name: Assets.images.headBg.path,
                 fit: BoxFit.cover,
                 width: double.infinity,
                 height: headerHeight,

@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:extended_image/extended_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -12,6 +11,7 @@ import '../../../../core/logger/app_logger.dart';
 import '../../../../data/models/im_models.dart' as im;
 import '../../../../gen/fonts.gen.dart';
 import '../../../../i18n/index.dart';
+import '../../../../widgets/app_image.dart';
 import '../../../../widgets/rtl_mirror.dart';
 import '../../utils/chat_direction.dart';
 
@@ -70,8 +70,8 @@ class CardMessageContent extends StatelessWidget {
                       topLeft: radius.topLeft,
                       topRight: radius.topRight,
                     ),
-                    child: ExtendedImage.network(
-                      imageUrl,
+                    child: AppImage.network(
+                      url: imageUrl,
                       width: double.infinity,
                       height: _resolveImageHeight(),
                       fit: BoxFit.cover,

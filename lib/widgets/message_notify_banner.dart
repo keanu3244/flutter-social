@@ -1,4 +1,3 @@
-import 'package:extended_image/extended_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
@@ -7,6 +6,7 @@ import 'package:get/get.dart';
 import '../constants/app_colors.dart';
 import '../i18n/index.dart';
 import '../services/events/message_notify_event.dart';
+import 'app_image.dart';
 
 class MessageNotifyBanner extends StatelessWidget {
   const MessageNotifyBanner({
@@ -131,15 +131,12 @@ class _Avatar extends StatelessWidget {
     final bool hasAvatar = url != null && url!.isNotEmpty;
     final double size = 44.w;
     if (hasAvatar) {
-      return ClipRRect(
-        borderRadius: BorderRadius.circular(size / 2),
-        child: ExtendedImage.network(
-          url!,
-          width: size,
-          height: size,
-          fit: BoxFit.cover,
-          cache: true,
-        ),
+      return AppImage.network(
+        url: url!,
+        width: size,
+        height: size,
+        fit: BoxFit.cover,
+        shape: AppImageShape.circle,
       );
     }
     return Container(

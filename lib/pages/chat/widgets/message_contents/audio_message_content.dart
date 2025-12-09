@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 import '../../../../gen/assets.gen.dart';
+import '../../../../widgets/app_image.dart';
 import '../../../../widgets/svga_player.dart';
 import '../../../../widgets/rtl_mirror.dart';
 import '../../chat_state.dart';
@@ -127,12 +128,12 @@ class _SoundWaveIcon extends StatelessWidget {
     final AssetGenImage image = isMine
         ? Assets.images.selfSoundWaveIco
         : Assets.images.otherSoundWaveIco;
-    return image.image(
+    return AppImage.asset(
+      name: image.path,
       width: size,
       height: size,
       fit: BoxFit.contain,
       matchTextDirection: true,
-      key: ValueKey('png-$isMine-$messageKey'),
     );
   }
 }

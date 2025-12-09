@@ -7,6 +7,7 @@ import '../../constants/app_colors.dart';
 import '../../gen/assets.gen.dart';
 import '../../i18n/index.dart';
 import '../../constants/h5_web_link.dart';
+import '../../widgets/app_image.dart';
 import 'about_us_logic.dart';
 
 /// 关于我们页面
@@ -156,7 +157,8 @@ class _ListItem extends StatelessWidget {
               ),
             ),
             if (trailing != null) ...[trailing!, SizedBox(width: 8.w)],
-            Assets.images.rightArrowIco.image(
+            AppImage.asset(
+              name: Assets.images.rightArrowIco.path,
               width: 16.w,
               height: 16.w,
               fit: BoxFit.contain,

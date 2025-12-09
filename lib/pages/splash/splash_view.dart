@@ -6,6 +6,7 @@ import '../../gen/assets.gen.dart';
 import '../../routes/app_routes.dart';
 import '../../services/im_service.dart';
 import '../../services/user_service.dart';
+import '../../widgets/app_image.dart';
 
 class SplashView extends StatefulWidget {
   const SplashView({super.key});
@@ -53,7 +54,8 @@ class _SplashViewState extends State<SplashView> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      body: Assets.images.splashApp.image(
+      body: AppImage.asset(
+        name: Assets.images.splashApp.path,
         width: double.infinity,
         height: double.infinity,
         fit: BoxFit.cover,

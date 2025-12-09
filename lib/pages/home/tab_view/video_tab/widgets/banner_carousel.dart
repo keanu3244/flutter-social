@@ -1,6 +1,6 @@
+import 'package:extended_image/extended_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:extended_image/extended_image.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
@@ -13,6 +13,7 @@ import 'package:inke_1v1_demo/i18n/translation_service.dart';
 import 'package:inke_1v1_demo/pages/game_web/game_web_arguments.dart';
 import 'package:inke_1v1_demo/routes/app_routes.dart';
 import 'package:inke_1v1_demo/services/user_service.dart';
+import 'package:inke_1v1_demo/widgets/app_image.dart';
 
 /// 顶部轮播图占位组件（PageView + 指示器）
 /// 顶部轮播图组件
@@ -250,10 +251,9 @@ class _BannerCarouselState extends State<BannerCarousel> {
                       onTap: () => _onBannerTap(item),
                       child: pic.isEmpty
                           ? const _ImagePlaceholder()
-                          : ExtendedImage.network(
-                              pic,
+                          : AppImage.network(
+                              url: pic,
                               fit: BoxFit.cover,
-                              cache: true,
                               loadStateChanged: (state) {
                                 switch (state.extendedImageLoadState) {
                                   case LoadState.loading:

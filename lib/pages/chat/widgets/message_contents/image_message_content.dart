@@ -1,8 +1,8 @@
 import 'dart:io';
 
-import 'package:extended_image/extended_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import '../../../../widgets/app_image.dart';
 import '../../utils/chat_direction.dart';
 
 /// 图片消息展示组件，负责尺寸自适应与 Hero 动画。
@@ -47,19 +47,18 @@ class ImageMessageContent extends StatelessWidget {
       if (url!.startsWith('http')) {
         // 仅设置宽度（2 倍显示宽度）以保持原始宽高比，避免解码时拉伸
         final int cacheWidth = (displayWidth * 2).toInt();
-        child = ExtendedImage.network(
-          url!,
+        child = AppImage.network(
+          url: url!,
           width: displayWidth,
           height: displayHeight,
           fit: BoxFit.cover,
-          cache: true,
           cacheWidth: cacheWidth,
         );
       } else {
         final File file = File(url!);
         if (file.existsSync()) {
-          child = Image.file(
-            file,
+          child = AppImage.file(
+            file: file,
             width: displayWidth,
             height: displayHeight,
             fit: BoxFit.cover,

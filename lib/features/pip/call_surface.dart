@@ -1,3 +1,4 @@
+import 'package:extended_image/extended_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -16,7 +17,7 @@ import '../../pages/call/widgets/remote_canvas_view.dart';
 import '../../pages/call/call_incall_logic.dart';
 import '../../pages/call/call_ringing_view.dart';
 import '../../pages/call/call_incall_view.dart';
-import 'package:extended_image/extended_image.dart';
+import '../../widgets/app_image.dart';
 import 'dart:ui' as ui;
 
 /// 单容器通话表层（CallSurface）
@@ -164,7 +165,8 @@ class _CallSurfaceState extends State<CallSurface>
                         alignment: Alignment.topLeft,
                         child: Padding(
                           padding: EdgeInsets.all(8.w),
-                          child: Assets.images.facetimePipExitOutline.image(
+                          child: AppImage.asset(
+                            name: Assets.images.facetimePipExitOutline.path,
                             width: 20.w,
                             height: 20.w,
                             fit: BoxFit.contain,
@@ -338,9 +340,8 @@ class _RingingMini extends StatelessWidget {
       fit: StackFit.expand,
       children: [
         if (avatar.isNotEmpty)
-          ExtendedImage.network(
-            avatar,
-            cache: true,
+          AppImage.network(
+            url: avatar,
             fit: BoxFit.cover,
             loadStateChanged: (state) {
               if (state.extendedImageLoadState == LoadState.completed) {
@@ -457,7 +458,8 @@ class _IncomingMiniActions extends StatelessWidget {
           _btn(
             color: AppColor.dangerColorDanger.color,
             icon: Icons.call_end,
-            iconWidget: Assets.images.facetimeCallEnd.image(
+            iconWidget: AppImage.asset(
+              name: Assets.images.facetimeCallEnd.path,
               width: 24.w,
               height: 24.w,
               fit: BoxFit.contain,
@@ -472,7 +474,8 @@ class _IncomingMiniActions extends StatelessWidget {
           _btn(
             color: Colors.greenAccent.shade400,
             icon: Icons.call,
-            iconWidget: Assets.images.facetimeVideoOnFilled.image(
+            iconWidget: AppImage.asset(
+              name: Assets.images.facetimeVideoOnFilled.path,
               width: 24.w,
               height: 24.w,
               fit: BoxFit.contain,
@@ -497,7 +500,8 @@ class _IncomingMiniActions extends StatelessWidget {
           return _btn(
             color: AppColor.dangerColorDanger.color,
             icon: Icons.call_end,
-            iconWidget: Assets.images.facetimeCallEnd.image(
+            iconWidget: AppImage.asset(
+              name: Assets.images.facetimeCallEnd.path,
               width: 24.w,
               height: 24.w,
               fit: BoxFit.contain,
@@ -514,7 +518,8 @@ class _IncomingMiniActions extends StatelessWidget {
           return _btn(
             color: Colors.greenAccent.shade400,
             icon: Icons.call,
-            iconWidget: Assets.images.facetimeVideoOnFilled.image(
+            iconWidget: AppImage.asset(
+              name: Assets.images.facetimeVideoOnFilled.path,
               width: 24.w,
               height: 24.w,
               fit: BoxFit.contain,

@@ -1,4 +1,3 @@
-import 'package:extended_image/extended_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -9,6 +8,7 @@ import '../../data/models/user_models.dart';
 import '../../i18n/index.dart';
 import '../../routes/app_routes.dart';
 import '../../services/user_service.dart';
+import '../../widgets/app_image.dart';
 import '../../widgets/global_action_sheet.dart';
 import '../../widgets/image_preview/fullscreen_image_gallery.dart';
 import '../text_edit/text_edit_logic.dart';
@@ -91,15 +91,12 @@ class ProfileEditView extends GetView<ProfileEditLogic> {
               final url = controller.avatar.value.trim();
               return GestureDetector(
                 onTap: () => _onAvatarTap(context),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(79.w),
-                  child: ExtendedImage.network(
-                    url,
-                    width: 79.w,
-                    height: 79.w,
-                    fit: BoxFit.cover,
-                    cache: true,
-                  ),
+                child: AppImage.network(
+                  url: url,
+                  width: 79.w,
+                  height: 79.w,
+                  fit: BoxFit.cover,
+                  shape: AppImageShape.circle,
                 ),
               );
             }),
@@ -227,17 +224,12 @@ class ProfileEditView extends GetView<ProfileEditLogic> {
         children: [
           Hero(
             tag: heroTag ?? 'profile_album_$url',
-            child: ClipRRect(
+            child: AppImage.network(
+              url: url,
+              width: 100.w,
+              height: 100.w,
+              fit: BoxFit.cover,
               borderRadius: BorderRadius.circular(8.r),
-              child: SizedBox(
-                width: 100.w,
-                height: 100.w,
-                child: ExtendedImage.network(
-                  url,
-                  fit: BoxFit.cover,
-                  cache: true,
-                ),
-              ),
             ),
           ),
           // 删除按钮（右上角）
@@ -477,7 +469,8 @@ class ProfileEditView extends GetView<ProfileEditLogic> {
                       shape: BoxShape.circle,
                     ),
                     alignment: Alignment.center,
-                    child: controller.gender.value.icon.image(
+                    child: AppImage.asset(
+                      name: controller.gender.value.icon.path,
                       width: 12.w,
                       height: 12.w,
                       fit: BoxFit.contain,

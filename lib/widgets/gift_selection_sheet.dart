@@ -15,6 +15,7 @@ import '../features/gift_wall/gift_wall_state.dart';
 import '../gen/assets.gen.dart';
 import '../i18n/index.dart';
 import '../services/user_service.dart';
+import 'app_image.dart';
 import 'keep_alive_wrapper.dart';
 import 'coin_store_bottom_sheet.dart';
 
@@ -400,7 +401,7 @@ class _GiftSheetContentState extends State<_GiftSheetContent>
             child: Row(
               spacing: 4.w,
               children: [
-                Assets.images.coinsIco.image(width: 16.w, height: 16.w),
+                AppImage.asset(name: Assets.images.coinsIco.path, width: 16.w, height: 16.w),
                 Obx(
                   () => Text(
                     UserService.to.goldDisplay,
@@ -876,11 +877,9 @@ class _GiftTile extends StatelessWidget {
                     child: _GiftPulseScale(
                       active: selected,
                       child: imageUrl != null && imageUrl.isNotEmpty
-                          ? ExtendedImage.network(
-                              imageUrl,
+                          ? AppImage.network(
+                              url: imageUrl,
                               fit: BoxFit.contain,
-                              cache: true,
-                              enableLoadState: true,
                               loadStateChanged: (ExtendedImageState state) {
                                 switch (state.extendedImageLoadState) {
                                   case LoadState.loading:
@@ -907,8 +906,8 @@ class _GiftTile extends StatelessWidget {
                     Positioned(
                       left: 0,
                       top: 0,
-                      child: ExtendedImage.network(
-                        bannerUrl,
+                      child: AppImage.network(
+                        url: bannerUrl,
                         width: 48.w,
                         height: 16.w,
                         fit: BoxFit.contain,
@@ -923,8 +922,8 @@ class _GiftTile extends StatelessWidget {
                         spacing: 2.w,
                         children: attrs
                             .map(
-                              (String url) => ExtendedImage.network(
-                                url,
+                              (String url) => AppImage.network(
+                                url: url,
                                 width: 16.w,
                                 height: 16.w,
                                 fit: BoxFit.contain,
@@ -950,7 +949,8 @@ class _GiftTile extends StatelessWidget {
                 children: [
                   WidgetSpan(
                     alignment: PlaceholderAlignment.middle,
-                    child: Assets.images.coinsIco.image(
+                    child: AppImage.asset(
+                      name: Assets.images.coinsIco.path,
                       width: 12.w,
                       height: 12.w,
                     ),

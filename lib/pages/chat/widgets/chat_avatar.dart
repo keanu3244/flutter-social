@@ -1,7 +1,8 @@
 import 'dart:io';
 
-import 'package:extended_image/extended_image.dart';
 import 'package:flutter/material.dart';
+
+import '../../../widgets/app_image.dart';
 
 /// 聊天场景专用头像组件，支持网络、本地文件与占位图。
 class ChatAvatar extends StatelessWidget {
@@ -17,21 +18,23 @@ class ChatAvatar extends StatelessWidget {
     }
 
     if (url.startsWith('http')) {
-      return ClipOval(
-        child: ExtendedImage.network(
-          url,
-          width: size,
-          height: size,
-          fit: BoxFit.cover,
-          cache: true,
-        ),
+      return AppImage.network(
+        url: url,
+        width: size,
+        height: size,
+        fit: BoxFit.cover,
+        shape: AppImageShape.circle,
       );
     }
 
     final File file = File(url);
     if (file.existsSync()) {
-      return ClipOval(
-        child: Image.file(file, width: size, height: size, fit: BoxFit.cover),
+      return AppImage.file(
+        file: file,
+        width: size,
+        height: size,
+        fit: BoxFit.cover,
+        shape: AppImageShape.circle,
       );
     }
 

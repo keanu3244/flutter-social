@@ -7,6 +7,7 @@ import '../../data/models/user_models.dart';
 import '../../gen/assets.gen.dart';
 import '../../services/user_service.dart';
 import '../../i18n/index.dart';
+import '../../widgets/app_image.dart';
 import '../../widgets/global_action_sheet.dart';
 import 'user_profile_logic.dart';
 import 'user_profile_route.dart';
@@ -116,7 +117,8 @@ class _UserProfileViewState extends State<UserProfileView> {
                       onItemTap: _handleMoreActionTap,
                     );
                   },
-                  icon: Assets.images.moreIco.image(
+                  icon: AppImage.asset(
+                    name: Assets.images.moreIco.path,
                     width: 24.w,
                     height: 24.w,
                     fit: BoxFit.contain,

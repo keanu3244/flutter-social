@@ -1,3 +1,4 @@
+import 'package:extended_image/extended_image.dart';
 import 'package:flutter/material.dart';
 import 'dart:async' show unawaited;
 import 'package:flutter/services.dart';
@@ -5,10 +6,10 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 // 引入 ScrollDirection 枚举定义
 import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:get/get.dart';
-import 'package:extended_image/extended_image.dart';
 import 'package:easy_refresh/easy_refresh.dart';
 import 'package:inke_1v1_demo/constants/app_colors.dart';
 import 'package:inke_1v1_demo/gen/assets.gen.dart';
+import 'package:inke_1v1_demo/widgets/app_image.dart';
 import '../../../../widgets/rtl_mirror.dart';
 import '../../../../widgets/svga_player.dart';
 import '../../../../routes/app_routes.dart';
@@ -71,7 +72,8 @@ class _VideoTabViewState extends State<VideoTabView> {
           child: SizedBox(
             width: double.infinity,
             height: headerHeight,
-            child: Assets.images.headBg.image(
+            child: AppImage.asset(
+              name: Assets.images.headBg.path,
               fit: BoxFit.cover,
               width: double.infinity,
               height: headerHeight,
@@ -276,10 +278,9 @@ class _AnchorCardState extends State<_AnchorCard> {
           children: [
             // Cover image
             if (item.portrait.isNotEmpty)
-              ExtendedImage.network(
-                item.portrait,
+              AppImage.network(
+                url: item.portrait,
                 fit: BoxFit.cover,
-                cache: true,
                 // 性能：失败/加载态使用轻量占位
                 loadStateChanged: (state) {
                   switch (state.extendedImageLoadState) {
@@ -347,22 +348,19 @@ class _AnchorCardState extends State<_AnchorCard> {
                             children: [
                               // Country flag placeholder (as small square image if provided)
                               if (item.countryFlag.isNotEmpty)
-                                ClipRRect(
+                                AppImage.network(
+                                  url: item.countryFlag,
+                                  width: 16.w,
+                                  height: 16.w,
+                                  fit: BoxFit.contain,
                                   borderRadius: BorderRadius.circular(2.r),
-                                  child: ExtendedImage.network(
-                                    item.countryFlag,
-                                    width: 16.w,
-                                    height: 16.w,
-                                    fit: BoxFit.contain,
-                                    cache: true,
-                                    loadStateChanged: (state) {
-                                      if (state.extendedImageLoadState ==
-                                          LoadState.failed) {
-                                        return const SizedBox.shrink();
-                                      }
-                                      return null;
-                                    },
-                                  ),
+                                  loadStateChanged: (state) {
+                                    if (state.extendedImageLoadState ==
+                                        LoadState.failed) {
+                                      return const SizedBox.shrink();
+                                    }
+                                    return null;
+                                  },
                                 ),
                               Expanded(
                                 child: Text(
@@ -456,7 +454,8 @@ class _ActionButton extends StatelessWidget {
                       ),
                     ),
                   )
-                : Assets.images.chatBtn.image(
+                : AppImage.asset(
+                    name: Assets.images.chatBtn.path,
                     width: 40.w,
                     height: 40.w,
                     matchTextDirection: true,
@@ -541,7 +540,7 @@ class _ImagePlaceholder extends StatelessWidget {
     return Container(
       color: const Color(0xFFEFEFEF),
       child: Center(
-        child: Assets.images.emptyIco.image(width: 32.w, height: 32.w),
+        child: AppImage.asset(name: Assets.images.emptyIco.path, width: 32.w, height: 32.w),
       ),
     );
   }

@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import '../../../constants/app_colors.dart';
 import '../../../gen/assets.gen.dart';
 import '../../../i18n/index.dart';
+import '../../../widgets/app_image.dart';
 
 /// 页面底部操作区域（聊天 / 视频呼叫）。
 class UserProfileActionsBar extends StatelessWidget {
@@ -36,7 +37,8 @@ class UserProfileActionsBar extends StatelessWidget {
         children: [
           GestureDetector(
             onTap: onChatPressed,
-            child: Assets.images.chatBtn2.image(
+            child: AppImage.asset(
+              name: Assets.images.chatBtn2.path,
               width: 50.w,
               height: 50.h,
               fit: BoxFit.contain,
@@ -77,7 +79,8 @@ class UserProfileActionsBar extends StatelessWidget {
                   children: [
                     Opacity(
                       opacity: callEnabled ? 1 : 0.5,
-                      child: Assets.images.callIco.image(
+                      child: AppImage.asset(
+                        name: Assets.images.callIco.path,
                         width: 24.w,
                         height: 24.w,
                         fit: BoxFit.contain,

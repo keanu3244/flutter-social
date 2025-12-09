@@ -1,10 +1,10 @@
 import 'dart:convert';
 
-import 'package:extended_image/extended_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../data/models/im_models.dart' as im;
+import '../../../../widgets/app_image.dart';
 
 /// 视频聊天类型消息内容组件，展示图标与文案，并支持点击触发视频通话。
 class VideoChatMessageContent extends StatelessWidget {
@@ -37,12 +37,11 @@ class VideoChatMessageContent extends StatelessWidget {
         if (iconUrl != null && iconUrl.isNotEmpty)
           Padding(
             padding: EdgeInsetsDirectional.only(end: 4.w),
-            child: ExtendedImage.network(
-              iconUrl,
+            child: AppImage.network(
+              url: iconUrl,
               width: 28.w,
               height: 28.w,
               fit: BoxFit.contain,
-              cache: true,
               matchTextDirection: true,
             ),
           ),

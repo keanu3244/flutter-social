@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../core/logger/app_logger.dart';
+import 'app_image.dart';
 
 /// 统一的网络图片缓存加载工具类
 /// 规范化图片加载流程，优化内存占用，避免重复代码
@@ -29,23 +30,12 @@ class CachedImageHelper {
       return _buildPlaceholder(width, height, borderRadius);
     }
 
-    final image = ExtendedImage.network(
-      url,
+    return AppImage.network(
+      url: url,
       width: width,
       height: height,
       fit: fit,
-      cache: true,
       borderRadius: borderRadius,
-    );
-
-    if (borderRadius == null) {
-      return image;
-    }
-
-    // 使用 ClipRRect 确保圆角裁剪在所有平台生效
-    return ClipRRect(
-      borderRadius: borderRadius,
-      child: image,
     );
   }
 
@@ -85,38 +75,21 @@ class CachedImageHelper {
     required double size,
     Border? border,
   }) {
-    final borderRadius = BorderRadius.circular(size / 2);
-
-    Widget imagePath;
     if (url.isEmpty) {
-      imagePath = _buildPlaceholder(size, size, borderRadius);
-    } else {
-      // 使用 ClipRRect 确保圆形裁剪
-      imagePath = ClipRRect(
-        borderRadius: borderRadius,
-        child: ExtendedImage.network(
-          url,
-          width: size,
-          height: size,
-          fit: BoxFit.cover,
-          cache: true,
-        ),
+      return _buildPlaceholder(
+        size,
+        size,
+        BorderRadius.circular(size / 2),
       );
     }
 
-    if (border == null) {
-      return imagePath;
-    }
-
-    // 当有 border 时，用 Container 在外层加边框
-    return Container(
+    return AppImage.network(
+      url: url,
       width: size,
       height: size,
-      decoration: BoxDecoration(
-        border: border,
-        borderRadius: borderRadius,
-      ),
-      child: imagePath,
+      fit: BoxFit.cover,
+      shape: AppImageShape.circle,
+      border: border,
     );
   }
 

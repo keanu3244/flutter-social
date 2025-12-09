@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 import '../../../../constants/app_colors.dart';
 import '../../../../i18n/index.dart';
 import 'package:inke_1v1_demo/gen/assets.gen.dart';
+import '../../../../widgets/app_image.dart';
 import '../../../../widgets/keep_alive_wrapper.dart';
 import 'call_tab/call_tab_view.dart';
 import 'widgets/conversation_list_view.dart';
@@ -59,7 +60,8 @@ class _MessageTabViewState extends State<MessageTabView>
           child: SizedBox(
             width: double.infinity,
             height: headerHeight,
-            child: Assets.images.headBg.image(
+            child: AppImage.asset(
+              name: Assets.images.headBg.path,
               fit: BoxFit.cover,
               width: double.infinity,
               height: headerHeight,

@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../constants/app_colors.dart';
 import '../../../data/models/pay_models.dart';
+import '../../../widgets/app_image.dart';
 
 /// 渠道卡片：显示支付渠道 logo/文案与选中态
 class ChannelTile extends StatelessWidget {
@@ -24,12 +25,11 @@ class ChannelTile extends StatelessWidget {
     final Widget child;
     // 优先展示渠道配置的图标，失败时回退到文本
     if (iconUrl != null && iconUrl.isNotEmpty) {
-      child = ExtendedImage.network(
-        iconUrl,
+      child = AppImage.network(
+        url: iconUrl,
         width: 94.w,
         height: 30.h,
         fit: BoxFit.contain,
-        cache: true,
         loadStateChanged: (ExtendedImageState state) {
           switch (state.extendedImageLoadState) {
             case LoadState.loading:

@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:extended_image/extended_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
@@ -18,6 +17,7 @@ import '../features/first_charge/first_charge_state.dart';
 import '../gen/assets.gen.dart';
 import '../i18n/translation_keys.dart';
 import '../services/app_config_service.dart';
+import 'app_image.dart';
 import '../services/first_charge_video_service.dart';
 import '../services/goods_service.dart';
 
@@ -54,7 +54,6 @@ class _DialogStyles {
 
   // 文字颜色
   static const Color timerTextColor = Color(0xFF3D491E);
-  static const Color bonusBackgroundColor = Color(0xFFFF712A);
 
   // 通用样式
   static TextStyle priceTextStyle(double fontSize) => TextStyle(
@@ -441,16 +440,16 @@ class _GraphicCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final BorderRadius borderRadius = BorderRadius.circular(30.w);
-    return Container(
-      child: ClipRRect(
-        borderRadius: borderRadius,
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: background.image(
-                fit: BoxFit.fill,
-              ),
+    return ClipRRect(
+      borderRadius: borderRadius,
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: AppImage.asset(
+              name: background.path,
+              fit: BoxFit.fill,
             ),
+          ),
             // 帮助按钮（右上角）
             Positioned(
               top: 14.w,
@@ -506,14 +505,16 @@ class _GraphicCard extends StatelessWidget {
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
-                    Assets.images.firstCharge.coinBg.image(
+                    AppImage.asset(
+                      name: Assets.images.firstCharge.coinBg.path,
                       width: 160.w,
                       height: 160.w,
                       fit: BoxFit.contain,
                     ),
                     Opacity(
                       opacity: 0.6,
-                      child: Assets.images.firstCharge.coinBg.image(
+                      child: AppImage.asset(
+                        name: Assets.images.firstCharge.coinBg.path,
                         width: 160.w,
                         height: 160.w,
                         fit: BoxFit.contain,
@@ -529,7 +530,8 @@ class _GraphicCard extends StatelessWidget {
               left: 0,
               right: 0,
               child: Center(
-                child: Assets.images.firstCharge.coins.image(
+                child: AppImage.asset(
+                  name: Assets.images.firstCharge.coins.path,
                   width: 100.w,
                   height: 100.w,
                   fit: BoxFit.contain,
@@ -577,8 +579,7 @@ class _GraphicCard extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
+      );
   }
 
   /// 构建金币数量展示区域（数量 + 星星图标）
@@ -597,7 +598,8 @@ class _GraphicCard extends StatelessWidget {
           ),
         ),
         SizedBox(width: 2.w),
-        Assets.images.firstCharge.star.image(
+        AppImage.asset(
+          name: Assets.images.firstCharge.star.path,
           width: 16.w,
           height: 16.w,
           fit: BoxFit.contain,
@@ -683,7 +685,8 @@ class _GraphicPurchaseButton extends StatelessWidget {
             children: [
               // 按钮背景图片
               Positioned.fill(
-                child: Assets.images.firstCharge.firstChargePurchaseBtnBg.image(
+                child: AppImage.asset(
+                  name: Assets.images.firstCharge.firstChargePurchaseBtnBg.path,
                   fit: BoxFit.fill,
                 ),
               ),
@@ -757,31 +760,6 @@ class _GraphicTimer extends StatelessWidget {
           fontWeight: FontWeight.w600,
           height: 1,
         ),
-      ),
-    );
-  }
-}
-
-/// 图文样式底部文案：复刻 H5 的宣传语
-class _GraphicDescription extends StatelessWidget {
-  const _GraphicDescription({required this.product});
-
-  final ProductItem product;
-
-  @override
-  Widget build(BuildContext context) {
-    final String? desc = product.desc;
-    if (desc == null || desc.isEmpty) {
-      return const SizedBox.shrink();
-    }
-    return Padding(
-      padding: EdgeInsets.only(top: 12.w),
-      child: Text(
-        desc,
-        style: TextStyle(fontSize: 12.sp, color: AppColor.textColorText6.color),
-        textAlign: TextAlign.center,
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
       ),
     );
   }
@@ -967,7 +945,7 @@ class _VideoDialogBodyState extends State<_VideoDialogBody> {
             ),
           ),
           Positioned.fill(
-            child: Image.asset(widget.background.path, fit: BoxFit.contain),
+            child: AppImage.asset(name: widget.background.path, fit: BoxFit.contain),
           ),
           // 关闭按钮位于最上层
           Positioned(
@@ -975,7 +953,8 @@ class _VideoDialogBodyState extends State<_VideoDialogBody> {
             right: layout.closeRight,
             child: GestureDetector(
               onTap: FirstChargeDialog.dismiss,
-              child: Assets.images.firstCharge.closeIcon.image(
+              child: AppImage.asset(
+                name: Assets.images.firstCharge.closeIcon.path,
                 width: layout.closeSize,
                 height: layout.closeSize,
               ),
@@ -1090,7 +1069,7 @@ class _ActIcon extends StatelessWidget {
       angle: -12 * pi / 180,
       child: SizedBox(
         width: width,
-        child: ExtendedImage.network(actIcon!, fit: BoxFit.contain),
+        child: AppImage.network(url: actIcon!, fit: BoxFit.contain),
       ),
     );
   }
@@ -1134,7 +1113,8 @@ class _VideoCoinBadge extends StatelessWidget {
             spacing: 6.w * scale,
             children: [
               // 金币图标（根据 Figma 设计稿调整为 19px）
-              Assets.images.firstCharge.videoCoin.image(
+              AppImage.asset(
+                name: Assets.images.firstCharge.videoCoin.path,
                 width: 19.w * scale,
                 height: 19.w * scale,
               ),
@@ -1245,39 +1225,6 @@ class _PageIndicator extends StatelessWidget {
           child: dot,
         );
       }),
-    );
-  }
-}
-
-class _IconCircleButton extends StatelessWidget {
-  const _IconCircleButton({
-    required this.icon,
-    required this.onTap,
-    this.tooltip,
-  });
-
-  final IconData icon;
-  final VoidCallback? onTap;
-  final String? tooltip;
-
-  @override
-  Widget build(BuildContext context) {
-    final Widget iconWidget = Icon(
-      icon,
-      size: 18.w,
-      color: AppColor.textColorText8.color,
-    );
-    return Material(
-      color: Colors.white.withValues(alpha: 0.8),
-      shape: const CircleBorder(),
-      child: InkWell(
-        customBorder: const CircleBorder(),
-        onTap: onTap,
-        child: Padding(
-          padding: EdgeInsets.all(6.w),
-          child: tooltip == null || tooltip!.isEmpty ? iconWidget : Tooltip(message: tooltip!, child: iconWidget),
-        ),
-      ),
     );
   }
 }

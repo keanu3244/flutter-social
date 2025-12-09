@@ -1,9 +1,9 @@
 import 'dart:ui' as ui;
 
-import 'package:extended_image/extended_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../widgets/app_image.dart';
 import '../chat_state.dart';
 import '../chat_gift_float_constants.dart';
 
@@ -78,16 +78,16 @@ class _ChatGiftFloatCard extends StatelessWidget {
               child: Row(
                 spacing: 6.w,
                 children: [
-                  ExtendedImage.network(
-                    avatar,
+                  AppImage.network(
+                    url: avatar,
                     width: 40.w,
                     height: 40.w,
                     fit: BoxFit.cover,
-                    border: BoxBorder.all(
+                    border: Border.all(
                       width: 2.w,
                       color: Colors.white.withValues(alpha: 0.5),
                     ),
-                    shape: BoxShape.circle,
+                    shape: AppImageShape.circle,
                   ),
                   SizedBox(
                     width: 86.w,
@@ -128,8 +128,8 @@ class _ChatGiftFloatCard extends StatelessWidget {
               child: Row(
                 spacing: 4.w,
                 children: [
-                  ExtendedImage.network(
-                    giftImage,
+                  AppImage.network(
+                    url: giftImage,
                     width: 68.w,
                     height: 68.w,
                     fit: BoxFit.contain,

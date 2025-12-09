@@ -13,6 +13,7 @@ import '../../../../i18n/index.dart';
 import '../../../../routes/app_routes.dart';
 import '../../../../constants/h5_web_link.dart';
 import '../../../../pages/h5_web/h5_web_arguments.dart';
+import '../../../../widgets/app_image.dart';
 import '../../../../widgets/cached_image_helper.dart';
 
 class MeTabView extends StatefulWidget {
@@ -55,7 +56,8 @@ class _MeTabViewState extends State<MeTabView> {
           child: SizedBox(
             width: double.infinity,
             height: headerHeight,
-            child: Assets.images.headBg.image(
+            child: AppImage.asset(
+              name: Assets.images.headBg.path,
               fit: BoxFit.cover,
               width: double.infinity,
               height: headerHeight,
@@ -148,7 +150,8 @@ class _UserHeaderCard extends StatelessWidget {
                               color: info!.gender!.color,
                               borderRadius: BorderRadius.circular(6.r),
                             ),
-                            child: info.gender!.icon.image(
+                            child: AppImage.asset(
+                              name: info.gender!.icon.path,
                               width: 10.w,
                               height: 10.w,
                               fit: BoxFit.contain,
@@ -170,7 +173,8 @@ class _UserHeaderCard extends StatelessWidget {
                         ),
                         GestureDetector(
                           onTap: () => _copy(uid),
-                          child: Assets.images.copyIco.image(
+                          child: AppImage.asset(
+                            name: Assets.images.copyIco.path,
                             width: 16.w,
                             height: 16.w,
                             fit: BoxFit.contain,
@@ -183,7 +187,8 @@ class _UserHeaderCard extends StatelessWidget {
                 ),
               ),
               // 使用 Image.asset 的 matchTextDirection 支持 RTL 自动镜像
-              Assets.images.rightArrowIco.image(
+              AppImage.asset(
+                name: Assets.images.rightArrowIco.path,
                 width: 18.w,
                 height: 18.w,
                 fit: BoxFit.contain,
@@ -323,8 +328,8 @@ class _EntryList extends StatelessWidget {
         child: Row(
           spacing: 8.w,
           children: [
-            Image.asset(
-              iconPath,
+            AppImage.asset(
+              name: iconPath,
               width: 24.w,
               height: 24.w,
               fit: BoxFit.contain,
@@ -339,7 +344,8 @@ class _EntryList extends StatelessWidget {
               ),
             ),
             // 使用 Image.asset 的 matchTextDirection 支持 RTL 自动镜像
-            Assets.images.rightArrowIco.image(
+            AppImage.asset(
+              name: Assets.images.rightArrowIco.path,
               width: 18.w,
               height: 18.w,
               fit: BoxFit.contain,

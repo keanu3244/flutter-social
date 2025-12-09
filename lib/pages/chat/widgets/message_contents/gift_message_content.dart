@@ -1,4 +1,3 @@
-import 'package:extended_image/extended_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
@@ -10,6 +9,7 @@ import '../../../../data/models/im_models.dart' as im;
 import '../../../../gen/assets.gen.dart';
 import '../../../../gen/fonts.gen.dart';
 import '../../../../i18n/translation_keys.dart';
+import '../../../../widgets/app_image.dart';
 import '../../utils/chat_direction.dart';
 
 const String _giftQtyPopupTag = 'gift-qty-popup';
@@ -176,7 +176,7 @@ class GiftMessageContent extends StatelessWidget {
                 ),
               ),
               SizedBox(width: 4.w),
-              Assets.images.coinsIco.image(width: 14.w, height: 14.w),
+              AppImage.asset(name: Assets.images.coinsIco.path, width: 14.w, height: 14.w),
             ],
           ),
         ),
@@ -369,7 +369,8 @@ class GiftMessageContent extends StatelessWidget {
                             Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Assets.images.coinsIco.image(
+                                AppImage.asset(
+                                  name: Assets.images.coinsIco.path,
                                   width: priceIconSize,
                                   height: priceIconSize,
                                 ),
@@ -488,14 +489,14 @@ class GiftMessageContent extends StatelessWidget {
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(16.r),
                           child: pic != null && pic.isNotEmpty
-                              ? ExtendedImage.network(
-                                  pic,
+                              ? AppImage.network(
+                                  url: pic,
                                   width: iconSize,
                                   height: iconSize,
                                   fit: BoxFit.cover,
-                                  cache: true,
                                 )
-                              : Assets.images.giftIco.image(
+                              : AppImage.asset(
+                                  name: Assets.images.giftIco.path,
                                   width: iconSize,
                                   height: iconSize,
                                   fit: BoxFit.cover,
@@ -539,15 +540,15 @@ class _GiftImage extends StatelessWidget {
 
     Widget image;
     if (imageUrl != null && imageUrl!.isNotEmpty) {
-      image = ExtendedImage.network(
-        imageUrl!,
+      image = AppImage.network(
+        url: imageUrl!,
         width: size,
         height: size,
         fit: BoxFit.cover,
-        cache: true,
       );
     } else {
-      image = Assets.images.giftIco.image(
+      image = AppImage.asset(
+        name: Assets.images.giftIco.path,
         width: size,
         height: size,
         fit: BoxFit.cover,

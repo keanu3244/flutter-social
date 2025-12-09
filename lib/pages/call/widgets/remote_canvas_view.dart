@@ -1,10 +1,11 @@
+import 'package:extended_image/extended_image.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../call_incall_logic.dart';
-import 'package:extended_image/extended_image.dart';
 import 'dart:ui';
 import '../../../features/call/service/call_service.dart';
 import '../../../features/pip/call_overlay_controller.dart';
+import '../../../widgets/app_image.dart';
 
 /// 用于在不同宿主（全屏/小窗）之间迁移 ZEGO 远端画布，确保同一时刻只有一个画布实例。
 class RemoteCanvasView extends StatefulWidget {
@@ -81,9 +82,8 @@ class _RemoteCanvasViewState extends State<RemoteCanvasView> {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            ExtendedImage.network(
-              avatar,
-              cache: true,
+            AppImage.network(
+              url: avatar,
               fit: BoxFit.cover,
               loadStateChanged: (state) {
                 if (state.extendedImageLoadState == LoadState.completed) {

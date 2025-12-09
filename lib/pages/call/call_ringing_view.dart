@@ -12,6 +12,7 @@ import '../../features/call/domain/call_state.dart';
 import '../../data/models/user_models.dart';
 import '../../gen/assets.gen.dart';
 import 'call_ringing_logic.dart';
+import '../../widgets/app_image.dart';
 import '../../features/pip/pip_service.dart';
 import '../../features/pip/call_overlay_controller.dart';
 import '../../features/pip/runtime/pip_controller.dart';
@@ -88,7 +89,8 @@ class CallRingingView extends GetView<CallRingingLogic> {
                   borderRadius: BorderRadius.circular(16.r),
                   child: Padding(
                     padding: EdgeInsets.all(8.w),
-                    child: Assets.images.facetimePipEnterOutline.image(
+                    child: AppImage.asset(
+                      name: Assets.images.facetimePipEnterOutline.path,
                       width: 24.w,
                       height: 24.w,
                       fit: BoxFit.contain,
@@ -186,7 +188,8 @@ class CallRingingView extends GetView<CallRingingLogic> {
       buttons.add(
         Obx(
           () => _roundActionImage(
-            iconWidget: Assets.images.facetimeCallEnd.image(
+            iconWidget: AppImage.asset(
+              name: Assets.images.facetimeCallEnd.path,
               width: 36.w,
               height: 36.w,
               fit: BoxFit.contain,
@@ -206,7 +209,8 @@ class CallRingingView extends GetView<CallRingingLogic> {
       buttons.add(
         Obx(
           () => _roundActionImage(
-            iconWidget: Assets.images.facetimeVideoOnFilled.image(
+            iconWidget: AppImage.asset(
+              name: Assets.images.facetimeVideoOnFilled.path,
               width: 36.w,
               height: 36.w,
               fit: BoxFit.contain,
@@ -226,7 +230,8 @@ class CallRingingView extends GetView<CallRingingLogic> {
       buttons.add(
         Obx(
           () => _roundActionImage(
-            iconWidget: Assets.images.facetimeCallEnd.image(
+            iconWidget: AppImage.asset(
+              name: Assets.images.facetimeCallEnd.path,
               width: 36.w,
               height: 36.w,
               fit: BoxFit.contain,
@@ -246,12 +251,14 @@ class CallRingingView extends GetView<CallRingingLogic> {
         Obx(() {
           final bool on = CallService.to.cameraPreferredOn.value;
           final Widget iconWidget = on
-              ? Assets.images.facetimeVideoOnOutline.image(
+              ? AppImage.asset(
+                  name: Assets.images.facetimeVideoOnOutline.path,
                   width: 36.w,
                   height: 36.w,
                   fit: BoxFit.contain,
                 )
-              : Assets.images.facetimeVideoOffOutline.image(
+              : AppImage.asset(
+                  name: Assets.images.facetimeVideoOffOutline.path,
                   width: 36.w,
                   height: 36.w,
                   fit: BoxFit.contain,

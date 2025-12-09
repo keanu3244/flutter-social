@@ -26,6 +26,7 @@ import '../../gen/assets.gen.dart';
 import '../../i18n/index.dart';
 import '../../routes/app_routes.dart';
 import '../../services/app_config_service.dart';
+import '../../widgets/app_image.dart';
 import '../../services/event_bus_service.dart';
 import '../../services/im_facade.dart';
 import '../../services/im_service.dart';
@@ -55,7 +56,6 @@ import '../../widgets/coin_store_bottom_sheet.dart';
 import '../../constants/recharge_from.dart';
 import '../../constants/h5_web_link.dart';
 import '../h5_web/h5_web_arguments.dart';
-import '../../features/call/domain/call_end_reason.dart';
 import '../../features/call/service/call_service.dart';
 import '../../data/models/link_models.dart' as link_models;
 import '../../services/events/call_events.dart';
@@ -477,7 +477,8 @@ class ChatLogic extends GetxController implements ChatHistoryController {
   }
 
   ChatQuickActionIconBuilder _assetIconBuilder(AssetGenImage image) {
-    return (BuildContext context, bool enabled) => image.image(
+    return (BuildContext context, bool enabled) => AppImage.asset(
+      name: image.path,
       width: 28.w,
       height: 28.w,
       // color: enabled ? null : const Color(0xFFB3B3B3),

@@ -1,4 +1,3 @@
-import 'package:extended_image/extended_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/services.dart';
@@ -11,6 +10,7 @@ import '../../../data/models/status_models.dart';
 import '../../../data/models/user_models.dart';
 import '../../../gen/assets.gen.dart';
 import '../../../i18n/index.dart';
+import '../../../widgets/app_image.dart';
 
 /// 用户基本信息与签名区域，保持与原页面一致的展示效果。
 class UserProfileInfoSection extends StatelessWidget {
@@ -156,7 +156,8 @@ class _ProfileInfo extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.center,
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          userInfo.gender!.icon.image(
+                          AppImage.asset(
+                          name: userInfo.gender!.icon.path,
                             width: 12.w,
                             height: 12.w,
                             fit: BoxFit.contain,
@@ -179,12 +180,11 @@ class _ProfileInfo extends StatelessWidget {
               if ((userInfo.countryFlag ?? '').isNotEmpty)
                 WidgetSpan(
                   alignment: PlaceholderAlignment.middle,
-                  child: ExtendedImage.network(
-                    userInfo.countryFlag!,
+                  child: AppImage.network(
+                    url: userInfo.countryFlag!,
                     width: 20.w,
                     height: 20.w,
                     fit: BoxFit.contain,
-                    cache: true,
                   ),
                 ),
             ],
@@ -233,7 +233,8 @@ class _ProfileInfo extends StatelessWidget {
             ),
             GestureDetector(
               onTap: () => _copyUid(userInfo.uid),
-              child: Assets.images.copyIco.image(
+              child: AppImage.asset(
+                name: Assets.images.copyIco.path,
                 width: 16.w,
                 height: 16.w,
                 fit: BoxFit.contain,

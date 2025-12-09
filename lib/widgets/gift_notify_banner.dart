@@ -8,6 +8,7 @@ import '../gen/assets.gen.dart';
 import '../i18n/index.dart';
 import '../i18n/translation_keys.dart';
 import '../services/events/gift_notify_event.dart';
+import 'app_image.dart';
 
 class GiftNotifyBanner extends StatelessWidget {
   const GiftNotifyBanner({
@@ -89,7 +90,8 @@ class GiftNotifyBanner extends StatelessWidget {
                       children: [
                         ClipRRect(
                           borderRadius: BorderRadius.circular(6.r),
-                          child: Assets.images.chatBtn.image(
+                          child: AppImage.asset(
+                            name: Assets.images.chatBtn.path,
                             width: 18.w,
                             height: 18.w,
                             fit: BoxFit.cover,
@@ -152,17 +154,16 @@ class GiftNotifyBanner extends StatelessWidget {
                           ),
                         ),
                         SizedBox(width: 12.w),
-                        ClipRRect(
+                        AppImage.network(
+                          url: event.giftImageUrl,
+                          width: 56.w,
+                          height: 56.w,
+                          fit: BoxFit.cover,
                           borderRadius: BorderRadius.circular(12.r),
-                          child: Image.network(
-                            event.giftImageUrl,
+                          errorWidget: AppImage.asset(
+                            name: Assets.images.giftIco.path,
                             width: 56.w,
                             height: 56.w,
-                            fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) => Assets
-                                .images
-                                .giftIco
-                                .image(width: 56.w, height: 56.w),
                           ),
                         ),
                       ],
