@@ -3,67 +3,69 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_keyboard_visibility/flutter_keyboard_visibility.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_sound/flutter_sound.dart' hide PlayerState, AudioSource;
 import 'package:get/get.dart';
-import 'package:flutter_keyboard_visibility/flutter_keyboard_visibility.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../../constants/h5_web_link.dart';
+import '../../constants/recharge_from.dart';
 import '../../core/error/app_exceptions.dart';
-import '../../core/http/request/im.dart' as req;
 import '../../core/http/request/gift.dart' as gift_req;
+import '../../core/http/request/im.dart' as req;
 import '../../core/logger/app_logger.dart';
 import '../../core/permissions/permission_manager.dart';
 import '../../data/models/gift_models.dart';
 import '../../data/models/im_local_models.dart';
 import '../../data/models/im_models.dart' as im;
+import '../../data/models/link_models.dart' as link_models;
 import '../../data/models/user_models.dart' as um;
+import '../../data/repository/im_repository.dart';
+import '../../data/repository/user_profile_repository.dart';
+import '../../features/call/service/call_service.dart';
 import '../../features/gift_wall/gift_wall_controller.dart';
 import '../../features/gift_wall/gift_wall_coordinator.dart';
 import '../../gen/assets.gen.dart';
 import '../../i18n/index.dart';
 import '../../routes/app_routes.dart';
 import '../../services/app_config_service.dart';
-import '../../widgets/app_image.dart';
 import '../../services/event_bus_service.dart';
+import '../../services/events/call_events.dart';
 import '../../services/im_facade.dart';
 import '../../services/im_service.dart';
 import '../../services/user_service.dart';
-import '../../data/repository/im_repository.dart';
-import '../../data/repository/user_profile_repository.dart';
-import 'models/chat_message_view_model.dart';
-import 'models/chat_message_bundle.dart';
+import '../../widgets/app_confirm_dialog.dart';
+import '../../widgets/app_image.dart';
+import '../../widgets/coin_store_bottom_sheet.dart';
+import '../../widgets/gift_selection_sheet.dart';
+import '../h5_web/h5_web_arguments.dart';
 import '../user_profile/user_profile_route.dart';
 import 'chat_arguments.dart';
 import 'chat_feedback_service.dart';
+import 'chat_gift_float_constants.dart';
 import 'chat_image_registry.dart';
 import 'chat_participant.dart';
 import 'chat_quick_action.dart';
 import 'chat_state.dart';
+import 'chat_voice_recorder_controller.dart';
 import 'controllers/chat_audio_message_controller.dart';
 import 'controllers/chat_gift_float_controller.dart';
 import 'controllers/chat_image_message_controller.dart';
 import 'controllers/chat_peer_info_controller.dart';
 import 'controllers/chat_translation_manager.dart';
-import 'chat_voice_recorder_controller.dart';
-import 'chat_gift_float_constants.dart';
+import 'models/chat_message_bundle.dart';
+import 'models/chat_message_view_model.dart';
 import 'widgets/chat_history_view.dart';
-import '../../widgets/gift_selection_sheet.dart';
-import '../../widgets/app_confirm_dialog.dart';
-import '../../widgets/coin_store_bottom_sheet.dart';
-import '../../constants/recharge_from.dart';
-import '../../constants/h5_web_link.dart';
-import '../h5_web/h5_web_arguments.dart';
-import '../../features/call/service/call_service.dart';
-import '../../data/models/link_models.dart' as link_models;
-import '../../services/events/call_events.dart';
 
 /// 对当前用户信息的最小依赖抽象，便于测试与解耦。
 abstract class ChatUserProvider {
   int? get uid;
+
   String? get nick;
+
   String? get portrait;
 }
 
@@ -138,6 +140,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
   final ChatImageRegistry _imageRegistry;
   final ImService _imService;
   final ImFacade? _imFacade;
+
   ImFacade get _resolvedImFacade => _imFacade ?? ImFacade.to;
   final ChatUserProvider _userProvider;
   final KeyboardVisibilityController _keyboardVisibilityController = KeyboardVisibilityController();
@@ -238,11 +241,17 @@ class ChatLogic extends GetxController implements ChatHistoryController {
   bool _visibleFlushScheduled = false;
 
   int? get selfUid => _userProvider.uid;
+
   String get selfAvatar => _userProvider.portrait ?? '';
+
   String get selfDisplayName => _userProvider.nick ?? '';
+
   String get effectiveSelfAvatar => selfAvatar.isNotEmpty ? selfAvatar : _userProvider.portrait ?? '';
+
   num? get contactId => _contactId;
+
   int get _peerUid => args.peerUid.toInt();
+
   @override
   bool get autoTranslateEnabled => state.autoTranslateEnabled.value;
 
@@ -483,6 +492,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
       height: 28.w,
       // color: enabled ? null : const Color(0xFFB3B3B3),
       matchTextDirection: true,
+      fit: .contain,
     );
   }
 
