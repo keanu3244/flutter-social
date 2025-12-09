@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:get/get.dart';
+import 'package:inke_1v1_demo/constants/app.dart';
 import 'package:inke_1v1_demo/core/logger/app_logger.dart';
 
 import '../core/http/request/app.dart';
@@ -63,8 +64,7 @@ class MySocketListener extends SocketListener {
         }
         if (message.b?.ev == SocketEvent.globalClient && message.ms != null) {
           // 处理全局客户端消息（如金币更新等）
-          final data =
-              SocketMessageData<SocketGlobalClientMessageData>.fromJson(
+          final data = SocketMessageData<SocketGlobalClientMessageData>.fromJson(
             result.responseDict!,
             parseMs: (json) => SocketGlobalClientMessageData.fromJson(json),
           );
@@ -74,8 +74,7 @@ class MySocketListener extends SocketListener {
         }
         if (message.b?.ev == SocketEvent.wishlistGift && message.ms != null) {
           // 处理心愿单礼物消息
-          final data =
-              SocketMessageData<SocketWishlistGiftMessageData>.fromJson(
+          final data = SocketMessageData<SocketWishlistGiftMessageData>.fromJson(
             result.responseDict!,
             parseMs: (json) => SocketWishlistGiftMessageData.fromJson(json),
           );
@@ -117,17 +116,18 @@ class MySocketListener extends SocketListener {
 
 /// 长连接服务
 class LongLinkService extends GetxService {
-  static LongLinkService get to => Get.isRegistered<LongLinkService>()
-      ? Get.find()
-      : Get.put(LongLinkService());
+  static LongLinkService get to => Get.isRegistered<LongLinkService>() ? Get.find() : Get.put(LongLinkService());
 
   SocketService get _service => SocketService.shared;
 
   final listener = MySocketListener();
+
   // 是否已经发起过 start 请求，避免重复触发导致日志噪音
   bool _startRequested = false;
+
   // 节流登录态变化触发重连
   Worker? _userChangeWorker;
+
   // 节制重试的定时器，防止积累多次重试
   Timer? _retryTimer;
 
@@ -153,6 +153,8 @@ class LongLinkService extends GetxService {
       config.port = 3101;
       config.timeoutSeconds = 15;
       config.heartbeatIntervalSeconds = 5;
+      config.cv = AppConstants.cv;
+      config.appId = AppConstants.ikAppId;
 
       await _service.start(
         userId: UserService.to.uid!,
