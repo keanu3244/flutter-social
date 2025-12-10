@@ -1,3 +1,4 @@
+import '../../../services/user_service.dart';
 import '../../utils/device_info/device_info_model.dart';
 import '../../utils/device_info/device_info_utils.dart';
 import '../endpoints.dart';
@@ -35,7 +36,12 @@ class ClientRequest {
   /// 通用客户端日志上报
   /// POST /api/v1/client/log
   /// - 接收任意 Map 参数并返回服务端的布尔结果
+  /// - 需要登录后才能调用，未登录时直接返回 false
   static Future<bool> sendLog(Map<String, dynamic> data) async {
+    // 未登录时直接返回 false
+    if (!UserService.to.isLoggedIn.value) {
+      return false;
+    }
     return _httpClient.postDataOrThrow<bool>(
       ClientEndpoints.log,
       data: {"log_info": data},
