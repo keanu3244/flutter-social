@@ -32,10 +32,6 @@ class AppConstants {
 
   static String get afRoute => 'yocall://app';
 
-  static Uri get privacyUrl => Uri.parse('https://www.baidu.com');
-
-  static Uri get termsOfServiceUrl => Uri.parse('https://www.baidu.com');
-
   static AgwEnvironmentOptions get agw => AgwEnvironmentOptions(
     secretKey: 'b7c2e9743e949a1d',
     secretId: 'd28f922307478b6916581d21',
