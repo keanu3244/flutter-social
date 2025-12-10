@@ -14,6 +14,7 @@ import 'package:inke_1v1_demo/services/event_bus_service.dart';
 import 'package:inke_1v1_demo/services/events/call_events.dart';
 import 'package:inke_1v1_demo/services/events/im_events.dart';
 import 'package:inke_1v1_demo/services/user_service.dart';
+import 'package:inke_1v1_demo/services/app_config_service.dart';
 import 'package:just_audio/just_audio.dart';
 
 import '../../../constants/recharge_from.dart';
@@ -70,8 +71,15 @@ class CallService extends GetxService {
 
   // 呼叫/来电 60s 超时
   static const Duration _ringingTimeout = Duration(seconds: 60);
+  // 加白模式假呼叫超时时间（模拟对方未接听）
+  static const Duration _fakeCallTimeout = Duration(seconds: 8);
   Timer? _ringingTimer;
+  // 假呼叫定时器（加白模式专用）
+  Timer? _fakeCallTimer;
   CancelToken? _peerFetchCancel;
+
+  // 标记当前是否为假呼叫模式
+  bool _isFakeCall = false;
 
   // 去重：已处理过的 (liveId,tp) 组合 + 时间，便于定期清理
   final LinkedHashMap<String, DateTime> _handledMarks = LinkedHashMap<String, DateTime>();
@@ -119,6 +127,7 @@ class CallService extends GetxService {
   void onClose() {
     _subscription.cancel();
     _cancelTimeout();
+    _cancelFakeCallTimeout();
     // 释放响铃播放器资源
     try {
       _isRinging = false;
@@ -128,7 +137,8 @@ class CallService extends GetxService {
   }
 
   /// 发起呼叫（仅在空闲态允许）。
-  /// 成功后立即进入“呼叫页（呼出）”，等待 `media.answer`。
+  /// 成功后立即进入"呼叫页（呼出）"，等待 `media.answer`。
+  /// 加白模式下执行假呼叫：不调用真实接口，模拟一段时间后自动结束。
   Future<void> callUser({
     required int peerUid,
     im.MediaType mediaType = im.MediaType.video,
@@ -141,6 +151,12 @@ class CallService extends GetxService {
     }
     final int? selfUid = UserService.to.uid;
     if (selfUid == null || selfUid <= 0) return;
+
+    // 加白模式：执行假呼叫
+    if (AppConfigService.to.hasJiaBai) {
+      await _startFakeCall(peerUid: peerUid, mediaType: mediaType);
+      return;
+    }
 
     try {
       // 1) 申请权限（相机+麦克风），未通过则中断
@@ -311,6 +327,13 @@ class CallService extends GetxService {
     final CallSession? s = _current.value;
     if (s == null) return;
     if (_state.value != CallState.ringingOutgoing) return;
+
+    // 假呼叫模式：直接结束，不调用接口
+    if (_isFakeCall) {
+      await cancelFakeCall();
+      return;
+    }
+
     _isEnding = true;
     try {
       await LinkRequest.cancelCall(peerId: s.peerUid, liveId: s.liveId);
@@ -733,6 +756,9 @@ class CallService extends GetxService {
       return;
     }
     _cancelTimeout();
+    // 清理假呼叫定时器（如有）
+    _cancelFakeCallTimeout();
+    _isFakeCall = false;
     // 结束通话时确保停止响铃
     unawaited(_stopRingtone());
     final CallState prev = _state.value;
@@ -853,6 +879,105 @@ class CallService extends GetxService {
       _isRinging = false;
     }
   }
+
+  // ====== 加白模式假呼叫 ======
+
+  /// 加白模式下的假呼叫：不调用真实接口，显示呼叫页面，模拟一段时间后自动结束。
+  Future<void> _startFakeCall({
+    required int peerUid,
+    im.MediaType mediaType = im.MediaType.video,
+  }) async {
+    appLogger.i('[CallService] Starting fake call (JiaBai mode) to peerUid=$peerUid');
+
+    try {
+      // 1) 申请权限（相机+麦克风），保持与真实呼叫一致的体验
+      final bool granted = await PermissionManager.ensureCallPermissions();
+      if (!granted) return;
+
+      // 2) 显示 loading
+      SmartDialog.showLoading();
+
+      // 3) 获取对方资料（这个接口可以调用，只是不发起真实呼叫）
+      um.UserInfo? info;
+      try {
+        info = await user_req.UserRequest.getUserInfo(peerUid);
+      } catch (e) {
+        appLogger.w('[CallService] Fake call: failed to fetch peer info: $e');
+      }
+
+      // 4) 创建本地会话（使用假 liveId）
+      final String fakeLiveId = 'fake_${DateTime.now().millisecondsSinceEpoch}_$peerUid';
+      final CallSession session = CallSession(
+        liveId: fakeLiveId,
+        peerUid: peerUid,
+        peerNickname: info?.nick.trim().isNotEmpty == true
+            ? info!.nick.trim()
+            : peerUid.toString(),
+        peerAvatar: info?.portrait.trim() ?? '',
+        role: CallRole.caller,
+        mediaType: mediaType,
+        costUnit: 0, // 假呼叫无费用
+        cameraOnPreferred: cameraPreferredDefault,
+      );
+
+      if (info != null) {
+        _peerUser.value = info;
+      }
+
+      // 5) 标记为假呼叫并进入响铃状态
+      _isFakeCall = true;
+      _enterRinging(session, outgoing: true);
+      SmartDialog.dismiss(status: SmartStatus.loading);
+
+      // 6) 启动假呼叫超时定时器（模拟对方未接听）
+      _startFakeCallTimeout();
+    } catch (e, s) {
+      appLogger.e('[CallService] Fake call failed: $e', e, s);
+      SmartDialog.dismiss(status: SmartStatus.loading);
+      _isFakeCall = false;
+    }
+  }
+
+  /// 启动假呼叫超时定时器
+  void _startFakeCallTimeout() {
+    _cancelFakeCallTimeout();
+    _fakeCallTimer = Timer(_fakeCallTimeout, () {
+      appLogger.i('[CallService] Fake call timeout → auto end (simulating no answer)');
+      _endFakeCall();
+    });
+  }
+
+  /// 取消假呼叫超时定时器
+  void _cancelFakeCallTimeout() {
+    _fakeCallTimer?.cancel();
+    _fakeCallTimer = null;
+  }
+
+  /// 结束假呼叫
+  void _endFakeCall() {
+    if (!_isFakeCall) return;
+    _cancelFakeCallTimeout();
+    _isFakeCall = false;
+    // 显示"对方未接听"提示
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      try {
+        SmartDialog.showToast(TranslationKeys.callNoAnswer.tr);
+      } catch (_) {}
+    });
+    _endAndClose(reason: CallEndReason.fakeCallTimeout);
+  }
+
+  /// 假呼叫模式下的取消操作（用户主动挂断）
+  Future<void> cancelFakeCall() async {
+    if (!_isFakeCall) return;
+    appLogger.i('[CallService] Fake call cancelled by user');
+    _cancelFakeCallTimeout();
+    _isFakeCall = false;
+    _endAndClose(reason: CallEndReason.cancelOutgoing);
+  }
+
+  /// 是否处于假呼叫模式
+  bool get isFakeCall => _isFakeCall;
 }
 
 /// 将 int 还原为后端定义的 CallFrom（用于发起呼叫的来源打点/路由）

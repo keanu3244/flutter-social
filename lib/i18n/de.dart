@@ -205,6 +205,7 @@ const Map<String, String> de = {
   TranslationKeys.callCameraOff: 'Kamera aus',
   TranslationKeys.callEnded: 'Der Anruf ist beendet',
   TranslationKeys.callBusyNoOperation: 'Videoanruf läuft, keine Operationen',
+  TranslationKeys.callNoAnswer: 'Keine Antwort',
   TranslationKeys.recharge: 'Aufladen',
 
   // Gender

@@ -205,6 +205,7 @@ const Map<String, String> ar = {
   TranslationKeys.callCameraOff: 'الكاميرا معطلة',
   TranslationKeys.callEnded: 'تم إنهاء المكالمة',
   TranslationKeys.callBusyNoOperation: 'مكالمة فيديو قيد التقدم، لا يمكن تنفيذ عمليات',
+  TranslationKeys.callNoAnswer: 'لا إجابة',
   TranslationKeys.recharge: 'إعادة الشحن',
 
   // الجنس

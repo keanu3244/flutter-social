@@ -26,4 +26,7 @@ enum CallEndReason {
 
   /// 其它未分类/兜底场景。
   unknown,
+
+  /// 加白模式下的假呼叫超时结束（模拟对方未接听）。
+  fakeCallTimeout,
 }

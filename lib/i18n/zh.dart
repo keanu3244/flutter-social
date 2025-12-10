@@ -205,6 +205,7 @@ const Map<String, String> zh = {
   TranslationKeys.callCameraOff: '摄像头已关',
   TranslationKeys.callEnded: '通话已结束',
   TranslationKeys.callBusyNoOperation: '视频通话进行中，暂无法操作',
+  TranslationKeys.callNoAnswer: '对方未接听',
   TranslationKeys.recharge: '充值',
 
   // 性别
