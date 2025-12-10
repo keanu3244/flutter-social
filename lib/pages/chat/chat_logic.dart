@@ -1021,8 +1021,8 @@ class ChatLogic extends GetxController implements ChatHistoryController {
 
   /// 控制语音消息播放，支持点击同一条时暂停。
   @override
-  void playVoice(im.ContactsMessageData message) {
-    _audioMessageController.playVoice(message);
+  void playVoice(im.ContactsMessageData message, {String? localPath}) {
+    _audioMessageController.playVoice(message, localPath: localPath);
   }
 
   /// 文本框获得焦点时自动收起表情面板。

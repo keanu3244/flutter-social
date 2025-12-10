@@ -30,7 +30,7 @@ abstract class ChatHistoryController {
 
   void dismissKeyboard();
 
-  void playVoice(im.ContactsMessageData message);
+  void playVoice(im.ContactsMessageData message, {String? localPath});
 
   void openPeerProfile();
 
@@ -183,7 +183,10 @@ class ChatHistoryView extends StatelessWidget {
                           peer: controller.peerParticipant,
                           showTime: showTime,
                           timeLabel: timeLabel,
-                          onPlayVoice: () => controller.playVoice(message),
+                          onPlayVoice: () => controller.playVoice(
+                            message,
+                            localPath: viewModel.attachmentLocalPath,
+                          ),
                           onPreviewImage: imageIndex != null
                               ? () => showFullscreenImageGallery(
                                   context: context,

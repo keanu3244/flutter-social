@@ -6,21 +6,21 @@ import '../../../constants/app_colors.dart';
 import '../../../data/models/im_local_models.dart';
 import '../../../data/models/im_models.dart' as im;
 import '../../../i18n/index.dart';
+import '../chat_image_registry.dart';
 import '../chat_layout_config.dart';
 import '../chat_participant.dart';
 import '../chat_state.dart';
-import '../chat_image_registry.dart';
 import '../models/chat_message_view_model.dart';
+import '../utils/chat_direction.dart';
 import 'chat_avatar.dart';
 import 'chat_message_bubble.dart';
-import '../utils/chat_direction.dart';
 import 'message_contents/audio_message_content.dart';
-import 'message_contents/image_message_content.dart';
 import 'message_contents/card_message_content.dart';
 import 'message_contents/gift_message_content.dart';
+import 'message_contents/image_message_content.dart';
 import 'message_contents/text_message_content.dart';
-import 'message_contents/video_chat_message_content.dart';
 import 'message_contents/tips_message_content.dart';
+import 'message_contents/video_chat_message_content.dart';
 
 /// 单条聊天消息的展示组件，负责拼装头像、气泡与时间标签。
 class ChatMessageTile extends StatelessWidget {
@@ -57,8 +57,7 @@ class ChatMessageTile extends StatelessWidget {
   final Object? heroTag;
   final VoidCallback? onPeerAvatarTap;
   final VoidCallback? onSelfAvatarTap;
-  final Future<void> Function(im.GiftMessageContentData content, int quantity)?
-  onGiftSend;
+  final Future<void> Function(im.GiftMessageContentData content, int quantity)? onGiftSend;
   final VoidCallback? onVideoChatTap;
   final bool autoTranslateEnabled;
   final VoidCallback? onTranslateTap;
@@ -77,8 +76,7 @@ class ChatMessageTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Obx(() {
-      final MessageTranslationState? translationState =
-          translationStates[viewModel.key];
+      final MessageTranslationState? translationState = translationStates[viewModel.key];
       return _buildContent(context, translationState);
     });
   }
@@ -90,17 +88,14 @@ class ChatMessageTile extends StatelessWidget {
     final ChatParticipant owner = isMine ? self : peer;
     final Widget avatar = ChatAvatar(url: owner.avatarUrl, size: 36.w);
     final bool alignRight = ChatDirection.alignRight(context, isMine: isMine);
-    final im.ContactsMessageType msgType =
-        message.msgType ?? im.ContactsMessageType.text;
+    final im.ContactsMessageType msgType = message.msgType ?? im.ContactsMessageType.text;
     final Widget content = _buildMessageContent(
       type: msgType,
       isMine: isMine,
       translationState: translationState,
     );
     final _BubbleStyle bubbleStyle = _bubbleStyleFor(msgType, isMine);
-    final Widget? statusWidget = isMine
-        ? _buildStatusIndicator(viewModel.status, alignRight)
-        : null;
+    final Widget? statusWidget = isMine ? _buildStatusIndicator(viewModel.status, alignRight) : null;
 
     final Widget bubble = _shouldWrapWithBubble(msgType)
         ? ChatMessageBubble(
@@ -132,9 +127,7 @@ class ChatMessageTile extends StatelessWidget {
       rowChildren.add(
         Flexible(
           child: Align(
-            alignment: alignRight
-                ? Alignment.centerRight
-                : Alignment.centerLeft,
+            alignment: alignRight ? Alignment.centerRight : Alignment.centerLeft,
             widthFactor: 1,
             heightFactor: 1,
             child: bubble,
@@ -154,9 +147,7 @@ class ChatMessageTile extends StatelessWidget {
         padding: EdgeInsets.symmetric(vertical: 4.w),
         child: Row(
           textDirection: TextDirection.ltr,
-          mainAxisAlignment: alignRight
-              ? MainAxisAlignment.end
-              : MainAxisAlignment.start,
+          mainAxisAlignment: alignRight ? MainAxisAlignment.end : MainAxisAlignment.start,
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: 8.w,
           children: rowChildren,
@@ -166,11 +157,7 @@ class ChatMessageTile extends StatelessWidget {
 
     final bool translating = translationState?.loading ?? false;
     final bool translated = translationState?.hasResult ?? false;
-    final bool showTranslateButton =
-        msgType == im.ContactsMessageType.text &&
-        !isMine &&
-        !autoTranslateEnabled &&
-        !translated;
+    final bool showTranslateButton = msgType == im.ContactsMessageType.text && !isMine && !autoTranslateEnabled && !translated;
 
     final List<Widget> columnChildren = <Widget>[];
     if (showTime) {
@@ -202,9 +189,7 @@ class ChatMessageTile extends StatelessWidget {
           ),
           child: Align(
             // 使用绝对对齐，避免 AlignmentDirectional 在 RTL 下反转
-            alignment: alignRight
-                ? Alignment.centerRight
-                : Alignment.centerLeft,
+            alignment: alignRight ? Alignment.centerRight : Alignment.centerLeft,
             child: TextButton.icon(
               onPressed: translating ? null : onTranslateTap,
               style: TextButton.styleFrom(
@@ -227,9 +212,7 @@ class ChatMessageTile extends StatelessWidget {
                     )
                   : Icon(Icons.g_translate, size: 14.w),
               label: Text(
-                translating
-                    ? TranslationKeys.chatTranslating.tr
-                    : TranslationKeys.chatTranslate.tr,
+                translating ? TranslationKeys.chatTranslating.tr : TranslationKeys.chatTranslate.tr,
               ),
             ),
           ),
@@ -264,9 +247,7 @@ class ChatMessageTile extends StatelessWidget {
 
   Widget? _buildStatusIndicator(MessageStatus? status, bool alignRight) {
     if (status == null) return null;
-    final EdgeInsets padding = alignRight
-        ? EdgeInsets.only(right: 4.w, top: 12.w)
-        : EdgeInsets.only(left: 4.w, top: 12.w);
+    final EdgeInsets padding = alignRight ? EdgeInsets.only(right: 4.w, top: 12.w) : EdgeInsets.only(left: 4.w, top: 12.w);
     switch (status) {
       case MessageStatus.pending:
       case MessageStatus.sending:
@@ -315,14 +296,10 @@ class ChatMessageTile extends StatelessWidget {
           translationState: translationState,
         );
       case im.ContactsMessageType.image:
-        final im.ImageMessageContentData? imageContent =
-            message.content?.imageContent;
+        final im.ImageMessageContentData? imageContent = message.content?.imageContent;
         // 优先使用远程 URL，其次使用本地路径
         final String? remoteUrl = imageContent?.url;
-        final String? displayUrl =
-            (remoteUrl != null && remoteUrl.isNotEmpty)
-                ? remoteUrl
-                : viewModel.attachmentLocalPath;
+        final String? displayUrl = (remoteUrl != null && remoteUrl.isNotEmpty) ? remoteUrl : viewModel.attachmentLocalPath;
         return ImageMessageContent(
           url: displayUrl,
           width: imageContent?.width,
@@ -332,11 +309,17 @@ class ChatMessageTile extends StatelessWidget {
           onPreview: onPreviewImage,
         );
       case im.ContactsMessageType.audio:
+        // 优先使用本地路径（自己录制的语音本地文件更可靠，远程 URL 可能过期 404）
+        final String? audioLocalPath = viewModel.attachmentLocalPath;
+        final String? audioRemoteUrl = message.content?.audioContent?.url;
+        final String? audioDisplayUrl = (audioLocalPath != null && audioLocalPath.isNotEmpty)
+            ? audioLocalPath
+            : audioRemoteUrl;
         return AudioMessageContent(
           state: state,
           messageKey: ChatImageRegistry.buildMessageKey(message),
           messageId: message.msgId,
-          messageUrl: message.content?.audioContent?.url,
+          messageUrl: audioDisplayUrl,
           durationSeconds: message.content?.audioContent?.duration ?? 0,
           onPlay: onPlayVoice,
           isMine: isMine,
@@ -346,11 +329,9 @@ class ChatMessageTile extends StatelessWidget {
           content: message.content?.giftContent,
           isMine: isMine,
           onSend: (int quantity) async {
-            final im.GiftMessageContentData? gift =
-                message.content?.giftContent;
+            final im.GiftMessageContentData? gift = message.content?.giftContent;
             if (gift == null) return;
-            final Future<void> Function(im.GiftMessageContentData, int)?
-            callback = onGiftSend;
+            final Future<void> Function(im.GiftMessageContentData, int)? callback = onGiftSend;
             if (callback != null) {
               await callback(gift, quantity);
             }

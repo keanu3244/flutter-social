@@ -214,7 +214,9 @@ class ChatAudioMessageController {
   }
 
   /// 控制语音消息播放，支持点击同一条时暂停
-  Future<void> playVoice(im.ContactsMessageData message) async {
+  ///
+  /// [localPath] 本地文件路径，优先使用（避免远程 URL 过期导致 404）
+  Future<void> playVoice(im.ContactsMessageData message, {String? localPath}) async {
     final String key = _messageKeyBuilder(message);
     final String? currentKey = _state.playingMessageKey.value;
     if (currentKey != null && currentKey == key) {
@@ -225,7 +227,12 @@ class ChatAudioMessageController {
       return;
     }
 
-    final String? url = message.content?.audioContent?.url;
+    // 优先使用本地路径（自己录制的语音本地文件更可靠，远程 URL 可能过期）
+    final String? remoteUrl = message.content?.audioContent?.url;
+    final String? url = (localPath != null && localPath.isNotEmpty)
+        ? localPath
+        : remoteUrl;
+
     if (url == null || url.isEmpty) {
       _feedback.showToast(TranslationKeys.chatAudioUnavailable.tr);
       return;
