@@ -119,12 +119,15 @@
 
 ## 加白模式（审核模式）
 
-- **用途**：应用商店审核期间隐藏部分敏感功能（如充值、礼物、某些社交功能等），审核通过后由服务端下发开关恢复正常。
-- **状态来源**：`AppConfigService.hasJiaBai`（`RxBool`），由服务端 `LoginConfig.jiabai`（`heartbeat_check` 字段）控制，非 0 表示处于加白/审核模式。
-- **初始化时机**：`AppConfigService.init()` 在应用启动时调用 `fetchLoginConfigWithRetry()` 获取状态。
+- **用途**：应用商店审核期间隐藏部分敏感功能（如充值、礼物、视频呼叫等），审核通过后由服务端下发开关恢复正常。
+- **状态来源**：`AppConfigService.hasJiaBai`（`bool` getter），由服务端 `appConfig.jiabai` 字段控制，`true` 表示处于加白/审核模式。
+- **初始化时机**：`AppConfigService.init()` 在应用启动时拉取配置。
 - **使用方式**：
-  - 判断：`AppConfigService.to.hasJiaBai.value`
-  - 响应式监听：`Obx(() => AppConfigService.to.hasJiaBai.value ? 审核UI : 正常UI)`
+  - 判断：`AppConfigService.to.hasJiaBai`
+  - 在 `Obx` 内使用时会自动响应配置更新
+- **已适配功能**：
+  - 主播墙（VideoTabView）：加白模式下隐藏呼叫按钮，显示消息按钮
+  - 用户资料页（UserProfileView）：加白模式下禁用呼叫按钮
 - **开发注意**：
   - 需要隐藏的功能模块应统一通过此开关判断，避免散落多个开关逻辑。
   - 新增需审核隐藏的功能时，在对应 Widget/Logic 中添加 `hasJiaBai` 判断即可。

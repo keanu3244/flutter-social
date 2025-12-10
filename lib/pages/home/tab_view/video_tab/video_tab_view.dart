@@ -1,30 +1,32 @@
+import 'dart:async' show unawaited;
+
+import 'package:easy_refresh/easy_refresh.dart';
 import 'package:extended_image/extended_image.dart';
 import 'package:flutter/material.dart';
-import 'dart:async' show unawaited;
-import 'package:flutter/services.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 // 引入 ScrollDirection 枚举定义
 import 'package:flutter/rendering.dart' show ScrollDirection;
+import 'package:flutter/services.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:easy_refresh/easy_refresh.dart';
 import 'package:inke_1v1_demo/constants/app_colors.dart';
 import 'package:inke_1v1_demo/gen/assets.gen.dart';
 import 'package:inke_1v1_demo/widgets/app_image.dart';
+
+import '../../../../constants/to_user_profile_from.dart';
+import '../../../../data/models/anchor_models.dart';
+import '../../../../data/models/im_models.dart' as im;
+import '../../../../data/models/link_models.dart' show CallFrom;
+import '../../../../features/call/domain/call_state.dart';
+import '../../../../features/call/service/call_service.dart';
+import '../../../../i18n/index.dart';
+import '../../../../routes/app_routes.dart';
+import '../../../../services/app_config_service.dart';
 import '../../../../widgets/rtl_mirror.dart';
 import '../../../../widgets/svga_player.dart';
-import '../../../../routes/app_routes.dart';
-import '../../../../constants/to_user_profile_from.dart';
-import '../../../user_profile/user_profile_route.dart';
-
-import '../../../../data/models/anchor_models.dart';
 import '../../../chat/chat_arguments.dart';
-import '../../../../data/models/im_models.dart' as im;
-import '../../../../features/call/service/call_service.dart';
-import '../../../../features/call/domain/call_state.dart';
-import '../../../../data/models/link_models.dart' show CallFrom;
+import '../../../user_profile/user_profile_route.dart';
 import 'video_tab_logic.dart';
 import 'widgets/banner_carousel.dart';
-import '../../../../i18n/index.dart';
 
 class VideoTabView extends StatefulWidget {
   const VideoTabView({super.key});
@@ -35,8 +37,10 @@ class VideoTabView extends StatefulWidget {
 
 class _VideoTabViewState extends State<VideoTabView> {
   late final String _tag;
+
   // 列表滚动控制器（用于 Scrollbar 绑定）
   late final ScrollController _scrollController;
+
   // 轮播交互期间禁用刷新/加载，避免横滑误触发
   bool _disableRefreshAndLoad = false;
 
@@ -112,8 +116,7 @@ class _VideoTabViewState extends State<VideoTabView> {
                     logic.setScrolling(true);
                   } else if (n is ScrollEndNotification) {
                     logic.setScrolling(false);
-                  } else if (n is UserScrollNotification &&
-                      n.direction == ScrollDirection.idle) {
+                  } else if (n is UserScrollNotification && n.direction == ScrollDirection.idle) {
                     logic.setScrolling(false);
                   }
                   return false;
@@ -144,13 +147,12 @@ class _VideoTabViewState extends State<VideoTabView> {
                           SliverPadding(
                             padding: EdgeInsets.symmetric(horizontal: 16.w),
                             sliver: SliverGrid(
-                              gridDelegate:
-                                  SliverGridDelegateWithFixedCrossAxisCount(
-                                    crossAxisCount: 2,
-                                    crossAxisSpacing: 12.w,
-                                    mainAxisSpacing: 12.h,
-                                    childAspectRatio: 332 / 458,
-                                  ),
+                              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 2,
+                                crossAxisSpacing: 12.w,
+                                mainAxisSpacing: 12.h,
+                                childAspectRatio: 332 / 458,
+                              ),
                               delegate: SliverChildBuilderDelegate(
                                 (context, index) => const _AnchorCardSkeleton(),
                                 childCount: 6, // 固定 6 个骨架项覆盖首屏
@@ -173,13 +175,12 @@ class _VideoTabViewState extends State<VideoTabView> {
                         SliverPadding(
                           padding: EdgeInsets.symmetric(horizontal: 16.w),
                           sliver: SliverGrid(
-                            gridDelegate:
-                                SliverGridDelegateWithFixedCrossAxisCount(
-                                  crossAxisCount: 2,
-                                  crossAxisSpacing: 12.w,
-                                  mainAxisSpacing: 12.h,
-                                  childAspectRatio: 332 / 458,
-                                ),
+                            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: 2,
+                              crossAxisSpacing: 12.w,
+                              mainAxisSpacing: 12.h,
+                              childAspectRatio: 332 / 458,
+                            ),
                             delegate: SliverChildBuilderDelegate(
                               // 使用 builder 懒加载子项
                               (context, index) => _AnchorCard(
@@ -355,8 +356,7 @@ class _AnchorCardState extends State<_AnchorCard> {
                                   fit: BoxFit.contain,
                                   borderRadius: BorderRadius.circular(2.r),
                                   loadStateChanged: (state) {
-                                    if (state.extendedImageLoadState ==
-                                        LoadState.failed) {
+                                    if (state.extendedImageLoadState == LoadState.failed) {
                                       return const SizedBox.shrink();
                                     }
                                     return null;
@@ -394,6 +394,7 @@ class _AnchorCardState extends State<_AnchorCard> {
 
 class _ActionButton extends StatelessWidget {
   const _ActionButton({required this.logic, required this.item});
+
   final VideoTabLogic logic;
   final AnchorItem item;
 
@@ -403,19 +404,15 @@ class _ActionButton extends StatelessWidget {
     return Obx(() {
       final CallState callState = callService.state;
       final bool isIdle = callState == CallState.idle;
-      final status =
-          (logic.statusFor(item.uid.toInt())?.status) ??
-          item.clientShow?.status;
-      final bool showCall = isIdle && status == ClientShowStatus.online;
+      final status = (logic.statusFor(item.uid.toInt())?.status) ?? item.clientShow?.status;
+      // 加白模式下不显示呼叫按钮，直接显示消息按钮
+      final bool isJiaBai = AppConfigService.to.hasJiaBai;
+      final bool showCall = !isJiaBai && isIdle && status == ClientShowStatus.online;
 
       return InkWell(
         onTap: () {
-          final statusTap =
-              (logic.statusFor(item.uid.toInt())?.status) ??
-              item.clientShow?.status;
-          final bool canCall =
-              callService.state == CallState.idle &&
-              statusTap == ClientShowStatus.online;
+          final statusTap = (logic.statusFor(item.uid.toInt())?.status) ?? item.clientShow?.status;
+          final bool canCall = !isJiaBai && callService.state == CallState.idle && statusTap == ClientShowStatus.online;
           if (canCall) {
             final int peerUid = item.uid.toInt();
             unawaited(
@@ -426,9 +423,7 @@ class _ActionButton extends StatelessWidget {
 
           // 发送消息按钮：跳转聊天页
           final int peerUid = item.uid.toInt();
-          final String peerName = (item.nick).trim().isNotEmpty
-              ? item.nick.trim()
-              : peerUid.toString();
+          final String peerName = (item.nick).trim().isNotEmpty ? item.nick.trim() : peerUid.toString();
           final ChatArguments args = ChatArguments(
             contactId: null,
             peerUid: peerUid,
@@ -477,6 +472,7 @@ class _StatusChip extends StatelessWidget {
 
   // 简单的颜色解析缓存，减少重复解析开销
   static final Map<String, Color> _colorCache = <String, Color>{};
+
   Color? _parseColor(String? hex) {
     if (hex == null || hex.isEmpty) return null;
     return _colorCache.putIfAbsent(hex, () {
@@ -497,10 +493,7 @@ class _StatusChip extends StatelessWidget {
         return const SizedBox.shrink();
       }
       final String text = (s.showText).trim();
-      final bool showDot =
-          s.status == ClientShowStatus.online ||
-          s.status == ClientShowStatus.busy ||
-          s.status == ClientShowStatus.inCall;
+      final bool showDot = s.status == ClientShowStatus.online || s.status == ClientShowStatus.busy || s.status == ClientShowStatus.inCall;
       final Color? dotColor = _parseColor(s.statusColor);
       return Container(
         padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.w),
@@ -535,6 +528,7 @@ class _StatusChip extends StatelessWidget {
 
 class _ImagePlaceholder extends StatelessWidget {
   const _ImagePlaceholder();
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -551,12 +545,12 @@ class _ImagePlaceholder extends StatelessWidget {
 /// - 仅在首屏无缓存时渲染，避免已有内容场景下的视觉干扰与重绘开销。
 class _AnchorCardSkeleton extends StatefulWidget {
   const _AnchorCardSkeleton();
+
   @override
   State<_AnchorCardSkeleton> createState() => _AnchorCardSkeletonState();
 }
 
-class _AnchorCardSkeletonState extends State<_AnchorCardSkeleton>
-    with SingleTickerProviderStateMixin {
+class _AnchorCardSkeletonState extends State<_AnchorCardSkeleton> with SingleTickerProviderStateMixin {
   late final AnimationController _ac;
   late final Animation<double> _anim;
 
@@ -691,6 +685,7 @@ class _AnchorCardSkeletonState extends State<_AnchorCardSkeleton>
 
 class _EmptyPlaceholder extends StatelessWidget {
   const _EmptyPlaceholder();
+
   @override
   Widget build(BuildContext context) {
     return Center(

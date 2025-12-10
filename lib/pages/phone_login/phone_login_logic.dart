@@ -13,6 +13,7 @@ import '../../i18n/index.dart';
 import '../../routes/app_routes.dart';
 import '../../services/im_service.dart';
 import '../../services/user_service.dart';
+import '../../services/app_config_service.dart';
 
 class PhoneLoginLogic extends GetxController {
   final TextEditingController phoneAreaController = TextEditingController(text: '1');
@@ -145,6 +146,7 @@ class PhoneLoginLogic extends GetxController {
             ImService.to.init(),
             UserService.to.init(),
             UserRequest.getUserInfoStatus(),
+            AppConfigService.to.refresh(),
           ]);
         } catch (e) {
           appLogger.w('登录后初始化数据失败: $e');

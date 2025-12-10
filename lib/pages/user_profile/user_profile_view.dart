@@ -3,24 +3,25 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
+import '../../constants/h5_web_link.dart';
+import '../../data/models/status_models.dart';
 import '../../data/models/user_models.dart';
+import '../../features/call/domain/call_state.dart';
+import '../../features/call/service/call_service.dart';
 import '../../gen/assets.gen.dart';
-import '../../services/user_service.dart';
 import '../../i18n/index.dart';
+import '../../routes/app_routes.dart';
+import '../../services/app_config_service.dart';
+import '../../services/user_service.dart';
 import '../../widgets/app_image.dart';
 import '../../widgets/global_action_sheet.dart';
+import '../h5_web/h5_web_arguments.dart';
 import 'user_profile_logic.dart';
 import 'user_profile_route.dart';
+import 'user_profile_state.dart';
 import 'widgets/user_profile_actions.dart';
-import '../../data/models/status_models.dart';
 import 'widgets/user_profile_header.dart';
 import 'widgets/user_profile_info_section.dart';
-import 'user_profile_state.dart';
-import '../../constants/h5_web_link.dart';
-import '../h5_web/h5_web_arguments.dart';
-import '../../routes/app_routes.dart';
-import '../../features/call/service/call_service.dart';
-import '../../features/call/domain/call_state.dart';
 
 /// 用户资料页面，负责组合 UI 结构并绑定控制器状态。
 class UserProfileView extends StatefulWidget {
@@ -75,8 +76,7 @@ class _UserProfileViewState extends State<UserProfileView> {
   Widget build(BuildContext context) {
     // 如果查看的是本人资料，则隐藏底部操作面板
     final int? selfUid = UserService.to.uid;
-    final bool hideBottomActions =
-        selfUid != null && selfUid == _logic.args.uid.toInt();
+    final bool hideBottomActions = selfUid != null && selfUid == _logic.args.uid.toInt();
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -84,9 +84,7 @@ class _UserProfileViewState extends State<UserProfileView> {
         final userInfo = _logic.state.user.value;
         final status = _logic.state.onlineStatus.value;
         final userLoading = _logic.state.userLoading.value;
-        final List<UserAlbum> displayAlbums = _logic.state.albums
-            .where((album) => album.pic.isNotEmpty)
-            .toList();
+        final List<UserAlbum> displayAlbums = _logic.state.albums.where((album) => album.pic.isNotEmpty).toList();
         final int resolvedUid = _logic.args.uid.toInt();
         final Object portraitHeroTag = HeroTagFactory.portrait(resolvedUid);
         final Size screen = MediaQuery.of(context).size;
@@ -107,9 +105,7 @@ class _UserProfileViewState extends State<UserProfileView> {
                     final bool blocked = _logic.state.isBlocked.value;
                     final List<String> items = <String>[
                       TranslationKeys.commonReport.tr,
-                      blocked
-                          ? TranslationKeys.commonUnblock.tr
-                          : TranslationKeys.commonBlock.tr,
+                      blocked ? TranslationKeys.commonUnblock.tr : TranslationKeys.commonBlock.tr,
                     ];
                     GlobalActionSheet.show(
                       context: context,
@@ -161,9 +157,7 @@ class _UserProfileViewState extends State<UserProfileView> {
                         userInfo: userInfo,
                         status: status?.clientShow,
                       )
-                    : (userLoading == ProfileLoadingStatus.loading
-                          ? const UserProfileInfoSkeleton()
-                          : const SizedBox.shrink()),
+                    : (userLoading == ProfileLoadingStatus.loading ? const UserProfileInfoSkeleton() : const SizedBox.shrink()),
               ),
             ),
           ],
@@ -175,7 +169,9 @@ class _UserProfileViewState extends State<UserProfileView> {
               final CallState callState = CallService.to.state;
               final bool isIdle = callState == CallState.idle;
               final s = _logic.state.onlineStatus.value?.clientShow?.status;
-              final bool callEnabled = isIdle && s == ClientShowStatus.online;
+              // 加白模式下禁用呼叫按钮
+              final bool isJiaBai = AppConfigService.to.hasJiaBai;
+              final bool callEnabled = !isJiaBai && isIdle && s == ClientShowStatus.online;
               return UserProfileActionsBar(
                 onChatPressed: _handleChatPressed,
                 onCallPressed: _handleCallPressed,

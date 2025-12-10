@@ -52,8 +52,7 @@ class InitialBinding extends Bindings {
       AppConfigService(),
       permanent: true,
     );
-    unawaited(appConfigService.init());
-    await appConfigService.initJiaBia();
+    await appConfigService.init();
 
     final AppDatabaseService appDatabaseService = Get.put<AppDatabaseService>(
       AppDatabaseService(),

@@ -5,7 +5,6 @@ import '../core/http/request/app.dart';
 import '../core/logger/app_logger.dart';
 import '../core/storage/storage_service.dart';
 import '../data/models/app_models.dart';
-import '../data/models/login_config.dart';
 
 /// 全局 App 配置服务：负责拉取并缓存服务端配置
 /// 包括首充弹窗样式、视频、其他客户端开关，保持与 H5 一致
@@ -30,7 +29,7 @@ class AppConfigService extends GetxService {
   int get firstChargePopupStyle => _appConfig.value?.indexPopConfig?.popStyleSelect ?? 0;
 
   /// 是否加白模式
-  var hasJiaBai = true.obs;
+  bool get hasJiaBai => appConfig?.jiabai ?? true;
 
   /// 初始化时调用，确保配置至少拉取一次。
   Future<void> init() async {
@@ -78,18 +77,18 @@ class AppConfigService extends GetxService {
     }
   }
 
-  Future<void> initJiaBia() async {
-    final loginConfig = await fetchLoginConfigWithRetry();
-    hasJiaBai.value = loginConfig.jiabai;
-  }
-
-  Future<LoginConfig> fetchLoginConfigWithRetry() async {
-    while (true) {
-      try {
-        return await AppRequest.getLoginConfig();
-      } catch (e, s) {
-        // 获取登录配置失败，立即重试
-      }
-    }
-  }
+  // Future<void> initJiaBia() async {
+  //   final loginConfig = await fetchLoginConfigWithRetry();
+  //   hasJiaBai.value = loginConfig.jiabai;
+  // }
+  //
+  // Future<LoginConfig> fetchLoginConfigWithRetry() async {
+  //   while (true) {
+  //     try {
+  //       return await AppRequest.getLoginConfig();
+  //     } catch (e, s) {
+  //       // 获取登录配置失败，立即重试
+  //     }
+  //   }
+  // }
 }
