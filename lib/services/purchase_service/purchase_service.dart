@@ -17,6 +17,8 @@ import '../../core/http/request/client.dart';
 import '../../core/http/request/pay.dart';
 import '../../core/logger/app_logger.dart';
 import '../../data/models/pay_models.dart';
+import '../event_bus_service.dart';
+import '../events/payment_events.dart';
 import 'recharge_order_cache.dart';
 
 enum RechargeStatus {
@@ -295,6 +297,8 @@ class PurchaseService extends GetxService with RechargeOrderCache {
           if (isVerifySuccess) {
             final res = await PayRequest.getOrderStatus(orderId: orderNo);
             result = res.status;
+            // 根据订单状态更新校验结果：仅已支付视为成功
+            isVerifySuccess = res.status == OrderStatus.paid;
             await _verifyOrderRespLog(
               result: isVerifySuccess
                   ? "success"
@@ -314,19 +318,83 @@ class PurchaseService extends GetxService with RechargeOrderCache {
           }
         }
       } else {
-        // var res = await CoinClient.acquire.rechargePaymentGp(
-        //   apiPath: CoinClient.rechargePaymentGpApi,
-        //   orderNo: orderNo,
-        //   purchaseData: purchaseData,
-        //   signature: signature,
-        // );
-        // if (res.isSuccess) {
-        //   result = res.data;
-        //   _verifyOrderRespLog();
-        // } else {
-        //   SmartDialog.showToast(res.msg);
-        //   _verifyOrderRespLog(result: "false", resultCode: res.code);
-        // }
+        // Android（Google Play）内购票据上报
+        // 优先使用缓存订单中的 orderId 作为服务端订单号
+        final String serverOrderId = _rechargeCacheOrder?.orderId ?? orderNo;
+
+        if (serverOrderId.isEmpty) {
+          isVerifySuccess = false;
+          await _verifyOrderRespLog(
+            result: "error missing orderId",
+            resultCode: -1,
+          );
+          appLogger.logger.w('[IAP] Google 校验失败缺少 orderId');
+        } else if (purchaseData == null ||
+            purchaseData.isEmpty ||
+            signature == null ||
+            signature.isEmpty) {
+          isVerifySuccess = false;
+          await _verifyOrderRespLog(
+            result: "error missing purchaseData or signature",
+            resultCode: -1,
+          );
+          appLogger.logger.w(
+            '[IAP] Google 校验失败缺少票据或签名 order=$serverOrderId',
+          );
+        } else {
+          try {
+            await PayRequest.googlePlayClientNotice(
+              orderId: serverOrderId,
+              mannerId: PaymentManner.google,
+              inAppPurchaseData: purchaseData,
+              inAppPurchaseSignature: signature,
+            );
+            appLogger.logger.i('[IAP] 已上报 Google 票据 order=$serverOrderId');
+
+            // 上报成功后，再调用一次 getOrderStatus 做二次确认
+            if (isVerifySuccess) {
+              final res =
+                  await PayRequest.getOrderStatus(orderId: serverOrderId);
+              result = res.status;
+              // 根据订单状态更新校验结果：仅已支付视为成功
+              isVerifySuccess = res.status == OrderStatus.paid;
+              await _verifyOrderRespLog(
+                result: isVerifySuccess
+                    ? "success"
+                    : "status:${result?.value ?? -1}",
+                resultCode: result?.value ?? -1,
+              );
+              SmartDialog.dismiss(status: SmartStatus.loading);
+              _emitRechargeStatus(
+                res.status == OrderStatus.paid
+                    ? RechargeStatus.paySuccess
+                    : RechargeStatus.orderVerificationFailed,
+                _rechargeCacheOrder?.orderId ?? serverOrderId,
+              );
+              appLogger.logger.i(
+                '[IAP] Google 服务端验证结果 order=$serverOrderId status=${result?.value}',
+              );
+            }
+          } on ServerException catch (e) {
+            isVerifySuccess = false;
+            await _verifyOrderRespLog(
+              result: "notice error ${e.message}",
+              resultCode: e.statusCode ?? -1,
+            );
+            appLogger.logger.w(
+              '[IAP] 上报 Google 票据失败 order=$serverOrderId code=${e.statusCode} msg=${e.message}',
+            );
+          } catch (e) {
+            isVerifySuccess = false;
+            await _verifyOrderRespLog(
+              result: "notice error ${e.toString()}",
+              resultCode: -1,
+            );
+            appLogger.logger.e(
+              '[IAP] 上报 Google 票据异常 order=$serverOrderId error=$e',
+            );
+          }
+        }
       }
     } on ServerException catch (e) {
       await _verifyOrderRespLog(
@@ -410,6 +478,13 @@ class PurchaseService extends GetxService with RechargeOrderCache {
       _emitRechargeStatus(RechargeStatus.paySuccess, orderId);
       removeCacheOrderItem(productId);
       SmartDialog.dismiss(status: SmartStatus.loading);
+       // 派发全局内购支付成功事件，便于 UserService 等统一刷新用户信息与钱包
+      EventBusService.to.fire<IapPaymentSuccessEvent>(
+        IapPaymentSuccessEvent(
+          orderId: orderId,
+          goodsCode: _goodsCode,
+        ),
+      );
       rechargeSuccessCallback?.call();
     } else {
       SmartDialog.dismiss(status: SmartStatus.loading);

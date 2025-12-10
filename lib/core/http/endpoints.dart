@@ -102,6 +102,7 @@ class PayEndpoints {
   static const String orderStatus = '/api/finance/pay/order_status';
   static const String globalFirstProducts = '/api/finance/pay/global_first/products';
   static const String appleClientNotice = '/api/finance/pay/apple/client_notice';
+  static const String gpClientNotice = '/api/gp/pay/client_notify';
 }
 
 /// 在线状态相关接口

@@ -12,6 +12,7 @@ import '../data/models/user_models.dart' as um;
 import '../data/repository/im_repository.dart';
 import 'event_bus_service.dart';
 import 'events/im_events.dart';
+import 'events/payment_events.dart';
 
 class UserService extends GetxService {
   static UserService get to => Get.find();
@@ -19,6 +20,7 @@ class UserService extends GetxService {
 
   final StorageService _storage = StorageService();
   StreamSubscription<ImGlobalClientMessageEvent>? _globalClientSub;
+  StreamSubscription<IapPaymentSuccessEvent>? _iapSuccessSub;
 
   final RxnInt _uid = RxnInt();
   final RxnString _session = RxnString();
@@ -72,6 +74,11 @@ class UserService extends GetxService {
         .on<ImGlobalClientMessageEvent>()
         .listen(_onGlobalClientEvent);
 
+    // 监听内购支付成功事件：统一刷新用户信息与钱包（金币等）
+    _iapSuccessSub = EventBusService.to
+        .on<IapPaymentSuccessEvent>()
+        .listen(_onIapPaymentSuccess);
+
     super.onInit();
   }
 
@@ -87,6 +94,7 @@ class UserService extends GetxService {
   @override
   void onClose() {
     _globalClientSub?.cancel();
+    _iapSuccessSub?.cancel();
     super.onClose();
   }
 
@@ -149,6 +157,23 @@ class UserService extends GetxService {
       appLogger.w('用户服务初始化失败，准备第${retry + 1}次重试: $error', error, stack);
       await Future.delayed(backoff);
       return init(retry: retry + 1);
+    }
+  }
+
+  /// 内购支付成功事件回调
+  /// 要求：收到内购成功事件后刷新用户信息和钱包信息，保证金币等余额及时更新。
+  Future<void> _onIapPaymentSuccess(IapPaymentSuccessEvent event) async {
+    if (!isLoggedIn.value) return;
+    appLogger.d(
+      '收到内购支付成功事件，准备刷新用户信息与钱包: orderId=${event.orderId} goodsCode=${event.goodsCode}',
+    );
+    try {
+      await Future.wait([
+        refreshUserInfo(),
+        refreshWalletInfo(),
+      ]);
+    } catch (e, s) {
+      appLogger.e('处理内购支付成功事件失败: $e', e, s);
     }
   }
 }

@@ -141,4 +141,33 @@ class PayRequest {
       fromJson: (d) => d,
     );
   }
+
+  /// Google Play 客户端通知，将票据等信息发送给服务端
+  /// 服务端约定：manner_id 传谷歌支付方式编号（当前为 31）
+  static const int _inPurchaseGpMannerId = 31;
+
+  static Future<void> googlePlayClientNotice({
+    required String orderId,
+    PaymentManner? mannerId,
+    required String inAppPurchaseData,
+    required String inAppPurchaseSignature,
+  }) async {
+    final Map<String, dynamic> body = {
+      // 订单号
+      'order_id': orderId,
+      // 支付方式
+      'manner_id':
+          (mannerId ?? PaymentManner.google).code,
+      // google 票据
+      'inapp_purchase_data': inAppPurchaseData,
+      // 签名
+      'inapp_purchase_signature': inAppPurchaseSignature,
+    };
+
+    await _httpClient.postDataOrThrow<dynamic>(
+      PayEndpoints.gpClientNotice,
+      data: body,
+      fromJson: (d) => d,
+    );
+  }
 }
