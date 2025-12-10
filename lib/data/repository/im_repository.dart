@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 
 import '../../core/http/request/im.dart' as req;
+import '../../services/app_config_service.dart';
 import '../../services/user_service.dart';
 import '../local/database/app_database.dart';
 import '../local/database/im_local_data_source.dart';
@@ -367,6 +368,54 @@ class ImRepository {
       payload = <String, dynamic>{};
     }
 
+    // 加白模式：仅更新本地数据库状态，不调用远端接口
+    if (AppConfigService.to.hasJiaBai) {
+      final int now = DateTime.now().millisecondsSinceEpoch;
+      await _local.updateMessageByRowId(
+        rowId,
+        MessageTableCompanion(
+          status: Value(MessageStatus.sent.value),
+          updateTimeMs: Value(now),
+          isSynced: const Value(false),
+        ),
+      );
+
+      final ConversationTableCompanion conversation = ConversationTableCompanion(
+        contactId: Value(contactId),
+        peerUid: Value(peerUid),
+        peerName: peerName != null && peerName.isNotEmpty
+            ? Value(peerName)
+            : const Value.absent(),
+        peerAvatar: peerAvatar != null && peerAvatar.isNotEmpty
+            ? Value(peerAvatar)
+            : const Value.absent(),
+        lastMsgType: Value(remote.ContactsMessageType.image.value),
+        lastMsgPreview: Value(
+          _conversationMapper.buildPreviewFromPayload(remote.ContactsMessageType.image, payload),
+        ),
+        lastMsgTimeMs: Value(now),
+        lastMsgSenderUid: Value(_selfUid),
+        localUpdatedAt: Value(now),
+        isOfficial: Value(isOfficial),
+        extraJson: Value(
+          _conversationMapper.encodeLastMessageExtra(
+            localId: msg.localId,
+            msgId: null,
+            msgType: remote.ContactsMessageType.image,
+            senderUid: _selfUid,
+            receiverUid: peerUid,
+            createTimeMs: now,
+            updateTimeMs: now,
+            payload: payload,
+          ),
+        ),
+      );
+      await _local.upsertConversations([conversation]);
+
+      final refreshed = await _local.getMessageByRowId(rowId);
+      return refreshed != null ? _messageMapper.mapFromRow(refreshed) : _messageMapper.mapFromRow(msg);
+    }
+
     final num? serverContactId =
         remoteContactId ?? _tryParseContactId(contactId);
 
@@ -622,6 +671,54 @@ class ImRepository {
       payload = <String, dynamic>{};
     }
 
+    // 加白模式：仅更新本地数据库状态，不调用远端接口
+    if (AppConfigService.to.hasJiaBai) {
+      final int now = DateTime.now().millisecondsSinceEpoch;
+      await _local.updateMessageByRowId(
+        rowId,
+        MessageTableCompanion(
+          status: Value(MessageStatus.sent.value),
+          updateTimeMs: Value(now),
+          isSynced: const Value(false),
+        ),
+      );
+
+      final ConversationTableCompanion conversation = ConversationTableCompanion(
+        contactId: Value(contactId),
+        peerUid: Value(peerUid),
+        peerName: peerName != null && peerName.isNotEmpty
+            ? Value(peerName)
+            : const Value.absent(),
+        peerAvatar: peerAvatar != null && peerAvatar.isNotEmpty
+            ? Value(peerAvatar)
+            : const Value.absent(),
+        lastMsgType: Value(remote.ContactsMessageType.audio.value),
+        lastMsgPreview: Value(
+          _conversationMapper.buildPreviewFromPayload(remote.ContactsMessageType.audio, payload),
+        ),
+        lastMsgTimeMs: Value(now),
+        lastMsgSenderUid: Value(_selfUid),
+        localUpdatedAt: Value(now),
+        isOfficial: Value(isOfficial),
+        extraJson: Value(
+          _conversationMapper.encodeLastMessageExtra(
+            localId: msg.localId,
+            msgId: null,
+            msgType: remote.ContactsMessageType.audio,
+            senderUid: _selfUid,
+            receiverUid: peerUid,
+            createTimeMs: now,
+            updateTimeMs: now,
+            payload: payload,
+          ),
+        ),
+      );
+      await _local.upsertConversations([conversation]);
+
+      final refreshed = await _local.getMessageByRowId(rowId);
+      return refreshed != null ? _messageMapper.mapFromRow(refreshed) : _messageMapper.mapFromRow(msg);
+    }
+
     final num? serverContactId =
         remoteContactId ?? _tryParseContactId(contactId);
 
@@ -840,6 +937,54 @@ class ImRepository {
       peerAvatar: peerAvatar,
       isOfficial: isOfficial,
     );
+
+    // 加白模式：仅插入本地数据库，不调用远端接口
+    if (AppConfigService.to.hasJiaBai) {
+      final int now = DateTime.now().millisecondsSinceEpoch;
+      await _local.updateMessageByRowId(
+        pending.rowId,
+        MessageTableCompanion(
+          status: Value(MessageStatus.sent.value),
+          updateTimeMs: Value(now),
+          isSynced: const Value(false),
+        ),
+      );
+
+      final ConversationTableCompanion conversation = ConversationTableCompanion(
+        contactId: Value(contactId),
+        peerUid: Value(peerUid),
+        peerName: peerName != null && peerName.isNotEmpty
+            ? Value(peerName)
+            : const Value.absent(),
+        peerAvatar: peerAvatar != null && peerAvatar.isNotEmpty
+            ? Value(peerAvatar)
+            : const Value.absent(),
+        lastMsgType: Value(msgType.value),
+        lastMsgPreview: Value(
+          _conversationMapper.buildPreviewFromPayload(msgType, payload),
+        ),
+        lastMsgTimeMs: Value(now),
+        lastMsgSenderUid: Value(_selfUid),
+        localUpdatedAt: Value(now),
+        isOfficial: Value(isOfficial),
+        extraJson: Value(
+          _conversationMapper.encodeLastMessageExtra(
+            localId: pending.localId,
+            msgId: null,
+            msgType: msgType,
+            senderUid: _selfUid,
+            receiverUid: peerUid,
+            createTimeMs: now,
+            updateTimeMs: now,
+            payload: payload,
+          ),
+        ),
+      );
+      await _local.upsertConversations([conversation]);
+
+      final refreshed = await _local.getMessageByRowId(pending.rowId);
+      return refreshed != null ? _messageMapper.mapFromRow(refreshed) : pending;
+    }
 
     final num? serverContactId =
         remoteContactId ?? _tryParseContactId(contactId);
