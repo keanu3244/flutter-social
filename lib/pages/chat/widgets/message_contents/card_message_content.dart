@@ -190,7 +190,7 @@ class CardMessageContent extends StatelessWidget {
 
       if (openExternal) {
         if (!await launchUrl(target, mode: LaunchMode.externalApplication)) {
-          appLogger.w('外部浏览器打开失败: $target');
+          appLogger.logger.w('外部浏览器打开失败: $target');
         }
       } else {
         final String lang = TranslationService.to.currentLanguage;
@@ -200,10 +200,14 @@ class CardMessageContent extends StatelessWidget {
           mode: LaunchMode.inAppBrowserView,
           webOnlyWindowName: '_self',
         );
-        if (!ok) appLogger.w('内部浏览器打开失败: $withLang');
+        if (!ok) appLogger.logger.w('内部浏览器打开失败: $withLang');
       }
     } catch (e, s) {
-      appLogger.e('打开卡片消息链接失败: $e', e, s);
+      appLogger.logger.e(
+        '打开卡片消息链接失败: $e',
+        error: e,
+        stackTrace: s,
+      );
     }
   }
 

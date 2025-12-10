@@ -150,7 +150,7 @@ class CachedImageHelper {
   }) async {
     final ctx = context ?? Get.context;
     if (ctx == null) {
-      appLogger.w('Cannot preload images: BuildContext is null');
+      appLogger.logger.w('Cannot preload images: BuildContext is null');
       return;
     }
 
@@ -162,7 +162,7 @@ class CachedImageHelper {
         );
       } catch (e) {
         // 预加载失败不影响主流程
-        appLogger.w('Failed to preload image: $url, error: $e');
+        appLogger.logger.w('Failed to preload image: $url, error: $e');
       }
     });
 

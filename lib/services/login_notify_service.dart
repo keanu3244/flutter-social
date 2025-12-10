@@ -63,12 +63,20 @@ class LoginNotifyService extends GetxService {
         try {
           await LongLinkService.to.logout();
         } catch (e, s) {
-          appLogger.e('停止长连失败', e, s);
+          appLogger.logger.e(
+            '停止长连失败',
+            error: e,
+            stackTrace: s,
+          );
         }
         try {
           await UserService.to.clearAuth();
         } catch (e, s) {
-          appLogger.e('清理登录态失败', e, s);
+          appLogger.logger.e(
+            '清理登录态失败',
+            error: e,
+            stackTrace: s,
+          );
         }
         AppRoute.login.offAllNamed();
       } finally {

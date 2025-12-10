@@ -11,17 +11,17 @@ void demonstrateEncryptUtils() {
 
   // 1. 生成AES密钥并用RSA加密
   final encryptedAesKey = encryptWithRSA();
-  appLogger.i('RSA加密的AES密钥: $encryptedAesKey');
+  appLogger.logger.i('RSA加密的AES密钥: $encryptedAesKey');
 
   // 2. AES加密文本
   const testData = 'Hello, 这是测试数据';
   final encryptedData = aesEncrypt(testData);
-  appLogger.i('AES加密后: $encryptedData');
+  appLogger.logger.i('AES加密后: $encryptedData');
 
   // 3. AES解密
   final decryptedData = aesDecrypt(encryptedData);
-  appLogger.i('AES解密后: $decryptedData');
-  appLogger.i('解密是否正确: ${testData == decryptedData}');
+  appLogger.logger.i('AES解密后: $decryptedData');
+  appLogger.logger.i('解密是否正确: ${testData == decryptedData}');
 
   // 4. AES加密JSON数据
   final jsonData = {
@@ -30,17 +30,17 @@ void demonstrateEncryptUtils() {
     'timestamp': DateTime.now().millisecondsSinceEpoch,
   };
   final encryptedJson = aesEncrypt(jsonData);
-  appLogger.i('JSON加密后: $encryptedJson');
+  appLogger.logger.i('JSON加密后: $encryptedJson');
 
   // 5. 金融RSA加密
   const financeData = 'sensitive financial data';
   final encryptedFinanceData = encryptDataWithRSA(financeData);
-  appLogger.i('金融RSA加密后: $encryptedFinanceData');
+  appLogger.logger.i('金融RSA加密后: $encryptedFinanceData');
 
   // 6. Base64编码
   const originalText = '需要编码的文本';
   final encodedText = toBase64Encode(originalText);
-  appLogger.i('Base64编码: $encodedText');
+  appLogger.logger.i('Base64编码: $encodedText');
 
   // 7. 大数字JSON处理示例
   // final bigNumber = BigInt.parse('123456789012345678901234567890');

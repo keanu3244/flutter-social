@@ -59,10 +59,10 @@ class AgwInterceptor extends Interceptor {
         response.data = _cipher.unwrapResponse(response);
         response.requestOptions.extra['agwDecrypted'] = true;
       } catch (error, stackTrace) {
-        appLogger.w(
+        appLogger.logger.w(
           '[HTTP][AGW] 解密错误响应失败: ${err.requestOptions.uri}',
-          error,
-          stackTrace,
+          error: error,
+          stackTrace: stackTrace,
         );
       }
     }

@@ -111,7 +111,11 @@ class FirstChargeVideoService extends GetxService {
             })
             .catchError((Object error, StackTrace stack) {
               _warming.remove(url);
-              appLogger.w('首充视频预热失败: $url', error, stack);
+              appLogger.logger.w(
+                '首充视频预热失败: $url',
+                error: error,
+                stackTrace: stack,
+              );
             }),
       );
       prepared++;
@@ -131,7 +135,11 @@ class FirstChargeVideoService extends GetxService {
     try {
       entry = await _take(url);
     } catch (error, stack) {
-      appLogger.w('首充视频获取失败，尝试降级到其他资源: $url', error, stack);
+      appLogger.logger.w(
+        '首充视频获取失败，尝试降级到其他资源: $url',
+        error: error,
+        stackTrace: stack,
+      );
       _evict(url);
       final List<String> fallback = urls
           .where((element) => element != url)
@@ -314,12 +322,16 @@ class _VideoEntry {
     try {
       // 尝试从磁盘缓存获取文件
       final file = await cacheManager.getSingleFile(url);
-      appLogger.d('首充视频使用缓存: $url');
+      appLogger.logger.d('首充视频使用缓存: $url');
       controller = VideoPlayerController.file(file)
         ..setLooping(true)
         ..setVolume(0);
     } catch (error, stack) {
-      appLogger.w('首充视频缓存失败，降级为网络播放: $url', error, stack);
+      appLogger.logger.w(
+        '首充视频缓存失败，降级为网络播放: $url',
+        error: error,
+        stackTrace: stack,
+      );
       // 缓存失败，降级为网络播放
       controller = VideoPlayerController.networkUrl(Uri.parse(url))
         ..setLooping(true)

@@ -44,7 +44,11 @@ class GiftWallRepository {
       return snapshot;
     } catch (error, stack) {
       final AppException appError = ExceptionHandler.handleError(error);
-      appLogger.e('加载礼物墙失败: ${appError.message}', appError, stack);
+      appLogger.logger.e(
+        '加载礼物墙失败: ${appError.message}',
+        error: appError,
+        stackTrace: stack,
+      );
       throw appError;
     }
   }

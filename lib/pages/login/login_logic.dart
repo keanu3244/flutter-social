@@ -16,9 +16,9 @@ import '../../core/utils/encrypt/encrypt_utils.dart';
 import '../../data/models/login_models.dart';
 import '../../i18n/index.dart';
 import '../../routes/app_routes.dart';
+import '../../services/app_config_service.dart';
 import '../../services/im_service.dart';
 import '../../services/user_service.dart';
-import '../../services/app_config_service.dart';
 import '../../widgets/app_confirm_dialog.dart';
 import '../h5_web/h5_web_arguments.dart';
 
@@ -33,7 +33,7 @@ class LoginLogic extends GetxController {
 
   @override
   void onInit() {
-    appLogger.d('LoginLogic onInit');
+    appLogger.logger.d('LoginLogic onInit');
     super.onInit();
     _loadAgreementState();
     _initDialogRecognizers();
@@ -150,8 +150,6 @@ class LoginLogic extends GetxController {
 
     try {
       isLoading.value = true;
-      SmartDialog.showLoading(msg: TranslationKeys.loginLoading.tr);
-
       final encrypt = encryptUtils.rsaUuid(
         DeviceInfoUtils.allDeviceInfo?.udid ?? '',
       );
@@ -166,6 +164,7 @@ class LoginLogic extends GetxController {
           uid: loginData.uid,
           session: loginData.session,
         );
+        // await SmartDialog.dismiss();
 
         SmartDialog.showToast(TranslationKeys.loginSuccess.tr);
 
@@ -178,20 +177,23 @@ class LoginLogic extends GetxController {
             AppConfigService.to.refresh(),
           ]);
         } catch (e) {
-          appLogger.w('登录后初始化数据失败: $e');
+          appLogger.logger.w('登录后初始化数据失败: $e');
         }
 
         // 跳转到首页
         AppRoute.home.offAllNamed();
       }
-    } on ServerException catch (e) {
-      appLogger.e('登录失败: $e');
-      SmartDialog.showToast(e.message);
-    } catch (e) {
-      appLogger.e('登录失败: $e');
+    } catch (e, s) {
+      // 统一通过 ExceptionHandler 转换为 AppException，保证 message 可用
+      final AppException exception = ExceptionHandler.handleError(e);
+      appLogger.logger.e(
+        '登录失败: ${exception.message}',
+        error: e,
+        stackTrace: s,
+      );
+      SmartDialog.showToast(exception.message);
     } finally {
       isLoading.value = false;
-      SmartDialog.dismiss();
     }
   }
 

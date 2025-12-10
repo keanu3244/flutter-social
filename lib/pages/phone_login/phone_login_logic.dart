@@ -30,7 +30,7 @@ class PhoneLoginLogic extends GetxController {
 
   @override
   void onInit() {
-    appLogger.d('PhoneLoginLogic onInit');
+    appLogger.logger.d('PhoneLoginLogic onInit');
     super.onInit();
   }
 
@@ -79,10 +79,10 @@ class PhoneLoginLogic extends GetxController {
       // 开始倒计时
       _startCountdown();
     } on ServerException catch (e) {
-      appLogger.e('发送验证码失败: $e');
+      appLogger.logger.e('发送验证码失败: $e');
       SmartDialog.showToast(e.message);
     } catch (e) {
-      appLogger.e('发送验证码失败: $e');
+      appLogger.logger.e('发送验证码失败: $e');
     } finally {
       isSendingCode.value = false;
     }
@@ -149,17 +149,17 @@ class PhoneLoginLogic extends GetxController {
             AppConfigService.to.refresh(),
           ]);
         } catch (e) {
-          appLogger.w('登录后初始化数据失败: $e');
+          appLogger.logger.w('登录后初始化数据失败: $e');
         }
 
         // 跳转到首页
         AppRoute.home.offAllNamed();
       }
     } on ServerException catch (e) {
-      appLogger.e('手机号登录失败: $e');
+      appLogger.logger.e('手机号登录失败: $e');
       SmartDialog.showToast(e.message);
     } catch (e) {
-      appLogger.e('手机号登录失败: $e');
+      appLogger.logger.e('手机号登录失败: $e');
     } finally {
       isLoading.value = false;
       SmartDialog.dismiss();

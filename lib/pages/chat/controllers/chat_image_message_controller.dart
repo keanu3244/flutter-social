@@ -78,7 +78,11 @@ class ChatImageMessageController {
       if (file == null) return;
       await sendImageMessage(file);
     } catch (e, s) {
-      appLogger.e('拍照发送失败: $e', e, s);
+      appLogger.logger.e(
+        '拍照发送失败: $e',
+        error: e,
+        stackTrace: s,
+      );
       _feedback.showToast(TranslationKeys.requestFailed.tr);
     }
   }
@@ -102,7 +106,11 @@ class ChatImageMessageController {
       if (file == null) return;
       await sendImageMessage(file);
     } catch (e, s) {
-      appLogger.e('选择图片失败: $e', e, s);
+      appLogger.logger.e(
+        '选择图片失败: $e',
+        error: e,
+        stackTrace: s,
+      );
       _feedback.showToast(TranslationKeys.requestFailed.tr);
     }
   }
@@ -134,7 +142,11 @@ class ChatImageMessageController {
       _uploadAndSendImage(pending, bytes);
       _scrollToBottom();
     } catch (e, s) {
-      appLogger.e('发送图片失败: $e', e, s);
+      appLogger.logger.e(
+        '发送图片失败: $e',
+        error: e,
+        stackTrace: s,
+      );
       _feedback.showToast(TranslationKeys.requestFailed.tr);
     }
   }
@@ -177,7 +189,11 @@ class ChatImageMessageController {
         _feedback.showToast(TranslationKeys.requestFailed.tr);
       }
     } catch (e, s) {
-      appLogger.e('重试发送图片失败: $e', e, s);
+      appLogger.logger.e(
+        '重试发送图片失败: $e',
+        error: e,
+        stackTrace: s,
+      );
       // 失败状态已在 repository 中更新
     }
   }
@@ -223,7 +239,11 @@ class ChatImageMessageController {
       );
       UserService.to.refreshWalletInfo();
     } catch (e, s) {
-      appLogger.e('上传发送图片失败: $e', e, s);
+      appLogger.logger.e(
+        '上传发送图片失败: $e',
+        error: e,
+        stackTrace: s,
+      );
       try {
         await _imFacade.updateMessageStatus(
           pending.rowId,

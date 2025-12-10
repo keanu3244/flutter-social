@@ -88,9 +88,13 @@ class ImService extends GetxService {
       }
       // 同步完成后，确保官方账号会话存在
       await _ensureOfficialAccountConversation();
-      appLogger.i('IM 会话同步完成');
+      appLogger.logger.i('IM 会话同步完成');
     } catch (e, s) {
-      appLogger.e('拉取会话列表失败: $e', e, s);
+      appLogger.logger.e(
+        '拉取会话列表失败: $e',
+        error: e,
+        stackTrace: s,
+      );
       rethrow;
     } finally {
       isFetchingConversations.value = false;
@@ -114,7 +118,7 @@ class ImService extends GetxService {
     );
 
     if (exists) {
-      appLogger.d('官方账号会话已存在，跳过插入');
+      appLogger.logger.d('官方账号会话已存在，跳过插入');
       return;
     }
 
@@ -128,14 +132,18 @@ class ImService extends GetxService {
       if (nick.isEmpty) nick = null;
       if (portrait.isEmpty) portrait = null;
     } catch (e, s) {
-      appLogger.w('获取官方账号资料失败 (第 ${retryCount + 1} 次): $e', e, s);
+      appLogger.logger.w(
+        '获取官方账号资料失败 (第 ${retryCount + 1} 次): $e',
+        error: e,
+        stackTrace: s,
+      );
       // 获取失败时进行重试
       if (retryCount < maxRetries) {
         final delay = Duration(seconds: 2 << retryCount); // 指数退避: 2s, 4s, 8s
-        appLogger.d('将在 ${delay.inSeconds} 秒后重试获取官方账号资料');
+        appLogger.logger.d('将在 ${delay.inSeconds} 秒后重试获取官方账号资料');
         Future.delayed(delay, () => _ensureOfficialAccountConversation(retryCount: retryCount + 1));
       } else {
-        appLogger.e('获取官方账号资料失败，已达到最大重试次数 $maxRetries');
+        appLogger.logger.e('获取官方账号资料失败，已达到最大重试次数 $maxRetries');
       }
       return;
     }
@@ -156,7 +164,7 @@ class ImService extends GetxService {
 
     final ImLocalDataSource local = Get.find<ImLocalDataSource>();
     await local.upsertConversations([companion]);
-    appLogger.i('已插入官方账号会话: uid=$kOfficialAccountUid, nick=$nick');
+    appLogger.logger.i('已插入官方账号会话: uid=$kOfficialAccountUid, nick=$nick');
   }
 
   /// 刷新全局总未读数（以服务端为准）
@@ -164,9 +172,13 @@ class ImService extends GetxService {
     try {
       final data = await req.ImRequest.getUnreadTotal();
       totalUnread.value = data.num ?? 0;
-      appLogger.d('刷新总未读数: ${totalUnread.value}');
+      appLogger.logger.d('刷新总未读数: ${totalUnread.value}');
     } catch (e, s) {
-      appLogger.e('刷新总未读数失败: $e', e, s);
+      appLogger.logger.e(
+        '刷新总未读数失败: $e',
+        error: e,
+        stackTrace: s,
+      );
       rethrow;
     }
   }
@@ -186,7 +198,11 @@ class ImService extends GetxService {
         await _facade.markConversationRead(contactKey);
       }
     } catch (e, s) {
-      appLogger.e('清空会话未读失败: $e', e, s);
+      appLogger.logger.e(
+        '清空会话未读失败: $e',
+        error: e,
+        stackTrace: s,
+      );
       rethrow;
     }
   }
@@ -201,7 +217,11 @@ class ImService extends GetxService {
         unawaited(_facade.markConversationRead(item.contactId));
       }
     } catch (e, s) {
-      appLogger.e('清空所有未读失败: $e', e, s);
+      appLogger.logger.e(
+        '清空所有未读失败: $e',
+        error: e,
+        stackTrace: s,
+      );
       rethrow;
     }
   }
@@ -215,7 +235,7 @@ class ImService extends GetxService {
     required im.ContactsMessageData message,
   }) {
     // 兼容旧调用，实际刷新交由数据库监听处理
-    appLogger.d('upsertConversationWithMessage 已由本地数据库接管，忽略直接更新');
+    appLogger.logger.d('upsertConversationWithMessage 已由本地数据库接管，忽略直接更新');
   }
 
   Future<void> init() async {

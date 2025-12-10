@@ -174,7 +174,7 @@ class ChatTranslationManager {
           candidates.add(b);
         }
         if (candidates.isNotEmpty) {
-          appLogger.d(
+          appLogger.logger.d(
             '[Translate] schedule candidates=${candidates.length}, '
             'skip: cached=$skippedCached, hasResult=$skippedHasResult, '
             'loading=$skippedLoading, self=$skippedSelf, nonText=$skippedNonText, missing=$skippedMissing',
@@ -220,7 +220,7 @@ class ChatTranslationManager {
   }
 
   Future<void> _runBatch(List<ChatMessageBundle> batch, String lang) async {
-    appLogger.d('[Translate] runBatch start size=${batch.length} lang=$lang');
+    appLogger.logger.d('[Translate] runBatch start size=${batch.length} lang=$lang');
     // 提取文本，保持顺序
     final List<String> texts = <String>[];
     final List<ChatMessageBundle> order = <ChatMessageBundle>[];
@@ -239,10 +239,10 @@ class ChatTranslationManager {
       order.add(b);
     }
     if (noTextKeys.isNotEmpty) {
-      appLogger.d('[Translate] runBatch skip noText=${noTextKeys.length}');
+      appLogger.logger.d('[Translate] runBatch skip noText=${noTextKeys.length}');
     }
     if (texts.isEmpty) return;
-    appLogger.d('[Translate] runBatch texts=${texts.length}/${batch.length}');
+    appLogger.logger.d('[Translate] runBatch texts=${texts.length}/${batch.length}');
 
     int attempt = 0;
     while (true) {
@@ -252,7 +252,7 @@ class ChatTranslationManager {
           targetLang: lang,
         );
         final List<String> results = response.translates;
-        appLogger.d('[Translate] runBatch response count=${results.length}');
+        appLogger.logger.d('[Translate] runBatch response count=${results.length}');
         // 批量回写（事务），提升批处理吞吐
         final List<({int rowId, String languageCode, String translation})>
         batchWrites =
@@ -261,7 +261,7 @@ class ChatTranslationManager {
           final ChatMessageBundle b = order[i];
           final String? t = i < results.length ? results[i] : null;
           if (t == null || t.trim().isEmpty) {
-            appLogger.d('[Translate] result empty key=${b.key}');
+            appLogger.logger.d('[Translate] result empty key=${b.key}');
             _states[b.key] = MessageTranslationState(
               languageCode: lang,
               error: true,
@@ -285,7 +285,7 @@ class ChatTranslationManager {
             final updatedMsg = updatedMap[w.rowId];
             final bool dbOk =
                 (updatedMsg?.translations[lang]?.isNotEmpty ?? false);
-            appLogger.d(
+            appLogger.logger.d(
               '[Translate] saved rowId=${w.rowId} lang=$lang ok=$dbOk',
             );
           }
@@ -302,7 +302,11 @@ class ChatTranslationManager {
         }
         return;
       } catch (error, stack) {
-        appLogger.e('批量翻译失败(第${attempt + 1}次): $error', error, stack);
+        appLogger.logger.e(
+          '批量翻译失败(第${attempt + 1}次): $error',
+          error: error,
+          stackTrace: stack,
+        );
         // 判定是否需要重试：网络异常或 5xx
         final ex = ExceptionHandler.handleError(error);
         final bool retryable =

@@ -60,7 +60,11 @@ class ChatPeerInfoController {
       try {
         await _imService.clearConversationUnread(contactId!);
       } catch (e, s) {
-        appLogger.w('清空未读失败: $e', e, s);
+        appLogger.logger.w(
+          '清空未读失败: $e',
+          error: e,
+          stackTrace: s,
+        );
       }
     } else {
       _imFacade.markConversationRead(_contactKey);
@@ -82,7 +86,11 @@ class ChatPeerInfoController {
       _updateContactId(response.contactId);
       _maybeLoadQuickMessages();
     } catch (e, s) {
-      appLogger.w('查询会话信息失败: $e', e, s);
+      appLogger.logger.w(
+        '查询会话信息失败: $e',
+        error: e,
+        stackTrace: s,
+      );
     }
   }
 
@@ -103,7 +111,11 @@ class ChatPeerInfoController {
         _state.peerInfoLoading.value = false;
       }
     } catch (e, s) {
-      appLogger.w('读取对端资料缓存失败: $e', e, s);
+      appLogger.logger.w(
+        '读取对端资料缓存失败: $e',
+        error: e,
+        stackTrace: s,
+      );
     }
 
     // 并行刷新最新数据
@@ -159,10 +171,18 @@ class ChatPeerInfoController {
       }
     } on DioException catch (e) {
       if (e.type != DioExceptionType.cancel) {
-        appLogger.w('刷新聊天对象资料失败: ${e.message}', e, e.stackTrace);
+        appLogger.logger.w(
+          '刷新聊天对象资料失败: ${e.message}',
+          error: e,
+          stackTrace: e.stackTrace,
+        );
       }
     } catch (e, s) {
-      appLogger.w('刷新聊天对象资料失败: $e', e, s);
+      appLogger.logger.w(
+        '刷新聊天对象资料失败: $e',
+        error: e,
+        stackTrace: s,
+      );
     } finally {
       _state.peerInfoLoading.value = false;
     }
@@ -185,7 +205,11 @@ class ChatPeerInfoController {
           _state.albumLoading.value = false;
         }
       } catch (e, s) {
-        appLogger.w('读取相册缓存失败: $e', e, s);
+        appLogger.logger.w(
+          '读取相册缓存失败: $e',
+          error: e,
+          stackTrace: s,
+        );
       }
 
       // 并行刷新
@@ -199,7 +223,11 @@ class ChatPeerInfoController {
           latest.where((um.UserAlbum album) => album.state == 1).toList();
       _state.peerAlbums.assignAll(approved.take(6));
     } catch (e, s) {
-      appLogger.w('加载相册失败: $e', e, s);
+      appLogger.logger.w(
+        '加载相册失败: $e',
+        error: e,
+        stackTrace: s,
+      );
     } finally {
       _state.albumLoading.value = false;
     }
@@ -244,7 +272,11 @@ class ChatPeerInfoController {
       final List<String> messages = _resolveQuickMessages(response);
       _state.quickMessages.assignAll(messages);
     } catch (e, s) {
-      appLogger.w('加载快捷语失败: $e', e, s);
+      appLogger.logger.w(
+        '加载快捷语失败: $e',
+        error: e,
+        stackTrace: s,
+      );
     } finally {
       _state.quickMessagesLoading.value = false;
     }

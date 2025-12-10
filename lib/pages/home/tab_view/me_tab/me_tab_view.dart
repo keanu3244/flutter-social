@@ -222,7 +222,11 @@ class _UserHeaderCard extends StatelessWidget {
         TranslationKeys.copySuccess.trParams({'text': text}),
       );
     } catch (e, s) {
-      appLogger.e('复制失败: $e', e, s);
+      appLogger.logger.e(
+        '复制失败: $e',
+        error: e,
+        stackTrace: s,
+      );
     }
   }
 

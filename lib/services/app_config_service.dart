@@ -71,7 +71,11 @@ class AppConfigService extends GetxService {
       _appConfig.value = data;
       firstChargeVideos.assignAll(data.rechargeVideo ?? const []);
     } catch (e, s) {
-      appLogger.e('获取 APP 配置失败', e, s);
+      appLogger.logger.e(
+        '获取 APP 配置失败',
+        error: e,
+        stackTrace: s,
+      );
     } finally {
       loading.value = false;
     }

@@ -130,7 +130,11 @@ class ChatAudioMessageController {
         ),
       );
     } catch (e, s) {
-      appLogger.e('开始录音失败: $e', e, s);
+      appLogger.logger.e(
+        '开始录音失败: $e',
+        error: e,
+        stackTrace: s,
+      );
       _feedback.showToast(TranslationKeys.requestFailed.tr);
       _state.recording.value = false;
     }
@@ -155,7 +159,7 @@ class ChatAudioMessageController {
       try {
         File(result.path).deleteSync();
       } catch (e) {
-        appLogger.w('删除短录音失败: $e');
+        appLogger.logger.w('删除短录音失败: $e');
       }
       _feedback.showToast(TranslationKeys.chatRecordTooShort.tr);
       return;
@@ -190,7 +194,11 @@ class ChatAudioMessageController {
       _uploadAndSendAudio(pending, bytes);
       _scrollToBottom();
     } catch (e, s) {
-      appLogger.e('发送语音失败: $e', e, s);
+      appLogger.logger.e(
+        '发送语音失败: $e',
+        error: e,
+        stackTrace: s,
+      );
       _feedback.showToast(TranslationKeys.requestFailed.tr);
     }
   }
@@ -234,7 +242,11 @@ class ChatAudioMessageController {
       await _audioPlayer.setAudioSource(source, preload: true);
       await _audioPlayer.play();
     } catch (e, s) {
-      appLogger.e('播放语音失败: $e', e, s);
+      appLogger.logger.e(
+        '播放语音失败: $e',
+        error: e,
+        stackTrace: s,
+      );
       _feedback.showToast(TranslationKeys.requestFailed.tr);
       _state.playingMessageId.value = null;
       _state.playingMessageKey.value = null;
@@ -280,7 +292,11 @@ class ChatAudioMessageController {
         _feedback.showToast(TranslationKeys.requestFailed.tr);
       }
     } catch (e, s) {
-      appLogger.e('重试发送语音失败: $e', e, s);
+      appLogger.logger.e(
+        '重试发送语音失败: $e',
+        error: e,
+        stackTrace: s,
+      );
       // 失败状态已在 repository 中更新
     }
   }
@@ -375,7 +391,11 @@ class ChatAudioMessageController {
       );
       UserService.to.refreshWalletInfo();
     } catch (e, s) {
-      appLogger.e('上传发送语音失败: $e', e, s);
+      appLogger.logger.e(
+        '上传发送语音失败: $e',
+        error: e,
+        stackTrace: s,
+      );
       try {
         await _imFacade.updateMessageStatus(
           pending.rowId,

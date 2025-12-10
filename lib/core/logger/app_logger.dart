@@ -33,34 +33,6 @@ class AppLogger {
   /// 检查指定级别的日志是否会被输出
   /// 用于在构建复杂日志内容之前进行前置检查，避免无效计算
   bool isLoggable(Level level) => _filter.isLoggable(level);
-
-  // 便捷方法
-  void v(dynamic message, [dynamic error, StackTrace? stackTrace]) =>
-      _log(Level.trace, message, error, stackTrace);
-
-  void d(dynamic message, [dynamic error, StackTrace? stackTrace]) =>
-      _log(Level.debug, message, error, stackTrace);
-
-  void i(dynamic message, [dynamic error, StackTrace? stackTrace]) =>
-      _log(Level.info, message, error, stackTrace);
-
-  void w(dynamic message, [dynamic error, StackTrace? stackTrace]) =>
-      _log(Level.warning, message, error, stackTrace);
-
-  void e(dynamic message, [dynamic error, StackTrace? stackTrace]) =>
-      _log(Level.error, message, error, stackTrace);
-
-  void f(dynamic message, [dynamic error, StackTrace? stackTrace]) =>
-      _log(Level.fatal, message, error, stackTrace);
-
-  void _log(
-    Level level,
-    dynamic message, [
-    dynamic error,
-    StackTrace? stackTrace,
-  ]) {
-    _logger.log(level, message, error: error, stackTrace: stackTrace);
-  }
 }
 
 class _DeveloperLogOutput extends LogOutput {

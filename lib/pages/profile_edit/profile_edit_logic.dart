@@ -73,7 +73,11 @@ class ProfileEditLogic extends GetxController {
   void _handleError(String context, Object error, StackTrace stackTrace, {String? fallbackMessage}) {
     final ex = ExceptionHandler.handleError(error);
     final message = ex.message.isNotEmpty ? ex.message : (fallbackMessage ?? ex.message);
-    appLogger.e('$context: $message', error, stackTrace);
+    appLogger.logger.e(
+      '$context: $message',
+      error: error,
+      stackTrace: stackTrace,
+    );
     _showToast(message);
   }
 
@@ -130,7 +134,11 @@ class ProfileEditLogic extends GetxController {
         imageQuality: _imageQuality,
       );
     } catch (e, s) {
-      appLogger.e('选择图片失败', e, s);
+      appLogger.logger.e(
+        '选择图片失败',
+        error: e,
+        stackTrace: s,
+      );
       return null;
     }
   }
@@ -141,7 +149,7 @@ class ProfileEditLogic extends GetxController {
       SmartDialog.showLoading(msg: TranslationKeys.albumUploading.tr);
 
       final bytes = await file.readAsBytes();
-      appLogger.d('开始上传图片: ${file.name}, 大小: ${bytes.length} bytes');
+      appLogger.logger.d('开始上传图片: ${file.name}, 大小: ${bytes.length} bytes');
 
       final response = await UploadRequest.uploadImage(
         bytes: bytes,
@@ -149,7 +157,7 @@ class ProfileEditLogic extends GetxController {
       );
 
       final uploadedUrl = UploadRequest.resolveUrl(response!);
-      appLogger.d('图片上传成功, URL: $uploadedUrl');
+      appLogger.logger.d('图片上传成功, URL: $uploadedUrl');
 
       SmartDialog.dismiss(status: SmartStatus.loading);
       return uploadedUrl;

@@ -183,7 +183,7 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
       RForbidshot.startForbidshot();
       _screenGuardEnabled = true;
     } catch (e) {
-      appLogger.w('开启通话隐私防护失败: $e');
+      appLogger.logger.w('开启通话隐私防护失败: $e');
     }
   }
 
@@ -194,7 +194,7 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
       await _noScreenshot.screenshotOn();
       RForbidshot.stopForbidshot();
     } catch (e) {
-      appLogger.w('关闭通话隐私防护失败: $e');
+      appLogger.logger.w('关闭通话隐私防护失败: $e');
     } finally {
       _screenGuardEnabled = false;
     }
@@ -234,7 +234,7 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
           await _detachPreview();
         }
       } catch (e) {
-        appLogger.e('sync camera on=$on failed: $e');
+        appLogger.logger.e('sync camera on=$on failed: $e');
       }
     });
     isFrontCamera.value = true;
@@ -428,7 +428,7 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
           unawaited(UserService.to.refreshWalletInfo());
         } catch (e) {
           SmartDialog.showToast(TranslationKeys.requestFailed.tr);
-          appLogger.e('payGiftOrder failed: $e');
+          appLogger.logger.e('payGiftOrder failed: $e');
         }
       },
     );
@@ -553,7 +553,7 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
       await joinRoom();
     } catch (e) {
       SmartDialog.showToast(TranslationKeys.requestFailed.tr);
-      appLogger.e('init zego engine failed: $e');
+      appLogger.logger.e('init zego engine failed: $e');
     }
   }
 
@@ -574,9 +574,9 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
         params,
         ZegoPublishChannel.Main,
       );
-      appLogger.i('[InCall] dummy image configured: $filePath');
+      appLogger.logger.i('[InCall] dummy image configured: $filePath');
     } catch (e) {
-      appLogger.w('setDummyCaptureImagePath failed: $e');
+      appLogger.logger.w('setDummyCaptureImagePath failed: $e');
     }
   }
 
@@ -588,7 +588,7 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
           int errorCode,
           Map<String, dynamic> extendedData,
         ) {
-          appLogger.i(
+          appLogger.logger.i(
             '[InCall] onRoomStateUpdate room=$roomID state=$state err=$errorCode',
           );
           if (state == ZegoRoomState.Connected) {
@@ -663,7 +663,7 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
           Map<String, dynamic> extendedData,
         ) {
           isPublishing.value = state == ZegoPublisherState.Publishing;
-          appLogger.i(
+          appLogger.logger.i(
             '[InCall] onPublisherStateUpdate stream=$streamID state=$state err=$errorCode',
           );
         };
@@ -676,14 +676,14 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
           Map<String, dynamic> extendedData,
         ) {
           isPlaying.value = state == ZegoPlayerState.Playing;
-          appLogger.i(
+          appLogger.logger.i(
             '[InCall] onPlayerStateUpdate stream=$streamID state=$state err=$errorCode',
           );
         };
 
     ZegoExpressEngine.onPublisherDummyCaptureImagePathError =
         (int errorCode, String path, ZegoPublishChannel channel) {
-          appLogger.w(
+          appLogger.logger.w(
             '[InCall] dummy image path error, code=$errorCode path=$path channel=$channel',
           );
         };
@@ -703,9 +703,9 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
                     roomID,
                     tk,
                   );
-                  appLogger.i('[InCall] renewToken success for room=$roomID');
+                  appLogger.logger.i('[InCall] renewToken success for room=$roomID');
                 } catch (e) {
-                  appLogger.w(
+                  appLogger.logger.w(
                     '[InCall] renewToken not available or failed: $e',
                   );
                 }
@@ -751,7 +751,7 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
       _rebindRemoteIfNeeded();
     } catch (e) {
       SmartDialog.showToast(TranslationKeys.requestFailed.tr);
-      appLogger.e('loginRoom failed: $e');
+      appLogger.logger.e('loginRoom failed: $e');
       connectionStatus.value = '加入房间失败';
     } finally {
       isLoading.value = false;
@@ -791,7 +791,7 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
       await ZegoExpressEngine.instance.logoutRoom(roomID);
     } catch (e) {
       SmartDialog.showToast(TranslationKeys.requestFailed.tr);
-      appLogger.e('logoutRoom failed: $e');
+      appLogger.logger.e('logoutRoom failed: $e');
     } finally {
       isLoading.value = false;
     }
@@ -800,12 +800,15 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
   Future<void> _startPublishing() async {
     if (isPublishing.value) return;
     try {
-      appLogger.i(
+      appLogger.logger.i(
         '[InCall] startPublishing stream=$publishStreamID room=$roomID',
       );
       await ZegoExpressEngine.instance.startPublishingStream(publishStreamID);
     } catch (e) {
-      appLogger.e('[InCall] 开始推流失败: $e', e, null);
+      appLogger.logger.e(
+        '[InCall] 开始推流失败: $e',
+        error: e,
+      );
       SmartDialog.showToast(TranslationKeys.requestFailed.tr);
     }
   }
@@ -817,7 +820,7 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
       await ZegoExpressEngine.instance.stopPreview();
     } catch (e) {
       SmartDialog.showToast(TranslationKeys.requestFailed.tr);
-      appLogger.e('stopPublishing/stopPreview failed: $e');
+      appLogger.logger.e('stopPublishing/stopPreview failed: $e');
     }
   }
 
@@ -946,7 +949,7 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
       await ZegoExpressEngine.instance.stopPlayingStream(streamID);
     } catch (e) {
       // 停止拉流失败通常为幂等或已被释放的正常场景，避免打扰用户，仅记录日志
-      appLogger.w('stopPlayingStream failed (ignored): $e');
+      appLogger.logger.w('stopPlayingStream failed (ignored): $e');
     }
   }
 
@@ -962,7 +965,7 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
       isFrontCamera.value = next;
     } catch (e) {
       SmartDialog.showToast(TranslationKeys.requestFailed.tr);
-      appLogger.e('useFrontCamera failed: $e');
+      appLogger.logger.e('useFrontCamera failed: $e');
     }
   }
 
@@ -975,7 +978,7 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
       );
     } catch (e) {
       SmartDialog.showToast(TranslationKeys.requestFailed.tr);
-      appLogger.e('setAudioRouteToSpeaker failed: $e');
+      appLogger.logger.e('setAudioRouteToSpeaker failed: $e');
       isSpeakerOn.value = !isSpeakerOn.value;
     }
   }

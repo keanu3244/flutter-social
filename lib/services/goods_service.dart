@@ -152,7 +152,11 @@ class GoodsService extends GetxService {
       await _loadChannels();
     } catch (e, s) {
       error.value = GoodsError(GoodsErrorType.network, '$e');
-      appLogger.e('刷新金币商店失败', e, s);
+      appLogger.logger.e(
+        '刷新金币商店失败',
+        error: e,
+        stackTrace: s,
+      );
       SmartDialog.showToast(TranslationKeys.systemError.tr);
     } finally {
       pageLoading.value = false;
@@ -219,7 +223,11 @@ class GoodsService extends GetxService {
       await _loadProductsForSelected(uid: uid);
     } catch (e, s) {
       error.value = GoodsError(GoodsErrorType.network, '$e');
-      appLogger.e('获取充值渠道失败', e, s);
+      appLogger.logger.e(
+        '获取充值渠道失败',
+        error: e,
+        stackTrace: s,
+      );
       SmartDialog.showToast(TranslationKeys.requestFailed.tr);
     } finally {
       channelLoading.value = false;
@@ -289,7 +297,11 @@ class GoodsService extends GetxService {
         return;
       }
       error.value = GoodsError(GoodsErrorType.network, '$e');
-      appLogger.e('获取充值档位失败', e, s);
+      appLogger.logger.e(
+        '获取充值档位失败',
+        error: e,
+        stackTrace: s,
+      );
       SmartDialog.showToast(TranslationKeys.requestFailed.tr);
       products.clear();
       selectedProduct.value = null;
@@ -436,7 +448,11 @@ class GoodsService extends GetxService {
         }
       }
     } catch (e, s) {
-      appLogger.e('创建订单失败', e, s);
+      appLogger.logger.e(
+        '创建订单失败',
+        error: e,
+        stackTrace: s,
+      );
       SmartDialog.showToast(TranslationKeys.requestFailed.tr);
     } finally {
       confirming.value = false;
@@ -483,7 +499,11 @@ class GoodsService extends GetxService {
         SmartDialog.showToast(TranslationKeys.requestFailed.tr);
       }
     } catch (e, s) {
-      appLogger.e('查询订单状态失败', e, s);
+      appLogger.logger.e(
+        '查询订单状态失败',
+        error: e,
+        stackTrace: s,
+      );
     } finally {
       _orderPollingBusy = false;
     }
@@ -529,7 +549,11 @@ class GoodsService extends GetxService {
         _trackFirstRechargeResult(success: false);
       }
     } catch (e, s) {
-      appLogger.e('首充内购流程异常', e, s);
+      appLogger.logger.e(
+        '首充内购流程异常',
+        error: e,
+        stackTrace: s,
+      );
       _trackFirstRechargeResult(success: false);
       SmartDialog.showToast(TranslationKeys.requestFailed.tr);
     } finally {
@@ -546,23 +570,23 @@ class GoodsService extends GetxService {
   }
 
   void trackFirstRechargeEnterShow() {
-    appLogger.d('首充入口曝光');
+    appLogger.logger.d('首充入口曝光');
   }
 
   void trackFirstRechargeEnterClick() {
-    appLogger.d('首充入口点击');
+    appLogger.logger.d('首充入口点击');
   }
 
   void trackFirstRechargePopupShow() {
-    appLogger.d('首充弹窗曝光');
+    appLogger.logger.d('首充弹窗曝光');
   }
 
   void trackFirstRechargePopupClick() {
-    appLogger.d('首充弹窗点击');
+    appLogger.logger.d('首充弹窗点击');
   }
 
   void _trackFirstRechargeResult({required bool success}) {
-    appLogger.d('首充支付结果: success=$success');
+    appLogger.logger.d('首充支付结果: success=$success');
   }
 
   // 已使用 H5WebLink.toUri 统一生成 H5 地址，此处移除未使用的方法。
@@ -583,7 +607,11 @@ class GoodsService extends GetxService {
         ),
       );
     } catch (e, s) {
-      appLogger.e('打开支付 H5 失败', e, s);
+      appLogger.logger.e(
+        '打开支付 H5 失败',
+        error: e,
+        stackTrace: s,
+      );
       SmartDialog.showToast(TranslationKeys.requestFailed.tr);
     }
   }

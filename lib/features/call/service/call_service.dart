@@ -145,7 +145,7 @@ class CallService extends GetxService {
     required CallFrom source,
   }) async {
     if (_state.value != CallState.idle) {
-      appLogger.w('Call ignored: state=${_state.value} busy');
+      appLogger.logger.w('Call ignored: state=${_state.value} busy');
       SmartDialog.showToast(TranslationKeys.callBusyNoOperation.tr);
       return;
     }
@@ -196,7 +196,11 @@ class CallService extends GetxService {
       _enterRinging(session, outgoing: true);
       SmartDialog.dismiss(status: SmartStatus.loading);
     } on ServerException catch (e, s) {
-      appLogger.e('callUser failed(server): ${e.message}', e, s);
+      appLogger.logger.e(
+        'callUser failed(server): ${e.message}',
+        error: e,
+        stackTrace: s,
+      );
       SmartDialog.dismiss(status: SmartStatus.loading);
       if (e.statusCode == 20000) {
         // 金币不足：提示服务端文案并拉起金币商店（根据来源映射）
@@ -208,7 +212,11 @@ class CallService extends GetxService {
         SmartDialog.showToast(e.message);
       }
     } catch (e, s) {
-      appLogger.e('callUser failed: $e', e, s);
+      appLogger.logger.e(
+        'callUser failed: $e',
+        error: e,
+        stackTrace: s,
+      );
       SmartDialog.dismiss(status: SmartStatus.loading);
       SmartDialog.showToast(TranslationKeys.requestFailed.tr);
     }
@@ -278,7 +286,11 @@ class CallService extends GetxService {
         _endAndClose(reason: CallEndReason.answerRejected);
       }
     } on ServerException catch (e, st) {
-      appLogger.e('answerIncoming failed: ${e.message}', e, st);
+      appLogger.logger.e(
+        'answerIncoming failed: ${e.message}',
+        error: e,
+        stackTrace: st,
+      );
       // 业务码 400：接听失败 → 弹 toast 并关闭来电状态
       if (e.statusCode == 400 && accepted) {
         SmartDialog.showToast(e.message);
@@ -311,7 +323,11 @@ class CallService extends GetxService {
         } catch (_) {}
       }
     } catch (e, st) {
-      appLogger.e('answerIncoming failed: $e', e, st);
+      appLogger.logger.e(
+        'answerIncoming failed: $e',
+        error: e,
+        stackTrace: st,
+      );
       // 回滚到响铃
       if (accepted) {
         _state.value = CallState.ringingIncoming;
@@ -338,7 +354,11 @@ class CallService extends GetxService {
     try {
       await LinkRequest.cancelCall(peerId: s.peerUid, liveId: s.liveId);
     } catch (e, st) {
-      appLogger.e('cancelOutgoing failed: $e', e, st);
+      appLogger.logger.e(
+        'cancelOutgoing failed: $e',
+        error: e,
+        stackTrace: st,
+      );
     } finally {
       _isEnding = false;
       _endAndClose(reason: CallEndReason.cancelOutgoing);
@@ -359,7 +379,11 @@ class CallService extends GetxService {
         mediaType: s.mediaType.value,
       );
     } catch (e, st) {
-      appLogger.e('rejectIncoming failed: $e', e, st);
+      appLogger.logger.e(
+        'rejectIncoming failed: $e',
+        error: e,
+        stackTrace: st,
+      );
     } finally {
       _isEnding = false;
       _endAndClose(reason: CallEndReason.rejectIncoming);
@@ -377,7 +401,11 @@ class CallService extends GetxService {
     try {
       await LinkRequest.hangup(liveId: s.liveId);
     } catch (e, st) {
-      appLogger.e('hangup failed: $e', e, st);
+      appLogger.logger.e(
+        'hangup failed: $e',
+        error: e,
+        stackTrace: st,
+      );
     } finally {
       _isEnding = false;
       _endAndClose(reason: CallEndReason.manualHangup);
@@ -395,7 +423,7 @@ class CallService extends GetxService {
       if (liveId.isEmpty) continue;
       if (_handledMarks.containsKey(mark)) continue; // 幂等去重
 
-      appLogger.i(
+      appLogger.logger.i(
         '[CallService] recv ${link.tp?.value} liveId=$liveId accepted=${link.accepted} costUnit=${link.costUnit}',
       );
       _handledMarks[mark] = DateTime.now();
@@ -469,7 +497,7 @@ class CallService extends GetxService {
     // 只有空闲态接收来电；
     // 正在通话/连接/响铃等忙线状态：直接忽略，不调用任何接口，避免影响当前通话。
     if (_state.value != CallState.idle) {
-      appLogger.w(
+      appLogger.logger.w(
         '[CallService] Ignore media.call: state=${_state.value} (busy), NO API',
       );
       return;
@@ -493,7 +521,7 @@ class CallService extends GetxService {
       costUnit: data.costUnit,
       cameraOnPreferred: cameraPreferredDefault,
     );
-    appLogger.i(
+    appLogger.logger.i(
       '[CallService] incoming call → prepare ringing (fetch peer), liveId=$liveId from=${session.peerUid}',
     );
     // 先拉取对方资料（带超时兜底），再展示来电 UI
@@ -502,12 +530,12 @@ class CallService extends GetxService {
         session.peerUid,
       ).timeout(const Duration(milliseconds: 1200));
     } catch (e) {
-      appLogger.w('peer info fetch timeout/fail before ringing: $e');
+      appLogger.logger.w('peer info fetch timeout/fail before ringing: $e');
     }
 
     // 检查处理期间是否已被取消/挂断（pending 标记被清除）
     if (_pendingIncomingLiveId != liveId) {
-      appLogger.w(
+      appLogger.logger.w(
         '[CallService] incoming call cancelled/hungup during fetch, liveId=$liveId',
       );
       return;
@@ -523,7 +551,7 @@ class CallService extends GetxService {
   }) {
     // 结束操作进行中时忽略接听消息，避免状态紊乱
     if (_isEnding) {
-      appLogger.w('[CallService] Ignore media.answer: ending in progress, liveId=$liveId');
+      appLogger.logger.w('[CallService] Ignore media.answer: ending in progress, liveId=$liveId');
       return;
     }
     final CallSession? s = _current.value;
@@ -547,7 +575,7 @@ class CallService extends GetxService {
             s.remoteStreamId = u.streamId;
           }
         }
-        appLogger.i(
+        appLogger.logger.i(
           '[CallService] live_info parsed: liveId=$liveId roomId=${s.roomId} '
           'selfUid=$selfUid selfStreamId=${s.selfStreamId} peerUid=$peerUid remoteStreamId=${s.remoteStreamId} '
           'streams=${streams.map((e) => '${e.uid}:${e.streamId}').toList()}',
@@ -560,7 +588,7 @@ class CallService extends GetxService {
         _current.refresh();
       }
       _state.value = CallState.connecting;
-      appLogger.i('[CallService] answer accepted → connecting, liveId=$liveId');
+      appLogger.logger.i('[CallService] answer accepted → connecting, liveId=$liveId');
       // 确保通话逻辑已创建（与路由生命周期解耦）
       if (!Get.isRegistered<CallInCallLogic>()) {
         try {
@@ -590,7 +618,7 @@ class CallService extends GetxService {
         }
       });
     } else {
-      appLogger.i('[CallService] answer rejected → end, liveId=$liveId');
+      appLogger.logger.i('[CallService] answer rejected → end, liveId=$liveId');
       _endAndClose();
     }
   }
@@ -598,19 +626,19 @@ class CallService extends GetxService {
   void _handleMediaCancel({required String liveId}) {
     // 结束操作进行中时忽略取消消息，避免状态紊乱
     if (_isEnding) {
-      appLogger.w('[CallService] Ignore media.cancel: ending in progress, liveId=$liveId');
+      appLogger.logger.w('[CallService] Ignore media.cancel: ending in progress, liveId=$liveId');
       return;
     }
     // 检查是否是正在处理中的来电被取消（来电处理期间收到取消）
     if (_pendingIncomingLiveId == liveId) {
-      appLogger.i('[CallService] media.cancel for pending incoming, liveId=$liveId');
+      appLogger.logger.i('[CallService] media.cancel for pending incoming, liveId=$liveId');
       _pendingIncomingLiveId = null; // 清除标记，让 _handleMediaCall 退出
       return; // 不需要 _endAndClose，因为还没进入响铃
     }
     final CallSession? s = _current.value;
     if (s == null || s.liveId != liveId) return;
     if (_state.value == CallState.ringingIncoming || _state.value == CallState.ringingOutgoing) {
-      appLogger.i('[CallService] media.cancel → end, liveId=$liveId');
+      appLogger.logger.i('[CallService] media.cancel → end, liveId=$liveId');
       // 延迟显示 Toast，避免 Overlay 还未稳定时调用导致 assertion 错误
       WidgetsBinding.instance.addPostFrameCallback((_) {
         try {
@@ -624,18 +652,18 @@ class CallService extends GetxService {
   void _handleMediaHungUp({required String liveId}) {
     // 结束操作进行中时忽略挂断消息，避免状态紊乱
     if (_isEnding) {
-      appLogger.w('[CallService] Ignore media.hung-up: ending in progress, liveId=$liveId');
+      appLogger.logger.w('[CallService] Ignore media.hung-up: ending in progress, liveId=$liveId');
       return;
     }
     // 检查是否是正在处理中的来电被挂断（来电处理期间收到挂断）
     if (_pendingIncomingLiveId == liveId) {
-      appLogger.i('[CallService] media.hung-up for pending incoming, liveId=$liveId');
+      appLogger.logger.i('[CallService] media.hung-up for pending incoming, liveId=$liveId');
       _pendingIncomingLiveId = null; // 清除标记，让 _handleMediaCall 退出
       return; // 不需要 _endAndClose，因为还没进入响铃
     }
     final CallSession? s = _current.value;
     if (s == null || s.liveId != liveId) return; // 不同会话的挂断忽略
-    appLogger.i('[CallService] media.hung-up → end, liveId=$liveId');
+    appLogger.logger.i('[CallService] media.hung-up → end, liveId=$liveId');
     final bool wasInCall = _state.value == CallState.inCall;
     // 先收尾结束当前会话
     _endAndClose(reason: CallEndReason.remoteHungUp);
@@ -657,14 +685,14 @@ class CallService extends GetxService {
   void _handleMediaConnected({required String liveId}) {
     // 结束操作进行中时忽略连接消息，避免状态紊乱
     if (_isEnding) {
-      appLogger.w('[CallService] Ignore media.connected: ending in progress, liveId=$liveId');
+      appLogger.logger.w('[CallService] Ignore media.connected: ending in progress, liveId=$liveId');
       return;
     }
     final CallSession? s = _current.value;
     if (s == null || s.liveId != liveId) return;
     if (_state.value == CallState.connecting) {
       _state.value = CallState.inCall;
-      appLogger.i('[CallService] media.connected → inCall, liveId=$liveId');
+      appLogger.logger.i('[CallService] media.connected → inCall, liveId=$liveId');
       _cancelTimeout();
       // 根据是否在小窗更新全屏提示状态
       try {
@@ -708,7 +736,7 @@ class CallService extends GetxService {
     } else {
       _cancelTimeout();
     }
-    appLogger.i(
+    appLogger.logger.i(
       '[CallService] enter ${_state.value} liveId=${session.liveId} peer=${session.peerUid} price=${session.costUnit}',
     );
     // 进入响铃阶段：开始播放铃声（无论呼出/来电）
@@ -719,7 +747,7 @@ class CallService extends GetxService {
   void _startTimeout() {
     _cancelTimeout();
     _ringingTimer = Timer(_ringingTimeout, () {
-      appLogger.w('[CallService] ringing timeout → auto end');
+      appLogger.logger.w('[CallService] ringing timeout → auto end');
       final CallSession? s = _current.value;
       // 仅对主叫处理超时；来电不做超时逻辑
       if (s != null && _state.value == CallState.ringingOutgoing) {
@@ -752,7 +780,7 @@ class CallService extends GetxService {
   void _endAndClose({CallEndReason reason = CallEndReason.unknown}) {
     // 幂等性保护：已经结束或空闲状态时不重复执行
     if (_state.value == CallState.idle || _state.value == CallState.ended) {
-      appLogger.w('[CallService] endAndClose ignored: already ended/idle, reason=$reason');
+      appLogger.logger.w('[CallService] endAndClose ignored: already ended/idle, reason=$reason');
       return;
     }
     _cancelTimeout();
@@ -770,7 +798,7 @@ class CallService extends GetxService {
         SmartDialog.showToast(TranslationKeys.callEnded.tr);
       } catch (_) {}
     }
-    appLogger.i(
+    appLogger.logger.i(
       '[CallService] endAndClose, reason=$reason liveId=${_current.value?.liveId}',
     );
     // 关闭小窗（如已激活）
@@ -849,17 +877,21 @@ class CallService extends GetxService {
       await _ringPlayer.setLoopMode(LoopMode.one);
       // 在播放前检查是否已请求停止（处理异步配置期间收到的停止请求）
       if (_ringtoneStopRequested) {
-        appLogger.i('[CallService] ringtone start cancelled by stop request');
+        appLogger.logger.i('[CallService] ringtone start cancelled by stop request');
         return;
       }
       // 从此刻起认为处于响铃中，便于外部调用幂等停止
       _isRinging = true;
       await _ringPlayer.play();
-      appLogger.i('[CallService] ringtone started');
+      appLogger.logger.i('[CallService] ringtone started');
     } catch (e, st) {
       _isRinging = false;
       // 响铃失败不影响通话主流程，仅记录日志
-      appLogger.e('[CallService] start ringtone failed: $e', e, st);
+      appLogger.logger.e(
+        '[CallService] start ringtone failed: $e',
+        error: e,
+        stackTrace: st,
+      );
     }
   }
 
@@ -871,10 +903,14 @@ class CallService extends GetxService {
     try {
       await _ringPlayer.stop();
       if (_isRinging) {
-        appLogger.i('[CallService] ringtone stopped');
+        appLogger.logger.i('[CallService] ringtone stopped');
       }
     } catch (e, st) {
-      appLogger.e('[CallService] stop ringtone failed: $e', e, st);
+      appLogger.logger.e(
+        '[CallService] stop ringtone failed: $e',
+        error: e,
+        stackTrace: st,
+      );
     } finally {
       _isRinging = false;
     }
@@ -887,7 +923,7 @@ class CallService extends GetxService {
     required int peerUid,
     im.MediaType mediaType = im.MediaType.video,
   }) async {
-    appLogger.i('[CallService] Starting fake call (JiaBai mode) to peerUid=$peerUid');
+    appLogger.logger.i('[CallService] Starting fake call (JiaBai mode) to peerUid=$peerUid');
 
     try {
       // 1) 申请权限（相机+麦克风），保持与真实呼叫一致的体验
@@ -902,7 +938,7 @@ class CallService extends GetxService {
       try {
         info = await user_req.UserRequest.getUserInfo(peerUid);
       } catch (e) {
-        appLogger.w('[CallService] Fake call: failed to fetch peer info: $e');
+        appLogger.logger.w('[CallService] Fake call: failed to fetch peer info: $e');
       }
 
       // 4) 创建本地会话（使用假 liveId）
@@ -932,7 +968,11 @@ class CallService extends GetxService {
       // 6) 启动假呼叫超时定时器（模拟对方未接听）
       _startFakeCallTimeout();
     } catch (e, s) {
-      appLogger.e('[CallService] Fake call failed: $e', e, s);
+      appLogger.logger.e(
+        '[CallService] Fake call failed: $e',
+        error: e,
+        stackTrace: s,
+      );
       SmartDialog.dismiss(status: SmartStatus.loading);
       _isFakeCall = false;
     }
@@ -942,7 +982,7 @@ class CallService extends GetxService {
   void _startFakeCallTimeout() {
     _cancelFakeCallTimeout();
     _fakeCallTimer = Timer(_fakeCallTimeout, () {
-      appLogger.i('[CallService] Fake call timeout → auto end (simulating no answer)');
+      appLogger.logger.i('[CallService] Fake call timeout → auto end (simulating no answer)');
       _endFakeCall();
     });
   }
@@ -970,7 +1010,7 @@ class CallService extends GetxService {
   /// 假呼叫模式下的取消操作（用户主动挂断）
   Future<void> cancelFakeCall() async {
     if (!_isFakeCall) return;
-    appLogger.i('[CallService] Fake call cancelled by user');
+    appLogger.logger.i('[CallService] Fake call cancelled by user');
     _cancelFakeCallTimeout();
     _isFakeCall = false;
     _endAndClose(reason: CallEndReason.cancelOutgoing);
@@ -1007,7 +1047,11 @@ extension _CallServicePeer on CallService {
         }
       }
     } catch (e, st) {
-      appLogger.e('[CallService] load peer user failed: $e', e, st);
+      appLogger.logger.e(
+        '[CallService] load peer user failed: $e',
+        error: e,
+        stackTrace: st,
+      );
     }
   }
 }

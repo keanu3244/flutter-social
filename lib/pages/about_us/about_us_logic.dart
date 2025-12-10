@@ -43,14 +43,18 @@ class AboutUsLogic extends GetxController {
       final info = await AppInfoUtils.getAppInfo();
       appInfo.value = info;
     } catch (e, s) {
-      appLogger.e('获取应用信息失败', e, s);
+      appLogger.logger.e(
+        '获取应用信息失败',
+        error: e,
+        stackTrace: s,
+      );
     }
   }
 
   Future<void> _launchExternal(Uri uri) async {
     final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
     if (!ok) {
-      appLogger.w('外部浏览器打开失败: $uri');
+      appLogger.logger.w('外部浏览器打开失败: $uri');
     }
   }
 }

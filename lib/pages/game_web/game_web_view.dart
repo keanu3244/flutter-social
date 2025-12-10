@@ -123,7 +123,7 @@ class _GameWebViewPageState extends State<GameWebViewPage> {
                   _progress.value = progress / 100;
                 },
                 onReceivedError: (controller, request, error) {
-                  appLogger.w('游戏 H5 加载错误: ${error.description}');
+                  appLogger.logger.w('游戏 H5 加载错误: ${error.description}');
                 },
               ),
             ),
@@ -164,22 +164,26 @@ class _GameWebViewPageState extends State<GameWebViewPage> {
       final String eventName = name ?? event ?? data?.toString() ?? '';
       switch (eventName) {
         case 'newTppClose':
-          appLogger.i('game js: newTppClose');
+          appLogger.logger.i('game js: newTppClose');
           _closeGame();
           break;
         case 'clickRecharge':
-          appLogger.i('game js: clickRecharge');
+          appLogger.logger.i('game js: clickRecharge');
           _openCoinSheetAndNotify(RechargeFrom.game);
           break;
         case 'recharge':
-          appLogger.i('game js: recharge');
+          appLogger.logger.i('game js: recharge');
           _openCoinSheetAndNotify(RechargeFrom.gameInsufficient);
           break;
         default:
-          appLogger.d('game js unknown event: $name');
+          appLogger.logger.d('game js unknown event: $name');
       }
     } catch (e, s) {
-      appLogger.w('解析游戏 js 消息失败: $message', e, s);
+      appLogger.logger.w(
+        '解析游戏 js 消息失败: $message',
+        error: e,
+        stackTrace: s,
+      );
     }
   }
 
@@ -191,17 +195,25 @@ class _GameWebViewPageState extends State<GameWebViewPage> {
       try {
         await UserService.to.refreshWalletInfo();
       } catch (e, s) {
-        appLogger.w('刷新钱包失败（可忽略）: $e', e, s);
+        appLogger.logger.w(
+          '刷新钱包失败（可忽略）: $e',
+          error: e,
+          stackTrace: s,
+        );
       }
       final num? afterGold = UserService.to.walletInfo?.coinMap?.gold;
       if (beforeGold != afterGold) {
         _lastGold = afterGold;
         await _notifyGameRecharge();
       } else {
-        appLogger.d('金币无变化，跳过通知游戏');
+        appLogger.logger.d('金币无变化，跳过通知游戏');
       }
     } catch (e, s) {
-      appLogger.e('打开充值或通知游戏失败', e, s);
+      appLogger.logger.e(
+        '打开充值或通知游戏失败',
+        error: e,
+        stackTrace: s,
+      );
     }
   }
 
@@ -217,6 +229,6 @@ class _GameWebViewPageState extends State<GameWebViewPage> {
     await controller.evaluateJavascript(
       source: "javascript:HttpTool.NativeToJs('recharge')",
     );
-    appLogger.i('已通知游戏余额更新');
+    appLogger.logger.i('已通知游戏余额更新');
   }
 }

@@ -90,7 +90,7 @@ class CallTabLogic extends GetxController with WidgetsBindingObserver {
   /// 初始化通话结束事件监听
   void _initCallEndedListener() {
     _callEndedSubscription = EventBusService.to.listen<CallEndedEvent>((event) {
-      appLogger.i('[CallTabLogic] received CallEndedEvent: $event');
+      appLogger.logger.i('[CallTabLogic] received CallEndedEvent: $event');
       // 延迟刷新，确保后端数据已更新
       Future.delayed(const Duration(milliseconds: 500), () {
         refreshAll();
@@ -118,7 +118,11 @@ class CallTabLogic extends GetxController with WidgetsBindingObserver {
       // 获取在线状态
       _refreshOnlineStatusForCloseFriends();
     } catch (e, s) {
-      appLogger.e('Load close friends failed: $e', e, s);
+      appLogger.logger.e(
+        'Load close friends failed: $e',
+        error: e,
+        stackTrace: s,
+      );
     } finally {
       closeFriendsLoading.value = false;
     }
@@ -162,7 +166,11 @@ class CallTabLogic extends GetxController with WidgetsBindingObserver {
       // 获取在线状态
       _refreshOnlineStatusForCallRecords();
     } catch (e, s) {
-      appLogger.e('Load call records failed: $e', e, s);
+      appLogger.logger.e(
+        'Load call records failed: $e',
+        error: e,
+        stackTrace: s,
+      );
     } finally {
       callRecordsLoading.value = false;
     }
@@ -278,7 +286,11 @@ class CallTabLogic extends GetxController with WidgetsBindingObserver {
         onlineStatusMap[item.uid] = item;
       }
     } catch (e, s) {
-      appLogger.e('Refresh online status failed: $e', e, s);
+      appLogger.logger.e(
+        'Refresh online status failed: $e',
+        error: e,
+        stackTrace: s,
+      );
     } finally {
       _refreshingOnlineStatus = false;
     }
@@ -295,7 +307,11 @@ class CallTabLogic extends GetxController with WidgetsBindingObserver {
         onlineStatusMap[item.uid] = item;
       }
     } catch (e, s) {
-      appLogger.e('Refresh close friends online status failed: $e', e, s);
+      appLogger.logger.e(
+        'Refresh close friends online status failed: $e',
+        error: e,
+        stackTrace: s,
+      );
     }
   }
 
@@ -310,7 +326,11 @@ class CallTabLogic extends GetxController with WidgetsBindingObserver {
         onlineStatusMap[item.uid] = item;
       }
     } catch (e, s) {
-      appLogger.e('Refresh call records online status failed: $e', e, s);
+      appLogger.logger.e(
+        'Refresh call records online status failed: $e',
+        error: e,
+        stackTrace: s,
+      );
     }
   }
 

@@ -60,7 +60,11 @@ class _BannerCarouselState extends State<BannerCarousel> {
         _banners = data.list;
       });
     } catch (e, s) {
-      appLogger.e('加载活动轮播失败: $e', e, s);
+      appLogger.logger.e(
+        '加载活动轮播失败: $e',
+        error: e,
+        stackTrace: s,
+      );
     } finally {
       _loading = false;
     }
@@ -70,7 +74,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
   Future<void> _onBannerTap(ActivityEntranceData item) async {
     try {
       final raw = item.jmpUrl;
-      appLogger.d('handleBannerClick item=${item.entranceName}, url=$raw');
+      appLogger.logger.d('handleBannerClick item=${item.entranceName}, url=$raw');
       if (raw.isEmpty) return;
 
       // 解析 jmp_url 自身的参数（?后面的部分）
@@ -97,7 +101,11 @@ class _BannerCarouselState extends State<BannerCarousel> {
         }
       }
     } catch (e, s) {
-      appLogger.e('处理 Banner 点击失败: $e', e, s);
+      appLogger.logger.e(
+        '处理 Banner 点击失败: $e',
+        error: e,
+        stackTrace: s,
+      );
     }
   }
 
@@ -109,7 +117,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
 
   Future<void> _openSystemBrowser(Uri url) async {
     if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
-      appLogger.w('外部浏览器打开失败: $url');
+      appLogger.logger.w('外部浏览器打开失败: $url');
     }
   }
 
@@ -120,7 +128,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
           .inAppBrowserView, // iOS SafariVC / Android Chrome Custom Tabs
       webOnlyWindowName: '_self',
     );
-    if (!ok) appLogger.w('内部浏览器打开失败: $url');
+    if (!ok) appLogger.logger.w('内部浏览器打开失败: $url');
   }
 
   /// 打开游戏：按 useGame.ts 逻辑获取 token、拼接参数并用 webview_flutter 展示
@@ -129,7 +137,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
     final String? joyName =
         allParams['joy_name'] ?? allParams['joyName'] ?? allParams['joyname'];
     if (joyName == null || joyName.isEmpty) {
-      appLogger.w('游戏链接缺少 joy_name，无法打开: $gameUrl');
+      appLogger.logger.w('游戏链接缺少 joy_name，无法打开: $gameUrl');
       return;
     }
 
@@ -152,7 +160,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
         token: tokenResp.ssToken,
         originParams: allParams,
       );
-      appLogger.i('openGame joy=$joyName target=$targetUrl');
+      appLogger.logger.i('openGame joy=$joyName target=$targetUrl');
 
       // 先关闭加载态，再跳转，避免等待页面返回导致 loading 悬挂
       SmartDialog.dismiss();
@@ -165,7 +173,11 @@ class _BannerCarouselState extends State<BannerCarousel> {
         ),
       );
     } catch (e, s) {
-      appLogger.e('打开游戏失败: $e', e, s);
+      appLogger.logger.e(
+        '打开游戏失败: $e',
+        error: e,
+        stackTrace: s,
+      );
       SmartDialog.dismiss();
       SmartDialog.showToast(TranslationKeys.requestFailed.tr);
     }
@@ -181,7 +193,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
       try {
         params.addAll(Uri.splitQueryString(fragQuery));
       } catch (_) {
-        appLogger.w('解析 fragment query 失败: $fragQuery');
+        appLogger.logger.w('解析 fragment query 失败: $fragQuery');
       }
     }
     return params;

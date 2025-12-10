@@ -35,7 +35,7 @@ class _SplashViewState extends State<SplashView> {
             ImService.to.init(),
           ]);
         } catch (e) {
-          appLogger.w('IM 初始化失败，继续进入首页: $e');
+          appLogger.logger.w('IM 初始化失败，继续进入首页: $e');
         }
         // 跳转到首页
         AppRoute.home.offAllNamed();
@@ -44,7 +44,7 @@ class _SplashViewState extends State<SplashView> {
         AppRoute.login.offAllNamed();
       }
     } catch (e) {
-      appLogger.e('启动页检查登录状态失败: $e');
+      appLogger.logger.e('启动页检查登录状态失败: $e');
       // 如果检查失败，默认跳转到登录页
       AppRoute.login.offAllNamed();
     }

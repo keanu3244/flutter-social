@@ -47,7 +47,7 @@ class UserService extends GetxService {
         _uid.value != null && (_session.value?.isNotEmpty ?? false);
     if (isLoggedIn.value != newState) {
       isLoggedIn.value = newState;
-      appLogger.d('登录状态变更: $newState (uid=${_uid.value})');
+      appLogger.logger.d('登录状态变更: $newState (uid=${_uid.value})');
     }
   }
 
@@ -85,7 +85,7 @@ class UserService extends GetxService {
   void _onGlobalClientEvent(ImGlobalClientMessageEvent event) {
     for (final msg in event.linkMsgs) {
       if (msg.tp == GlobalClientLinkMsgType.goldCoinUpdate) {
-        appLogger.d('收到金币更新通知，刷新钱包信息');
+        appLogger.logger.d('收到金币更新通知，刷新钱包信息');
         refreshWalletInfo();
       }
     }
@@ -125,9 +125,13 @@ class UserService extends GetxService {
     try {
       final info = await req.UserRequest.getUserInfo(uid);
       _userInfo.value = info;
-      appLogger.d('用户信息已更新: uid=${info.uid} nick=${info.nick}');
+      appLogger.logger.d('用户信息已更新: uid=${info.uid} nick=${info.nick}');
     } catch (e, s) {
-      appLogger.e('获取用户信息失败: $e', e, s);
+      appLogger.logger.e(
+        '获取用户信息失败: $e',
+        error: e,
+        stackTrace: s,
+      );
       rethrow;
     }
   }
@@ -138,9 +142,13 @@ class UserService extends GetxService {
     try {
       final data = await finance_request.FinanceRequest.getSwapBalance();
       _walletInfo.value = data;
-      appLogger.d('钱包信息已更新: uid=${data.uid} gold=${data.coinMap?.gold ?? 0}');
+      appLogger.logger.d('钱包信息已更新: uid=${data.uid} gold=${data.coinMap?.gold ?? 0}');
     } catch (e, s) {
-      appLogger.e('获取钱包信息失败: $e', e, s);
+      appLogger.logger.e(
+        '获取钱包信息失败: $e',
+        error: e,
+        stackTrace: s,
+      );
       rethrow;
     }
   }
@@ -150,11 +158,19 @@ class UserService extends GetxService {
       await Future.wait([refreshUserInfo(), refreshWalletInfo()]);
     } catch (error, stack) {
       if (retry >= _maxInitRetry) {
-        appLogger.e('用户服务初始化失败，已超过最大重试次数: $error', error, stack);
+        appLogger.logger.e(
+          '用户服务初始化失败，已超过最大重试次数: $error',
+          error: error,
+          stackTrace: stack,
+        );
         rethrow;
       }
       final backoff = Duration(milliseconds: 500 * (retry + 1));
-      appLogger.w('用户服务初始化失败，准备第${retry + 1}次重试: $error', error, stack);
+      appLogger.logger.w(
+        '用户服务初始化失败，准备第${retry + 1}次重试: $error',
+        error: error,
+        stackTrace: stack,
+      );
       await Future.delayed(backoff);
       return init(retry: retry + 1);
     }
@@ -164,7 +180,7 @@ class UserService extends GetxService {
   /// 要求：收到内购成功事件后刷新用户信息和钱包信息，保证金币等余额及时更新。
   Future<void> _onIapPaymentSuccess(IapPaymentSuccessEvent event) async {
     if (!isLoggedIn.value) return;
-    appLogger.d(
+    appLogger.logger.d(
       '收到内购支付成功事件，准备刷新用户信息与钱包: orderId=${event.orderId} goodsCode=${event.goodsCode}',
     );
     try {
@@ -173,7 +189,11 @@ class UserService extends GetxService {
         refreshWalletInfo(),
       ]);
     } catch (e, s) {
-      appLogger.e('处理内购支付成功事件失败: $e', e, s);
+      appLogger.logger.e(
+        '处理内购支付成功事件失败: $e',
+        error: e,
+        stackTrace: s,
+      );
     }
   }
 }

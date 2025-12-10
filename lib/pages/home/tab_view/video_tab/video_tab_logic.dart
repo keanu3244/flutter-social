@@ -102,7 +102,11 @@ class VideoTabLogic extends GetxController with WidgetsBindingObserver {
       final action = reset
           ? 'Refresh recommend list'
           : 'Load more recommend list';
-      appLogger.e('$action failed: $e', e, s);
+      appLogger.logger.e(
+        '$action failed: $e',
+        error: e,
+        stackTrace: s,
+      );
     } finally {
       _loading = false;
     }
@@ -127,7 +131,11 @@ class VideoTabLogic extends GetxController with WidgetsBindingObserver {
         _cleanVisibleUids();
       }
     } catch (e, s) {
-      appLogger.w('Load recommend cache failed: $e', e, s);
+      appLogger.logger.w(
+        'Load recommend cache failed: $e',
+        error: e,
+        stackTrace: s,
+      );
     }
   }
 
@@ -138,7 +146,11 @@ class VideoTabLogic extends GetxController with WidgetsBindingObserver {
           list.map((e) => e.toJson()).toList();
       await _storage.write(StorageKey.homeRecommendListCache, jsonList);
     } catch (e, s) {
-      appLogger.w('Save recommend cache failed: $e', e, s);
+      appLogger.logger.w(
+        'Save recommend cache failed: $e',
+        error: e,
+        stackTrace: s,
+      );
     }
   }
 
@@ -164,7 +176,11 @@ class VideoTabLogic extends GetxController with WidgetsBindingObserver {
         statusMap[uid] = newShow; // 仅写入变化项
       }
     } catch (e, s) {
-      appLogger.e('Refresh online status failed: $e', e, s);
+      appLogger.logger.e(
+        'Refresh online status failed: $e',
+        error: e,
+        stackTrace: s,
+      );
     } finally {
       _refreshingOnlineStatus = false;
     }

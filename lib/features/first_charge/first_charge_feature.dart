@@ -94,7 +94,11 @@ class FirstChargeFeature extends GetxService {
       if (_latestRequestKey != requestKey) {
         return;
       }
-      appLogger.e('获取首充商品失败', e, s);
+      appLogger.logger.e(
+        '获取首充商品失败',
+        error: e,
+        stackTrace: s,
+      );
       reset(errorMessage: '$e');
       state.value = state.value.copyWith(loading: false);
     }

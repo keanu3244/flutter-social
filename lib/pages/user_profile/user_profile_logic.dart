@@ -77,7 +77,11 @@ class UserProfileLogic extends GetxController {
         state.userLoading.value = ProfileLoadingStatus.loading;
       }
     } catch (e, s) {
-      appLogger.e('Read cached user failed: $e', e, s);
+      appLogger.logger.e(
+        'Read cached user failed: $e',
+        error: e,
+        stackTrace: s,
+      );
       state.userLoading.value = ProfileLoadingStatus.loading;
     }
 
@@ -92,7 +96,11 @@ class UserProfileLogic extends GetxController {
       state.user.value = fresh;
       state.userLoading.value = ProfileLoadingStatus.success;
     } catch (e, s) {
-      appLogger.e('Load user info failed: $e', e, s);
+      appLogger.logger.e(
+        'Load user info failed: $e',
+        error: e,
+        stackTrace: s,
+      );
       if (state.user.value == null) {
         state.userLoading.value = ProfileLoadingStatus.failure;
       }
@@ -113,7 +121,11 @@ class UserProfileLogic extends GetxController {
         state.albumLoading.value = ProfileLoadingStatus.loading;
       }
     } catch (e, s) {
-      appLogger.e('Read cached albums failed: $e', e, s);
+      appLogger.logger.e(
+        'Read cached albums failed: $e',
+        error: e,
+        stackTrace: s,
+      );
       state.albumLoading.value = ProfileLoadingStatus.loading;
     }
 
@@ -128,7 +140,11 @@ class UserProfileLogic extends GetxController {
       state.albums.assignAll(latest);
       state.albumLoading.value = ProfileLoadingStatus.success;
     } catch (e, s) {
-      appLogger.e('Load user album failed: $e', e, s);
+      appLogger.logger.e(
+        'Load user album failed: $e',
+        error: e,
+        stackTrace: s,
+      );
       if (state.albums.isEmpty) {
         state.albumLoading.value = ProfileLoadingStatus.failure;
       }
@@ -148,7 +164,11 @@ class UserProfileLogic extends GetxController {
             state.statusLoading.value = ProfileLoadingStatus.success;
           },
           onError: (Object error, StackTrace stackTrace) {
-            appLogger.e('Load online status failed: $error', error, stackTrace);
+            appLogger.logger.e(
+              'Load online status failed: $error',
+              error: error,
+              stackTrace: stackTrace,
+            );
             state.statusLoading.value = ProfileLoadingStatus.failure;
           },
         );
@@ -159,7 +179,7 @@ class UserProfileLogic extends GetxController {
     final um.UserInfo? userInfo = state.user.value;
     final int peerUid = userInfo?.uid.toInt() ?? args.uid.toInt();
     if (peerUid <= 0) {
-      appLogger.w('无法进入聊天：无效的目标 uid=$peerUid');
+      appLogger.logger.w('无法进入聊天：无效的目标 uid=$peerUid');
       Get.rawSnackbar(message: TranslationKeys.requestFailed.tr);
       return;
     }
@@ -240,7 +260,11 @@ class UserProfileLogic extends GetxController {
       final res = await AnchorRequest.checkBlock(targetUid: targetUid);
       state.isBlocked.value = res.isBlack;
     } catch (e, s) {
-      appLogger.e('checkBlock failed: $e', e, s);
+      appLogger.logger.e(
+        'checkBlock failed: $e',
+        error: e,
+        stackTrace: s,
+      );
     }
   }
 
@@ -260,10 +284,18 @@ class UserProfileLogic extends GetxController {
       );
       state.isBlocked.value = !currentlyBlocked;
     } on ServerException catch (error, s) {
-      appLogger.e('block/unblock server error: ${error.message}', error, s);
+      appLogger.logger.e(
+        'block/unblock server error: ${error.message}',
+        error: error,
+        stackTrace: s,
+      );
       SmartDialog.showToast(error.message);
     } catch (e, s) {
-      appLogger.e('block/unblock failed: $e', e, s);
+      appLogger.logger.e(
+        'block/unblock failed: $e',
+        error: e,
+        stackTrace: s,
+      );
       SmartDialog.showToast(TranslationKeys.requestFailed.tr);
     } finally {
       SmartDialog.dismiss(status: SmartStatus.loading);

@@ -139,7 +139,11 @@ class ImFacade extends GetxService {
         peerAvatar: peerAvatar,
       );
     } catch (error, stack) {
-      appLogger.e('发送消息失败: $error', error, stack);
+      appLogger.logger.e(
+        '发送消息失败: $error',
+        error: error,
+        stackTrace: stack,
+      );
       rethrow;
     }
   }
@@ -426,7 +430,11 @@ class ImFacade extends GetxService {
           }
         }
       } catch (error, stack) {
-        appLogger.e('同步长链即时消息失败: $error', error, stack);
+        appLogger.logger.e(
+          '同步长链即时消息失败: $error',
+          error: error,
+          stackTrace: stack,
+        );
       }
     }
   }

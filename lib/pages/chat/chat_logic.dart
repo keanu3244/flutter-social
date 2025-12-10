@@ -354,13 +354,21 @@ class ChatLogic extends GetxController implements ChatHistoryController {
       }
       await action.onExecute();
     } catch (e, s) {
-      appLogger.e('快捷操作失败: $e', e, s);
+      appLogger.logger.e(
+        '快捷操作失败: $e',
+        error: e,
+        stackTrace: s,
+      );
       feedback.showToast(TranslationKeys.requestFailed.tr);
       if (action.retryOnError) {
         try {
           await action.onExecute();
         } catch (err, stack) {
-          appLogger.e('快捷操作重试失败: $err', err, stack);
+          appLogger.logger.e(
+            '快捷操作重试失败: $err',
+            error: err,
+            stackTrace: stack,
+          );
           feedback.showToast(TranslationKeys.requestFailed.tr);
         }
       }
@@ -522,7 +530,11 @@ class ChatLogic extends GetxController implements ChatHistoryController {
         source: source,
       );
     } catch (e, s) {
-      appLogger.e('发起通话失败: $e', e, s);
+      appLogger.logger.e(
+        '发起通话失败: $e',
+        error: e,
+        stackTrace: s,
+      );
       feedback.showToast(TranslationKeys.requestFailed.tr);
     }
   }
@@ -546,7 +558,11 @@ class ChatLogic extends GetxController implements ChatHistoryController {
       if (file == null) return;
       await sendImageMessage(file);
     } catch (e, s) {
-      appLogger.e('拍照发送失败: $e', e, s);
+      appLogger.logger.e(
+        '拍照发送失败: $e',
+        error: e,
+        stackTrace: s,
+      );
       feedback.showToast(TranslationKeys.requestFailed.tr);
     }
   }
@@ -644,7 +660,11 @@ class ChatLogic extends GetxController implements ChatHistoryController {
       }
       await _syncMessagesFromRemote(direction: 1, referenceMsgId: 0, size: 30);
     } catch (e, s) {
-      appLogger.e('加载聊天记录失败: $e', e, s);
+      appLogger.logger.e(
+        '加载聊天记录失败: $e',
+        error: e,
+        stackTrace: s,
+      );
       feedback.showToast(TranslationKeys.requestFailed.tr);
       state.hasMore.value = false;
     } finally {
@@ -670,7 +690,11 @@ class ChatLogic extends GetxController implements ChatHistoryController {
         size: 20,
       );
     } catch (e, s) {
-      appLogger.e('加载更多聊天记录失败: $e', e, s);
+      appLogger.logger.e(
+        '加载更多聊天记录失败: $e',
+        error: e,
+        stackTrace: s,
+      );
       feedback.showToast(TranslationKeys.requestFailed.tr);
     } finally {
       state.loadingMore.value = false;
@@ -731,7 +755,11 @@ class ChatLogic extends GetxController implements ChatHistoryController {
         await _cleanDirectory(chatAudiosDir, threshold);
       }
     } catch (e, s) {
-      appLogger.w('清理媒体缓存失败: $e', e, s);
+      appLogger.logger.w(
+        '清理媒体缓存失败: $e',
+        error: e,
+        stackTrace: s,
+      );
     }
   }
 
@@ -965,7 +993,10 @@ class ChatLogic extends GetxController implements ChatHistoryController {
         feedback.dismissLoading();
         loadingVisible = false;
       }
-      appLogger.e('$logContext失败: ${error.message}', error, null);
+      appLogger.logger.e(
+        '$logContext失败: ${error.message}',
+        error: error,
+      );
       if (error.statusCode == 20000) {
         // IM 送礼余额不足 → 拉起充值弹窗
         CoinStoreBottomSheet.show(from: RechargeFrom.giftIm);
@@ -979,7 +1010,11 @@ class ChatLogic extends GetxController implements ChatHistoryController {
         feedback.dismissLoading();
         loadingVisible = false;
       }
-      appLogger.e('$logContext异常: $error', error, stack);
+      appLogger.logger.e(
+        '$logContext异常: $error',
+        error: error,
+        stackTrace: stack,
+      );
       feedback.showToast(TranslationKeys.requestFailed.tr);
     }
   }
@@ -1067,7 +1102,11 @@ class ChatLogic extends GetxController implements ChatHistoryController {
       unawaited(UserService.to.refreshWalletInfo());
       _scrollToBottom();
     } on ServerException catch (e, stack) {
-      appLogger.e('发送消息失败: ${e.message}', e, stack);
+      appLogger.logger.e(
+        '发送消息失败: ${e.message}',
+        error: e,
+        stackTrace: stack,
+      );
       // 状态码 20000：余额不足 → 拉起充值弹窗
       if (e.statusCode == 20000) {
         dismissKeyboard();
@@ -1076,7 +1115,11 @@ class ChatLogic extends GetxController implements ChatHistoryController {
       // 无论何种服务端错误，都提示文案
       feedback.showToast(e.message);
     } catch (error, stack) {
-      appLogger.e('发送消息失败: $error', error, stack);
+      appLogger.logger.e(
+        '发送消息失败: $error',
+        error: error,
+        stackTrace: stack,
+      );
       final AppException exception = error is AppException ? error : ExceptionHandler.handleError(error);
       feedback.showToast(exception.message);
     } finally {
@@ -1146,7 +1189,11 @@ class ChatLogic extends GetxController implements ChatHistoryController {
             );
           },
           onError: (Object error, StackTrace stack) {
-            appLogger.e('监听消息流失败: $error', error, stack);
+            appLogger.logger.e(
+              '监听消息流失败: $error',
+              error: error,
+              stackTrace: stack,
+            );
           },
         );
   }
@@ -1186,7 +1233,11 @@ class ChatLogic extends GetxController implements ChatHistoryController {
         size: 20,
       );
     } catch (e, s) {
-      appLogger.e('刷新通话后聊天消息失败: $e', e, s);
+      appLogger.logger.e(
+        '刷新通话后聊天消息失败: $e',
+        error: e,
+        stackTrace: s,
+      );
     }
   }
 
@@ -1370,7 +1421,11 @@ class ChatLogic extends GetxController implements ChatHistoryController {
       );
       feedback.showToast(TranslationKeys.commonClearChat.tr);
     } catch (e, s) {
-      appLogger.e('清空聊天记录失败: $e', e, s);
+      appLogger.logger.e(
+        '清空聊天记录失败: $e',
+        error: e,
+        stackTrace: s,
+      );
       feedback.showToast(TranslationKeys.requestFailed.tr);
     } finally {
       feedback.dismissLoading();

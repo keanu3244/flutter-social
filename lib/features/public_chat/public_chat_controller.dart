@@ -191,7 +191,11 @@ class PublicChatController extends GetxController {
         }
       }
     } catch (e, s) {
-      appLogger.e('[PublicChat] translate failed: $e', e, s);
+      appLogger.logger.e(
+        '[PublicChat] translate failed: $e',
+        error: e,
+        stackTrace: s,
+      );
     } finally {
       msg.isTranslating = false;
       messages.refresh();

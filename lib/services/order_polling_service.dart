@@ -74,7 +74,7 @@ class OrderPollingService extends GetxService {
   /// 返回 Future，成功时包含订单数据，失败或超时时抛出异常
   Future<OrderPollingResult> startPolling(String orderId) async {
     if (_isPolling) {
-      appLogger.w('已有轮询任务正在进行，先停止现有任务');
+      appLogger.logger.w('已有轮询任务正在进行，先停止现有任务');
       stopPolling();
     }
 
@@ -82,7 +82,7 @@ class OrderPollingService extends GetxService {
     _isPolling = true;
     _attempts = 0;
 
-    appLogger.i('开始轮询订单状态: $orderId');
+    appLogger.logger.i('开始轮询订单状态: $orderId');
 
     final completer = Completer<OrderPollingResult>();
 
@@ -101,13 +101,13 @@ class OrderPollingService extends GetxService {
       }
 
       _attempts++;
-      appLogger.d('轮询订单状态 (第 $_attempts 次): $orderId');
+      appLogger.logger.d('轮询订单状态 (第 $_attempts 次): $orderId');
 
       // 检查是否超时
       if (_attempts >= _maxAttempts) {
         stopPolling();
         if (!completer.isCompleted) {
-          appLogger.w('订单轮询超时: $orderId');
+          appLogger.logger.w('订单轮询超时: $orderId');
           completer.complete(
             const OrderPollingResult(
               status: OrderPollingStatus.timeout,
@@ -127,7 +127,7 @@ class OrderPollingService extends GetxService {
         if (orderStatus.status == OrderStatus.paid) {
           stopPolling();
           if (!completer.isCompleted) {
-            appLogger.i('订单支付成功: $orderId');
+            appLogger.logger.i('订单支付成功: $orderId');
             completer.complete(
               OrderPollingResult(
                 status: OrderPollingStatus.paySuccess,
@@ -138,7 +138,7 @@ class OrderPollingService extends GetxService {
         } else if (orderStatus.status == OrderStatus.failed) {
           stopPolling();
           if (!completer.isCompleted) {
-            appLogger.w('订单支付失败: $orderId');
+            appLogger.logger.w('订单支付失败: $orderId');
             completer.complete(
               OrderPollingResult(
                 status: OrderPollingStatus.payFailed,
@@ -150,7 +150,11 @@ class OrderPollingService extends GetxService {
         }
         // 其他状态（pending）继续轮询
       } catch (e, s) {
-        appLogger.w('轮询订单状态出错: $orderId', e, s);
+        appLogger.logger.w(
+          '轮询订单状态出错: $orderId',
+          error: e,
+          stackTrace: s,
+        );
         // 出错时不立即停止，继续重试
       }
     });
@@ -162,7 +166,7 @@ class OrderPollingService extends GetxService {
   void stopPolling() {
     if (!_isPolling) return;
 
-    appLogger.i('停止订单轮询: $_pendingOrderId');
+    appLogger.logger.i('停止订单轮询: $_pendingOrderId');
     _timer?.cancel();
     _timer = null;
     _pendingOrderId = null;

@@ -90,7 +90,7 @@ class ChatImageRegistry {
       // 全量并发预加载所有图片
       await Future.wait(futures);
     } catch (e) {
-      appLogger.w('Failed to preload some images: $e');
+      appLogger.logger.w('Failed to preload some images: $e');
       // 预加载失败不影响主流程
     }
   }

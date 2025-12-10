@@ -83,7 +83,7 @@ class HttpLogInterceptor extends Interceptor {
 
     _appendDivider(buffer, '└');
 
-    appLogger.d(buffer.toString());
+    appLogger.logger.d(buffer.toString());
 
     handler.next(options);
   }
@@ -129,11 +129,11 @@ class HttpLogInterceptor extends Interceptor {
 
     // 根据状态码选择日志级别输出
     if (statusCode >= 200 && statusCode < 300) {
-      appLogger.d(buffer.toString());
+      appLogger.logger.d(buffer.toString());
     } else if (statusCode >= 400 && statusCode < 500) {
-      appLogger.w(buffer.toString());
+      appLogger.logger.w(buffer.toString());
     } else {
-      appLogger.i(buffer.toString());
+      appLogger.logger.i(buffer.toString());
     }
 
     handler.next(response);
@@ -173,7 +173,7 @@ class HttpLogInterceptor extends Interceptor {
     }
     _appendDivider(buffer, '└');
 
-    appLogger.e(buffer.toString());
+    appLogger.logger.e(buffer.toString());
 
     handler.next(err);
   }

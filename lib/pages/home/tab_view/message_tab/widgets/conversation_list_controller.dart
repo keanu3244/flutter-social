@@ -91,11 +91,11 @@ class ConversationListController extends GetxController
             _im.refreshTotalUnread(),
           ]).timeout(const Duration(seconds: 10));
         } on TimeoutException {
-          appLogger.w('ConversationList initialization timeout after 10 seconds');
+          appLogger.logger.w('ConversationList initialization timeout after 10 seconds');
         }
       }
     } catch (e) {
-      appLogger.w('ConversationList ensureInit failed: $e');
+      appLogger.logger.w('ConversationList ensureInit failed: $e');
     }
   }
 
@@ -177,7 +177,11 @@ class ConversationListController extends GetxController
       await task();
       await refreshList();
     } catch (e, s) {
-      appLogger.e('Conversation action failed: $e', e, s);
+      appLogger.logger.e(
+        'Conversation action failed: $e',
+        error: e,
+        stackTrace: s,
+      );
       SmartDialog.showToast(TranslationKeys.requestFailed.tr);
     } finally {
       SmartDialog.dismiss();
@@ -306,7 +310,11 @@ class ConversationListController extends GetxController
         statusMap[uid] = newShow;
       }
     } catch (e, s) {
-      appLogger.e('Refresh conversation online status failed: $e', e, s);
+      appLogger.logger.e(
+        'Refresh conversation online status failed: $e',
+        error: e,
+        stackTrace: s,
+      );
     } finally {
       _refreshingOnlineStatus = false;
     }

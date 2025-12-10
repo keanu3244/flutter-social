@@ -30,16 +30,16 @@ class SocketLogger {
     // 统一使用 appLogger 输出，避免直接使用 print
     switch (level) {
       case SocketLogLevel.debug:
-        appLogger.d('[$tag] $rendered');
+        appLogger.logger.d('[$tag] $rendered');
         break;
       case SocketLogLevel.info:
-        appLogger.i('[$tag] $rendered');
+        appLogger.logger.i('[$tag] $rendered');
         break;
       case SocketLogLevel.warning:
-        appLogger.w('[$tag] $rendered');
+        appLogger.logger.w('[$tag] $rendered');
         break;
       case SocketLogLevel.error:
-        appLogger.e('[$tag] $rendered');
+        appLogger.logger.e('[$tag] $rendered');
         break;
     }
   }

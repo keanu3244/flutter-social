@@ -25,7 +25,7 @@ class CoinStoreBottomSheet extends StatelessWidget {
   /// 展示全局底部弹窗
   static Future<void> show({required RechargeFrom from}) async {
     // 简单埋点
-    appLogger.d('金币商店弹窗曝光 from=${from.path}');
+    appLogger.logger.d('金币商店弹窗曝光 from=${from.path}');
     await SmartDialog.show(
       tag: _tag,
       alignment: Alignment.bottomCenter,
