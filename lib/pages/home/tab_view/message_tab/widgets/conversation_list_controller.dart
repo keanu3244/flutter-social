@@ -7,6 +7,7 @@ import 'package:get/get.dart';
 import '../../../../../core/http/request/im.dart';
 import '../../../../../core/http/request/online_status.dart';
 import '../../../../../core/logger/app_logger.dart';
+import '../../../../../core/utils/toast_util.dart';
 import '../../../../../data/models/im_models.dart' as im;
 import '../../../../../data/models/status_models.dart';
 import '../../../../../i18n/index.dart';
@@ -111,7 +112,7 @@ class ConversationListController extends GetxController
   Future<void> togglePinConversation(im.ContactsData data) async {
     final int? contactId = data.contactId?.toInt();
     if (contactId == null || contactId <= 0) {
-      SmartDialog.showToast(TranslationKeys.requestFailed.tr);
+      ToastUtil.show(TranslationKeys.requestFailed.tr);
       return;
     }
     final bool isPinned = data.contactBusType == 50;
@@ -127,7 +128,7 @@ class ConversationListController extends GetxController
   Future<void> deleteConversation(im.ContactsData data) async {
     final num? contactId = data.contactId;
     if (contactId == null) {
-      SmartDialog.showToast(TranslationKeys.requestFailed.tr);
+      ToastUtil.show(TranslationKeys.requestFailed.tr);
       return;
     }
     final int? peerId = data.peerUser?.uid;
@@ -182,7 +183,7 @@ class ConversationListController extends GetxController
         error: e,
         stackTrace: s,
       );
-      SmartDialog.showToast(TranslationKeys.requestFailed.tr);
+      ToastUtil.show(TranslationKeys.requestFailed.tr);
     } finally {
       SmartDialog.dismiss();
     }

@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:shimmer/shimmer.dart';
 
 import '../../../constants/app_colors.dart';
+import '../../../core/utils/toast_util.dart';
 import '../../../data/models/status_models.dart';
 import '../../../data/models/user_models.dart';
 import '../../../gen/assets.gen.dart';
@@ -256,7 +256,7 @@ class _ProfileInfo extends StatelessWidget {
 
   void _copyUid(num uid) {
     Clipboard.setData(ClipboardData(text: uid.toString())).then((_) {
-      SmartDialog.showToast(
+      ToastUtil.show(
         TranslationKeys.copySuccess.trParams({'text': uid.toString()}),
       );
     });

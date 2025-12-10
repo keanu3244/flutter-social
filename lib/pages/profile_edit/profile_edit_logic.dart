@@ -1,10 +1,11 @@
-import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:inke_1v1_demo/core/error/app_exceptions.dart';
 
 import '../../core/logger/app_logger.dart';
 import '../../core/http/request/upload.dart';
+import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+import '../../core/utils/toast_util.dart';
 import '../../data/models/self_center_models.dart';
 import '../../data/models/user_models.dart';
 import '../../i18n/index.dart';
@@ -63,10 +64,7 @@ class ProfileEditLogic extends GetxController {
 
   /// 统一的 Toast 提示
   void _showToast(String message) {
-    SmartDialog.showToast(
-      message,
-      displayTime: const Duration(seconds: 2),
-    );
+    ToastUtil.show(message);
   }
 
   /// 统一的错误处理

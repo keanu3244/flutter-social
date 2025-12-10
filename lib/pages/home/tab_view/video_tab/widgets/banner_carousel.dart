@@ -7,6 +7,7 @@ import 'package:get/get.dart';
 
 import 'package:inke_1v1_demo/core/logger/app_logger.dart';
 import 'package:inke_1v1_demo/core/http/request/app.dart';
+import 'package:inke_1v1_demo/core/utils/toast_util.dart';
 import 'package:inke_1v1_demo/data/models/anchor_models.dart';
 import 'package:inke_1v1_demo/i18n/translation_keys.dart';
 import 'package:inke_1v1_demo/i18n/translation_service.dart';
@@ -143,7 +144,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
 
     final int? uid = UserService.to.uid;
     if (uid == null) {
-      SmartDialog.showToast(TranslationKeys.notLoggedIn.tr);
+      ToastUtil.show(TranslationKeys.notLoggedIn.tr);
       return;
     }
 
@@ -179,7 +180,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
         stackTrace: s,
       );
       SmartDialog.dismiss();
-      SmartDialog.showToast(TranslationKeys.requestFailed.tr);
+      ToastUtil.show(TranslationKeys.requestFailed.tr);
     }
   }
 

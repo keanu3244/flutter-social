@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 import '../constants/h5_web_link.dart';
 import '../core/http/request/pay.dart';
 import '../core/logger/app_logger.dart';
+import '../core/utils/toast_util.dart';
 import '../data/models/pay_models.dart';
 import '../data/repository/coin_store_repository.dart';
 import '../features/first_charge/first_charge_feature.dart';
@@ -157,7 +158,7 @@ class GoodsService extends GetxService {
         error: e,
         stackTrace: s,
       );
-      SmartDialog.showToast(TranslationKeys.systemError.tr);
+      ToastUtil.show(TranslationKeys.systemError.tr);
     } finally {
       pageLoading.value = false;
       if (_pendingRefresh) {
@@ -185,7 +186,7 @@ class GoodsService extends GetxService {
       _firstChargeFeature.reset();
       _goodsTimer.stop();
       _latestProductRequestKey = null;
-      SmartDialog.showToast(err.message);
+      ToastUtil.show(err.message);
       return;
     }
 
@@ -228,7 +229,7 @@ class GoodsService extends GetxService {
         error: e,
         stackTrace: s,
       );
-      SmartDialog.showToast(TranslationKeys.requestFailed.tr);
+      ToastUtil.show(TranslationKeys.requestFailed.tr);
     } finally {
       channelLoading.value = false;
     }
@@ -302,7 +303,7 @@ class GoodsService extends GetxService {
         error: e,
         stackTrace: s,
       );
-      SmartDialog.showToast(TranslationKeys.requestFailed.tr);
+      ToastUtil.show(TranslationKeys.requestFailed.tr);
       products.clear();
       selectedProduct.value = null;
       selectedProductIndex.value = -1;
@@ -340,11 +341,11 @@ class GoodsService extends GetxService {
     final ProductItem? product = selectedProduct.value;
     final MannerItem? manner = selectedChannel.value;
     if (product == null) {
-      SmartDialog.showToast(TranslationKeys.coinStoreNoProducts.tr);
+      ToastUtil.show(TranslationKeys.coinStoreNoProducts.tr);
       return;
     }
     if (manner == null || manner.mannerId == null) {
-      SmartDialog.showToast(TranslationKeys.coinStoreNoChannels.tr);
+      ToastUtil.show(TranslationKeys.coinStoreNoChannels.tr);
       return;
     }
 
@@ -355,7 +356,7 @@ class GoodsService extends GetxService {
   Future<void> confirmFirstCharge(ProductItem product) async {
     final MannerItem? manner = selectedChannel.value;
     if (manner == null || manner.mannerId == null) {
-      SmartDialog.showToast(TranslationKeys.coinStoreNoChannels.tr);
+      ToastUtil.show(TranslationKeys.coinStoreNoChannels.tr);
       return;
     }
     trackFirstRechargePopupClick();
@@ -413,11 +414,11 @@ class GoodsService extends GetxService {
     final PaymentManner? mannerId = manner.mannerId;
     final int? chargeId = product.id;
     if (chargeId == null) {
-      SmartDialog.showToast(TranslationKeys.systemError.tr);
+      ToastUtil.show(TranslationKeys.systemError.tr);
       return;
     }
     if (mannerId == null) {
-      SmartDialog.showToast(TranslationKeys.coinStoreNoChannels.tr);
+      ToastUtil.show(TranslationKeys.coinStoreNoChannels.tr);
       return;
     }
     if (mannerId == PaymentManner.apple || mannerId == PaymentManner.google) {
@@ -444,7 +445,7 @@ class GoodsService extends GetxService {
         if ((res.orderId?.isNotEmpty ?? false)) {
           // 无跳转链接时仍尝试轮询订单状态
         } else {
-          SmartDialog.showToast(TranslationKeys.systemError.tr);
+          ToastUtil.show(TranslationKeys.systemError.tr);
         }
       }
     } catch (e, s) {
@@ -453,7 +454,7 @@ class GoodsService extends GetxService {
         error: e,
         stackTrace: s,
       );
-      SmartDialog.showToast(TranslationKeys.requestFailed.tr);
+      ToastUtil.show(TranslationKeys.requestFailed.tr);
     } finally {
       confirming.value = false;
     }
@@ -481,7 +482,7 @@ class GoodsService extends GetxService {
     if (_orderPollingAttempts >= _maxOrderPollingAttempts) {
       _stopOrderPolling();
       _trackFirstRechargeResult(success: false);
-      SmartDialog.showToast(TranslationKeys.requestFailed.tr);
+      ToastUtil.show(TranslationKeys.requestFailed.tr);
       return;
     }
     _orderPollingAttempts++;
@@ -496,7 +497,7 @@ class GoodsService extends GetxService {
       } else if (status == OrderStatus.failed) {
         _stopOrderPolling();
         _trackFirstRechargeResult(success: false);
-        SmartDialog.showToast(TranslationKeys.requestFailed.tr);
+        ToastUtil.show(TranslationKeys.requestFailed.tr);
       }
     } catch (e, s) {
       appLogger.logger.e(
@@ -527,13 +528,13 @@ class GoodsService extends GetxService {
     try {
       await SmartDialog.dismiss(tag: 'first-charge-dialog');
     } catch (_) {}
-    SmartDialog.showToast(TranslationKeys.coinStorePaymentSuccess.tr);
+    ToastUtil.show(TranslationKeys.coinStorePaymentSuccess.tr);
   }
 
   Future<void> _handleIapPurchase({required ProductItem product}) async {
     final int? chargeId = product.id;
     if (chargeId == null) {
-      SmartDialog.showToast(TranslationKeys.systemError.tr);
+      ToastUtil.show(TranslationKeys.systemError.tr);
       return;
     }
 
@@ -555,7 +556,7 @@ class GoodsService extends GetxService {
         stackTrace: s,
       );
       _trackFirstRechargeResult(success: false);
-      SmartDialog.showToast(TranslationKeys.requestFailed.tr);
+      ToastUtil.show(TranslationKeys.requestFailed.tr);
     } finally {
       confirming.value = false;
     }
@@ -612,7 +613,7 @@ class GoodsService extends GetxService {
         error: e,
         stackTrace: s,
       );
-      SmartDialog.showToast(TranslationKeys.requestFailed.tr);
+      ToastUtil.show(TranslationKeys.requestFailed.tr);
     }
   }
 }

@@ -2,12 +2,13 @@ import 'dart:async';
 import 'package:crypto/crypto.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import '../../core/error/app_exceptions.dart';
 import '../../core/http/request/index.dart';
 import '../../core/logger/app_logger.dart';
 import '../../core/utils/encrypt/encrypt_utils.dart';
+import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+import '../../core/utils/toast_util.dart';
 import '../../data/models/login_models.dart';
 import '../../i18n/index.dart';
 import '../../routes/app_routes.dart';
@@ -50,7 +51,7 @@ class PhoneLoginLogic extends GetxController {
   Future<void> sendCode() async {
     final phone = phoneController.text.trim();
     if (phone.isEmpty) {
-      SmartDialog.showToast(TranslationKeys.phoneNumberRequired.tr);
+      ToastUtil.show(TranslationKeys.phoneNumberRequired.tr);
       return;
     }
 
@@ -74,13 +75,13 @@ class PhoneLoginLogic extends GetxController {
       final response = await UserRequest.sendPhoneCode(request);
       _requestId = response.requestId;
 
-      SmartDialog.showToast(TranslationKeys.codeSentSuccess.tr);
+      ToastUtil.show(TranslationKeys.codeSentSuccess.tr);
 
       // 开始倒计时
       _startCountdown();
     } on ServerException catch (e) {
       appLogger.logger.e('发送验证码失败: $e');
-      SmartDialog.showToast(e.message);
+      ToastUtil.show(e.message);
     } catch (e) {
       appLogger.logger.e('发送验证码失败: $e');
     } finally {
@@ -94,17 +95,17 @@ class PhoneLoginLogic extends GetxController {
     final code = codeController.text.trim();
 
     if (phone.isEmpty) {
-      SmartDialog.showToast(TranslationKeys.phoneNumberRequired.tr);
+      ToastUtil.show(TranslationKeys.phoneNumberRequired.tr);
       return;
     }
 
     if (code.isEmpty) {
-      SmartDialog.showToast(TranslationKeys.verificationCodeRequired.tr);
+      ToastUtil.show(TranslationKeys.verificationCodeRequired.tr);
       return;
     }
 
     if (_requestId == null) {
-      SmartDialog.showToast(TranslationKeys.sendCode.tr);
+      ToastUtil.show(TranslationKeys.sendCode.tr);
       return;
     }
 
@@ -138,7 +139,7 @@ class PhoneLoginLogic extends GetxController {
           session: loginData.session,
         );
 
-        SmartDialog.showToast(TranslationKeys.loginSuccess.tr);
+        ToastUtil.show(TranslationKeys.loginSuccess.tr);
 
         // 登录成功后初始化数据
         try {
@@ -157,12 +158,12 @@ class PhoneLoginLogic extends GetxController {
       }
     } on ServerException catch (e) {
       appLogger.logger.e('手机号登录失败: $e');
-      SmartDialog.showToast(e.message);
+      ToastUtil.show(e.message);
     } catch (e) {
       appLogger.logger.e('手机号登录失败: $e');
     } finally {
       isLoading.value = false;
-      SmartDialog.dismiss();
+      SmartDialog.dismiss(status: SmartStatus.loading);
     }
   }
 

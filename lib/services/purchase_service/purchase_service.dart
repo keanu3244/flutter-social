@@ -16,6 +16,7 @@ import '../../core/error/app_exceptions.dart';
 import '../../core/http/request/client.dart';
 import '../../core/http/request/pay.dart';
 import '../../core/logger/app_logger.dart';
+import '../../core/utils/toast_util.dart';
 import '../../data/models/pay_models.dart';
 import '../event_bus_service.dart';
 import '../events/payment_events.dart';
@@ -102,7 +103,7 @@ class PurchaseService extends GetxService with RechargeOrderCache {
         '[IAP] 创建订单失败 goodsCode=$goodsCode code=${e.statusCode} msg=${e.message}',
       );
       SmartDialog.dismiss(status: SmartStatus.loading);
-      SmartDialog.showToast(e.message);
+      ToastUtil.show(e.message);
       _createOrderRespLog(
         result: "error ${e.message}",
         resultCode: e.statusCode ?? -1,

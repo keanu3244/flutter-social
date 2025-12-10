@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 
 import '../../../../constants/app_colors.dart';
+import '../../../../core/utils/toast_util.dart';
 import '../../../../data/models/im_models.dart' as im;
 import '../../../../data/models/link_models.dart';
 import '../../../../features/call/service/call_service.dart';
@@ -176,7 +176,7 @@ class _MessageBody extends StatelessWidget {
         uri.queryParameters['peer_id'] ?? uri.queryParameters['peerId'];
     final int? peerId = int.tryParse((raw ?? '').trim());
     if (peerId == null || peerId <= 0) {
-      SmartDialog.showToast(TranslationKeys.requestFailed.tr);
+      ToastUtil.show(TranslationKeys.requestFailed.tr);
       return;
     }
     try {
@@ -185,7 +185,7 @@ class _MessageBody extends StatelessWidget {
         source: CallFrom.imCallRecord,
       );
     } catch (_) {
-      SmartDialog.showToast(TranslationKeys.requestFailed.tr);
+      ToastUtil.show(TranslationKeys.requestFailed.tr);
     }
   }
 
@@ -193,7 +193,7 @@ class _MessageBody extends StatelessWidget {
     final String? urlParam = uri.queryParameters['url'];
     String? finalUrl = urlParam?.trim();
     if (finalUrl == null || finalUrl.isEmpty) {
-      SmartDialog.showToast(TranslationKeys.requestFailed.tr);
+      ToastUtil.show(TranslationKeys.requestFailed.tr);
       return;
     }
     // 尝试解码一次，兼容 encodeURIComponent 传值
@@ -210,7 +210,7 @@ class _MessageBody extends StatelessWidget {
         preventDuplicates: false,
       );
     } catch (_) {
-      SmartDialog.showToast(TranslationKeys.requestFailed.tr);
+      ToastUtil.show(TranslationKeys.requestFailed.tr);
     }
   }
 
@@ -333,7 +333,7 @@ class _CopyableText extends StatelessWidget {
         );
         if (index == 0) {
           await Clipboard.setData(ClipboardData(text: text));
-          SmartDialog.showToast(TranslationKeys.copySuccessSimple.tr);
+          ToastUtil.show(TranslationKeys.copySuccessSimple.tr);
         }
       },
       child: child,

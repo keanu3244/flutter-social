@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
-import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import '../../error/app_exceptions.dart';
+import '../../utils/toast_util.dart';
 
 class ErrorInterceptor extends Interceptor {
   @override
@@ -30,6 +30,6 @@ class ErrorInterceptor extends Interceptor {
   }
 
   void _showErrorToast(String message) {
-    SmartDialog.showToast(message, displayType: SmartToastType.onlyRefresh);
+    ToastUtil.show(message);
   }
 }

@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:inke_1v1_demo/core/logger/app_logger.dart';
+import 'package:inke_1v1_demo/core/utils/toast_util.dart';
 import 'package:inke_1v1_demo/data/models/im_models.dart' as im;
 import 'package:inke_1v1_demo/pages/call/call_incall_logic.dart';
 import 'package:inke_1v1_demo/pages/call/call_ringing_logic.dart';
@@ -146,7 +147,7 @@ class CallService extends GetxService {
   }) async {
     if (_state.value != CallState.idle) {
       appLogger.logger.w('Call ignored: state=${_state.value} busy');
-      SmartDialog.showToast(TranslationKeys.callBusyNoOperation.tr);
+      ToastUtil.show(TranslationKeys.callBusyNoOperation.tr);
       return;
     }
     final int? selfUid = UserService.to.uid;
@@ -204,12 +205,12 @@ class CallService extends GetxService {
       SmartDialog.dismiss(status: SmartStatus.loading);
       if (e.statusCode == 20000) {
         // 金币不足：提示服务端文案并拉起金币商店（根据来源映射）
-        SmartDialog.showToast(e.message);
+        ToastUtil.show(e.message);
         try {
           await CoinStoreBottomSheet.show(from: _rechargeFromFor(source));
         } catch (_) {}
       } else {
-        SmartDialog.showToast(e.message);
+        ToastUtil.show(e.message);
       }
     } catch (e, s) {
       appLogger.logger.e(
@@ -218,7 +219,7 @@ class CallService extends GetxService {
         stackTrace: s,
       );
       SmartDialog.dismiss(status: SmartStatus.loading);
-      SmartDialog.showToast(TranslationKeys.requestFailed.tr);
+      ToastUtil.show(TranslationKeys.requestFailed.tr);
     }
   }
 
@@ -293,14 +294,14 @@ class CallService extends GetxService {
       );
       // 业务码 400：接听失败 → 弹 toast 并关闭来电状态
       if (e.statusCode == 400 && accepted) {
-        SmartDialog.showToast(e.message);
+        ToastUtil.show(e.message);
         _endAndClose(reason: CallEndReason.answerFailed);
         return;
       }
       // 业务码 20000：余额不足 → 弹 toast 并拉起金币商店弹窗（来源：接听来电）
       if (e.statusCode == 20000 && accepted) {
         // 业务要求：toast 先弹，再拉起金币商店
-        SmartDialog.showToast(e.message);
+        ToastUtil.show(e.message);
         // 确保 toast 先渲染一帧；避免与底部弹窗竞争动画层级
         await Future<void>.delayed(const Duration(milliseconds: 350));
         if (_state.value == CallState.ringingIncoming) {
@@ -314,7 +315,7 @@ class CallService extends GetxService {
         return; // 保持在响铃页，等待用户处理
       }
       // 其他服务端错误：统一 toast
-      SmartDialog.showToast(e.message);
+      ToastUtil.show(e.message);
       // 回滚到响铃
       if (accepted) {
         _state.value = CallState.ringingIncoming;
@@ -642,7 +643,7 @@ class CallService extends GetxService {
       // 延迟显示 Toast，避免 Overlay 还未稳定时调用导致 assertion 错误
       WidgetsBinding.instance.addPostFrameCallback((_) {
         try {
-          SmartDialog.showToast(TranslationKeys.callEnded.tr);
+          ToastUtil.show(TranslationKeys.callEnded.tr);
         } catch (_) {}
       });
       _endAndClose(reason: CallEndReason.mediaCancel);
@@ -795,7 +796,7 @@ class CallService extends GetxService {
     // 通话结束提醒：仅在连接中/通话中结束时提示
     if (prev == CallState.inCall || prev == CallState.connecting) {
       try {
-        SmartDialog.showToast(TranslationKeys.callEnded.tr);
+        ToastUtil.show(TranslationKeys.callEnded.tr);
       } catch (_) {}
     }
     appLogger.logger.i(
@@ -1001,7 +1002,7 @@ class CallService extends GetxService {
     // 显示"对方未接听"提示
     WidgetsBinding.instance.addPostFrameCallback((_) {
       try {
-        SmartDialog.showToast(TranslationKeys.callNoAnswer.tr);
+        ToastUtil.show(TranslationKeys.callNoAnswer.tr);
       } catch (_) {}
     });
     _endAndClose(reason: CallEndReason.fakeCallTimeout);

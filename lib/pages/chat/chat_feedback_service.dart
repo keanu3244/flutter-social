@@ -1,6 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 
+import '../../core/utils/toast_util.dart';
+
 /// 聊天模块中统一的 UI 反馈接口。
 ///
 /// 抽象化后，业务逻辑不直接依赖具体弹窗实现，方便测试与未来替换。
@@ -40,10 +42,6 @@ class SmartDialogFeedbackService implements ChatFeedbackService {
     if (state != null && state != AppLifecycleState.resumed) {
       return;
     }
-    SmartDialog.showToast(
-      message,
-      displayType: SmartToastType.onlyRefresh,
-      debounce: true,
-    );
+    ToastUtil.show(message);
   }
 }

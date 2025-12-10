@@ -7,6 +7,7 @@ import 'package:dio/dio.dart';
 
 // 移除对具体请求层的直接依赖，改用仓储聚合
 import '../../core/logger/app_logger.dart';
+import '../../core/utils/toast_util.dart';
 import '../../core/http/request/anchor.dart';
 import '../../core/error/app_exceptions.dart';
 import '../../data/models/anchor_models.dart';
@@ -289,14 +290,14 @@ class UserProfileLogic extends GetxController {
         error: error,
         stackTrace: s,
       );
-      SmartDialog.showToast(error.message);
+      ToastUtil.show(error.message);
     } catch (e, s) {
       appLogger.logger.e(
         'block/unblock failed: $e',
         error: e,
         stackTrace: s,
       );
-      SmartDialog.showToast(TranslationKeys.requestFailed.tr);
+      ToastUtil.show(TranslationKeys.requestFailed.tr);
     } finally {
       SmartDialog.dismiss(status: SmartStatus.loading);
     }

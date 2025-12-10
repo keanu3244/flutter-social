@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 
 import '../core/logger/app_logger.dart';
+import '../core/utils/toast_util.dart';
 import '../data/models/im_models.dart' as im;
 import '../data/models/user_models.dart' show AppI18nShowLangExtension;
 import '../i18n/index.dart';
@@ -54,9 +54,9 @@ class LoginNotifyService extends GetxService {
       try {
         final String? tips = toHandle.langTips?.showLang;
         if (tips != null && tips.isNotEmpty) {
-          SmartDialog.showToast(tips);
+          ToastUtil.show(tips);
         } else {
-          SmartDialog.showToast(TranslationKeys.unauthorized.tr);
+          ToastUtil.show(TranslationKeys.unauthorized.tr);
         }
 
         // 依次停止长连、清理本地态并回到登录页

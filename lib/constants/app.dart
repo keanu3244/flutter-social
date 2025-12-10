@@ -20,9 +20,9 @@ class AppConstants {
   static String get domain => 'useyocall.com';
 
   /// 业务接口请求域名
-  static Uri get apiUrl => Uri.parse('https://service.$domain');
+  static Uri get apiUrl => Uri.parse('https://testservice.$domain');
 
-  static Uri get h5Url => Uri.parse('https://app5.$domain');
+  static Uri get h5Url => Uri.parse('https://testapp5.$domain');
 
   static String get pushAppName => 'yocall';
 
@@ -30,7 +30,7 @@ class AppConstants {
   static String get afAppId => '6503039547'; // 替换为实际的 AppsFlyer App ID (iOS)
   static String get afTemplateId => "tH1m";
 
-  static String get afRoute => 'mottomeet://app';
+  static String get afRoute => 'yocall://app';
 
   static Uri get privacyUrl => Uri.parse('https://www.baidu.com');
 

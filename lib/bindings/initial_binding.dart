@@ -101,7 +101,10 @@ class InitialBinding extends Bindings {
       permanent: true,
     );
     // 启动阶段拉取金币商店相关数据
-    unawaited(goodsService.bootstrap());
+    // 延迟执行，确保 SmartDialog 初始化完成后再调用（避免 toast 队列残留问题）
+    Future.delayed(const Duration(milliseconds: 500), () {
+      goodsService.bootstrap();
+    });
     Get.put<PushNotificationService>(
       PushNotificationService(),
       permanent: true,

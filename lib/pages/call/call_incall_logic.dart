@@ -5,7 +5,6 @@ import 'package:get/get.dart';
 import '../../core/logger/app_logger.dart';
 import 'package:zego_express_engine/zego_express_engine.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
-import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:audio_session/audio_session.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_screen_shot/flutter_screen_shot.dart';
@@ -13,6 +12,7 @@ import 'package:r_forbidshot/r_forbidshot.dart';
 // 无需 rootBundle 与原始 RGBA 送帧（Flutter 3.22.1 暂未公开发送 API）
 
 import '../../core/permissions/permission_manager.dart';
+import '../../core/utils/toast_util.dart';
 import '../../i18n/index.dart';
 import '../../services/user_service.dart';
 import '../../features/call/service/call_service.dart';
@@ -427,7 +427,7 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
           // 刷新金币余额
           unawaited(UserService.to.refreshWalletInfo());
         } catch (e) {
-          SmartDialog.showToast(TranslationKeys.requestFailed.tr);
+          ToastUtil.show(TranslationKeys.requestFailed.tr);
           appLogger.logger.e('payGiftOrder failed: $e');
         }
       },
@@ -552,7 +552,7 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
       unawaited(_applyDummyImagePath());
       await joinRoom();
     } catch (e) {
-      SmartDialog.showToast(TranslationKeys.requestFailed.tr);
+      ToastUtil.show(TranslationKeys.requestFailed.tr);
       appLogger.logger.e('init zego engine failed: $e');
     }
   }
@@ -750,7 +750,7 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
       // 按需绑定远端画布
       _rebindRemoteIfNeeded();
     } catch (e) {
-      SmartDialog.showToast(TranslationKeys.requestFailed.tr);
+      ToastUtil.show(TranslationKeys.requestFailed.tr);
       appLogger.logger.e('loginRoom failed: $e');
       connectionStatus.value = '加入房间失败';
     } finally {
@@ -790,7 +790,7 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
       } catch (_) {}
       await ZegoExpressEngine.instance.logoutRoom(roomID);
     } catch (e) {
-      SmartDialog.showToast(TranslationKeys.requestFailed.tr);
+      ToastUtil.show(TranslationKeys.requestFailed.tr);
       appLogger.logger.e('logoutRoom failed: $e');
     } finally {
       isLoading.value = false;
@@ -809,7 +809,7 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
         '[InCall] 开始推流失败: $e',
         error: e,
       );
-      SmartDialog.showToast(TranslationKeys.requestFailed.tr);
+      ToastUtil.show(TranslationKeys.requestFailed.tr);
     }
   }
 
@@ -819,7 +819,7 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
       await ZegoExpressEngine.instance.stopPublishingStream();
       await ZegoExpressEngine.instance.stopPreview();
     } catch (e) {
-      SmartDialog.showToast(TranslationKeys.requestFailed.tr);
+      ToastUtil.show(TranslationKeys.requestFailed.tr);
       appLogger.logger.e('stopPublishing/stopPreview failed: $e');
     }
   }
@@ -964,7 +964,7 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
       await ZegoExpressEngine.instance.useFrontCamera(next);
       isFrontCamera.value = next;
     } catch (e) {
-      SmartDialog.showToast(TranslationKeys.requestFailed.tr);
+      ToastUtil.show(TranslationKeys.requestFailed.tr);
       appLogger.logger.e('useFrontCamera failed: $e');
     }
   }
@@ -977,7 +977,7 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
         isSpeakerOn.value,
       );
     } catch (e) {
-      SmartDialog.showToast(TranslationKeys.requestFailed.tr);
+      ToastUtil.show(TranslationKeys.requestFailed.tr);
       appLogger.logger.e('setAudioRouteToSpeaker failed: $e');
       isSpeakerOn.value = !isSpeakerOn.value;
     }
@@ -1150,7 +1150,7 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
       textInputController.clear();
       return true;
     } catch (e) {
-      SmartDialog.showToast(TranslationKeys.requestFailed.tr);
+      ToastUtil.show(TranslationKeys.requestFailed.tr);
       return false;
     } finally {
       if (Get.isRegistered<CallInCallLogic>()) {

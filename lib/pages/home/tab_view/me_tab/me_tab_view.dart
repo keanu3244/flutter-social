@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:inke_1v1_demo/data/models/user_models.dart';
 import 'package:inke_1v1_demo/gen/assets.gen.dart';
@@ -9,6 +8,7 @@ import 'package:inke_1v1_demo/gen/assets.gen.dart';
 import '../../../../constants/app_colors.dart';
 import '../../../../constants/h5_web_link.dart';
 import '../../../../core/logger/app_logger.dart';
+import '../../../../core/utils/toast_util.dart';
 import '../../../../i18n/index.dart';
 import '../../../../pages/h5_web/h5_web_arguments.dart';
 import '../../../../routes/app_routes.dart';
@@ -218,7 +218,7 @@ class _UserHeaderCard extends StatelessWidget {
   void _copy(String text) async {
     try {
       await Clipboard.setData(ClipboardData(text: text));
-      SmartDialog.showToast(
+      ToastUtil.show(
         TranslationKeys.copySuccess.trParams({'text': text}),
       );
     } catch (e, s) {

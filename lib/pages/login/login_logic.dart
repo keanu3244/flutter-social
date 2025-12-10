@@ -13,6 +13,7 @@ import '../../core/logger/app_logger.dart';
 import '../../core/storage/storage_service.dart';
 import '../../core/utils/device_info/index.dart';
 import '../../core/utils/encrypt/encrypt_utils.dart';
+import '../../core/utils/toast_util.dart';
 import '../../data/models/login_models.dart';
 import '../../i18n/index.dart';
 import '../../routes/app_routes.dart';
@@ -150,6 +151,7 @@ class LoginLogic extends GetxController {
 
     try {
       isLoading.value = true;
+      SmartDialog.showLoading();
       final encrypt = encryptUtils.rsaUuid(
         DeviceInfoUtils.allDeviceInfo?.udid ?? '',
       );
@@ -164,9 +166,9 @@ class LoginLogic extends GetxController {
           uid: loginData.uid,
           session: loginData.session,
         );
-        // await SmartDialog.dismiss();
+        await SmartDialog.dismiss(status: SmartStatus.loading);
 
-        SmartDialog.showToast(TranslationKeys.loginSuccess.tr);
+        ToastUtil.show(TranslationKeys.loginSuccess.tr);
 
         // 登录成功后初始化 IM 数据
         try {
@@ -191,7 +193,8 @@ class LoginLogic extends GetxController {
         error: e,
         stackTrace: s,
       );
-      SmartDialog.showToast(exception.message);
+      await SmartDialog.dismiss(status: SmartStatus.loading);
+      ToastUtil.show(exception.message);
     } finally {
       isLoading.value = false;
     }
