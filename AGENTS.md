@@ -125,6 +125,18 @@
 - 页面 Binding 仅注入自身 Controller/Usecase，不得跨模块注入服务；组件级 Controller 请在 StatefulWidget 中手动 `Get.put`/`Get.delete` 并使用唯一 tag。
 - 全局事件使用 `EventBusService`；避免直接操作底层 `event_bus` 实例。
 
+## 加白模式（审核模式）
+
+- **用途**：应用商店审核期间隐藏部分敏感功能（如充值、礼物、某些社交功能等），审核通过后由服务端下发开关恢复正常。
+- **状态来源**：`AppConfigService.hasJiaBai`（`RxBool`），由服务端 `LoginConfig.jiabai`（`heartbeat_check` 字段）控制，非 0 表示处于加白/审核模式。
+- **初始化时机**：`AppConfigService.init()` 在应用启动时调用 `fetchLoginConfigWithRetry()` 获取状态。
+- **使用方式**：
+  - 判断：`AppConfigService.to.hasJiaBai.value`
+  - 响应式监听：`Obx(() => AppConfigService.to.hasJiaBai.value ? 审核UI : 正常UI)`
+- **开发注意**：
+  - 需要隐藏的功能模块应统一通过此开关判断，避免散落多个开关逻辑。
+  - 新增需审核隐藏的功能时，在对应 Widget/Logic 中添加 `hasJiaBai` 判断即可。
+
 ## 路由与参数规范
 
 - 路由常量集中在 `AppRoute` 枚举，导航统一调用 `AppRoute.xxx.toNamed()` 等扩展方法。

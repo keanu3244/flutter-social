@@ -1,7 +1,8 @@
 import '../../../data/models/anchor_models.dart';
 import '../../../data/models/app_models.dart';
-import '../http_client.dart';
+import '../../../data/models/login_config.dart';
 import '../endpoints.dart';
+import '../http_client.dart';
 
 /// 应用相关接口
 class AppRequest {
@@ -22,8 +23,7 @@ class AppRequest {
         'targetLang': targetLang,
         if (msgId != null) 'msg_id': msgId,
       },
-      fromJson: (d) =>
-          TranslateGetResponseData.fromJson(d as Map<String, dynamic>),
+      fromJson: (d) => TranslateGetResponseData.fromJson(d as Map<String, dynamic>),
     );
   }
 
@@ -63,8 +63,7 @@ class AppRequest {
     return _httpClient.postDataOrThrow<TranslateGetResponseData>(
       AppEndpoints.userBehaviorReport,
       data: {'action_type': actionType, 'pair_uid': pairUid, 'uid': uid},
-      fromJson: (d) =>
-          TranslateGetResponseData.fromJson(d as Map<String, dynamic>),
+      fromJson: (d) => TranslateGetResponseData.fromJson(d as Map<String, dynamic>),
     );
   }
 
@@ -74,8 +73,7 @@ class AppRequest {
     return _httpClient.postDataOrThrow<GetActivityConfigResponseData>(
       AppEndpoints.activityConfig,
       data: {'type': type.code},
-      fromJson: (d) =>
-          GetActivityConfigResponseData.fromJson(d as Map<String, dynamic>),
+      fromJson: (d) => GetActivityConfigResponseData.fromJson(d as Map<String, dynamic>),
     );
   }
 
@@ -96,8 +94,7 @@ class AppRequest {
   static Future<SignInInfoResponseData> getSignInInfo() async {
     return _httpClient.postDataOrThrow<SignInInfoResponseData>(
       AppEndpoints.signInInfo,
-      fromJson: (d) =>
-          SignInInfoResponseData.fromJson(d as Map<String, dynamic>),
+      fromJson: (d) => SignInInfoResponseData.fromJson(d as Map<String, dynamic>),
     );
   }
 
@@ -113,8 +110,7 @@ class AppRequest {
   static Future<SignInCompleteResponseData> getSignInComplete() async {
     return _httpClient.postDataOrThrow<SignInCompleteResponseData>(
       AppEndpoints.signInComplete,
-      fromJson: (d) =>
-          SignInCompleteResponseData.fromJson(d as Map<String, dynamic>),
+      fromJson: (d) => SignInCompleteResponseData.fromJson(d as Map<String, dynamic>),
     );
   }
 
@@ -124,6 +120,13 @@ class AppRequest {
       fromJson: (d) => WsNodesResponseData.fromJson(
         (d as Map<String, dynamic>? ?? <String, dynamic>{}),
       ),
+    );
+  }
+
+  static Future<LoginConfig> getLoginConfig() async {
+    return _httpClient.getDataOrThrow<LoginConfig>(
+      AppEndpoints.loginConfig,
+      fromJson: (d) => LoginConfig.fromJson(d as Map<String, dynamic>),
     );
   }
 }

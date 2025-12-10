@@ -37,6 +37,7 @@ class AppEndpoints {
   static const String signInNotify = '/api/signin/v1/notify';
   static const String signInComplete = '/api/signin/v1/complete';
   static const String wsNodes = '/api/ws-nodes';
+  static const String loginConfig = '/api/app/v2/config/login';
 }
 
 class ClientEndpoints {

@@ -1,11 +1,11 @@
 import 'package:get/get.dart';
 
-import '../core/storage/storage_service.dart';
 import '../constants/storage_keys.dart';
-
 import '../core/http/request/app.dart';
 import '../core/logger/app_logger.dart';
+import '../core/storage/storage_service.dart';
 import '../data/models/app_models.dart';
+import '../data/models/login_config.dart';
 
 /// 全局 App 配置服务：负责拉取并缓存服务端配置
 /// 包括首充弹窗样式、视频、其他客户端开关，保持与 H5 一致
@@ -20,14 +20,17 @@ class AppConfigService extends GetxService {
 
   /// 是否自动翻译文本消息，默认关闭，由设置页或远端配置控制。
   final RxBool autoTranslateText = false.obs;
+
   // 使用 late 延迟初始化，避免在测试环境构造服务时立即触发 GetStorage 的平台依赖
   late final StorageService _storage = StorageService();
 
   AppConfigData? get appConfig => _appConfig.value;
 
   /// 提供给外部的快捷访问——首充弹窗样式编号。
-  int get firstChargePopupStyle =>
-      _appConfig.value?.indexPopConfig?.popStyleSelect ?? 0;
+  int get firstChargePopupStyle => _appConfig.value?.indexPopConfig?.popStyleSelect ?? 0;
+
+  /// 是否加白模式
+  var hasJiaBai = true.obs;
 
   /// 初始化时调用，确保配置至少拉取一次。
   Future<void> init() async {
@@ -36,6 +39,7 @@ class AppConfigService extends GetxService {
     if (saved != null) {
       autoTranslateText.value = saved;
     }
+
     await ensureLoaded();
   }
 
@@ -71,6 +75,21 @@ class AppConfigService extends GetxService {
       appLogger.e('获取 APP 配置失败', e, s);
     } finally {
       loading.value = false;
+    }
+  }
+
+  Future<void> initJiaBia() async {
+    final loginConfig = await fetchLoginConfigWithRetry();
+    hasJiaBai.value = loginConfig.jiabai;
+  }
+
+  Future<LoginConfig> fetchLoginConfigWithRetry() async {
+    while (true) {
+      try {
+        return await AppRequest.getLoginConfig();
+      } catch (e, s) {
+        // 获取登录配置失败，立即重试
+      }
     }
   }
 }
