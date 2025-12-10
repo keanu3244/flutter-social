@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:easy_refresh/easy_refresh.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -66,6 +68,8 @@ void main() async {
   // 使用当前应用版本号作为资源版本标识。
   final bundleVersion = AppInfoUtils.cachedAppInfo?.version;
   await EncryptedAssetLoader.instance.preload(bundleVersion: bundleVersion);
+  // 在 runApp 前手动初始化所有全局依赖
+  await InitialBinding.init();
   runApp(const MyApp());
 }
 
@@ -78,57 +82,56 @@ class MyApp extends StatelessWidget {
       designSize: const Size(375, 812),
       minTextAdapt: true,
       builder: (context, child) => GetMaterialApp(
-          title: AppInfoUtils.cachedAppInfo?.appName ?? '',
-          debugShowCheckedModeBanner: false,
-          theme: AppTheme.light(),
-          translations: AppTranslations(),
-          // 应用语言完全由 TranslationService 中的持久化配置决定，
-          // 不直接依赖 Get.deviceLocale，避免系统语言变化时自动跟随。
-          locale: TranslationService.getSavedLocale(),
-          onInit: TranslationService.applyInitialLocale,
-          fallbackLocale: const Locale('en'),
-          initialBinding: InitialBinding(),
-          initialRoute: AppRoute.splash.path,
-          getPages: AppPages.pages,
-          builder: (context, navigatorChild) {
-            final smart = FlutterSmartDialog.init();
-            // 先构建通话全局浮层，再交给 SmartDialog 包裹，确保业务弹窗在最上层
-            final pipHost = GlobalPipHost(
-              child: navigatorChild ?? const SizedBox.shrink(),
-            );
-            return smart(context, pipHost);
-          },
-          navigatorObservers: [
-            FlutterSmartDialog.observer,
-            CallOverlayNavObserver.instance,
-          ],
-          // 通过 routingCallback 感知路由变更，更新路由可见性服务
-          routingCallback: (routing) {
-            // 加强健壮性：确保服务已注册，否则现场注册
-            RouteVisibilityService? svc;
-            if (Get.isRegistered<RouteVisibilityService>()) {
-              svc = Get.find<RouteVisibilityService>();
-            } else {
-              try {
-                svc = Get.put<RouteVisibilityService>(
-                  RouteVisibilityService(),
-                  permanent: true,
-                );
-              } catch (_) {
-                // 在非常早期阶段（理论上不会发生）允许忽略
-              }
+        title: AppInfoUtils.cachedAppInfo?.appName ?? '',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light(),
+        translations: AppTranslations(),
+        // 应用语言完全由 TranslationService 中的持久化配置决定，
+        // 不直接依赖 Get.deviceLocale，避免系统语言变化时自动跟随。
+        locale: TranslationService.getSavedLocale(),
+        onInit: TranslationService.applyInitialLocale,
+        fallbackLocale: const Locale('en'),
+        initialRoute: AppRoute.splash.path,
+        getPages: AppPages.pages,
+        builder: (context, navigatorChild) {
+          final smart = FlutterSmartDialog.init();
+          // 先构建通话全局浮层，再交给 SmartDialog 包裹，确保业务弹窗在最上层
+          final pipHost = GlobalPipHost(
+            child: navigatorChild ?? const SizedBox.shrink(),
+          );
+          return smart(context, pipHost);
+        },
+        navigatorObservers: [
+          FlutterSmartDialog.observer,
+          CallOverlayNavObserver.instance,
+        ],
+        // 通过 routingCallback 感知路由变更，更新路由可见性服务
+        routingCallback: (routing) {
+          // 加强健壮性：确保服务已注册，否则现场注册
+          RouteVisibilityService? svc;
+          if (Get.isRegistered<RouteVisibilityService>()) {
+            svc = Get.find<RouteVisibilityService>();
+          } else {
+            try {
+              svc = Get.put<RouteVisibilityService>(
+                RouteVisibilityService(),
+                permanent: true,
+              );
+            } catch (_) {
+              // 在非常早期阶段（理论上不会发生）允许忽略
             }
-            svc?.onRouteChanged(routing?.current);
-          },
-          defaultTransition: Transition.cupertino,
-          navigatorKey: Get.key,
-          localizationsDelegates: const [
-            GlobalWidgetsLocalizations.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
-          ],
-          supportedLocales: AppLocales.supported,
-        ),
+          }
+          svc?.onRouteChanged(routing?.current);
+        },
+        defaultTransition: Transition.cupertino,
+        navigatorKey: Get.key,
+        localizationsDelegates: const [
+          GlobalWidgetsLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: AppLocales.supported,
+      ),
     );
   }
 }

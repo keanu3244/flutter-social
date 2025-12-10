@@ -1,39 +1,44 @@
 import 'dart:async';
 
 import 'package:get/get.dart';
-import '../i18n/translation_service.dart';
-import '../services/apps_flyer_service.dart';
-import '../services/long_link_service.dart';
-import '../services/push_notification_service.dart';
-import '../services/user_service.dart';
+
 import '../data/local/database/app_database.dart';
-import '../data/local/database/translation_cache_local_data_source.dart';
 import '../data/local/database/app_database_service.dart';
 import '../data/local/database/im_local_data_source.dart';
+import '../data/local/database/translation_cache_local_data_source.dart';
 import '../data/remote/im_remote_data_source.dart';
+import '../data/repository/coin_store_repository.dart';
 import '../data/repository/im_repository.dart';
-import '../services/event_bus_service.dart';
-import '../services/im_facade.dart';
-import '../services/im_service.dart';
-import '../services/app_config_service.dart';
-import '../services/goods_service.dart';
-import '../services/first_charge_video_service.dart';
-import '../services/gift_notify_service.dart';
-import '../services/message_notify_service.dart';
-import '../services/login_notify_service.dart';
-import '../services/route_visibility_service.dart';
+import '../features/call/service/call_service.dart';
+import '../features/first_charge/first_charge_feature.dart';
+import '../features/pip/call_overlay_controller.dart';
 import '../features/pip/pip_service.dart';
 import '../features/pip/runtime/pip_controller.dart';
-import '../features/call/service/call_service.dart';
-import '../features/pip/call_overlay_controller.dart';
+import '../i18n/translation_service.dart';
 import '../pages/chat/chat_navigator_impl.dart';
-import '../data/repository/coin_store_repository.dart';
-import '../features/first_charge/first_charge_feature.dart';
+import '../services/app_config_service.dart';
+import '../services/apps_flyer_service.dart';
+import '../services/event_bus_service.dart';
+import '../services/first_charge_video_service.dart';
+import '../services/gift_notify_service.dart';
+import '../services/goods_service.dart';
+import '../services/im_facade.dart';
+import '../services/im_service.dart';
+import '../services/login_notify_service.dart';
+import '../services/long_link_service.dart';
+import '../services/message_notify_service.dart';
 import '../services/navigation/chat_navigator.dart';
+import '../services/push_notification_service.dart';
+import '../services/route_visibility_service.dart';
+import '../services/user_service.dart';
 
 class InitialBinding extends Bindings {
-  @override
-  void dependencies() {
+  /// 手动初始化所有依赖，可在 runApp 前调用
+  static Future<void> init() async {
+    await _registerDependencies();
+  }
+
+  static Future<void> _registerDependencies() async {
     // 注入全局服务，使用permanent保持常驻
     Get.put<TranslationService>(TranslationService(), permanent: true);
     Get.put<EventBusService>(EventBusService(), permanent: true);
@@ -42,6 +47,13 @@ class InitialBinding extends Bindings {
     Get.put<LoginNotifyService>(LoginNotifyService(), permanent: true);
     Get.put<CallService>(CallService(), permanent: true);
     Get.put<LongLinkService>(LongLinkService(), permanent: true);
+
+    final AppConfigService appConfigService = Get.put<AppConfigService>(
+      AppConfigService(),
+      permanent: true,
+    );
+    unawaited(appConfigService.init());
+    await appConfigService.initJiaBia();
 
     final AppDatabaseService appDatabaseService = Get.put<AppDatabaseService>(
       AppDatabaseService(),
@@ -73,11 +85,6 @@ class InitialBinding extends Bindings {
     Get.put<ChatNavigator>(ChatNavigatorImpl(), permanent: true);
     Get.put<GiftNotifyService>(GiftNotifyService(), permanent: true);
     Get.put<MessageNotifyService>(MessageNotifyService(), permanent: true);
-    final AppConfigService appConfigService = Get.put<AppConfigService>(
-      AppConfigService(),
-      permanent: true,
-    );
-    unawaited(appConfigService.init());
     Get.put<FirstChargeVideoService>(
       FirstChargeVideoService(),
       permanent: true,
@@ -112,5 +119,10 @@ class InitialBinding extends Bindings {
       permanent: true,
     );
     // 通话服务已在长连之前注册，避免错过早到事件
+  }
+
+  @override
+  void dependencies() {
+    unawaited(_registerDependencies());
   }
 }
