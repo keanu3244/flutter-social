@@ -17,12 +17,12 @@ class AppConstants {
   static String get cc => 'TG000009999';
 
   /// 域名
-  static String get domain => 'mottomeet.com';
+  static String get domain => 'useyocall.com';
 
   /// 业务接口请求域名
-  static Uri get apiUrl => Uri.parse('https://testservice.$domain');
+  static Uri get apiUrl => Uri.parse('https://service.$domain');
 
-  static Uri get h5Url => Uri.parse('https://testapp5.$domain');
+  static Uri get h5Url => Uri.parse('https://app5.$domain');
 
   static String get pushAppName => 'yocall';
 
@@ -37,8 +37,8 @@ class AppConstants {
   static Uri get termsOfServiceUrl => Uri.parse('https://www.baidu.com');
 
   static AgwEnvironmentOptions get agw => AgwEnvironmentOptions(
-    secretKey: '73fe7f636022b0a7',
-    secretId: '19fab7c61e16579c3d2d1558',
-    host: 'https://testagw.joinlumihihi.com',
+    secretKey: 'b7c2e9743e949a1d',
+    secretId: 'd28f922307478b6916581d21',
+    host: 'https://agw.useyocall.com',
   );
 }
