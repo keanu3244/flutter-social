@@ -15,9 +15,12 @@ import '../../../core/error/app_exceptions.dart';
 import '../../../core/http/request/upload.dart' as upload_req;
 import '../../../core/logger/app_logger.dart';
 import '../../../core/permissions/permission_manager.dart';
+import '../../../core/utils/toast_util.dart';
 import '../../../data/models/im_local_models.dart';
 import '../../../data/models/im_models.dart' as im;
 import '../../../data/models/upload_models.dart';
+import '../../../features/call/domain/call_state.dart';
+import '../../../features/call/service/call_service.dart';
 import '../../../i18n/index.dart';
 import '../../../services/im_facade.dart';
 import '../../../services/user_service.dart';
@@ -84,8 +87,19 @@ class ChatAudioMessageController {
     _listenAudioPlayer();
   }
 
+  /// 检查是否处于通话中，如果是则显示提示并返回 true
+  bool _checkCallBusy() {
+    if (CallService.to.state != CallState.idle) {
+      ToastUtil.showImmediate(TranslationKeys.callBusyNoOperation.tr);
+      return true;
+    }
+    return false;
+  }
+
   /// 启动语音录制
   Future<void> startRecording() async {
+    // 通话中禁止录音
+    if (_checkCallBusy()) return;
     final bool granted = await _ensureUsages(const <PermissionUsage>[
       PermissionUsage.microphone,
     ]);
@@ -217,6 +231,9 @@ class ChatAudioMessageController {
   ///
   /// [localPath] 本地文件路径，优先使用（避免远程 URL 过期导致 404）
   Future<void> playVoice(im.ContactsMessageData message, {String? localPath}) async {
+    // 通话中禁止播放语音
+    if (_checkCallBusy()) return;
+
     final String key = _messageKeyBuilder(message);
     final String? currentKey = _state.playingMessageKey.value;
     if (currentKey != null && currentKey == key) {

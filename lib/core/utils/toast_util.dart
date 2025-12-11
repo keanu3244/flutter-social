@@ -27,6 +27,22 @@ class ToastUtil {
     );
   }
 
+  /// 即时显示 toast（不经过 addPostFrameCallback）
+  ///
+  /// 用于需要立即响应的场景，如通话状态检查等。
+  static void showImmediate(
+    String msg, {
+    Duration displayTime = const Duration(milliseconds: 2000),
+    Alignment alignment = Alignment.bottomCenter,
+  }) {
+    SmartDialog.showToast(
+      msg,
+      displayTime: displayTime,
+      alignment: alignment,
+      displayType: SmartToastType.normal,
+    );
+  }
+
   /// 显示成功 toast
   static void success(String msg) {
     _showToast(msg, alignment: Alignment.center);

@@ -18,6 +18,7 @@ import '../../core/http/request/gift.dart' as gift_req;
 import '../../core/http/request/im.dart' as req;
 import '../../core/logger/app_logger.dart';
 import '../../core/permissions/permission_manager.dart';
+import '../../core/utils/toast_util.dart';
 import '../../data/models/gift_models.dart';
 import '../../data/models/im_local_models.dart';
 import '../../data/models/im_models.dart' as im;
@@ -25,6 +26,7 @@ import '../../data/models/link_models.dart' as link_models;
 import '../../data/models/user_models.dart' as um;
 import '../../data/repository/im_repository.dart';
 import '../../data/repository/user_profile_repository.dart';
+import '../../features/call/domain/call_state.dart';
 import '../../features/call/service/call_service.dart';
 import '../../features/gift_wall/gift_wall_controller.dart';
 import '../../features/gift_wall/gift_wall_coordinator.dart';
@@ -541,6 +543,12 @@ class ChatLogic extends GetxController implements ChatHistoryController {
 
   /// 调用系统相机拍照并发送图片消息。
   Future<void> takePhotoAndSend({bool requirePermission = true}) async {
+    // 通话中禁止拍照
+    if (CallService.to.state != CallState.idle) {
+      ToastUtil.showImmediate(TranslationKeys.callBusyNoOperation.tr);
+      return;
+    }
+
     if (requirePermission) {
       final bool granted = await _ensureUsages(const <PermissionUsage>[
         PermissionUsage.camera,
@@ -922,6 +930,12 @@ class ChatLogic extends GetxController implements ChatHistoryController {
 
   /// 切换语音/文本模式，自动申请麦克风权限。
   Future<void> toggleVoiceMode() async {
+    // 通话中禁止切换到语音模式
+    if (!state.voiceMode.value && CallService.to.state != CallState.idle) {
+      ToastUtil.showImmediate(TranslationKeys.callBusyNoOperation.tr);
+      return;
+    }
+
     final bool toVoice = !state.voiceMode.value;
     state.emojiPanelVisible.value = false;
     if (toVoice) {

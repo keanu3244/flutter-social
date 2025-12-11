@@ -12,8 +12,11 @@ import '../../../core/error/app_exceptions.dart';
 import '../../../core/http/request/upload.dart' as upload_req;
 import '../../../core/logger/app_logger.dart';
 import '../../../core/permissions/permission_manager.dart';
+import '../../../core/utils/toast_util.dart';
 import '../../../data/models/im_local_models.dart';
 import '../../../data/models/upload_models.dart';
+import '../../../features/call/domain/call_state.dart';
+import '../../../features/call/service/call_service.dart';
 import '../../../i18n/index.dart';
 import '../../../services/im_facade.dart';
 import '../../../services/user_service.dart';
@@ -59,8 +62,20 @@ class ChatImageMessageController {
   final void Function() _scrollToBottom;
   final ImagePicker _imagePicker;
 
+  /// 检查是否处于通话中，如果是则显示提示并返回 true
+  bool _checkCallBusy() {
+    if (CallService.to.state != CallState.idle) {
+      ToastUtil.showImmediate(TranslationKeys.callBusyNoOperation.tr);
+      return true;
+    }
+    return false;
+  }
+
   /// 调用系统相机拍照并发送图片消息。
   Future<void> takePhotoAndSend({bool requirePermission = true}) async {
+    // 通话中禁止拍照
+    if (_checkCallBusy()) return;
+
     if (requirePermission) {
       final bool granted = await _ensureUsages(const <PermissionUsage>[
         PermissionUsage.camera,
@@ -89,6 +104,9 @@ class ChatImageMessageController {
 
   /// 从相册选择图片并发送。
   Future<void> pickImageAndSend({bool requirePermission = true}) async {
+    // 通话中禁止选择相册
+    if (_checkCallBusy()) return;
+
     if (requirePermission) {
       final bool granted = await _ensureUsages(const <PermissionUsage>[
         PermissionUsage.mediaLibrary,
