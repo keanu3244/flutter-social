@@ -3,6 +3,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:inke_1v1_demo/gen/fonts.gen.dart';
 
 import '../../constants/app_colors.dart';
 import '../../core/utils/device_info/app_info_utils.dart';
@@ -133,6 +134,7 @@ class _AppTitle extends StatelessWidget {
         style: TextStyle(
           fontSize: 24.sp,
           fontWeight: FontWeight.w400,
+          fontFamily: FontFamily.avenirNext,
           color: Colors.white,
         ),
       ),
