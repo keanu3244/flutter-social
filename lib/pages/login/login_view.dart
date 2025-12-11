@@ -9,6 +9,7 @@ import '../../constants/app_colors.dart';
 import '../../core/utils/device_info/app_info_utils.dart';
 import '../../gen/assets.gen.dart';
 import '../../i18n/index.dart';
+import '../../routes/app_routes.dart';
 import '../../widgets/app_image.dart';
 import 'login_logic.dart';
 
@@ -142,7 +143,7 @@ class _AppTitle extends StatelessWidget {
   }
 }
 
-/// 操作区域（Fast Login 按钮，固定宽度 327 居中）
+/// 操作区域（手机号登录入口 + Fast Login 按钮，固定宽度 327 居中）
 class _ActionArea extends StatelessWidget {
   const _ActionArea({required this.controller});
 
@@ -152,7 +153,60 @@ class _ActionArea extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       width: 327.w,
-      child: _FastLoginButton(controller: controller),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // 手机号登录入口
+          const _PhoneLoginButton(),
+          SizedBox(height: 16.h),
+          // 快速登录按钮
+          _FastLoginButton(controller: controller),
+        ],
+      ),
+    );
+  }
+}
+
+/// 手机号登录按钮
+class _PhoneLoginButton extends StatelessWidget {
+  const _PhoneLoginButton();
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () => AppRoute.phoneLogin.toNamed(),
+      child: Container(
+        height: 56.h,
+        decoration: BoxDecoration(
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(33.r),
+          border: Border.all(
+            color: AppColor.primaryColorPrimary.color,
+            width: 1.5.w,
+          ),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              Icons.phone_android,
+              size: 20.w,
+              color: AppColor.primaryColorPrimary.color,
+            ),
+            SizedBox(width: 8.w),
+            Text(
+              TranslationKeys.phoneLogin.tr,
+              style: TextStyle(
+                fontFamily: 'AvenirNext',
+                fontSize: 16.sp,
+                fontWeight: FontWeight.w500,
+                color: AppColor.primaryColorPrimary.color,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
