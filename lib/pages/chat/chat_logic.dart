@@ -1179,8 +1179,6 @@ class ChatLogic extends GetxController implements ChatHistoryController {
               previousKeys: previousKeys,
               loadingMore: state.loadingMore.value,
               selfUid: selfUid,
-              fallbackSenderName: _resolveGiftSenderName(),
-              fallbackSenderAvatar: effectiveSelfAvatar,
             );
             _translationManager.syncMessages(
               bundles: bundles,

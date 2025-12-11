@@ -34,13 +34,13 @@ class ChatGiftFloatController {
   final Map<String, Timer> _exitTimers = <String, Timer>{};
 
   /// 处理实时消息流，必要时触发礼物浮窗。
+  ///
+  /// 仅处理对方发送的礼物消息，发送者信息直接从消息中获取。
   void handleIncoming({
     required List<ChatMessageBundle> bundles,
     required Set<String> previousKeys,
     required bool loadingMore,
     required int? selfUid,
-    required String fallbackSenderName,
-    required String fallbackSenderAvatar,
   }) {
     if (selfUid == null) return;
     if (!_initialized) {
@@ -59,12 +59,20 @@ class ChatGiftFloatController {
       if (msgId == null) continue;
       if (_seenMessageIds.contains(msgId)) continue;
       if (previousKeys.contains(bundle.key)) continue;
+      // 跳过自己发送的礼物（本地发送时已通过 enqueueLocalGift 处理）
       if (message.senderUid == null || message.senderUid == selfUid) {
         _seenMessageIds.add(msgId);
         continue;
       }
       final im.GiftMessageContentData? gift = message.content?.giftContent;
       if (gift == null) continue;
+      // 从消息中获取发送者信息，缺失则跳过
+      final String? senderName = message.sendUser?.nick?.trim();
+      final String? senderAvatar = message.sendUser?.portrait?.trim();
+      if (senderName == null || senderName.isEmpty) {
+        _seenMessageIds.add(msgId);
+        continue;
+      }
       _seenMessageIds.add(msgId);
       final GiftWallItem giftItem = GiftWallItem(
         giftId: gift.giftId,
@@ -77,8 +85,8 @@ class ChatGiftFloatController {
       _enqueueBubble(
         gift: giftItem,
         quantity: quantity,
-        senderName: fallbackSenderName,
-        senderAvatar: fallbackSenderAvatar,
+        senderName: senderName,
+        senderAvatar: senderAvatar ?? '',
       );
     }
   }
