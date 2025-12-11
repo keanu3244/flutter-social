@@ -32,6 +32,7 @@ import 'widgets/free_facetime_dialog.dart';
 // 翻译与缓存逻辑已迁移至 PublicChatController
 import '../../features/public_chat/public_chat_controller.dart';
 import '../../gen/assets.gen.dart';
+import '../../services/encrypted_asset_loader.dart';
 import '../chat/chat_state.dart' as chat;
 import '../chat/controllers/chat_gift_float_controller.dart';
 import '../chat/controllers/chat_text_float_controller.dart';
@@ -564,8 +565,10 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
       final String assetPath = lang == 'ar'
           ? Assets.images.noVideoBgAr.path
           : Assets.images.noVideoBg.path;
-      // Flutter 侧使用 flutter-asset:// 前缀
-      final String filePath = 'flutter-asset://$assetPath';
+      // 从加密资源包获取解密后的本地文件路径
+      final file = EncryptedAssetLoader.instance.getCachedFile(assetPath);
+      // ZEGO SDK 要求绝对路径添加 file: 前缀
+      final String filePath = 'file:${file.path}';
       final params = ZegoDummyCaptureImageParams(
         filePath,
         ZegoDummyCaptureImageMode.Manual,
