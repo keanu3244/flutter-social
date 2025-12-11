@@ -1,13 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 启动页背景（低于 Android 21 版本也会使用） -->
+<!-- 启动页背景：白色背景 + 居中应用图标 -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- 底色，尽量接近启动图主色，避免留白边缘 -->
     <item android:drawable="@android:color/white" />
-
-    <!-- 启动页整图（从 drawable-nodpi/splash_app.png 读取） -->
     <item>
         <bitmap
             android:gravity="center"
-            android:src="@drawable/splash_app" />
+            android:src="@mipmap/ic_launcher" />
     </item>
 </layer-list>
