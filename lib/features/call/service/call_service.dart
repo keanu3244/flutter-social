@@ -305,13 +305,11 @@ class CallService extends GetxService {
         // 确保 toast 先渲染一帧；避免与底部弹窗竞争动画层级
         await Future<void>.delayed(const Duration(milliseconds: 350));
         if (_state.value == CallState.ringingIncoming) {
-          await CoinStoreBottomSheet.show(from: RechargeFrom.callAnswer);
+          // 不使用 await：金币商店是底部弹窗，不影响来电界面显示
+          // 用户可以边看商店边等待，关闭商店后来电界面自然还在
+          // 避免 await 期间对方挂断导致的状态紊乱
+          unawaited(CoinStoreBottomSheet.show(from: RechargeFrom.callAnswer));
         }
-        // 回滚乐观更新：仍保持在响铃页
-        _state.value = CallState.ringingIncoming;
-        try {
-          CallUiOverlayController.to.showRinging();
-        } catch (_) {}
         return; // 保持在响铃页，等待用户处理
       }
       // 其他服务端错误：统一 toast
