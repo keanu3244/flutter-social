@@ -182,4 +182,7 @@ class _StubVoiceRecorder implements ChatVoiceRecorder {
 
   @override
   Future<VoiceRecordingResult?> stop({bool discard = false}) async => null;
+
+  @override
+  set onMaxDurationReached(VoidCallback? callback) {}
 }

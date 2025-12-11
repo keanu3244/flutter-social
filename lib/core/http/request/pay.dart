@@ -143,9 +143,6 @@ class PayRequest {
   }
 
   /// Google Play 客户端通知，将票据等信息发送给服务端
-  /// 服务端约定：manner_id 传谷歌支付方式编号（当前为 31）
-  static const int _inPurchaseGpMannerId = 31;
-
   static Future<void> googlePlayClientNotice({
     required String orderId,
     PaymentManner? mannerId,
