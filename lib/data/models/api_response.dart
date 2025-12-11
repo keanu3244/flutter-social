@@ -14,11 +14,15 @@ class ApiResponse<T> {
   ) {
     final int dmError = json['dm_error'] ?? 0;
     final rawData = json['data'];
-    // 当业务错误（dm_error != 0）时，不解析 data 字段，避免因 data 为 null 导致转换失败
-    // 这样可以保证 ensureSuccess() 能正确抛出 ServerException
-    final T? parsedData = (dmError == 0 && fromJsonT != null)
-        ? fromJsonT(rawData)
-        : (rawData as T?);
+    // 根据 data 是否有值来判断是否解析
+    T? parsedData;
+    if (rawData != null) {
+      if (fromJsonT != null) {
+        parsedData = fromJsonT(rawData);
+      } else if (rawData is T) {
+        parsedData = rawData;
+      }
+    }
     return ApiResponse<T>(
       dmError: dmError,
       errorMsg: json['error_msg'] ?? '',

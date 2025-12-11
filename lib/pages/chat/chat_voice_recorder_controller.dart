@@ -41,6 +41,9 @@ abstract class ChatVoiceRecorder {
   });
   Future<VoiceRecordingResult?> stop({bool discard = false});
   Future<void> dispose();
+
+  /// 设置最大时长到达时的回调
+  set onMaxDurationReached(VoidCallback? callback);
 }
 
 /// 对 `FlutterSoundRecorder` 进行二次封装，提供易于测试的控制器。
@@ -49,11 +52,22 @@ class VoiceRecorderController implements ChatVoiceRecorder {
 
   final FlutterSoundRecorder _recorder;
 
+  /// 最大录制时长（秒）
+  static const int maxRecordingSeconds = 60;
+
   bool _ready = false;
   Timer? _timer;
   DateTime? _startAt;
   String? _currentPath;
   VoiceRecorderCallbacks? _callbacks;
+
+  /// 最大时长到达时的回调，用于外部触发停止录制
+  VoidCallback? _onMaxDurationReached;
+
+  @override
+  set onMaxDurationReached(VoidCallback? callback) {
+    _onMaxDurationReached = callback;
+  }
 
   /// 确保录音设备已初始化并可用。
   @override
@@ -101,7 +115,13 @@ class VoiceRecorderController implements ChatVoiceRecorder {
         _timer = Timer.periodic(const Duration(milliseconds: 200), (_) {
           final DateTime? started = _startAt;
           if (started == null) return;
-          _callbacks?.onProgress?.call(DateTime.now().difference(started));
+          final Duration elapsed = DateTime.now().difference(started);
+          _callbacks?.onProgress?.call(elapsed);
+
+          // 检查是否达到最大录制时长
+          if (elapsed.inSeconds >= maxRecordingSeconds) {
+            _onMaxDurationReached?.call();
+          }
         });
       }
     } catch (error) {

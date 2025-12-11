@@ -32,10 +32,9 @@ class AudioMessageContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final double seconds = durationSeconds <= 0
-        ? 1
-        : durationSeconds.toDouble();
-    final String display = '${seconds.clamp(1, 60).toStringAsFixed(0)}\'\'';
+    // 确保显示时长至少为 1 秒
+    final int seconds = durationSeconds <= 0 ? 1 : durationSeconds;
+    final String display = '$seconds\'\'';
     final bool alignRight = ChatDirection.alignRight(context, isMine: isMine);
     return Obx(() {
       final bool playing =

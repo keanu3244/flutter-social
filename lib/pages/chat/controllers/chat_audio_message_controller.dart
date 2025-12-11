@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -16,6 +15,7 @@ import '../../../core/http/request/upload.dart' as upload_req;
 import '../../../core/logger/app_logger.dart';
 import '../../../core/permissions/permission_manager.dart';
 import '../../../core/utils/toast_util.dart';
+import '../../../constants/recharge_from.dart';
 import '../../../data/models/im_local_models.dart';
 import '../../../data/models/im_models.dart' as im;
 import '../../../data/models/upload_models.dart';
@@ -24,6 +24,7 @@ import '../../../features/call/service/call_service.dart';
 import '../../../i18n/index.dart';
 import '../../../services/im_facade.dart';
 import '../../../services/user_service.dart';
+import '../../../widgets/coin_store_bottom_sheet.dart';
 import '../chat_arguments.dart';
 import '../chat_feedback_service.dart';
 import '../chat_state.dart';
@@ -85,6 +86,16 @@ class ChatAudioMessageController {
       _handleRecordingStatusChanged,
     );
     _listenAudioPlayer();
+
+    // 设置最大录制时长回调
+    _voiceRecorder.onMaxDurationReached = _handleMaxDurationReached;
+  }
+
+  /// 处理达到最大录制时长
+  void _handleMaxDurationReached() {
+    if (_state.recording.value) {
+      stopRecording();
+    }
   }
 
   /// 检查是否处于通话中，如果是则显示提示并返回 true
@@ -186,11 +197,10 @@ class ChatAudioMessageController {
       // 2. 读取文件字节
       final Uint8List bytes = await File(localPath).readAsBytes();
 
-      // 3. 计算时长
-      final int durationSeconds = math.max(
-        1,
-        (result.duration.inMilliseconds / 1000).ceil(),
-      );
+      // 3. 计算时长（四舍五入，最小 1 秒，最大 60 秒）
+      final int durationSeconds = (result.duration.inMilliseconds / 1000)
+          .round()
+          .clamp(1, 60);
 
       // 4. 插入本地消息（pending 状态，UI 立即显示）
       final LocalMessage pending = await _imFacade.insertLocalAudioMessage(
@@ -426,6 +436,16 @@ class ChatAudioMessageController {
           MessageStatus.failed,
         );
       } catch (_) {}
+      // 根据接口错误信息提示用户
+      if (e is AppException) {
+        _feedback.showToast(e.message);
+        // 错误码 20000：余额不足，弹出金币商店
+        if (e.statusCode == 20000) {
+          CoinStoreBottomSheet.show(from: RechargeFrom.messageIm);
+        }
+      } else {
+        _feedback.showToast(TranslationKeys.requestFailed.tr);
+      }
     }
   }
 
