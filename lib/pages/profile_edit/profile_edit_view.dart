@@ -541,14 +541,19 @@ class ProfileEditView extends GetView<ProfileEditLogic> {
             showArrow: true,
             onTap: () async {
               final now = DateTime.now();
-              final initial =
-                  _tryParseDate(controller.birth.value) ??
-                  DateTime(now.year - 18, now.month, now.day);
+              // 最晚可选日期为 18 年前（必须满 18 岁）
+              final maxDate = DateTime(now.year - 18, now.month, now.day);
+              final parsedDate = _tryParseDate(controller.birth.value);
+              // 确保初始日期在有效范围内
+              DateTime initial = parsedDate ?? maxDate;
+              if (initial.isAfter(maxDate)) {
+                initial = maxDate;
+              }
               final picked = await showDatePicker(
                 context: context,
                 initialDate: initial,
                 firstDate: DateTime(1950, 1, 1),
-                lastDate: now,
+                lastDate: maxDate,
               );
               if (picked != null) {
                 controller.birth.value =
