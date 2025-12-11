@@ -76,7 +76,7 @@ class _UserProfileViewState extends State<UserProfileView> {
   Widget build(BuildContext context) {
     // 如果查看的是本人资料，则隐藏底部操作面板
     final int? selfUid = UserService.to.uid;
-    final bool hideBottomActions = selfUid != null && selfUid == _logic.args.uid.toInt();
+    final bool isSelf = selfUid != null && selfUid == _logic.args.uid.toInt();
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -100,27 +100,40 @@ class _UserProfileViewState extends State<UserProfileView> {
               systemOverlayStyle: SystemUiOverlayStyle.light,
               iconTheme: IconThemeData(color: Colors.white, size: 24.r),
               actions: [
-                IconButton(
-                  onPressed: () {
-                    final bool blocked = _logic.state.isBlocked.value;
-                    final List<String> items = <String>[
-                      TranslationKeys.commonReport.tr,
-                      blocked ? TranslationKeys.commonUnblock.tr : TranslationKeys.commonBlock.tr,
-                    ];
-                    GlobalActionSheet.show(
-                      context: context,
-                      items: items,
-                      onItemTap: _handleMoreActionTap,
-                    );
-                  },
-                  icon: AppImage.asset(
-                    name: Assets.images.moreIco.path,
-                    width: 24.w,
-                    height: 24.w,
-                    fit: BoxFit.contain,
-                    matchTextDirection: true,
+                // 自己的资料页显示编辑按钮，他人资料页显示更多按钮
+                if (isSelf)
+                  IconButton(
+                    onPressed: () => AppRoute.profileEdit.toNamed(),
+                    icon: AppImage.asset(
+                      name: Assets.images.editIco.path,
+                      width: 24.w,
+                      height: 24.w,
+                      fit: BoxFit.contain,
+                      matchTextDirection: true,
+                    ),
+                  )
+                else
+                  IconButton(
+                    onPressed: () {
+                      final bool blocked = _logic.state.isBlocked.value;
+                      final List<String> items = <String>[
+                        TranslationKeys.commonReport.tr,
+                        blocked ? TranslationKeys.commonUnblock.tr : TranslationKeys.commonBlock.tr,
+                      ];
+                      GlobalActionSheet.show(
+                        context: context,
+                        items: items,
+                        onItemTap: _handleMoreActionTap,
+                      );
+                    },
+                    icon: AppImage.asset(
+                      name: Assets.images.moreIco.path,
+                      width: 24.w,
+                      height: 24.w,
+                      fit: BoxFit.contain,
+                      matchTextDirection: true,
+                    ),
                   ),
-                ),
               ],
               flexibleSpace: UserProfileHeader(
                 albums: displayAlbums,
@@ -163,7 +176,7 @@ class _UserProfileViewState extends State<UserProfileView> {
           ],
         );
       }),
-      bottomNavigationBar: hideBottomActions
+      bottomNavigationBar: isSelf
           ? null
           : Obx(() {
               final CallState callState = CallService.to.state;

@@ -19,16 +19,6 @@ class $AssetsAudioGen {
   List<String> get values => [bgmMediaCallWaiting];
 }
 
-class $AssetsFontsGen {
-  const $AssetsFontsGen();
-
-  /// File path: assets/fonts/AvenirNext.ttc
-  String get avenirNext => 'assets/fonts/AvenirNext.ttc';
-
-  /// List of all assets
-  List<String> get values => [avenirNext];
-}
-
 class $AssetsImagesGen {
   const $AssetsImagesGen();
 
@@ -115,6 +105,9 @@ class $AssetsImagesGen {
 
   /// File path: assets/images/delete_ico.png
   AssetGenImage get deleteIco => const AssetGenImage('assets/images/delete_ico.png');
+
+  /// File path: assets/images/edit_ico.png
+  AssetGenImage get editIco => const AssetGenImage('assets/images/edit_ico.png');
 
   /// File path: assets/images/emoji_ico.png
   AssetGenImage get emojiIco => const AssetGenImage('assets/images/emoji_ico.png');
@@ -307,6 +300,7 @@ class $AssetsImagesGen {
     conversationListItemBg,
     copyIco,
     deleteIco,
+    editIco,
     emojiIco,
     emptyIco,
     facetimeCallEnd,
@@ -433,7 +427,6 @@ class Assets {
   const Assets._();
 
   static const $AssetsAudioGen audio = $AssetsAudioGen();
-  static const $AssetsFontsGen fonts = $AssetsFontsGen();
   static const $AssetsImagesGen images = $AssetsImagesGen();
 }
 
