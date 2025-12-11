@@ -13,6 +13,7 @@ import '../../../core/http/request/upload.dart' as upload_req;
 import '../../../core/logger/app_logger.dart';
 import '../../../core/permissions/permission_manager.dart';
 import '../../../core/utils/toast_util.dart';
+import '../../../constants/recharge_from.dart';
 import '../../../data/models/im_local_models.dart';
 import '../../../data/models/upload_models.dart';
 import '../../../features/call/domain/call_state.dart';
@@ -20,6 +21,7 @@ import '../../../features/call/service/call_service.dart';
 import '../../../i18n/index.dart';
 import '../../../services/im_facade.dart';
 import '../../../services/user_service.dart';
+import '../../../widgets/coin_store_bottom_sheet.dart';
 import '../chat_arguments.dart';
 import '../chat_feedback_service.dart';
 import '../chat_state.dart';
@@ -269,6 +271,16 @@ class ChatImageMessageController {
         );
       } catch (_) {
         // 忽略状态更新失败，避免掩盖原始错误
+      }
+      // 根据接口错误信息提示用户
+      if (e is AppException) {
+        _feedback.showToast(e.message);
+        // 错误码 20000：余额不足，弹出金币商店
+        if (e.statusCode == 20000) {
+          CoinStoreBottomSheet.show(from: RechargeFrom.messageIm);
+        }
+      } else {
+        _feedback.showToast(TranslationKeys.requestFailed.tr);
       }
     }
   }
