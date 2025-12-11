@@ -130,11 +130,16 @@ class ProfileEditView extends GetView<ProfileEditLogic> {
     );
   }
 
-  // 照片区域（设计稿样式：3x3网格，100x100，间距6px）
+  // 照片区域（设计稿样式：3x3九宫格，自适应宽度，间距6px）
   Widget _photoSection(BuildContext context) {
+    // 九宫格常量
+    const int crossAxisCount = 3;
+    final double spacing = 6.w;
+    final double padding = 16.w;
+
     return Container(
       color: Colors.white,
-      padding: EdgeInsets.all(16.w),
+      padding: EdgeInsets.all(padding),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -158,7 +163,7 @@ class ProfileEditView extends GetView<ProfileEditLogic> {
             ],
           ),
           SizedBox(height: 6.w),
-          // 照片网格
+          // 照片网格 - 使用 LayoutBuilder 获取可用宽度，计算每个格子的尺寸
           Obx(() {
             final list = controller.albums;
             final loading = controller.albumLoading.value;
@@ -176,7 +181,7 @@ class ProfileEditView extends GetView<ProfileEditLogic> {
             // 添加现有照片
             for (int i = 0; i < list.length && i < ProfileEditLogic.maxAlbumCount; i++) {
               tiles.add(
-                _photoTile(
+                _photoTileBuilder(
                   list[i].pic,
                   heroTag: _albumHeroTag(list[i].pic, i),
                   onTap: () async {
@@ -200,18 +205,44 @@ class ProfileEditView extends GetView<ProfileEditLogic> {
 
             // 如果照片数量少于最大值且未在操作中，添加"添加照片"按钮
             if (list.length < ProfileEditLogic.maxAlbumCount && !controller.albumOperating.value) {
-              tiles.add(_addPhotoTile(context));
+              tiles.add(_addPhotoTileBuilder(context));
             }
 
-            return Wrap(spacing: 6.w, runSpacing: 6.w, children: tiles);
+            // 使用 LayoutBuilder 计算动态尺寸
+            return LayoutBuilder(
+              builder: (context, constraints) {
+                // 计算每个格子的宽度：(可用宽度 - 间距总和) / 列数
+                final itemWidth = (constraints.maxWidth - spacing * (crossAxisCount - 1)) / crossAxisCount;
+
+                // 计算需要的行数
+                final rowCount = (tiles.length / crossAxisCount).ceil();
+                // 计算总高度
+                final totalHeight = rowCount * itemWidth + (rowCount - 1) * spacing;
+
+                return SizedBox(
+                  height: totalHeight > 0 ? totalHeight : itemWidth,
+                  child: GridView.builder(
+                    physics: const NeverScrollableScrollPhysics(),
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: crossAxisCount,
+                      crossAxisSpacing: spacing,
+                      mainAxisSpacing: spacing,
+                      childAspectRatio: 1.0, // 正方形
+                    ),
+                    itemCount: tiles.length,
+                    itemBuilder: (context, index) => tiles[index],
+                  ),
+                );
+              },
+            );
           }),
         ],
       ),
     );
   }
 
-  // 单个照片块（100x100，带删除按钮）
-  Widget _photoTile(
+  // 单个照片块（自适应尺寸，带删除按钮）- 用于 GridView
+  Widget _photoTileBuilder(
     String url, {
     Object? heroTag,
     VoidCallback? onTap,
@@ -220,45 +251,49 @@ class ProfileEditView extends GetView<ProfileEditLogic> {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
-      child: Stack(
-        children: [
-          Hero(
-            tag: heroTag ?? 'profile_album_$url',
-            child: AppImage.network(
-              url: url,
-              width: 100.w,
-              height: 100.w,
-              fit: BoxFit.cover,
-              borderRadius: BorderRadius.circular(8.r),
-            ),
-          ),
-          // 删除按钮（右上角）
-          Positioned(
-            right: 2.w,
-            top: 2.w,
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: onRemove,
-              child: Container(
-                width: 16.w,
-                height: 16.w,
-                decoration: BoxDecoration(
-                  color: AppColor.opacityColorBlack50.color,
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: AppColor.opacityColorWhite30.color,
-                    width: 1,
-                  ),
-                ),
-                child: Icon(
-                  Icons.close,
-                  size: 10.w,
-                  color: AppColor.opacityColorWhite80.color,
+      child: AspectRatio(
+        aspectRatio: 1.0,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Hero(
+              tag: heroTag ?? 'profile_album_$url',
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8.r),
+                child: AppImage.network(
+                  url: url,
+                  fit: BoxFit.cover,
                 ),
               ),
             ),
-          ),
-        ],
+            // 删除按钮（右上角）
+            Positioned(
+              right: 2.w,
+              top: 2.w,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: onRemove,
+                child: Container(
+                  width: 16.w,
+                  height: 16.w,
+                  decoration: BoxDecoration(
+                    color: AppColor.opacityColorBlack50.color,
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: AppColor.opacityColorWhite30.color,
+                      width: 1,
+                    ),
+                  ),
+                  child: Icon(
+                    Icons.close,
+                    size: 10.w,
+                    color: AppColor.opacityColorWhite80.color,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -267,25 +302,26 @@ class ProfileEditView extends GetView<ProfileEditLogic> {
   String _albumHeroTag(String url, int index) =>
       'profile_album_${index}_${url.hashCode}';
 
-  // 添加照片按钮（100x100，虚线边框，加号图标）
-  Widget _addPhotoTile(BuildContext context) {
+  // 添加照片按钮（自适应尺寸，虚线边框，加号图标）- 用于 GridView
+  Widget _addPhotoTileBuilder(BuildContext context) {
     return GestureDetector(
       onTap: () => _pickAndUploadPhoto(context),
-      child: Container(
-        width: 100.w,
-        height: 100.w,
-        decoration: BoxDecoration(
-          color: AppColor.fillColorFillGrey1.color,
-          borderRadius: BorderRadius.circular(8.r),
-          border: Border.all(
-            color: AppColor.borderColorBorder1.color,
-            width: 1,
+      child: AspectRatio(
+        aspectRatio: 1.0,
+        child: Container(
+          decoration: BoxDecoration(
+            color: AppColor.fillColorFillGrey1.color,
+            borderRadius: BorderRadius.circular(8.r),
+            border: Border.all(
+              color: AppColor.borderColorBorder1.color,
+              width: 1,
+            ),
           ),
-        ),
-        child: Icon(
-          Icons.add,
-          size: 32.w,
-          color: AppColor.textColorText5.color,
+          child: Icon(
+            Icons.add,
+            size: 32.w,
+            color: AppColor.textColorText5.color,
+          ),
         ),
       ),
     );
