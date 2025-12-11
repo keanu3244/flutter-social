@@ -242,4 +242,10 @@ const Map<String, String> zh = {
   TranslationKeys.outgoingCall: '去电',
   TranslationKeys.callTabMessage: '消息',
   TranslationKeys.callTabCall: '通话',
+
+  // 拉黑确认弹窗
+  TranslationKeys.blockConfirmTitle: '提示',
+  TranslationKeys.blockConfirmMessage: '加入黑名单后，您将不会收到此人的消息。您可以在我的-设置-黑名单中移除该用户。确定要拉黑此人吗？',
+  TranslationKeys.blockConfirmSure: '确定',
+  TranslationKeys.blockConfirmClosed: '关闭',
 };

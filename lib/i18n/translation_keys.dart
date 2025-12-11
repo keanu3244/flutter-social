@@ -240,4 +240,10 @@ class TranslationKeys {
   static const String outgoingCall = 'OUTGOING_CALL';
   static const String callTabMessage = 'CALL_TAB_MESSAGE';
   static const String callTabCall = 'CALL_TAB_CALL';
+
+  // 拉黑确认弹窗
+  static const String blockConfirmTitle = 'BLOCK_CONFIRM_TITLE';
+  static const String blockConfirmMessage = 'BLOCK_CONFIRM_MESSAGE';
+  static const String blockConfirmSure = 'BLOCK_CONFIRM_SURE';
+  static const String blockConfirmClosed = 'BLOCK_CONFIRM_CLOSED';
 }

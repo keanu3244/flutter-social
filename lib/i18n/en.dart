@@ -242,4 +242,10 @@ const Map<String, String> en = {
   TranslationKeys.outgoingCall: 'Outgoing call',
   TranslationKeys.callTabMessage: 'Message',
   TranslationKeys.callTabCall: 'Call',
+
+  // Block confirm dialog
+  TranslationKeys.blockConfirmTitle: 'Tips',
+  TranslationKeys.blockConfirmMessage: 'After adding to the blacklist, you will not receive messages from the person. You can remove the person in My-Settings-Blacklist. Do you want to block this person?',
+  TranslationKeys.blockConfirmSure: 'Sure',
+  TranslationKeys.blockConfirmClosed: 'Closed',
 };

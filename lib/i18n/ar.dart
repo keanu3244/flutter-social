@@ -242,4 +242,10 @@ const Map<String, String> ar = {
   TranslationKeys.outgoingCall: 'مكالمة صادرة',
   TranslationKeys.callTabMessage: 'رسائل',
   TranslationKeys.callTabCall: 'مكالمة',
+
+  // مربع حوار تأكيد الحظر
+  TranslationKeys.blockConfirmTitle: 'تنبيه',
+  TranslationKeys.blockConfirmMessage: 'بعد إضافته إلى القائمة السوداء، لن تتلقى رسائل من هذا الشخص. يمكنك إزالته من حسابي-الإعدادات-القائمة السوداء. هل تريد حظر هذا الشخص؟',
+  TranslationKeys.blockConfirmSure: 'تأكيد',
+  TranslationKeys.blockConfirmClosed: 'إغلاق',
 };

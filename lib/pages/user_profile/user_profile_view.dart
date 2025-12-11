@@ -13,6 +13,7 @@ import '../../i18n/index.dart';
 import '../../routes/app_routes.dart';
 import '../../services/app_config_service.dart';
 import '../../services/user_service.dart';
+import '../../widgets/app_confirm_dialog.dart';
 import '../../widgets/app_image.dart';
 import '../../widgets/global_action_sheet.dart';
 import '../h5_web/h5_web_arguments.dart';
@@ -57,7 +58,21 @@ class _UserProfileViewState extends State<UserProfileView> {
         );
         break;
       case 1:
-        _logic.toggleBlock();
+        // 拉黑/取消拉黑
+        final bool isBlocked = _logic.state.isBlocked.value;
+        if (isBlocked) {
+          // 已拉黑，直接取消拉黑
+          _logic.toggleBlock();
+        } else {
+          // 未拉黑，弹出确认框
+          AppConfirmDialog.show(
+            title: TranslationKeys.blockConfirmTitle.tr,
+            message: TranslationKeys.blockConfirmMessage.tr,
+            confirmText: TranslationKeys.blockConfirmSure.tr,
+            closeText: TranslationKeys.blockConfirmClosed.tr,
+            onConfirm: () => _logic.toggleBlock(),
+          );
+        }
         break;
       default:
         break;

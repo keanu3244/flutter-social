@@ -242,4 +242,10 @@ const Map<String, String> pt = {
   TranslationKeys.outgoingCall: 'Chamada feita',
   TranslationKeys.callTabMessage: 'Mensagem',
   TranslationKeys.callTabCall: 'Chamada',
+
+  // Block confirm dialog
+  TranslationKeys.blockConfirmTitle: 'Dica',
+  TranslationKeys.blockConfirmMessage: 'Após adicionar à lista negra, você não receberá mensagens desta pessoa. Você pode removê-la em Meu-Configurações-Lista negra. Deseja bloquear esta pessoa?',
+  TranslationKeys.blockConfirmSure: 'Confirmar',
+  TranslationKeys.blockConfirmClosed: 'Fechar',
 };

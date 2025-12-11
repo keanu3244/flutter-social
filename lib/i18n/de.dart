@@ -242,4 +242,10 @@ const Map<String, String> de = {
   TranslationKeys.outgoingCall: 'Ausgehender Anruf',
   TranslationKeys.callTabMessage: 'Nachricht',
   TranslationKeys.callTabCall: 'Anruf',
+
+  // Block confirm dialog
+  TranslationKeys.blockConfirmTitle: 'Hinweis',
+  TranslationKeys.blockConfirmMessage: 'Nach dem Hinzufügen zur Sperrliste erhalten Sie keine Nachrichten mehr von dieser Person. Sie können die Person unter Mein-Einstellungen-Sperrliste entfernen. Möchten Sie diese Person blockieren?',
+  TranslationKeys.blockConfirmSure: 'Bestätigen',
+  TranslationKeys.blockConfirmClosed: 'Schließen',
 };
