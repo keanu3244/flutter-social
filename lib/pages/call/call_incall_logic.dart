@@ -107,6 +107,7 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
   // 计时器
   final RxInt callSeconds = 0.obs;
   Timer? _timer;
+  Timer? _heartbeatTimer; // 通话心跳定时器（每6秒上报一次）
   StreamSubscription<CallState>? _stateSub;
   StreamSubscription<AudioInterruptionEvent>? _audioInterruptSub;
   StreamSubscription<AudioDevicesChangedEvent>? _audioDevicesSub;
@@ -276,6 +277,7 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
     // 恢复截屏/录屏能力
     unawaited(_disableScreenGuard());
     _timer?.cancel();
+    _heartbeatTimer?.cancel(); // 清理心跳定时器
     _stateSub?.cancel();
     _tokenRefreshTimer?.cancel();
     _cleanupResources();
@@ -451,11 +453,46 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
       callSeconds.value++;
     });
+    // 启动心跳上报
+    _startHeartbeat();
   }
 
   void _stopTimer() {
     _timer?.cancel();
     _timer = null;
+    // 停止心跳上报
+    _stopHeartbeat();
+  }
+
+  /// 启动通话心跳上报（每6秒一次）
+  void _startHeartbeat() {
+    _stopHeartbeat();
+    // 立即上报一次
+    _reportHeartbeat();
+    // 每6秒上报一次
+    _heartbeatTimer = Timer.periodic(const Duration(seconds: 6), (_) {
+      _reportHeartbeat();
+    });
+  }
+
+  /// 停止通话心跳上报
+  void _stopHeartbeat() {
+    _heartbeatTimer?.cancel();
+    _heartbeatTimer = null;
+  }
+
+  /// 执行心跳上报
+  Future<void> _reportHeartbeat() async {
+    final s = service.current;
+    final int? uid = UserService.to.uid;
+    if (s == null || uid == null || uid <= 0) return;
+    try {
+      await LinkRequest.heartbeat(uid: uid, liveId: s.liveId);
+      appLogger.logger.d('[InCall] heartbeat reported, liveId=${s.liveId}');
+    } catch (e) {
+      // 心跳失败不影响通话，仅记录日志
+      appLogger.logger.w('[InCall] heartbeat failed: $e');
+    }
   }
 
   bool _shouldShowRetentionModal() {
