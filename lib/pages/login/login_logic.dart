@@ -166,21 +166,17 @@ class LoginLogic extends GetxController {
           uid: loginData.uid,
           session: loginData.session,
         );
+
+        await Future.wait([
+          ImService.to.init(),
+          UserService.to.init(),
+          UserRequest.getUserInfoStatus(),
+          AppConfigService.to.refresh(),
+        ]);
+
         await SmartDialog.dismiss(status: SmartStatus.loading);
 
         ToastUtil.show(TranslationKeys.loginSuccess.tr);
-
-        // 登录成功后初始化 IM 数据
-        try {
-          await Future.wait([
-            ImService.to.init(),
-            UserService.to.init(),
-            UserRequest.getUserInfoStatus(),
-            AppConfigService.to.refresh(),
-          ]);
-        } catch (e) {
-          appLogger.logger.w('登录后初始化数据失败: $e');
-        }
 
         // 跳转到首页
         AppRoute.home.offAllNamed();
