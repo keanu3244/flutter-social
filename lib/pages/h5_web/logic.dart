@@ -17,7 +17,8 @@ import '../../core/permissions/permission_manager.dart';
 import '../../core/utils/device_info/device_info_utils.dart';
 import '../../services/app_config_service.dart';
 import '../../i18n/translation_service.dart';
-import '../../services/apps_flyer_service.dart';
+// TODO: 暂时禁用 AppsFlyer 服务
+// import '../../services/apps_flyer_service.dart';
 import '../../services/purchase_service/purchase_service.dart';
 import '../../services/user_service.dart';
 import '../../routes/app_routes.dart';
@@ -232,7 +233,9 @@ class H5WebLogic extends GetxController {
       'uuid': uuid,
       'sid': UserService.to.session,
       'uid': UserService.to.uid?.toString(),
-      'afid': AppsFlyerService.to.afid,
+      // TODO: 暂时禁用 AppsFlyer 服务
+      // 'afid': AppsFlyerService.to.afid,
+      'afid': '',
     };
 
     if (overrideParams != null && overrideParams.isNotEmpty) {

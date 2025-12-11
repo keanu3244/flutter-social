@@ -17,7 +17,8 @@ import '../features/pip/runtime/pip_controller.dart';
 import '../i18n/translation_service.dart';
 import '../pages/chat/chat_navigator_impl.dart';
 import '../services/app_config_service.dart';
-import '../services/apps_flyer_service.dart';
+// TODO: 暂时禁用 AppsFlyer 服务
+// import '../services/apps_flyer_service.dart';
 import '../services/event_bus_service.dart';
 import '../services/first_charge_video_service.dart';
 import '../services/gift_notify_service.dart';
@@ -28,7 +29,8 @@ import '../services/login_notify_service.dart';
 import '../services/long_link_service.dart';
 import '../services/message_notify_service.dart';
 import '../services/navigation/chat_navigator.dart';
-import '../services/push_notification_service.dart';
+// TODO: 暂时禁用推送服务
+// import '../services/push_notification_service.dart';
 import '../services/route_visibility_service.dart';
 import '../services/user_service.dart';
 
@@ -105,11 +107,13 @@ class InitialBinding extends Bindings {
     Future.delayed(const Duration(milliseconds: 500), () {
       goodsService.bootstrap();
     });
-    Get.put<PushNotificationService>(
-      PushNotificationService(),
-      permanent: true,
-    );
-    Get.put<AppsFlyerService>(AppsFlyerService(), permanent: true);
+    // TODO: 暂时禁用推送服务
+    // Get.put<PushNotificationService>(
+    //   PushNotificationService(),
+    //   permanent: true,
+    // );
+    // TODO: 暂时禁用 AppsFlyer 服务
+    // Get.put<AppsFlyerService>(AppsFlyerService(), permanent: true);
     // 路由可见性服务：用于感知 Home 是否在栈顶，便于各页面按可见性启停轮询/动画等
     Get.put<RouteVisibilityService>(RouteVisibilityService(), permanent: true);
     // 应用内画中画服务
