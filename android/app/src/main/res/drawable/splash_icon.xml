@@ -2,17 +2,8 @@
 <!-- 启动页居中图标：圆角矩形裁切 -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item
-        android:width="120dp"
-        android:height="120dp"
-        android:gravity="center">
-        <shape android:shape="rectangle">
-            <corners android:radius="24dp" />
-            <solid android:color="@android:color/transparent" />
-        </shape>
-    </item>
-    <item
-        android:width="120dp"
-        android:height="120dp"
+        android:width="150dp"
+        android:height="150dp"
         android:gravity="center">
         <bitmap
             android:gravity="fill"
