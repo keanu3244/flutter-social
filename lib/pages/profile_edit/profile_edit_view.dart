@@ -299,8 +299,7 @@ class ProfileEditView extends GetView<ProfileEditLogic> {
   }
 
   /// 生成相册缩略图与预览之间的 Hero tag，保证同一索引与 URL 对应相同 tag
-  String _albumHeroTag(String url, int index) =>
-      'profile_album_${index}_${url.hashCode}';
+  String _albumHeroTag(String url, int index) => 'profile_album_${index}_${url.hashCode}';
 
   // 添加照片按钮（自适应尺寸，虚线边框，加号图标）- 用于 GridView
   Widget _addPhotoTileBuilder(BuildContext context) {
@@ -371,7 +370,7 @@ class ProfileEditView extends GetView<ProfileEditLogic> {
           title: TranslationKeys.profileSignature.tr,
           placeholder: TranslationKeys.textEditSignaturePlaceholder.tr,
           initialText: controller.signature.value,
-          maxLength: 300,
+          maxLength: 200,
         ),
       );
       if (result != null && result is String && result.isNotEmpty) {
@@ -412,14 +411,10 @@ class ProfileEditView extends GetView<ProfileEditLogic> {
               Obx(() {
                 final text = controller.signature.value;
                 return Text(
-                  text.isEmpty
-                      ? TranslationKeys.textEditSignaturePlaceholder.tr
-                      : text,
+                  text.isEmpty ? TranslationKeys.textEditSignaturePlaceholder.tr : text,
                   style: TextStyle(
                     fontSize: 14.sp,
-                    color: text.isEmpty
-                        ? AppColor.textColorText5.color
-                        : AppColor.textColorText7.color,
+                    color: text.isEmpty ? AppColor.textColorText5.color : AppColor.textColorText7.color,
                     height: 1.5,
                   ),
                   maxLines: 3,
@@ -556,8 +551,7 @@ class ProfileEditView extends GetView<ProfileEditLogic> {
                 lastDate: maxDate,
               );
               if (picked != null) {
-                controller.birth.value =
-                    '${picked.year.toString().padLeft(4, '0')}-${picked.month.toString().padLeft(2, '0')}-${picked.day.toString().padLeft(2, '0')}';
+                controller.birth.value = '${picked.year.toString().padLeft(4, '0')}-${picked.month.toString().padLeft(2, '0')}-${picked.day.toString().padLeft(2, '0')}';
               }
             },
           ),
