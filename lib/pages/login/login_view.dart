@@ -98,7 +98,7 @@ class _Logo extends StatelessWidget {
         height: 90.w,
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(10.r),
+          borderRadius: BorderRadius.circular(10.w),
           border: Border.all(color: Colors.white, width: 3.w),
           boxShadow: [
             BoxShadow(
@@ -115,7 +115,7 @@ class _Logo extends StatelessWidget {
         ),
         child: AppIconImage(
           size: 84.w,
-          borderRadius: BorderRadius.circular(7.r),
+          borderRadius: BorderRadius.circular(7.w),
           placeholderColor: Colors.white,
         ),
       ),
