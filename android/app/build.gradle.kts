@@ -47,6 +47,16 @@ android {
         versionName = flutter.versionName
     }
 
+    // 自定义 APK 输出文件名
+    applicationVariants.all {
+        val variant = this
+        outputs.all {
+            val output = this as com.android.build.gradle.internal.api.BaseVariantOutputImpl
+            val abi = output.getFilter(com.android.build.OutputFile.ABI) ?: "universal"
+            output.outputFileName = "YoCall_v${variant.versionName}_${variant.versionCode}_${abi}_${variant.buildType.name}.apk"
+        }
+    }
+
     signingConfigs {
         create("release") {
             keyAlias = keystoreProperties["keyAlias"] as String? ?: ""
@@ -71,6 +81,26 @@ android {
 
 flutter {
     source = "../.."
+}
+
+// 自定义 AAB 输出文件名
+tasks.whenTaskAdded {
+    if (name.startsWith("bundle") && name.endsWith("Release")) {
+        doLast {
+            val bundleDir = file("${buildDir}/outputs/bundle/release")
+            val aabFile = bundleDir.listFiles()?.find { it.extension == "aab" }
+            if (aabFile != null && aabFile.exists()) {
+                val versionName = android.defaultConfig.versionName
+                val versionCode = android.defaultConfig.versionCode
+                val newName = "YoCall_v${versionName}_${versionCode}_release.aab"
+                val newFile = File(bundleDir, newName)
+                if (aabFile.name != newName) {
+                    aabFile.renameTo(newFile)
+                    println("AAB renamed to: ${newFile.absolutePath}")
+                }
+            }
+        }
+    }
 }
 
 dependencies {
