@@ -362,17 +362,6 @@ class _AnchorCardState extends State<_AnchorCard> {
                                     return null;
                                   },
                                 ),
-                              Expanded(
-                                child: Text(
-                                  item.countryName,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    color: Colors.white70,
-                                    fontSize: 12.sp,
-                                  ),
-                                ),
-                              ),
                             ],
                           ),
                         ],
