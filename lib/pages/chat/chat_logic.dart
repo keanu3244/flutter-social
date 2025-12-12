@@ -545,7 +545,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
   Future<void> takePhotoAndSend({bool requirePermission = true}) async {
     // 通话中禁止拍照
     if (CallService.to.state != CallState.idle) {
-      ToastUtil.showImmediate(TranslationKeys.callBusyNoOperation.tr);
+      ToastUtil.show(TranslationKeys.callBusyNoOperation.tr);
       return;
     }
 
@@ -932,7 +932,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
   Future<void> toggleVoiceMode() async {
     // 通话中禁止切换到语音模式
     if (!state.voiceMode.value && CallService.to.state != CallState.idle) {
-      ToastUtil.showImmediate(TranslationKeys.callBusyNoOperation.tr);
+      ToastUtil.show(TranslationKeys.callBusyNoOperation.tr);
       return;
     }
 

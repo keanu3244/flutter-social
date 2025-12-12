@@ -147,7 +147,7 @@ class CallService extends GetxService {
   }) async {
     if (_state.value != CallState.idle) {
       appLogger.logger.w('Call ignored: state=${_state.value} busy');
-      ToastUtil.showImmediate(TranslationKeys.callBusyNoOperation.tr);
+      ToastUtil.show(TranslationKeys.callBusyNoOperation.tr);
       return;
     }
     final int? selfUid = UserService.to.uid;

@@ -4,13 +4,12 @@ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 /// Toast 工具类
 ///
 /// 封装 SmartDialog.showToast，解决以下问题：
-/// 1. 确保在 Flutter 框架初始化后再显示 toast
-/// 2. 使用 SmartToastType.last 模式，避免 toast 队列残留问题
-/// 3. 统一 toast 样式和行为
+/// 1. 使用 SmartToastType.last 模式，避免 toast 队列残留问题
+/// 2. 统一 toast 样式和行为
 class ToastUtil {
   ToastUtil._();
 
-  /// 显示普通 toast
+  /// 显示普通 toast（立即显示，使用 last 模式）
   ///
   /// [msg] toast 消息内容
   /// [displayTime] 显示时长，默认 2 秒
@@ -27,10 +26,10 @@ class ToastUtil {
     );
   }
 
-  /// 即时显示 toast（不经过 addPostFrameCallback）
+  /// 显示 toast（使用 normal 模式，会排队显示）
   ///
-  /// 用于需要立即响应的场景，如通话状态检查等。
-  static void showImmediate(
+  /// 适用于需要确保每条消息都能被看到的场景
+  static void showQueued(
     String msg, {
     Duration displayTime = const Duration(milliseconds: 2000),
     Alignment alignment = Alignment.bottomCenter,
@@ -64,16 +63,13 @@ class ToastUtil {
     Duration displayTime = const Duration(milliseconds: 2000),
     Alignment alignment = Alignment.bottomCenter,
   }) {
-    // 使用 addPostFrameCallback 确保在 Flutter 框架初始化后再显示
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      SmartDialog.showToast(
-        msg,
-        displayTime: displayTime,
-        alignment: alignment,
-        // 使用 last 模式：新 toast 会顶掉旧的，避免队列残留问题
-        displayType: SmartToastType.last,
-      );
-    });
+    SmartDialog.showToast(
+      msg,
+      displayTime: displayTime,
+      alignment: alignment,
+      // 使用 last 模式：新 toast 会顶掉旧的，避免队列残留问题
+      displayType: SmartToastType.onlyRefresh,
+    );
   }
 
   /// 关闭所有 toast

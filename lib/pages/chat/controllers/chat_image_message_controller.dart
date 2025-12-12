@@ -67,7 +67,7 @@ class ChatImageMessageController {
   /// 检查是否处于通话中，如果是则显示提示并返回 true
   bool _checkCallBusy() {
     if (CallService.to.state != CallState.idle) {
-      ToastUtil.showImmediate(TranslationKeys.callBusyNoOperation.tr);
+      ToastUtil.show(TranslationKeys.callBusyNoOperation.tr);
       return true;
     }
     return false;
