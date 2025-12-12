@@ -18,6 +18,7 @@ val keystoreProperties = Properties().apply {
 }
 
 configurations.all {
+    exclude(group = "com.google.android.play", module = "core")
     exclude(group = "com.google.android.play", module = "core-common")
 }
 
@@ -73,5 +74,7 @@ flutter {
 }
 
 dependencies {
-    implementation("com.google.android.play:core:1.10.3")
+    // 使用新的模块化 Play 库替代已废弃的 play:core（兼容 SDK 34+）
+    implementation("com.google.android.play:app-update:2.1.0")
+    implementation("com.google.android.play:review:2.0.2")
 }
