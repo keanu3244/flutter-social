@@ -32,6 +32,7 @@ import '../services/navigation/chat_navigator.dart';
 // TODO: 暂时禁用推送服务
 // import '../services/push_notification_service.dart';
 import '../services/route_visibility_service.dart';
+import '../services/tracking_service.dart';
 import '../services/user_service.dart';
 
 class InitialBinding extends Bindings {
@@ -45,6 +46,10 @@ class InitialBinding extends Bindings {
     Get.put<TranslationService>(TranslationService(), permanent: true);
     Get.put<EventBusService>(EventBusService(), permanent: true);
     Get.put<UserService>(UserService(), permanent: true);
+
+    // 初始化埋点服务（需在 DeviceInfoUtils 初始化之后）
+    initTrackingServices();
+
     // 先注册登录事件处理与通话服务（通话服务需抢在长连前订阅事件）
     Get.put<LoginNotifyService>(LoginNotifyService(), permanent: true);
     Get.put<CallService>(CallService(), permanent: true);
