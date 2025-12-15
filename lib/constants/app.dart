@@ -20,9 +20,9 @@ class AppConstants {
   static String get domain => 'useyocall.com';
 
   /// 业务接口请求域名
-  static Uri get apiUrl => Uri.parse('https://service.$domain');
+  static Uri get apiUrl => Uri.parse('https://testservice.$domain');
 
-  static Uri get h5Url => Uri.parse('https://app5.$domain');
+  static Uri get h5Url => Uri.parse('https://testapp5.$domain');
 
   static String get pushAppName => 'yocall';
 
