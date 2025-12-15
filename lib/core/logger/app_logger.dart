@@ -23,8 +23,7 @@ class AppLogger {
         printEmojis: true,
         dateTimeFormat: DateTimeFormat.onlyTimeAndSinceStart,
       ),
-      // Duplicate to developer.log to surface in all runners (web/IDE)
-      output: MultiOutput([ConsoleOutput(), _DeveloperLogOutput()]),
+      output: ConsoleOutput(),
     );
   }
 

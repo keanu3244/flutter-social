@@ -129,7 +129,6 @@ class TrackingService extends GetxService {
         sendTimeout: const Duration(seconds: 10),
       ),
     );
-    appLogger.logger.d('TrackingService 初始化完成: ${config.eventType.value}');
   }
 
   @override
