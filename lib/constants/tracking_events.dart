@@ -5,11 +5,11 @@ class TrackingEvents {
 
   // ==================== 首页相关 ====================
 
-  /// 首页曝光
-  static const String homePageShow = 'iparty_home_page_show';
+  /// 首页推荐曝光
+  static const String homeRecommendShow = 'iparty_home_page_show';
 
   /// 首页推荐点击
-  static const String homePageClick = 'iparty_home_page_click';
+  static const String homeRecommendClick = 'iparty_home_page_click';
 
   /// 首页刷新
   static const String homePageRefresh = 'iparty_home_page_refresh';
