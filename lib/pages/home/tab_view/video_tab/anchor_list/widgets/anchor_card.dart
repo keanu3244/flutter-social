@@ -16,9 +16,8 @@ import '../../../../../../features/call/service/call_service.dart';
 import '../../../../../../gen/assets.gen.dart';
 import '../../../../../../routes/app_routes.dart';
 import '../../../../../../services/app_config_service.dart';
+import '../../../../../../widgets/animated_call_button.dart';
 import '../../../../../../widgets/app_image.dart';
-import '../../../../../../widgets/rtl_mirror.dart';
-import '../../../../../../widgets/svga_player.dart';
 import '../../../../../chat/chat_arguments.dart';
 import '../../../../../user_profile/user_profile_route.dart';
 import '../anchor_list_logic.dart';
@@ -371,22 +370,18 @@ class _ActionButton extends StatelessWidget {
   }
 
   Widget _buildCallButton(VideoType videoType) {
-    // 免费视频显示静态图标，付费视频显示 SVGA 动画
-    if (videoType == VideoType.free) {
-      return AppImage.asset(
-        name: Assets.images.freeVideoIcon.path,
+    // 免费视频使用免费图标，付费视频使用付费图标，都带动画效果
+    final String iconPath = videoType == VideoType.free
+        ? Assets.images.freeVideoIcon.path
+        : Assets.images.callBtnPng.path;
+
+    return AnimatedCallButton(
+      size: 40.w,
+      child: AppImage.asset(
+        name: iconPath,
         width: 40.w,
         height: 40.w,
         matchTextDirection: true,
-      );
-    }
-    return SizedBox(
-      width: 40.w,
-      height: 40.w,
-      child: RtlMirror(
-        child: SvgaPlayer(
-          source: SvgaSource.asset(Assets.images.callBtnSvga),
-        ),
       ),
     );
   }
