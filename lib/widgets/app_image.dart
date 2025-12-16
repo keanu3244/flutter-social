@@ -879,7 +879,7 @@ class AppImage extends StatelessWidget {
     return Container(
       width: width,
       height: height,
-      color: placeholderColor ?? AppColor.fillColorFillGrey1.color,
+      color: placeholderColor,  // 默认 null（透明），调用方可传入自定义背景色
       alignment: Alignment.center,
       child: SizedBox(
         width: _calculateIconSize() * 0.6,
