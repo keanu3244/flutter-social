@@ -9,6 +9,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:inke_1v1_demo/constants/app_colors.dart';
+import 'package:inke_1v1_demo/constants/tracking_events.dart';
+import 'package:inke_1v1_demo/core/utils/track.dart';
 import 'package:inke_1v1_demo/gen/assets.gen.dart';
 import 'package:inke_1v1_demo/widgets/app_image.dart';
 
@@ -187,6 +189,7 @@ class _VideoTabViewState extends State<VideoTabView> {
                                 key: ValueKey(items[index].uid),
                                 item: items[index],
                                 logic: logic,
+                                index: index,
                               ),
                               childCount: items.length,
                               // 性能优化：不需要为无状态子项保活，减少元素树开销
@@ -219,10 +222,16 @@ class _VideoTabViewState extends State<VideoTabView> {
 /// - 使用生命周期而非几何计算判断可见性，保证实现简单可靠；
 /// - 同时承担用户点击跳转、展示在线状态、基础信息等 UI。
 class _AnchorCard extends StatefulWidget {
-  const _AnchorCard({super.key, required this.item, required this.logic});
+  const _AnchorCard({
+    super.key,
+    required this.item,
+    required this.logic,
+    required this.index,
+  });
 
   final AnchorItem item;
   final VideoTabLogic logic;
+  final int index;
 
   @override
   State<_AnchorCard> createState() => _AnchorCardState();
@@ -234,6 +243,22 @@ class _AnchorCardState extends State<_AnchorCard> {
     super.initState();
     // 列表项刚挂载即视为可见（Sliver 会确保缓存范围内即触发 initState）
     widget.logic.updateAnchorVisibility(widget.item.uid.toInt(), true);
+    // 上报首页推荐曝光埋点
+    _trackShow();
+  }
+
+  /// 上报首页推荐曝光埋点
+  void _trackShow() {
+    final item = widget.item;
+    // 计算行号：每行 2 个卡片，index 从 0 开始
+    final int row = (widget.index ~/ 2) + 1;
+    Track.homeRecommendShow(
+      uid: item.uid.toInt(),
+      pos: row.toString(),
+      area: 0, // 默认区域，后续可根据业务扩展
+      options: 'All', // 默认选项，后续可根据筛选条件扩展
+      videoType: VideoType.paid, // 默认付费类型，后续可根据主播属性判断
+    );
   }
 
   @override
@@ -264,6 +289,14 @@ class _AnchorCardState extends State<_AnchorCard> {
     final AnchorItem item = widget.item;
     return GestureDetector(
       onTap: () {
+        // 上报首页推荐点击埋点
+        Track.homeRecommendClick(
+          toUid: item.uid.toInt(),
+          options: 'All',
+          callFrom: CallFrom.home, // 首页封面点击
+          videoType: VideoType.paid,
+          pos: widget.index.toString(),
+        );
         // 跳转到用户资料页，携带 uid 与 from（枚举）
         AppRoute.userProfile.toNamed(
           arguments: UserProfileArguments(
@@ -369,7 +402,7 @@ class _AnchorCardState extends State<_AnchorCard> {
                     ),
                     SizedBox(width: 8.w),
                     // 呼叫 / 聊天按钮：根据在线状态动态切换
-                    _ActionButton(logic: widget.logic, item: item),
+                    _ActionButton(logic: widget.logic, item: item, index: widget.index),
                   ],
                 ),
               ),
@@ -382,10 +415,15 @@ class _AnchorCardState extends State<_AnchorCard> {
 }
 
 class _ActionButton extends StatelessWidget {
-  const _ActionButton({required this.logic, required this.item});
+  const _ActionButton({
+    required this.logic,
+    required this.item,
+    required this.index,
+  });
 
   final VideoTabLogic logic;
   final AnchorItem item;
+  final int index;
 
   @override
   Widget build(BuildContext context) {
@@ -403,6 +441,14 @@ class _ActionButton extends StatelessWidget {
           final statusTap = (logic.statusFor(item.uid.toInt())?.status) ?? item.clientShow?.status;
           final bool canCall = !isJiaBai && callService.state == CallState.idle && statusTap == ClientShowStatus.online;
           if (canCall) {
+            // 上报首页推荐点击埋点（呼叫按钮）
+            Track.homeRecommendClick(
+              toUid: item.uid.toInt(),
+              options: 'All',
+              callFrom: CallFrom.home, // 首页呼叫按钮
+              videoType: VideoType.paid,
+              pos: index.toString(),
+            );
             final int peerUid = item.uid.toInt();
             unawaited(
               callService.callUser(peerUid: peerUid, source: CallFrom.home),
@@ -410,6 +456,14 @@ class _ActionButton extends StatelessWidget {
             return;
           }
 
+          // 上报首页推荐点击埋点（消息按钮）
+          Track.homeRecommendClick(
+            toUid: item.uid.toInt(),
+            options: 'All',
+            callFrom: CallFrom.home, // 首页消息按钮
+            videoType: VideoType.paid,
+            pos: index.toString(),
+          );
           // 发送消息按钮：跳转聊天页
           final int peerUid = item.uid.toInt();
           final String peerName = (item.nick).trim().isNotEmpty ? item.nick.trim() : peerUid.toString();

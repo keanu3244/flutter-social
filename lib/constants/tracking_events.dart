@@ -1,3 +1,17 @@
+/// 视频类型枚举
+enum VideoType {
+  /// 免费
+  free('1'),
+
+  /// 付费
+  paid('2'),
+  ;
+
+  const VideoType(this.value);
+
+  final String value;
+}
+
 /// 埋点事件 ID 常量
 /// 与 H5 端 @inkefe/ik-tracking 保持一致
 class TrackingEvents {

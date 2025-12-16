@@ -1,4 +1,5 @@
 import '../../constants/tracking_events.dart';
+import '../../data/models/link_models.dart' show CallFrom;
 import '../../services/tracking_service.dart';
 import '../../services/user_service.dart';
 
@@ -31,20 +32,20 @@ class Track {
   /// [pos] 曝光位置（行号）
   /// [area] 语区
   /// [options] 地区列表名称（All/Asian/English）
-  /// [videoType] 视频类型：1=免费，2=付费
+  /// [videoType] 视频类型
   static void homeRecommendShow({
     required int uid,
     required String pos,
     required int area,
     required String options,
-    required String videoType,
+    required VideoType videoType,
   }) {
     final params = <String, dynamic>{
       'uid': uid,
       'pos': pos,
       'area': area,
       'options': options,
-      'video_type': videoType,
+      'video_type': videoType.value,
     };
     TrackingService.to.report(TrackingEvents.homeRecommendShow, params);
   }
@@ -53,20 +54,20 @@ class Track {
   /// [toUid] 目标用户 UID
   /// [options] 地区列表名称
   /// [callFrom] 呼叫来源
-  /// [videoType] 视频类型：1=免费，2=付费
+  /// [videoType] 视频类型
   /// [pos] 点击位置索引
   static void homeRecommendClick({
     required int toUid,
     required String options,
-    required String callFrom,
-    required String videoType,
+    required CallFrom callFrom,
+    required VideoType videoType,
     required String pos,
   }) {
     final params = <String, dynamic>{
       'to_uid': toUid,
       'options': options,
-      'call_from': callFrom,
-      'video_type': videoType,
+      'call_from': callFrom.code,
+      'video_type': videoType.value,
       'pos': pos,
     };
     TrackingService.to.report(TrackingEvents.homeRecommendClick, params);
@@ -112,19 +113,19 @@ class Track {
   /// [toUid] 目标主播 UID
   /// [from] 来源页面（IFrom 枚举值）
   /// [anchorTab] 主播标签
-  /// [videoType] 视频类型：1=免费，2=付费
+  /// [videoType] 视频类型
   static void personalPageShow({
     required int toUid,
     required int from,
     required dynamic anchorTab,
-    required int videoType,
+    required VideoType videoType,
   }) {
     final params = <String, dynamic>{
       'uid': UserService.to.uid ?? 0,
       'to_uid': toUid,
       'from': from,
       'anchor_tab': anchorTab,
-      'video_type': videoType,
+      'video_type': videoType.value,
     };
     TrackingService.to.report(TrackingEvents.personalPageShow, params);
   }
@@ -134,13 +135,13 @@ class Track {
   /// [from] 来源页面
   /// [entrance] 操作类型（1=发消息，2=视频聊天，3=关注，4=退出）
   /// [anchorTab] 主播标签
-  /// [videoType] 视频类型：1=免费，2=付费
+  /// [videoType] 视频类型
   static void personalPageClick({
     required int toUid,
     required String from,
     required int entrance,
     required dynamic anchorTab,
-    required int videoType,
+    required VideoType videoType,
   }) {
     final params = <String, dynamic>{
       'uid': UserService.to.uid ?? 0,
@@ -148,7 +149,7 @@ class Track {
       'from': from,
       'entrance': entrance,
       'anchor_tab': anchorTab,
-      'video_type': videoType,
+      'video_type': videoType.value,
     };
     TrackingService.to.report(TrackingEvents.personalPageClick, params);
   }
