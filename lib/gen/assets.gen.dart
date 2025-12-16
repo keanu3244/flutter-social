@@ -9,6 +9,16 @@
 
 import 'package:flutter/widgets.dart';
 
+class $AssetsEncryptedGen {
+  const $AssetsEncryptedGen();
+
+  /// File path: assets_encrypted/yocall_asset_bundle.enc
+  String get yocallAssetBundle => 'assets_encrypted/yocall_asset_bundle.enc';
+
+  /// List of all assets
+  List<String> get values => [yocallAssetBundle];
+}
+
 class $AssetsAudioGen {
   const $AssetsAudioGen();
 
@@ -167,6 +177,9 @@ class $AssetsImagesGen {
   /// File path: assets/images/free_facetime_img.png
   AssetGenImage get freeFacetimeImg => const AssetGenImage('assets/images/free_facetime_img.png');
 
+  /// File path: assets/images/free_video_icon.png
+  AssetGenImage get freeVideoIcon => const AssetGenImage('assets/images/free_video_icon.png');
+
   /// File path: assets/images/get_gift_notification_bg.png
   AssetGenImage get getGiftNotificationBg => const AssetGenImage('assets/images/get_gift_notification_bg.png');
 
@@ -319,6 +332,7 @@ class $AssetsImagesGen {
     facetimeVolumeOnOutline,
     femaleIco,
     freeFacetimeImg,
+    freeVideoIcon,
     getGiftNotificationBg,
     giftMsgBg3x,
     giftBtn,
@@ -428,6 +442,7 @@ class Assets {
 
   static const $AssetsAudioGen audio = $AssetsAudioGen();
   static const $AssetsImagesGen images = $AssetsImagesGen();
+  static const $AssetsEncryptedGen assetsEncrypted = $AssetsEncryptedGen();
 }
 
 class AssetGenImage {

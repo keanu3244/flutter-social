@@ -333,6 +333,43 @@ class GetRecommendListResponseData {
     'insert_card_list': insertCardList.map((e) => e.toJson()).toList(),
     'insert_card_list_v2': insertCardListV2.map((e) => e.toJson()).toList(),
   };
+
+  /// 获取合并后的列表（将 insertCardListV2 中的插入用户合并到 list 中）
+  ///
+  /// 规则（与 H5 实现保持一致）：
+  /// - 仅处理 cardType == 2 且 insertPosition > 0 且 userInfo 有效的卡片
+  /// - 按 insertPosition 插入到指定位置（从 1 开始）
+  /// - 跳过 list 中已存在的用户（按 uid 判断）
+  List<AnchorItem> get mergedList {
+    if (insertCardListV2.isEmpty) return list;
+
+    // 创建结果列表副本
+    final List<AnchorItem> result = List<AnchorItem>.from(list);
+
+    // 按原数组顺序遍历插入（与 H5 一致）
+    for (final card in insertCardListV2) {
+      // 条件：cardType == 2 且 insertPosition > 0 且 userInfo 有效
+      if (card.cardType != 2 || card.insertPosition <= 0 || card.userInfo == null) {
+        continue;
+      }
+
+      final AnchorItem user = card.userInfo!;
+
+      // 检查是否已存在（按 uid 判断）
+      final bool exists = result.any((item) => item.uid == user.uid);
+      if (exists) continue;
+
+      // 插入位置：insertPosition 从 1 开始，转为索引需要 -1
+      int targetIndex = card.insertPosition - 1;
+      // 边界保护
+      if (targetIndex < 0) targetIndex = 0;
+      if (targetIndex > result.length) targetIndex = result.length;
+
+      result.insert(targetIndex, user);
+    }
+
+    return result;
+  }
 }
 
 /// 插入卡片项

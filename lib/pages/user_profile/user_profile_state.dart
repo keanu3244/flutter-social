@@ -39,6 +39,9 @@ class UserProfileState {
   /// 是否已拉黑（通过接口检查）。
   final RxBool isBlocked = false.obs;
 
+  /// 是否为机器人主播（通过免费视频接口获取）。
+  final RxBool isRobot = false.obs;
+
   /// 生成快照，便于一次性读取。
   UserProfileSnapshot snapshot() => UserProfileSnapshot(
     uid: uid.value,

@@ -14,6 +14,11 @@ class CallSession {
     this.costUnit,
     bool? cameraOnPreferred,
     DateTime? inviteAt,
+    this.isRobotCall = false,
+    this.robotRecordId,
+    this.robotStreamUrl,
+    this.robotHasTwoCompleted = false,
+    this.robotRemainingCount,
   }) : cameraOnPreferred = cameraOnPreferred ?? true,
        inviteAt = inviteAt ?? DateTime.now();
 
@@ -26,7 +31,7 @@ class CallSession {
   final im.MediaType mediaType;
   int? costUnit; // 金币/分钟（优先以长连 media.call 的 cost_unit 为准）
 
-  /// UI 偏好：在“呼叫页”切换，建立媒体后由通话页读取初始化
+  /// UI 偏好：在"呼叫页"切换，建立媒体后由通话页读取初始化
   bool cameraOnPreferred;
 
   /// 呼叫发起时间（或来电到达时间）
@@ -43,4 +48,21 @@ class CallSession {
 
   /// 系统提示文案（live_info.sys_tips_i18n 解析后的当前语言文案）
   String? sysTips;
+
+  // ==================== 机器人通话字段 ====================
+
+  /// 是否为机器人通话（与真实 ZEGO 通话区分）
+  final bool isRobotCall;
+
+  /// 机器人视频记录 ID（用于 callSession 接口上报状态）
+  final int? robotRecordId;
+
+  /// 机器人 HLS 视频流地址
+  final String? robotStreamUrl;
+
+  /// 今日是否已完成两次免费视频（用于判断是否需要弹充值弹窗）
+  final bool robotHasTwoCompleted;
+
+  /// 剩余免费次数（来自 peerVideo 接口）
+  final int? robotRemainingCount;
 }

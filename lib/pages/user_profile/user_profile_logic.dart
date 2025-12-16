@@ -1,30 +1,30 @@
 import 'dart:async';
 
-import 'package:get/get.dart';
-import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
-
 import 'package:dio/dio.dart';
+import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+import 'package:get/get.dart';
 
+import '../../core/error/app_exceptions.dart';
+import '../../core/http/request/anchor.dart';
 // 移除对具体请求层的直接依赖，改用仓储聚合
 import '../../core/logger/app_logger.dart';
 import '../../core/utils/toast_util.dart';
-import '../../core/http/request/anchor.dart';
-import '../../core/error/app_exceptions.dart';
 import '../../data/models/anchor_models.dart';
-import '../../data/models/online_status_models.dart' as osm;
-import '../../data/models/user_models.dart' as um;
 import '../../data/models/im_models.dart' as im;
 import '../../data/models/link_models.dart';
+import '../../data/models/online_status_models.dart' as osm;
+import '../../data/models/user_models.dart' as um;
+import '../../data/repository/user_profile_repository.dart';
+import '../../features/call/service/call_service.dart';
 import '../../i18n/index.dart';
-import '../chat/chat_logic.dart';
 import '../../routes/app_routes.dart';
 import '../../services/online_status_repository.dart';
-import '../../data/repository/user_profile_repository.dart';
+import '../../services/robot_call_timer_service.dart';
 import '../../services/user_service.dart';
 import '../chat/chat_arguments.dart';
+import '../chat/chat_logic.dart';
 import 'user_profile_route.dart';
 import 'user_profile_state.dart';
-import '../../features/call/service/call_service.dart';
 // 通话逻辑后续接入时再引入所需依赖
 
 /// 用户资料页控制器，负责拉取数据并维护细粒度状态。
@@ -36,8 +36,7 @@ class UserProfileLogic extends GetxController {
   /// 状态容器，外部通过 `state.xxx` 访问。
   final UserProfileState state = UserProfileState();
 
-  final OnlineStatusRepository _onlineStatusRepository =
-      const OnlineStatusRepository();
+  final OnlineStatusRepository _onlineStatusRepository = const OnlineStatusRepository();
   StreamSubscription<osm.OnlineStatusData?>? _statusSubscription;
   final UserProfileRepository _profileRepository = UserProfileRepository();
 
@@ -53,6 +52,9 @@ class UserProfileLogic extends GetxController {
     _fetchAlbums();
     _subscribeOnlineStatus();
     _checkBlockStatus();
+    _checkRobotStatus();
+    // 通知机器人定时器服务当前主播页的 uid
+    _notifyRobotTimerService();
   }
 
   UserProfileSnapshot get snapshot => state.snapshot();
@@ -227,18 +229,25 @@ class UserProfileLogic extends GetxController {
     return logic.args.peerUid.toInt() == args.peerUid.toInt();
   }
 
-  /// 点击“视频通话”按钮（占位方法）
+  /// 点击"视频通话"按钮
   Future<void> startVideoCall() async {
     final um.UserInfo? userInfo = state.user.value;
     final int peerUid = userInfo?.uid.toInt() ?? args.uid.toInt();
     if (peerUid <= 0) return;
 
-    // 从“资料页”发起，callFrom 使用强类型枚举
-    const CallFrom source = CallFrom.profile;
-
     try {
       final service = Get.find<CallService>();
-      await service.callUser(peerUid: peerUid, source: source);
+      // 机器人主播：走机器人视频通话流程
+      if (state.isRobot.value) {
+        await service.startRobotCall(
+          location: 1, // 1=主播个人页
+          peerId: peerUid,
+        );
+      } else {
+        // 真人主播：走真人视频通话流程
+        // 从"资料页"发起，callFrom 使用强类型枚举
+        await service.callUser(peerUid: peerUid, source: CallFrom.profile);
+      }
     } catch (_) {
       // 若未注册 CallService（异常场景），忽略
     }
@@ -250,6 +259,12 @@ class UserProfileLogic extends GetxController {
     try {
       _userCancelToken?.cancel('dispose');
       _albumCancelToken?.cancel('dispose');
+    } catch (_) {}
+    // 清除机器人定时器服务中的主播 uid
+    try {
+      if (Get.isRegistered<RobotCallTimerService>()) {
+        RobotCallTimerService.to.setCurrentProfileUid(null);
+      }
     } catch (_) {}
     super.onClose();
   }
@@ -269,6 +284,24 @@ class UserProfileLogic extends GetxController {
     }
   }
 
+  /// 查询是否为机器人主播
+  Future<void> _checkRobotStatus() async {
+    final int targetUid = args.uid.toInt();
+    try {
+      final res = await AnchorRequest.getFreeAnchorList(
+        anchorList: [targetUid],
+      );
+      final freeInfo = res.freeVideoAnchorMap[targetUid.toString()];
+      state.isRobot.value = freeInfo?.robot ?? false;
+    } catch (e, s) {
+      appLogger.logger.e(
+        'checkRobotStatus failed: $e',
+        error: e,
+        stackTrace: s,
+      );
+    }
+  }
+
   /// 切换拉黑/取消拉黑
   Future<void> toggleBlock() async {
     final int targetUid = args.uid.toInt();
@@ -279,9 +312,7 @@ class UserProfileLogic extends GetxController {
       await AnchorRequest.blockUser(
         from: from,
         targetUidList: <int>[targetUid],
-        userBlackOptStatus: currentlyBlocked
-            ? BlackOptStatusType.unblock
-            : BlackOptStatusType.block,
+        userBlackOptStatus: currentlyBlocked ? BlackOptStatusType.unblock : BlackOptStatusType.block,
       );
       state.isBlocked.value = !currentlyBlocked;
     } on ServerException catch (error, s) {
@@ -301,5 +332,14 @@ class UserProfileLogic extends GetxController {
     } finally {
       SmartDialog.dismiss(status: SmartStatus.loading);
     }
+  }
+
+  /// 通知机器人定时器服务当前主播页的 uid
+  void _notifyRobotTimerService() {
+    try {
+      if (Get.isRegistered<RobotCallTimerService>()) {
+        RobotCallTimerService.to.setCurrentProfileUid(args.uid.toInt());
+      }
+    } catch (_) {}
   }
 }

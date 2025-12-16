@@ -6,8 +6,10 @@ import 'dart:ui';
 import '../../../features/call/service/call_service.dart';
 import '../../../features/pip/call_overlay_controller.dart';
 import '../../../widgets/app_image.dart';
+import 'robot_video_player.dart';
 
 /// 用于在不同宿主（全屏/小窗）之间迁移 ZEGO 远端画布，确保同一时刻只有一个画布实例。
+/// 机器人通话时使用 HLS 视频播放器替代 ZEGO 画布。
 class RemoteCanvasView extends StatefulWidget {
   final CanvasHost host;
   const RemoteCanvasView({super.key, required this.host});
@@ -32,6 +34,9 @@ class _RemoteCanvasViewState extends State<RemoteCanvasView> {
   }
 
   Future<void> _attach() async {
+    // 机器人通话不需要 ZEGO 画布挂载
+    final session = CallService.to.current;
+    if (session?.isRobotCall == true) return;
     // 结束通话或关闭浮层时，CallInCallLogic 可能已被释放；此处需判空
     if (!Get.isRegistered<CallInCallLogic>()) return;
     final logic = Get.find<CallInCallLogic>();
@@ -40,7 +45,7 @@ class _RemoteCanvasViewState extends State<RemoteCanvasView> {
 
   @override
   Widget build(BuildContext context) {
-    // 使用 Overlay 控制器的状态作为重建触发源，避免“首次注册逻辑后不重建”的问题
+    // 使用 Overlay 控制器的状态作为重建触发源，避免"首次注册逻辑后不重建"的问题
     final CallUiOverlayController overlay =
         Get.isRegistered<CallUiOverlayController>()
         ? Get.find<CallUiOverlayController>()
@@ -50,6 +55,21 @@ class _RemoteCanvasViewState extends State<RemoteCanvasView> {
           );
     return Obx(() {
       overlay.state.value; // 订阅状态变化（ringing→connecting→inCall）
+
+      // 机器人通话：使用 HLS 视频播放器
+      final session = CallService.to.current;
+      if (session?.isRobotCall == true) {
+        final streamUrl = session?.robotStreamUrl;
+        if (streamUrl != null && streamUrl.isNotEmpty) {
+          return SizedBox.expand(
+            child: RobotVideoPlayer(streamUrl: streamUrl),
+          );
+        }
+        // 无流地址时显示占位图
+        return SizedBox.expand(child: _buildPlaceholder());
+      }
+
+      // 普通通话：使用 ZEGO 画布
       if (!Get.isRegistered<CallInCallLogic>()) {
         return const SizedBox.expand(child: ColoredBox(color: Colors.black));
       }

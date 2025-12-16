@@ -11,6 +11,7 @@ import '../../../../../core/storage/storage_service.dart';
 import '../../../../../data/models/anchor_models.dart';
 import '../../../../../data/models/link_models.dart' show CallFrom;
 import '../../../../../services/route_visibility_service.dart';
+import '../../../../../services/user_service.dart';
 import '../../../home_logic.dart';
 import '../video_tab_logic.dart';
 import '../video_tab_view.dart';
@@ -53,6 +54,9 @@ class AnchorListLogic extends GetxController with WidgetsBindingObserver {
 
   /// 在线状态映射（仅更新变化项，触发局部刷新）
   final RxMap<int, StatusClientShow?> statusMap = <int, StatusClientShow?>{}.obs;
+
+  /// 免费视频主播信息映射（key 为 uid）
+  final RxMap<int, FreeVideoAnchor> freeVideoMap = <int, FreeVideoAnchor>{}.obs;
 
   // ==================== 私有状态 ====================
 
@@ -137,16 +141,25 @@ class AnchorListLogic extends GetxController with WidgetsBindingObserver {
         page: requestPage,
         area: area,
       );
-      if (!reset && data.list.isEmpty) return;
       if (reset) {
+        // 刷新时使用合并列表（包含插入用户）
+        final mergedItems = data.mergedList;
+        if (mergedItems.isEmpty && data.list.isEmpty) return;
         _page = 1;
-        anchors.assignAll(data.list);
+        anchors.assignAll(mergedItems);
         if (saveCacheOnSuccess && area == 0) {
-          unawaited(_saveRecommendCache(data.list));
+          // 缓存合并后的列表
+          unawaited(_saveRecommendCache(mergedItems));
         }
+        // 获取免费视频主播信息
+        unawaited(_fetchFreeVideoAnchors(mergedItems.map((e) => e.uid.toInt()).toList()));
       } else {
+        // 加载更多时只追加原始列表（插入位置仅针对首屏）
+        if (data.list.isEmpty) return;
         _page = requestPage;
         anchors.addAll(data.list);
+        // 加载更多时也获取免费视频主播信息
+        unawaited(_fetchFreeVideoAnchors(data.list.map((e) => e.uid.toInt()).toList()));
       }
       _cleanVisibleUids();
     } catch (e, s) {
@@ -186,6 +199,32 @@ class AnchorListLogic extends GetxController with WidgetsBindingObserver {
     } catch (e, s) {
       appLogger.logger.w('Save recommend cache failed: $e', error: e, stackTrace: s);
     }
+  }
+
+  /// 获取免费视频主播信息
+  Future<void> _fetchFreeVideoAnchors(List<int> anchorUids) async {
+    if (anchorUids.isEmpty) return;
+    try {
+      final data = await AnchorRequest.getFreeAnchorList(
+        anchorList: anchorUids,
+        uid: UserService.to.uid,
+      );
+      // 更新 freeVideoMap
+      for (final entry in data.freeVideoAnchorMap.entries) {
+        final int? uid = int.tryParse(entry.key);
+        if (uid != null) {
+          freeVideoMap[uid] = entry.value;
+        }
+      }
+    } catch (e, s) {
+      appLogger.logger.e('Fetch free video anchors failed: $e', error: e, stackTrace: s);
+    }
+  }
+
+  /// 刷新免费视频主播信息（通话结束后调用）
+  Future<void> refreshFreeVideoAnchors() async {
+    final List<int> uids = anchors.map((e) => e.uid.toInt()).where((uid) => uid > 0).toList();
+    await _fetchFreeVideoAnchors(uids);
   }
 
   Future<void> _refreshOnlineStatus() async {

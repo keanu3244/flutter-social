@@ -122,16 +122,19 @@ class LinkRequest {
   }
 
   /// 更新机器人通话状态
-  static Future<EmptyResponse> callSession({
+  /// 注意：该接口返回 data: null，需要特殊处理
+  static Future<void> callSession({
     required int status,
     required int id,
     required int peerUid,
   }) async {
-    return _httpClient.postDataOrThrow<EmptyResponse>(
+    final res = await _httpClient.postApi<EmptyResponse>(
       LinkEndpoints.callSession,
       data: {'status': status, 'id': id, 'peer_uid': peerUid},
       fromJson: EmptyResponse.fromJson,
     );
+    // 只校验业务码，不要求 data 非空
+    res.ensureSuccess();
   }
 
   /// 通话记录列表

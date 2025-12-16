@@ -30,6 +30,8 @@ import '../../../gen/assets.gen.dart';
 import '../../../i18n/translation_keys.dart';
 import '../../../services/encrypted_asset_loader.dart';
 import '../../../widgets/coin_store_bottom_sheet.dart';
+import '../../../widgets/first_charge_dialog.dart';
+import '../../../services/goods_service.dart';
 import '../../call/domain/call_role.dart';
 import '../../call/domain/call_session.dart';
 import '../../call/domain/call_state.dart';
@@ -82,6 +84,30 @@ class CallService extends GetxService {
   // 标记当前是否为假呼叫模式
   bool _isFakeCall = false;
 
+  // ==================== 机器人通话状态 ====================
+
+  /// 标记当前是否为机器人通话模式
+  bool _isRobotCall = false;
+
+  /// 是否正在处理机器人通话（防止重复触发）
+  bool _robotCallProcessing = false;
+
+  /// 机器人呼入超时定时器（30 秒）
+  Timer? _robotIncomingTimer;
+
+  /// 机器人主动呼叫时自动接听定时器（5 秒）
+  Timer? _robotAutoAnswerTimer;
+
+  /// 机器人通话计时定时器
+  Timer? _robotCallDurationTimer;
+
+  /// 机器人通话时长（秒）
+  final RxInt robotCallSeconds = 0.obs;
+
+  static const Duration _robotIncomingTimeout = Duration(seconds: 30);
+  static const Duration _robotAutoAnswerDelay = Duration(seconds: 5);
+  static const Duration _robotMaxCallDuration = Duration(minutes: 300);
+
   // 去重：已处理过的 (liveId,tp) 组合 + 时间，便于定期清理
   final LinkedHashMap<String, DateTime> _handledMarks = LinkedHashMap<String, DateTime>();
 
@@ -129,6 +155,7 @@ class CallService extends GetxService {
     _subscription.cancel();
     _cancelTimeout();
     _cancelFakeCallTimeout();
+    _cancelRobotTimers();
     // 释放响铃播放器资源
     try {
       _isRinging = false;
@@ -1017,6 +1044,422 @@ class CallService extends GetxService {
 
   /// 是否处于假呼叫模式
   bool get isFakeCall => _isFakeCall;
+
+  // ==================== 机器人通话方法 ====================
+
+  /// 是否处于机器人通话模式
+  bool get isRobotCall => _isRobotCall;
+
+  /// 清理机器人相关定时器
+  void _cancelRobotTimers() {
+    _robotIncomingTimer?.cancel();
+    _robotIncomingTimer = null;
+    _robotAutoAnswerTimer?.cancel();
+    _robotAutoAnswerTimer = null;
+    _robotCallDurationTimer?.cancel();
+    _robotCallDurationTimer = null;
+  }
+
+  /// 主动拨打机器人视频通话
+  ///
+  /// [location] 触发页面：1=主播个人页，2=聊天页，3=首页
+  /// [peerId] 指定的机器人 uid（可选）
+  Future<void> startRobotCall({
+    required int location,
+    int? peerId,
+  }) async {
+    if (_state.value != CallState.idle || _robotCallProcessing) {
+      appLogger.logger.w('[CallService] Robot call ignored: state=${_state.value} or processing');
+      ToastUtil.show(TranslationKeys.callBusyNoOperation.tr);
+      return;
+    }
+    _robotCallProcessing = true;
+
+    try {
+      // 申请权限
+      final bool granted = await PermissionManager.ensureCallPermissions();
+      if (!granted) {
+        _robotCallProcessing = false;
+        return;
+      }
+
+      SmartDialog.showLoading();
+
+      // 调用 fixVideo 接口获取机器人视频信息
+      final data = await LinkRequest.fixVideo(
+        fromType: 1,
+        location: location,
+        peerId: peerId,
+      );
+
+      appLogger.logger.i(
+        '[CallService] Robot fixVideo response: uid=${data.uid} recordId=${data.recordId} paid=${data.paid}',
+      );
+
+      // 检查是否有有效的 recordId
+      if (data.recordId <= 0) {
+        SmartDialog.dismiss(status: SmartStatus.loading);
+        _robotCallProcessing = false;
+        if (data.paid) {
+          // 已付费用户：提示对方已离线
+          ToastUtil.show(TranslationKeys.callNoAnswer.tr);
+        } else {
+          // 未付费用户：弹出充值引导
+          final from = _robotRechargeFrom(location);
+          await CoinStoreBottomSheet.show(from: from);
+        }
+        return;
+      }
+
+      // 有 recordId，进入呼出状态
+      _isRobotCall = true;
+      final String fakeLiveId = 'robot_${DateTime.now().millisecondsSinceEpoch}_${data.uid}';
+      final CallSession session = CallSession(
+        liveId: fakeLiveId,
+        peerUid: data.uid,
+        peerNickname: data.nickname.trim().isNotEmpty ? data.nickname.trim() : data.uid.toString(),
+        peerAvatar: data.avatarUrl,
+        role: CallRole.caller,
+        mediaType: im.MediaType.video,
+        costUnit: 0,
+        cameraOnPreferred: cameraPreferredDefault,
+        isRobotCall: true,
+        robotRecordId: data.recordId,
+        robotStreamUrl: data.streamUrl,
+      );
+
+      _enterRinging(session, outgoing: true);
+      SmartDialog.dismiss(status: SmartStatus.loading);
+
+      // 5 秒后自动接听（模拟对方接听）
+      _robotAutoAnswerTimer?.cancel();
+      _robotAutoAnswerTimer = Timer(_robotAutoAnswerDelay, () {
+        if (_isRobotCall && _state.value == CallState.ringingOutgoing) {
+          _robotPickUp();
+        }
+      });
+    } catch (e, s) {
+      appLogger.logger.e('[CallService] Robot call failed: $e', error: e, stackTrace: s);
+      SmartDialog.dismiss(status: SmartStatus.loading);
+      _isRobotCall = false;
+      ToastUtil.show(TranslationKeys.requestFailed.tr);
+    } finally {
+      _robotCallProcessing = false;
+    }
+  }
+
+  /// 机器人呼入（由外部定时器触发）
+  ///
+  /// [location] 触发页面：1=主播个人页，2=聊天页，3=首页
+  /// [peerId] 指定的机器人 uid（用于主播个人页/聊天页）
+  Future<void> triggerRobotIncoming({
+    required int location,
+    int? peerId,
+  }) async {
+    if (_state.value != CallState.idle || _robotCallProcessing) {
+      appLogger.logger.w('[CallService] Robot incoming ignored: state=${_state.value}');
+      return;
+    }
+    _robotCallProcessing = true;
+
+    try {
+      // 调用 peerVideo 接口获取机器人来电信息
+      final data = await LinkRequest.peerVideo(
+        fromType: 1,
+        location: location,
+        peerId: peerId,
+      );
+
+      if (data.uid <= 0 || data.recordId <= 0) {
+        appLogger.logger.i('[CallService] Robot incoming: no valid robot data');
+        _robotCallProcessing = false;
+        return;
+      }
+
+      appLogger.logger.i(
+        '[CallService] Robot incoming: uid=${data.uid} recordId=${data.recordId} '
+        'hasTwoCompleted=${data.hasTwoCompleted} remainingCount=${data.remainingCount}',
+      );
+
+      _isRobotCall = true;
+      final String fakeLiveId = 'robot_in_${DateTime.now().millisecondsSinceEpoch}_${data.uid}';
+      final CallSession session = CallSession(
+        liveId: fakeLiveId,
+        peerUid: data.uid,
+        peerNickname: data.nickname.trim().isNotEmpty ? data.nickname.trim() : data.uid.toString(),
+        peerAvatar: data.avatarUrl,
+        role: CallRole.callee,
+        mediaType: im.MediaType.video,
+        costUnit: 0,
+        cameraOnPreferred: cameraPreferredDefault,
+        isRobotCall: true,
+        robotRecordId: data.recordId,
+        robotStreamUrl: data.streamUrl,
+        robotHasTwoCompleted: data.hasTwoCompleted,
+        robotRemainingCount: data.remainingCount,
+      );
+
+      _enterRinging(session, outgoing: false);
+
+      // 启动 30 秒超时定时器
+      _robotIncomingTimer?.cancel();
+      _robotIncomingTimer = Timer(_robotIncomingTimeout, () {
+        if (_isRobotCall && _state.value == CallState.ringingIncoming) {
+          appLogger.logger.i('[CallService] Robot incoming timeout');
+          _robotHangup(status: 4); // 4=超时应答
+        }
+      });
+    } catch (e, s) {
+      appLogger.logger.e('[CallService] Robot incoming failed: $e', error: e, stackTrace: s);
+      _isRobotCall = false;
+    } finally {
+      _robotCallProcessing = false;
+    }
+  }
+
+  /// 机器人通话接听
+  Future<void> answerRobotIncoming({required bool accepted}) async {
+    if (!_isRobotCall) return;
+    final CallSession? s = _current.value;
+    if (s == null || !s.isRobotCall) return;
+    if (_state.value != CallState.ringingIncoming && _state.value != CallState.ringingOutgoing) {
+      return;
+    }
+
+    if (!accepted) {
+      // 拒接
+      await _robotHangup(status: 3); // 3=拒绝
+      return;
+    }
+
+    // 检查今日免费次数是否用完
+    // hasTwoCompleted = true 表示今日已完成两次免费视频，需要弹充值弹窗
+    if (s.robotHasTwoCompleted) {
+      appLogger.logger.i('[CallService] Robot call: hasTwoCompleted=true, show recharge dialog');
+      // 先关闭来电界面
+      await _robotHangup(status: 3); // 3=拒绝
+      // 弹出充值弹窗：首充弹窗优先于普通支付弹窗
+      Future.delayed(const Duration(milliseconds: 300), () async {
+        await _showRobotFreeCountExhaustedRechargeDialog();
+      });
+      return;
+    }
+
+    // 申请权限
+    final bool granted = await PermissionManager.ensureCallPermissions();
+    if (!granted) return;
+
+    await _robotPickUp();
+  }
+
+  /// 机器人通话实际接听逻辑
+  Future<void> _robotPickUp() async {
+    final CallSession? s = _current.value;
+    if (s == null || !s.isRobotCall || s.robotRecordId == null) return;
+
+    _cancelRobotTimers();
+    unawaited(_stopRingtone());
+
+    try {
+      SmartDialog.showLoading();
+
+      // 调用 callSession 接口通知后端已接通
+      await LinkRequest.callSession(
+        status: 1, // 1=已接通
+        id: s.robotRecordId!,
+        peerUid: UserService.to.uid ?? 0,
+      );
+
+      SmartDialog.dismiss(status: SmartStatus.loading);
+
+      // 进入通话中状态
+      _state.value = CallState.inCall;
+      robotCallSeconds.value = 0;
+
+      // 启动通话计时
+      _robotCallDurationTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+        robotCallSeconds.value++;
+        // 超过 300 分钟自动挂断
+        if (robotCallSeconds.value >= _robotMaxCallDuration.inSeconds) {
+          _robotHangup(status: 2);
+        }
+      });
+
+      appLogger.logger.i('[CallService] Robot call connected, recordId=${s.robotRecordId}');
+
+      // 切换 UI 到通话中
+      try {
+        CallCoordinator.to.openInCall(s);
+      } catch (_) {}
+      try {
+        CallUiOverlayController.to.showInCallFull();
+      } catch (_) {}
+    } catch (e, st) {
+      SmartDialog.dismiss(status: SmartStatus.loading);
+      appLogger.logger.e('[CallService] Robot pickUp failed: $e', error: e, stackTrace: st);
+      ToastUtil.show(TranslationKeys.requestFailed.tr);
+    }
+  }
+
+  /// 机器人通话挂断
+  ///
+  /// [status] 状态码：0=初始化，1=已接通，2=已挂断，3=已拒绝，4=超时应答
+  Future<void> _robotHangup({int status = 2}) async {
+    final CallSession? s = _current.value;
+    if (s == null || !s.isRobotCall) return;
+
+    _cancelRobotTimers();
+
+    try {
+      if (s.robotRecordId != null && s.robotRecordId! > 0) {
+        SmartDialog.showLoading();
+        await LinkRequest.callSession(
+          status: status,
+          id: s.robotRecordId!,
+          peerUid: UserService.to.uid ?? 0,
+        );
+        SmartDialog.dismiss(status: SmartStatus.loading);
+      }
+    } catch (e, st) {
+      SmartDialog.dismiss(status: SmartStatus.loading);
+      appLogger.logger.e('[CallService] Robot hangup API failed: $e', error: e, stackTrace: st);
+    }
+
+    // 根据状态决定结束原因
+    CallEndReason reason;
+    switch (status) {
+      case 3:
+        reason = CallEndReason.robotRejected;
+        break;
+      case 4:
+        reason = CallEndReason.robotIncomingTimeout;
+        break;
+      default:
+        reason = CallEndReason.robotHangup;
+    }
+
+    // 如果是通话中挂断，弹出充值引导
+    final bool wasInCall = _state.value == CallState.inCall;
+
+    _isRobotCall = false;
+    robotCallSeconds.value = 0;
+    _endAndClose(reason: reason);
+
+    if (wasInCall) {
+      // 延迟弹出充值弹窗：首充弹窗优先于普通支付弹窗
+      Future<void>.delayed(const Duration(milliseconds: 300), () async {
+        await _showRobotCallEndRechargeDialog();
+      });
+    }
+  }
+
+  /// 机器人通话结束后展示充值引导弹窗
+  /// 逻辑与 H5 一致：首充弹窗优先，首充弹窗关闭后再展示普通支付弹窗
+  Future<void> _showRobotCallEndRechargeDialog() async {
+    try {
+      // 检查是否有首充资格
+      if (!Get.isRegistered<GoodsService>()) {
+        // GoodsService 未注册，直接弹普通支付弹窗
+        await CoinStoreBottomSheet.show(from: RechargeFrom.videoRobotAfter);
+        return;
+      }
+
+      final GoodsService goods = GoodsService.to;
+      final firstChargeFeature = goods.firstChargeFeature;
+
+      // 如果有首充资格，先弹首充弹窗
+      if (firstChargeFeature.isAvailable) {
+        appLogger.logger.i('[CallService] Robot call end: showing first charge dialog');
+        // 显示首充弹窗（用户可能购买或关闭）
+        await FirstChargeDialog.show(goods, firstChargeFeature);
+
+        // 首充弹窗关闭后，检查用户是否还有首充资格（如果购买成功则资格消失）
+        // 如果首充资格还在，说明用户未购买，继续弹普通支付弹窗
+        if (firstChargeFeature.isAvailable) {
+          appLogger.logger.i('[CallService] Robot call end: first charge not purchased, showing coin store');
+          await CoinStoreBottomSheet.show(from: RechargeFrom.videoRobotAfter);
+        } else {
+          appLogger.logger.i('[CallService] Robot call end: first charge purchased, skip coin store');
+        }
+      } else {
+        // 无首充资格，直接弹普通支付弹窗
+        appLogger.logger.i('[CallService] Robot call end: no first charge, showing coin store');
+        await CoinStoreBottomSheet.show(from: RechargeFrom.videoRobotAfter);
+      }
+    } catch (e, st) {
+      appLogger.logger.e('[CallService] Robot call end recharge dialog failed: $e', error: e, stackTrace: st);
+    }
+  }
+
+  /// 机器人通话免费次数用完时展示充值引导弹窗
+  /// 逻辑与 H5 一致：首充弹窗优先，首充弹窗关闭后再展示普通支付弹窗
+  Future<void> _showRobotFreeCountExhaustedRechargeDialog() async {
+    try {
+      // 检查是否有首充资格
+      if (!Get.isRegistered<GoodsService>()) {
+        // GoodsService 未注册，直接弹普通支付弹窗
+        await CoinStoreBottomSheet.show(from: RechargeFrom.robotVideoIncoming);
+        return;
+      }
+
+      final GoodsService goods = GoodsService.to;
+      final firstChargeFeature = goods.firstChargeFeature;
+
+      // 如果有首充资格，先弹首充弹窗
+      if (firstChargeFeature.isAvailable) {
+        appLogger.logger.i('[CallService] Robot free count exhausted: showing first charge dialog');
+        // 显示首充弹窗（用户可能购买或关闭）
+        await FirstChargeDialog.show(goods, firstChargeFeature);
+
+        // 首充弹窗关闭后，检查用户是否还有首充资格（如果购买成功则资格消失）
+        // 如果首充资格还在，说明用户未购买，继续弹普通支付弹窗
+        if (firstChargeFeature.isAvailable) {
+          appLogger.logger.i('[CallService] Robot free count exhausted: first charge not purchased, showing coin store');
+          await CoinStoreBottomSheet.show(from: RechargeFrom.robotVideoIncoming);
+        } else {
+          appLogger.logger.i('[CallService] Robot free count exhausted: first charge purchased, skip coin store');
+        }
+      } else {
+        // 无首充资格，直接弹普通支付弹窗
+        appLogger.logger.i('[CallService] Robot free count exhausted: no first charge, showing coin store');
+        await CoinStoreBottomSheet.show(from: RechargeFrom.robotVideoIncoming);
+      }
+    } catch (e, st) {
+      appLogger.logger.e('[CallService] Robot free count exhausted recharge dialog failed: $e', error: e, stackTrace: st);
+    }
+  }
+
+  /// 机器人通话用户主动挂断（公开方法）
+  Future<void> hangupRobotCall() async {
+    if (!_isRobotCall) return;
+    appLogger.logger.i('[CallService] Robot call hangup by user');
+    await _robotHangup(status: _state.value == CallState.inCall ? 2 : 3);
+  }
+
+  /// 取消机器人呼出（响铃阶段）
+  Future<void> cancelRobotOutgoing() async {
+    if (!_isRobotCall) return;
+    if (_state.value != CallState.ringingOutgoing) return;
+    appLogger.logger.i('[CallService] Robot outgoing cancelled by user');
+    _cancelRobotTimers();
+    _isRobotCall = false;
+    robotCallSeconds.value = 0;
+    unawaited(_stopRingtone());
+    _endAndClose(reason: CallEndReason.cancelOutgoing);
+  }
+
+  /// 根据 location 获取充值来源
+  RechargeFrom _robotRechargeFrom(int location) {
+    switch (location) {
+      case 1:
+        return RechargeFrom.robotVideoProfile;
+      case 2:
+        return RechargeFrom.robotVideoIm;
+      case 3:
+      default:
+        return RechargeFrom.robotVideoHome;
+    }
+  }
 }
 
 /// 将 int 还原为后端定义的 CallFrom（用于发起呼叫的来源打点/路由）

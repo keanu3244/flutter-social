@@ -31,6 +31,7 @@ import '../services/message_notify_service.dart';
 import '../services/navigation/chat_navigator.dart';
 // TODO: 暂时禁用推送服务
 // import '../services/push_notification_service.dart';
+import '../services/robot_call_timer_service.dart';
 import '../services/route_visibility_service.dart';
 import '../services/tracking_service.dart';
 import '../services/user_service.dart';
@@ -129,6 +130,8 @@ class InitialBinding extends Bindings {
       CallUiOverlayController(),
       permanent: true,
     );
+    // 机器人呼入定时器服务（需在 CallService 和 RouteVisibilityService 之后注册）
+    Get.put<RobotCallTimerService>(RobotCallTimerService(), permanent: true);
     // 通话服务已在长连之前注册，避免错过早到事件
   }
 

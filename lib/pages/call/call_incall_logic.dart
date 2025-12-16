@@ -202,6 +202,9 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
     }
   }
 
+  /// 是否为机器人通话模式
+  bool get isRobotCall => service.current?.isRobotCall == true;
+
   @override
   void onInit() {
     super.onInit();
@@ -218,6 +221,15 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
     try {
       WidgetsBinding.instance.addObserver(this);
     } catch (_) {}
+
+    // 机器人通话模式：同步使用 CallService 的计时器
+    if (isRobotCall) {
+      appLogger.logger.i('[InCall] Robot call mode - sync robot timer');
+      ever<int>(service.robotCallSeconds, (int sec) {
+        callSeconds.value = sec;
+      });
+    }
+
     // 初始化摄像头状态按全局偏好，并与之保持同步
     ever<bool>(service.cameraPreferredOn, (bool on) async {
       try {
@@ -553,7 +565,12 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
     isHangupLoading.value = true;
     try {
       await _dismissRetentionDialog();
-      await _call.hangup();
+      // 机器人通话使用专用挂断方法
+      if (isRobotCall) {
+        await _call.hangupRobotCall();
+      } else {
+        await _call.hangup();
+      }
     } finally {
       if (Get.isRegistered<CallInCallLogic>()) {
         isHangupLoading.value = false;

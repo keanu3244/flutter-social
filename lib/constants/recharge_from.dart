@@ -30,6 +30,7 @@ enum RechargeFrom {
   robotVideoHome('robot_video_home'), // 首页发起机器人视频余额不足（主动拨打）
   robotVideoProfile('robot_video_profile'), // 个人主页发起机器人视频余额不足（主动拨打）
   robotVideoIm('robot_video_im'), // IM 发起机器人视频余额不足（主动拨打）
+  robotVideoIncoming('robot_video_incoming'), // 机器人来电免费次数用完（被动呼入）
   game('game'), // 游戏内手动充值
   gameInsufficient('game_insufficient'); // 游戏内余额不足提示充值
 

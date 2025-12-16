@@ -72,12 +72,15 @@ class _AnchorCardWrapperState extends State<AnchorCardWrapper> {
   void _trackShow() {
     final item = widget.item;
     final int row = (widget.index ~/ 2) + 1;
+    // 根据免费视频状态获取正确的 video_type
+    final freeInfo = widget.logic.freeVideoMap[item.uid.toInt()];
+    final videoType = (freeInfo?.free ?? false) ? VideoType.free : VideoType.paid;
     Track.homeRecommendShow(
       uid: item.uid.toInt(),
       pos: row.toString(),
       area: widget.config.area,
       options: widget.config.tabLabel,
-      videoType: VideoType.paid,
+      videoType: videoType,
     );
   }
 
@@ -146,11 +149,14 @@ class AnchorCard extends StatelessWidget {
   }
 
   void _onCardTap() {
+    // 根据免费视频状态获取正确的 video_type
+    final freeInfo = logic.freeVideoMap[item.uid.toInt()];
+    final videoType = (freeInfo?.free ?? false) ? VideoType.free : VideoType.paid;
     Track.homeRecommendClick(
       toUid: item.uid.toInt(),
       options: config.tabLabel,
       callFrom: config.callFrom,
-      videoType: VideoType.paid,
+      videoType: videoType,
       pos: index.toString(),
     );
     AppRoute.userProfile.toNamed(
@@ -279,6 +285,18 @@ class _ActionButton extends StatelessWidget {
   final int index;
   final AnchorCardConfig config;
 
+  /// 获取当前主播的视频类型（免费/付费）
+  VideoType _getVideoType() {
+    final freeInfo = logic.freeVideoMap[item.uid.toInt()];
+    return (freeInfo?.free ?? false) ? VideoType.free : VideoType.paid;
+  }
+
+  /// 判断当前主播是否为机器人
+  bool _isRobotAnchor() {
+    final freeInfo = logic.freeVideoMap[item.uid.toInt()];
+    return freeInfo?.robot ?? false;
+  }
+
   @override
   Widget build(BuildContext context) {
     final CallService callService = Get.find<CallService>();
@@ -287,6 +305,7 @@ class _ActionButton extends StatelessWidget {
       final status = logic.statusFor(item.uid.toInt())?.status ?? item.clientShow?.status;
       final bool isJiaBai = AppConfigService.to.hasJiaBai;
       final bool showCall = !isJiaBai && isIdle && status == ClientShowStatus.online;
+      final videoType = _getVideoType();
 
       return InkWell(
         onTap: () => _onTap(callService),
@@ -294,7 +313,7 @@ class _ActionButton extends StatelessWidget {
           width: 40.w,
           height: 40.w,
           child: Center(
-            child: showCall ? _buildCallButton() : _buildChatButton(),
+            child: showCall ? _buildCallButton(videoType) : _buildChatButton(),
           ),
         ),
       );
@@ -305,20 +324,33 @@ class _ActionButton extends StatelessWidget {
     final status = logic.statusFor(item.uid.toInt())?.status ?? item.clientShow?.status;
     final bool isJiaBai = AppConfigService.to.hasJiaBai;
     final bool canCall = !isJiaBai && callService.state == CallState.idle && status == ClientShowStatus.online;
+    final videoType = _getVideoType();
+    final bool isRobot = _isRobotAnchor();
 
-    // 上报点击埋点
+    // 上报点击埋点（根据免费视频状态传递正确的 video_type）
     Track.homeRecommendClick(
       toUid: item.uid.toInt(),
       options: config.tabLabel,
       callFrom: config.callFrom,
-      videoType: VideoType.paid,
+      videoType: videoType,
       pos: index.toString(),
     );
 
     if (canCall) {
-      unawaited(
-        callService.callUser(peerUid: item.uid.toInt(), source: config.callFrom),
-      );
+      // 机器人主播：走机器人视频通话流程
+      if (isRobot) {
+        unawaited(
+          callService.startRobotCall(
+            location: 3, // 3=首页
+            peerId: item.uid.toInt(),
+          ),
+        );
+      } else {
+        // 真人主播：走真人视频通话流程
+        unawaited(
+          callService.callUser(peerUid: item.uid.toInt(), source: config.callFrom),
+        );
+      }
     } else {
       _navigateToChat();
     }
@@ -338,7 +370,16 @@ class _ActionButton extends StatelessWidget {
     AppRoute.chat.toNamed(arguments: args, preventDuplicates: false);
   }
 
-  Widget _buildCallButton() {
+  Widget _buildCallButton(VideoType videoType) {
+    // 免费视频显示静态图标，付费视频显示 SVGA 动画
+    if (videoType == VideoType.free) {
+      return AppImage.asset(
+        name: Assets.images.freeVideoIcon.path,
+        width: 40.w,
+        height: 40.w,
+        matchTextDirection: true,
+      );
+    }
     return SizedBox(
       width: 40.w,
       height: 40.w,

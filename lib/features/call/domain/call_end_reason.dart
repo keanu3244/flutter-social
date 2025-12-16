@@ -29,4 +29,13 @@ enum CallEndReason {
 
   /// 加白模式下的假呼叫超时结束（模拟对方未接听）。
   fakeCallTimeout,
+
+  /// 机器人通话用户主动挂断。
+  robotHangup,
+
+  /// 机器人通话用户拒接。
+  robotRejected,
+
+  /// 机器人呼入超时未接听。
+  robotIncomingTimeout,
 }

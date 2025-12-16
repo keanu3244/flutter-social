@@ -38,6 +38,7 @@ import '../../services/event_bus_service.dart';
 import '../../services/events/call_events.dart';
 import '../../services/im_facade.dart';
 import '../../services/im_service.dart';
+import '../../services/robot_call_timer_service.dart';
 import '../../services/user_service.dart';
 import '../../widgets/app_confirm_dialog.dart';
 import '../../widgets/app_image.dart';
@@ -625,6 +626,8 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     unawaited(_peerInfoController.loadPeerProfile());
     unawaited(_peerInfoController.loadPeerAlbums());
     loadInitialMessages();
+    // 通知机器人定时器服务当前聊天页的 peerUid
+    _notifyRobotTimerService();
   }
 
   @override
@@ -652,6 +655,12 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     _imageMessageController.dispose();
     _audioMessageController.dispose();
     _peerInfoController.dispose();
+    // 清除机器人定时器服务中的聊天页 peerUid
+    try {
+      if (Get.isRegistered<RobotCallTimerService>()) {
+        RobotCallTimerService.to.setCurrentChatPeerUid(null);
+      }
+    } catch (_) {}
     // 异步清理过期媒体缓存（不阻塞页面退出）
     unawaited(cleanOldMediaCache());
     super.onClose();
@@ -743,6 +752,15 @@ class ChatLogic extends GetxController implements ChatHistoryController {
 
   /// 解析图片尺寸后，立即插入本地数据库并后台上传发送。
   Future<void> sendImageMessage(XFile file) => _imageMessageController.sendImageMessage(file);
+
+  /// 通知机器人定时器服务当前聊天页的 peerUid
+  void _notifyRobotTimerService() {
+    try {
+      if (Get.isRegistered<RobotCallTimerService>()) {
+        RobotCallTimerService.to.setCurrentChatPeerUid(args.peerUid.toInt());
+      }
+    } catch (_) {}
+  }
 
   /// 清理超过指定天数的媒体缓存（图片和音频）。
   /// 建议在聊天页面退出时调用，异步执行不阻塞 UI。
