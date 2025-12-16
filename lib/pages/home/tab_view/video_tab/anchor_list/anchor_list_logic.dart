@@ -209,12 +209,16 @@ class AnchorListLogic extends GetxController with WidgetsBindingObserver {
         anchorList: anchorUids,
         uid: UserService.to.uid,
       );
-      // 更新 freeVideoMap
+      // 批量更新 freeVideoMap，避免逐个赋值触发多次 Obx 重建
+      final Map<int, FreeVideoAnchor> updates = {};
       for (final entry in data.freeVideoAnchorMap.entries) {
         final int? uid = int.tryParse(entry.key);
         if (uid != null) {
-          freeVideoMap[uid] = entry.value;
+          updates[uid] = entry.value;
         }
+      }
+      if (updates.isNotEmpty) {
+        freeVideoMap.addAll(updates);
       }
     } catch (e, s) {
       appLogger.logger.e('Fetch free video anchors failed: $e', error: e, stackTrace: s);
