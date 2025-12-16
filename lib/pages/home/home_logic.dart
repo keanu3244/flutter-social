@@ -12,6 +12,19 @@ import '../../i18n/index.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class HomeLogic extends GetxController {
+  // ==================== 底部导航 Tab 索引常量 ====================
+
+  /// 视频 Tab 索引
+  static const int tabIndexVideo = 0;
+
+  /// 消息 Tab 索引
+  static const int tabIndexMessage = 1;
+
+  /// 我的 Tab 索引
+  static const int tabIndexMe = 2;
+
+  // ==================== 状态 ====================
+
   final RxInt counter = 0.obs;
   final RxBool loading = false.obs;
   final RxList<AnchorItem> anchors = <AnchorItem>[].obs;

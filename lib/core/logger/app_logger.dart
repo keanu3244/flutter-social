@@ -1,5 +1,3 @@
-import 'dart:developer' as dev;
-
 import 'package:logger/logger.dart';
 
 class AppLogger {
@@ -32,15 +30,6 @@ class AppLogger {
   /// 检查指定级别的日志是否会被输出
   /// 用于在构建复杂日志内容之前进行前置检查，避免无效计算
   bool isLoggable(Level level) => _filter.isLoggable(level);
-}
-
-class _DeveloperLogOutput extends LogOutput {
-  @override
-  void output(OutputEvent event) {
-    for (final line in event.lines) {
-      dev.log(line, name: 'AppLogger');
-    }
-  }
 }
 
 class _AppLogFilter extends LogFilter {

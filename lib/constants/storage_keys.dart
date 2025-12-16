@@ -31,7 +31,10 @@ enum StorageKey {
   homeRecommendListCache('home_recommend_list_cache_v1'),
 
   /// 登录协议确认状态（用户是否已同意协议）
-  loginAgreementAccepted('login_agreement_accepted');
+  loginAgreementAccepted('login_agreement_accepted'),
+
+  /// 首页标签配置缓存
+  homeIndexTagCache('home_index_tag_cache_v1');
 
   const StorageKey(this.value);
 

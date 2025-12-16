@@ -46,4 +46,29 @@ class TagListItem {
     'call_from': callFrom.code,
     'tag': tag?.toJson(),
   };
+
+  /// 转换为业务配置模型
+  HomeTabConfig toConfig() => HomeTabConfig(
+        label: tag.showLang,
+        area: areaType,
+        callFrom: callFrom,
+      );
+}
+
+/// 首页 Tab 配置（解析后的业务模型）
+class HomeTabConfig {
+  /// 显示文本
+  final String label;
+
+  /// 区域标识
+  final int area;
+
+  /// 呼叫来源
+  final CallFrom callFrom;
+
+  const HomeTabConfig({
+    required this.label,
+    required this.area,
+    required this.callFrom,
+  });
 }
