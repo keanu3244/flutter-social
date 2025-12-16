@@ -296,19 +296,92 @@ class GetFreeAnchorListResponseData {
 
 // Recommend list models
 class GetRecommendListResponseData {
+  /// 推荐列表
   final List<AnchorItem> list;
 
-  GetRecommendListResponseData({required this.list});
+  /// 插入卡片列表：速配用户
+  final List<InsertCardItem> insertCardList;
+
+  /// 插入卡片列表：机器人用户
+  final List<InsertCardItem> insertCardListV2;
+
+  GetRecommendListResponseData({
+    required this.list,
+    this.insertCardList = const [],
+    this.insertCardListV2 = const [],
+  });
 
   factory GetRecommendListResponseData.fromJson(Map<String, dynamic> json) {
     final items = (json['list'] as List<dynamic>? ?? [])
         .map((e) => AnchorItem.fromJson(e as Map<String, dynamic>))
         .toList();
-    return GetRecommendListResponseData(list: items);
+    final insertCards = (json['insert_card_list'] as List<dynamic>? ?? [])
+        .map((e) => InsertCardItem.fromJson(e as Map<String, dynamic>))
+        .toList();
+    final insertCardsV2 = (json['insert_card_list_v2'] as List<dynamic>? ?? [])
+        .map((e) => InsertCardItem.fromJson(e as Map<String, dynamic>))
+        .toList();
+    return GetRecommendListResponseData(
+      list: items,
+      insertCardList: insertCards,
+      insertCardListV2: insertCardsV2,
+    );
   }
 
   Map<String, dynamic> toJson() => {
     'list': list.map((e) => e.toJson()).toList(),
+    'insert_card_list': insertCardList.map((e) => e.toJson()).toList(),
+    'insert_card_list_v2': insertCardListV2.map((e) => e.toJson()).toList(),
+  };
+}
+
+/// 插入卡片项
+class InsertCardItem {
+  /// 卡片类型：1=速配入口，2=插入用户
+  final int cardType;
+
+  /// 呼叫金币
+  final int costUnit;
+
+  /// 是否免费视频（展示免费标识）
+  final bool freeVideo;
+
+  /// 插入位置（从 1 开始）
+  final int insertPosition;
+
+  /// 是否机器人
+  final bool robot;
+
+  /// 用户信息
+  final AnchorItem? userInfo;
+
+  InsertCardItem({
+    this.cardType = 0,
+    this.costUnit = 0,
+    this.freeVideo = false,
+    this.insertPosition = 0,
+    this.robot = false,
+    this.userInfo,
+  });
+
+  factory InsertCardItem.fromJson(Map<String, dynamic> json) => InsertCardItem(
+    cardType: json['card_type'] as int? ?? 0,
+    costUnit: json['cost_unit'] as int? ?? 0,
+    freeVideo: json['free_video'] as bool? ?? false,
+    insertPosition: json['insert_position'] as int? ?? 0,
+    robot: json['robot'] as bool? ?? false,
+    userInfo: json['user_info'] == null
+        ? null
+        : AnchorItem.fromJson(json['user_info'] as Map<String, dynamic>),
+  );
+
+  Map<String, dynamic> toJson() => {
+    'card_type': cardType,
+    'cost_unit': costUnit,
+    'free_video': freeVideo,
+    'insert_position': insertPosition,
+    'robot': robot,
+    'user_info': userInfo?.toJson(),
   };
 }
 
