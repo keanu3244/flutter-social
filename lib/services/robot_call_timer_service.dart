@@ -222,8 +222,7 @@ class RobotCallTimerService extends GetxService {
   }
 
   /// 检查 APP 停留触发条件
-  /// 根据当前页面动态传入 location：
-  /// - 首页: location=3
+  /// 被动触发只发生在主播个人页和聊天页，首页通过点击呼叫按钮主动触发
   /// - 主播个人页: location=1, peerId=当前主播uid
   /// - 聊天页: location=2, peerId=当前聊天对象uid
   void _checkAppStayTrigger() {
@@ -234,6 +233,14 @@ class RobotCallTimerService extends GetxService {
     if (appRunningSeconds.value > 0 && appRunningSeconds.value % appStayDuration == 0) {
       // 根据当前页面确定 location 和 peerId
       final (int location, int? peerId) = _getLocationForCurrentRoute();
+
+      // peer_id 是必传参数，首页不触发被动机器人呼入
+      if (peerId == null) {
+        appLogger.logger.d(
+          '[RobotCallTimer] APP stay trigger skipped: peerId is null, route=$_lastRoute',
+        );
+        return;
+      }
 
       appLogger.logger.i(
         '[RobotCallTimer] APP stay trigger: ${appRunningSeconds.value}s (every ${appStayDuration}s), '
@@ -262,6 +269,9 @@ class RobotCallTimerService extends GetxService {
   void _checkProfileStayTrigger() {
     // 必须在用户主页
     if (_lastRoute != AppRoute.userProfile.path) return;
+
+    // peer_id 是必传参数，如果没有则不触发
+    if (_currentProfileUid == null) return;
 
     final int? profileStayDuration = AppConfigService.to.appConfig?.profileStayDuration;
     if (profileStayDuration == null || profileStayDuration <= 0) return;

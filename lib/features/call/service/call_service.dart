@@ -298,6 +298,14 @@ class CallService extends GetxService {
     if (s == null) return;
     // 接听/拒接仅允许在响铃态触发（避免 UI 乐观后重复触发）
     if (_state.value != CallState.ringingIncoming) return;
+
+    // 机器人通话使用单独的接听逻辑（调用 /api/link/v1/call-session 接口）
+    if (s.isRobotCall) {
+      await answerRobotIncoming(accepted: accepted);
+      return;
+    }
+
+    // 真人通话使用 /api/luvcall/v1/link/answer 接口
     try {
       // 接听前必须申请摄像头+麦克风权限
       if (accepted) {
@@ -376,6 +384,14 @@ class CallService extends GetxService {
       return;
     }
 
+    // 机器人通话使用单独的取消逻辑（调用 /api/link/v1/call-session 接口）
+    // 与 H5 一致：非通话中状态挂断 status=3（拒绝）
+    if (s.isRobotCall) {
+      await _robotHangup(status: 3); // 3=拒绝
+      return;
+    }
+
+    // 真人通话使用 /api/luvcall/v1/link/cancel 接口
     _isEnding = true;
     try {
       await LinkRequest.cancelCall(peerId: s.peerUid, liveId: s.liveId);
@@ -396,6 +412,14 @@ class CallService extends GetxService {
     final CallSession? s = _current.value;
     if (s == null) return;
     if (_state.value != CallState.ringingIncoming) return;
+
+    // 机器人通话使用单独的拒接逻辑（调用 /api/link/v1/call-session 接口）
+    if (s.isRobotCall) {
+      await answerRobotIncoming(accepted: false);
+      return;
+    }
+
+    // 真人通话使用 /api/luvcall/v1/link/answer 接口
     _isEnding = true;
     try {
       await LinkRequest.answer(
@@ -423,6 +447,14 @@ class CallService extends GetxService {
     if (_state.value != CallState.inCall && _state.value != CallState.connecting) {
       return;
     }
+
+    // 机器人通话使用单独的挂断逻辑（调用 /api/link/v1/call-session 接口）
+    if (s.isRobotCall) {
+      await _robotHangup(status: 2); // 2=挂断
+      return;
+    }
+
+    // 真人通话使用 /api/luvcall/v1/link/hang-up 接口
     _isEnding = true;
     try {
       await LinkRequest.hangup(liveId: s.liveId);
@@ -777,7 +809,11 @@ class CallService extends GetxService {
       final CallSession? s = _current.value;
       // 仅对主叫处理超时；来电不做超时逻辑
       if (s != null && _state.value == CallState.ringingOutgoing) {
-        // 主叫方：通知后端取消
+        // 机器人通话有自己的超时逻辑，这里跳过
+        if (s.isRobotCall) {
+          return;
+        }
+        // 真人通话：通知后端取消
         unawaited(LinkRequest.cancelCall(peerId: s.peerUid, liveId: s.liveId));
       }
       _endAndClose(reason: CallEndReason.ringingTimeout);
@@ -1234,14 +1270,12 @@ class CallService extends GetxService {
 
     // 检查今日免费次数是否用完
     // hasTwoCompleted = true 表示今日已完成两次免费视频，需要弹充值弹窗
+    // 与 H5 保持一致：只弹窗，不调用 callSession，不关闭来电界面
+    // 30 秒后会自动超时挂断
     if (s.robotHasTwoCompleted) {
       appLogger.logger.i('[CallService] Robot call: hasTwoCompleted=true, show recharge dialog');
-      // 先关闭来电界面
-      await _robotHangup(status: 3); // 3=拒绝
       // 弹出充值弹窗：首充弹窗优先于普通支付弹窗
-      Future.delayed(const Duration(milliseconds: 300), () async {
-        await _showRobotFreeCountExhaustedRechargeDialog();
-      });
+      await _showRobotFreeCountExhaustedRechargeDialog();
       return;
     }
 
@@ -1258,6 +1292,7 @@ class CallService extends GetxService {
     if (s == null || !s.isRobotCall || s.robotRecordId == null) return;
 
     _cancelRobotTimers();
+    _cancelTimeout(); // 取消通用的 60 秒响铃超时定时器，防止通话中被错误结束
     unawaited(_stopRingtone());
 
     try {
@@ -1279,9 +1314,9 @@ class CallService extends GetxService {
       // 启动通话计时
       _robotCallDurationTimer = Timer.periodic(const Duration(seconds: 1), (_) {
         robotCallSeconds.value++;
-        // 超过 300 分钟自动挂断
+        // 超过 300 分钟自动挂断（与 H5 一致使用 status=4）
         if (robotCallSeconds.value >= _robotMaxCallDuration.inSeconds) {
-          _robotHangup(status: 2);
+          _robotHangup(status: 4);
         }
       });
 
@@ -1437,15 +1472,13 @@ class CallService extends GetxService {
   }
 
   /// 取消机器人呼出（响铃阶段）
+  /// 注意：推荐使用 cancelOutgoing()，它会自动判断并调用正确的方法
   Future<void> cancelRobotOutgoing() async {
     if (!_isRobotCall) return;
     if (_state.value != CallState.ringingOutgoing) return;
     appLogger.logger.i('[CallService] Robot outgoing cancelled by user');
-    _cancelRobotTimers();
-    _isRobotCall = false;
-    robotCallSeconds.value = 0;
-    unawaited(_stopRingtone());
-    _endAndClose(reason: CallEndReason.cancelOutgoing);
+    // 使用统一的机器人挂断逻辑，确保调用 API 通知后端
+    await _robotHangup(status: 3); // 3=拒绝
   }
 
   /// 根据 location 获取充值来源
