@@ -12,7 +12,6 @@ import '../../../../core/utils/toast_util.dart';
 import '../../../../i18n/index.dart';
 import '../../../../pages/h5_web/h5_web_arguments.dart';
 import '../../../../routes/app_routes.dart';
-import '../../../../services/app_config_service.dart';
 import '../../../../services/user_service.dart';
 import '../../../../widgets/app_image.dart';
 import '../../../../widgets/cached_image_helper.dart';
@@ -85,20 +84,8 @@ class _MeTabViewState extends State<MeTabView> {
               SizedBox(height: 8.h),
               _UserHeaderCard(),
               SizedBox(height: 12.h),
-              // 加白模式下隐藏钱包卡片
-              Obx(() {
-                if (AppConfigService.to.hasJiaBai) {
-                  return const SizedBox.shrink();
-                }
-                return _WalletCard();
-              }),
-              Obx(() {
-                // 加白模式下不需要钱包卡片下方的间距
-                if (AppConfigService.to.hasJiaBai) {
-                  return const SizedBox.shrink();
-                }
-                return SizedBox(height: 12.h);
-              }),
+              _WalletCard(),
+              SizedBox(height: 12.h),
               _EntryList(),
               SizedBox(height: 24.h),
             ],

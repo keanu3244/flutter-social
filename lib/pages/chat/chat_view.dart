@@ -8,7 +8,6 @@ import '../../constants/app_colors.dart';
 import '../../data/models/user_models.dart' as um;
 import '../../gen/assets.gen.dart';
 import '../../i18n/index.dart';
-import '../../services/app_config_service.dart';
 import '../../services/im_service.dart';
 import '../../widgets/app_image.dart';
 import '../../widgets/cached_image_helper.dart';
@@ -427,17 +426,11 @@ class _ChatInputBar extends StatelessWidget {
       // 快捷操作列表由逻辑层动态给出，便于后续增删
       final List<ChatQuickAction> actions = logic.quickActions;
       final bool isOfficial = state.peerConversationInfo.value?.isOfficial ?? false;
-      final bool hasJiaBai = AppConfigService.to.hasJiaBai;
       List<ChatQuickAction> visibleActions = actions;
       if (isOfficial) {
         // 官方账号：隐藏视频通话和礼物
         visibleActions = actions
             .where((action) => action.type != ChatQuickActionType.videoCall && action.type != ChatQuickActionType.gift)
-            .toList(growable: false);
-      } else if (hasJiaBai) {
-        // 加白模式：仅隐藏礼物
-        visibleActions = actions
-            .where((action) => action.type != ChatQuickActionType.gift)
             .toList(growable: false);
       }
 
