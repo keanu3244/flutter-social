@@ -196,5 +196,8 @@ class LoginLogic extends GetxController {
     }
   }
 
-  // 保留必要的登录逻辑，移除未使用的方法以通过静态检查
+  /// 跳转到手机号登录页面
+  void goToPhoneLogin() {
+    AppRoute.phoneLogin.toNamed();
+  }
 }

@@ -142,7 +142,7 @@ class _AppTitle extends StatelessWidget {
   }
 }
 
-/// 操作区域（Fast Login 按钮，固定宽度 327 居中）
+/// 操作区域（手机号登录按钮 + Fast Login 按钮，固定宽度 327 居中）
 class _ActionArea extends StatelessWidget {
   const _ActionArea({required this.controller});
 
@@ -152,7 +152,53 @@ class _ActionArea extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       width: 327.w,
-      child: _FastLoginButton(controller: controller),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // 手机号登录按钮
+          _PhoneLoginButton(controller: controller),
+          SizedBox(height: 12.h),
+          // Fast Login 按钮
+          _FastLoginButton(controller: controller),
+        ],
+      ),
+    );
+  }
+}
+
+/// 手机号登录按钮
+class _PhoneLoginButton extends StatelessWidget {
+  const _PhoneLoginButton({required this.controller});
+
+  final LoginLogic controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: controller.goToPhoneLogin,
+      child: Container(
+        height: 56.h,
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(33.r),
+          border: Border.all(
+            color: Colors.white.withValues(alpha: 0.3),
+            width: 1.w,
+          ),
+        ),
+        child: Center(
+          child: Text(
+            TranslationKeys.phoneLogin.tr,
+            style: TextStyle(
+              fontFamily: 'AvenirNext',
+              fontSize: 16.sp,
+              fontWeight: FontWeight.w500,
+              color: Colors.white,
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
