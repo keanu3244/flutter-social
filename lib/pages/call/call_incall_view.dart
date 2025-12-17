@@ -87,15 +87,9 @@ class CallInCallContent extends GetView<CallInCallLogic> {
             final Size screen = MediaQuery.of(context).size;
             final double defaultLeft = screen.width - w - 16.w;
             final double defaultTop = MediaQuery.of(context).padding.top + 60.h;
-            final double left = controller.previewLeft.value == 0
-                ? defaultLeft
-                : controller.previewLeft.value;
-            final double top = controller.previewTop.value == 0
-                ? defaultTop
-                : controller.previewTop.value;
-            final Duration animDur = controller.previewDragging.value
-                ? Duration.zero
-                : const Duration(milliseconds: 180);
+            final double left = controller.previewLeft.value == 0 ? defaultLeft : controller.previewLeft.value;
+            final double top = controller.previewTop.value == 0 ? defaultTop : controller.previewTop.value;
+            final Duration animDur = controller.previewDragging.value ? Duration.zero : const Duration(milliseconds: 180);
             return AnimatedPositioned(
               duration: animDur,
               curve: Curves.easeOutCubic,
@@ -107,12 +101,8 @@ class CallInCallContent extends GetView<CallInCallLogic> {
                 onPanUpdate: (details) {
                   // 使用最新位置作为基准，避免基于旧值累计误差
                   final Size screenNow = MediaQuery.of(context).size;
-                  final double baseLeft = controller.previewLeft.value == 0
-                      ? (screenNow.width - w - 16.w)
-                      : controller.previewLeft.value;
-                  final double baseTop = controller.previewTop.value == 0
-                      ? (MediaQuery.of(context).padding.top + 60.h)
-                      : controller.previewTop.value;
+                  final double baseLeft = controller.previewLeft.value == 0 ? (screenNow.width - w - 16.w) : controller.previewLeft.value;
+                  final double baseTop = controller.previewTop.value == 0 ? (MediaQuery.of(context).padding.top + 60.h) : controller.previewTop.value;
                   double nl = baseLeft + details.delta.dx;
                   double nt = baseTop + details.delta.dy;
                   nl = nl.clamp(8.w, screen.width - w - 8.w);
@@ -127,14 +117,11 @@ class CallInCallContent extends GetView<CallInCallLogic> {
                   final double maxX = screenNow.width - w - 8.w;
                   final double centerX = controller.previewLeft.value + w / 2;
                   controller.previewDragging.value = false;
-                  controller.previewLeft.value = centerX < screenNow.width / 2
-                      ? minX
-                      : maxX;
+                  controller.previewLeft.value = centerX < screenNow.width / 2 ? minX : maxX;
                   // 竖直方向保持当前位置，但确保不越界
                   final double minY = 8.h;
                   final double maxY = screenNow.height - h - 8.h;
-                  controller.previewTop.value = controller.previewTop.value
-                      .clamp(minY, maxY);
+                  controller.previewTop.value = controller.previewTop.value.clamp(minY, maxY);
                 },
                 child: SizedBox(
                   width: w,
@@ -162,12 +149,8 @@ class CallInCallContent extends GetView<CallInCallLogic> {
             final Size screen = MediaQuery.of(context).size;
             final double defaultLeft = screen.width - w - 16.w;
             final double defaultTop = MediaQuery.of(context).padding.top + 60.h;
-            final double left = controller.previewLeft.value == 0
-                ? defaultLeft
-                : controller.previewLeft.value;
-            final double top = controller.previewTop.value == 0
-                ? defaultTop
-                : controller.previewTop.value;
+            final double left = controller.previewLeft.value == 0 ? defaultLeft : controller.previewLeft.value;
+            final double top = controller.previewTop.value == 0 ? defaultTop : controller.previewTop.value;
             return Positioned(
               left: left,
               top: top + h - 30.w,
@@ -253,8 +236,9 @@ class CallInCallContent extends GetView<CallInCallLogic> {
                   GestureDetector(
                     onTap: () async {
                       try {
+                        final RechargeFrom from = controller.isRobotCall ? RechargeFrom.videoRobotAfter : RechargeFrom.videoCallingButton;
                         await CoinStoreBottomSheet.show(
-                          from: RechargeFrom.videoCallingButton,
+                          from: from,
                         );
                       } catch (_) {}
                     },
@@ -353,7 +337,7 @@ class CallInCallContent extends GetView<CallInCallLogic> {
               }
               final double bottomInset = controller.chatBottomInset.value;
               final double baseBottom = 12.w + MediaQuery.of(context).padding.bottom;
-              
+
               // 公屏消息数据
               final bool chatVisible = controller.isPublicChatVisible.value;
               final list = controller.publicChat.messagesRx.toList(
@@ -427,9 +411,7 @@ class CallInCallContent extends GetView<CallInCallLogic> {
                               alignment: Alignment.topCenter,
                               children: [
                                 _primaryHangup(
-                                  onTap: controller.isHangupLoading.value
-                                      ? null
-                                      : controller.onHangup,
+                                  onTap: controller.isHangupLoading.value ? null : controller.onHangup,
                                   loading: controller.isHangupLoading.value,
                                   size: 40,
                                 ),
@@ -503,9 +485,7 @@ class CallInCallContent extends GetView<CallInCallLogic> {
                             if (!Get.isRegistered<CallInCallLogic>()) {
                               return const SizedBox.shrink();
                             }
-                            final List<ChatGiftFloatData> bubbles = controller
-                                .giftFloatBubbles
-                                .toList(growable: false);
+                            final List<ChatGiftFloatData> bubbles = controller.giftFloatBubbles.toList(growable: false);
                             if (bubbles.isEmpty) return const SizedBox.shrink();
                             return ChatGiftFloatOverlay(entries: bubbles);
                           }),
@@ -642,7 +622,6 @@ class CallInCallContent extends GetView<CallInCallLogic> {
       ),
     );
   }
-
 
   Widget _primaryHangup({
     required VoidCallback? onTap,
@@ -864,9 +843,7 @@ class _CallInputSheetState extends State<_CallInputSheet> {
             duration: const Duration(milliseconds: 60),
             curve: Curves.easeOut,
             height: h.spacerHeight,
-            child: _emojiVisible
-                ? _buildEmojiPanel(controller, h.panelContentHeight, safeBottom)
-                : SizedBox(height: safeBottom),
+            child: _emojiVisible ? _buildEmojiPanel(controller, h.panelContentHeight, safeBottom) : SizedBox(height: safeBottom),
           ),
         ],
       ),

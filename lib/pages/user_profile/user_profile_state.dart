@@ -42,6 +42,12 @@ class UserProfileState {
   /// 是否为机器人主播（通过免费视频接口获取）。
   final RxBool isRobot = false.obs;
 
+  /// 是否为免费视频主播（通过免费视频接口获取）。
+  ///
+  /// 说明：
+  /// - 与 H5 的 `anchorType.free` 含义一致，用于控制资料页「免费通话」按钮样式。
+  final RxBool isFree = false.obs;
+
   /// 生成快照，便于一次性读取。
   UserProfileSnapshot snapshot() => UserProfileSnapshot(
     uid: uid.value,

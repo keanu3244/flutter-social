@@ -22,7 +22,7 @@
 
 - `--domain=<your-domain>`（必填）
   - 用于派生 AES Key 和 IV；
-  - 示例：`--domain=mottomeet.com`；
+  - 示例：`--domain=useyocall.com`；
   - 内部会根据域名生成固定长度的 16 字节 Key/IV，禁止直接传入明文 key/iv，避免误用和泄漏。
 
 - `--appName=<your-app-name>`（在未指定 `--output` 时必填）
@@ -59,19 +59,19 @@
 在项目根目录执行：
 
 ```bash
-dart run tool/encrypt_assets.dart --domain=mottomeet.com --appName=mottomeet
+dart run tool/encrypt_assets.dart --domain=useyocall.com --appName=yocall
 ```
 
 行为说明：
 
 - 加密目录：`assets/`；
-- 输出文件：`assets_encrypted/mottomeet_asset_bundle.enc`；
+- 输出文件：`assets_encrypted/yocall_asset_bundle.enc`；
 - 自动更新：
   - `lib/constants/asset_crypto_config.dart` 中：
-    - `bundleNamePrefix = 'mottomeet';`
-    - `aesKey` / `aesIv` 为基于 `mottomeet.com` 派生的值；
+    - `bundleNamePrefix = 'yocall';`
+    - `aesKey` / `aesIv` 为基于 `useyocall.com` 派生的值；
   - `pubspec.yaml` 中 `flutter.assets` 增加：
-    - `- assets_encrypted/mottomeet_asset_bundle.enc`。
+    - `- assets_encrypted/yocall_asset_bundle.enc`。
 
 ### 2. 自定义输入目录和输出路径
 
@@ -79,8 +79,8 @@ dart run tool/encrypt_assets.dart --domain=mottomeet.com --appName=mottomeet
 
 ```bash
 dart run tool/encrypt_assets.dart \
-  --domain=mottomeet.com \
-  --appName=mottomeet \
+  --domain=useyocall.com \
+  --appName=yocall \
   --input=custom_assets \
   --output=build/encrypted/app.enc
 ```
@@ -98,8 +98,8 @@ dart run tool/encrypt_assets.dart \
 
 ```bash
 dart run tool/encrypt_assets.dart \
-  --domain=mottomeet.com \
-  --appName=mottomeet \
+  --domain=useyocall.com \
+  --appName=yocall \
   --output=assets_encrypted/custom_bundle.enc
 ```
 

@@ -10,6 +10,9 @@ import '../../../../../core/logger/app_logger.dart';
 import '../../../../../core/storage/storage_service.dart';
 import '../../../../../data/models/anchor_models.dart';
 import '../../../../../data/models/link_models.dart' show CallFrom;
+import '../../../../../features/call/domain/call_end_reason.dart';
+import '../../../../../services/event_bus_service.dart';
+import '../../../../../services/events/call_events.dart';
 import '../../../../../services/route_visibility_service.dart';
 import '../../../../../services/user_service.dart';
 import '../../../home_logic.dart';
@@ -69,6 +72,8 @@ class AnchorListLogic extends GetxController with WidgetsBindingObserver {
   bool _cacheCheckedOnce = false;
   bool _isScrolling = false;
   Timer? _immediateRefreshDebounce;
+
+  StreamSubscription<CallEndedEvent>? _callEndedSubscription;
 
   Worker? _tabIndexWorker;
   Worker? _videoTabWorker;
@@ -300,10 +305,8 @@ class AnchorListLogic extends GetxController with WidgetsBindingObserver {
   /// 判断当前分区 Tab 是否激活
   /// 条件：底部导航在 Video Tab 且 VideoTab 内部分区 Tab 索引匹配
   bool get _isTabActive {
-    final bool isVideoTabActive =
-        (_homeLogic?.selectedTabIndex.value ?? 0) == HomeLogic.tabIndexVideo;
-    final bool isAreaTabActive =
-        (_resolvedVideoTabLogic?.currentTabIndex.value ?? 0) == tabIndex;
+    final bool isVideoTabActive = (_homeLogic?.selectedTabIndex.value ?? 0) == HomeLogic.tabIndexVideo;
+    final bool isAreaTabActive = (_resolvedVideoTabLogic?.currentTabIndex.value ?? 0) == tabIndex;
     return isVideoTabActive && isAreaTabActive;
   }
 
@@ -355,9 +358,7 @@ class AnchorListLogic extends GetxController with WidgetsBindingObserver {
       );
     }
 
-    _routeService = Get.isRegistered<RouteVisibilityService>()
-        ? Get.find<RouteVisibilityService>()
-        : RouteVisibilityService.to;
+    _routeService = Get.isRegistered<RouteVisibilityService>() ? Get.find<RouteVisibilityService>() : RouteVisibilityService.to;
     if (_routeService != null) {
       if (!_routeService!.isHomeOnTop) {
         _stopOnlineStatusTimer();
@@ -367,6 +368,8 @@ class AnchorListLogic extends GetxController with WidgetsBindingObserver {
         (_) => _onVisibilityChanged(),
       );
     }
+
+    _subscribeRobotCallEnded();
   }
 
   @override
@@ -376,8 +379,21 @@ class AnchorListLogic extends GetxController with WidgetsBindingObserver {
     _tabIndexWorker?.dispose();
     _videoTabWorker?.dispose();
     _routeWorker?.dispose();
+    _callEndedSubscription?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.onClose();
+  }
+
+  /// 机器人通话结束后刷新主播免费/机器人状态（对齐 H5 的 `app.robot.video.hangup` 行为）。
+  void _subscribeRobotCallEnded() {
+    _callEndedSubscription?.cancel();
+    _callEndedSubscription = EventBusService.to.listen<CallEndedEvent>((event) {
+      final reason = event.reason;
+      if (reason != CallEndReason.robotHangup && reason != CallEndReason.robotRejected && reason != CallEndReason.robotIncomingTimeout) {
+        return;
+      }
+      unawaited(refreshFreeVideoAnchors());
+    });
   }
 
   @override

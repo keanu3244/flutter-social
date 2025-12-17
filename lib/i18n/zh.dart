@@ -155,6 +155,7 @@ const Map<String, String> zh = {
   TranslationKeys.call: '通话',
   TranslationKeys.chat: '聊天',
   TranslationKeys.video: '视频',
+  TranslationKeys.freeCall: '免费通话',
   TranslationKeys.personalSignature: '个性签名',
   TranslationKeys.online: '在线',
 
@@ -206,6 +207,7 @@ const Map<String, String> zh = {
   TranslationKeys.callEnded: '通话已结束',
   TranslationKeys.callBusyNoOperation: '视频通话进行中，暂无法操作',
   TranslationKeys.callNoAnswer: '对方未接听',
+  TranslationKeys.cannotCallRobot: '无法拨打电话，表示对方已离线',
   TranslationKeys.recharge: '充值',
 
   // 性别

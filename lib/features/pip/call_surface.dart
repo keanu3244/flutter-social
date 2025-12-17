@@ -387,7 +387,7 @@ class _RingingMini extends StatelessWidget {
               CircleAvatar(
                 radius: 36.w,
                 backgroundImage: avatar.isNotEmpty
-                    ? NetworkImage(avatar)
+                    ? ExtendedNetworkImageProvider(avatar, cache: true)
                     : null,
               ),
               SizedBox(height: 8.w),

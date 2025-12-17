@@ -16,7 +16,7 @@ Future<void> main(List<String> args) async {
   final domain = options['domain'];
   if (domain == null || domain.isEmpty) {
     stderr.writeln('缺少必要参数：--domain=<your-domain>');
-    stderr.writeln('示例：dart run tool/encrypt_assets.dart --domain=mottomeet.com');
+    stderr.writeln('示例：dart run tool/encrypt_assets.dart --domain=useyocall.com');
     exitCode = 2;
     return;
   }
@@ -28,7 +28,7 @@ Future<void> main(List<String> args) async {
   if (outputPath == null) {
     if (appName == null || appName.isEmpty) {
       stderr.writeln('缺少必要参数：--appName=<your-app-name>');
-      stderr.writeln('示例：dart run tool/encrypt_assets.dart --domain=mottomeet.com --appName=mottomeet');
+      stderr.writeln('示例：dart run tool/encrypt_assets.dart --domain=useyocall.com --appName=yocall');
       exitCode = 2;
       return;
     }

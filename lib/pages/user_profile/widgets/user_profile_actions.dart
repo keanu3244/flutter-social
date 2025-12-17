@@ -14,6 +14,7 @@ class UserProfileActionsBar extends StatelessWidget {
     this.onChatPressed,
     this.onCallPressed,
     this.callEnabled = true,
+    this.isFreeCall = false,
   });
 
   final VoidCallback? onChatPressed;
@@ -22,8 +23,29 @@ class UserProfileActionsBar extends StatelessWidget {
   /// 是否允许呼叫（不在线则禁用）
   final bool callEnabled;
 
+  /// 是否为免费视频通话入口（对齐 H5：anchorType.free）
+  final bool isFreeCall;
+
   @override
   Widget build(BuildContext context) {
+    final bool showFreeStyle = isFreeCall && callEnabled;
+    final List<Color> gradientColors = callEnabled
+        ? (showFreeStyle
+              ? <Color>[
+                  AppColor.freeCallGradientStart.color,
+                  AppColor.freeCallGradientEnd.color,
+                ]
+              : <Color>[
+                  AppColor.buttonColorPrimaryBtnDefault.color,
+                  AppColor.orangeOrange4.color,
+                ])
+        : <Color>[
+            AppColor.fillColorFillGrey3.color,
+            AppColor.fillColorFillGrey2.color,
+          ];
+    final Color? iconColor = showFreeStyle ? AppColor.freeCallTextColor.color : (callEnabled ? null : AppColor.textColorText4.color);
+    final Color labelColor = showFreeStyle ? AppColor.freeCallTextColor.color : (callEnabled ? AppColor.textColorText0.color : AppColor.textColorText4.color);
+
     return Container(
       color: Colors.white,
       padding: EdgeInsets.only(
@@ -54,23 +76,12 @@ class UserProfileActionsBar extends StatelessWidget {
                 alignment: Alignment.center,
                 duration: const Duration(milliseconds: 200),
                 decoration: BoxDecoration(
-                  gradient: callEnabled
-                      ? LinearGradient(
-                          colors: [
-                            AppColor.buttonColorPrimaryBtnDefault.color,
-                            AppColor.orangeOrange4.color,
-                          ],
-                          begin: Alignment.centerLeft,
-                          end: Alignment.centerRight,
-                        )
-                      : LinearGradient(
-                          colors: [
-                            AppColor.fillColorFillGrey3.color,
-                            AppColor.fillColorFillGrey2.color,
-                          ],
-                          begin: Alignment.centerLeft,
-                          end: Alignment.centerRight,
-                        ),
+                  gradient: LinearGradient(
+                    colors: gradientColors,
+                    // 与 H5 保持一致：87deg 渐变角度
+                    begin: const Alignment(-1.0, 0.05),
+                    end: const Alignment(1.0, -0.05),
+                  ),
                   borderRadius: BorderRadius.circular(48.r),
                 ),
                 child: Row(
@@ -85,16 +96,17 @@ class UserProfileActionsBar extends StatelessWidget {
                         height: 24.w,
                         fit: BoxFit.contain,
                         matchTextDirection: true,
+                        color: iconColor,
                       ),
                     ),
                     Opacity(
                       opacity: callEnabled ? 1 : 0.6,
                       child: Text(
-                        TranslationKeys.video.tr,
+                        (isFreeCall ? TranslationKeys.freeCall : TranslationKeys.video).tr,
                         style: TextStyle(
                           fontSize: 18.sp,
                           fontWeight: FontWeight.w600,
-                          color: Colors.white,
+                          color: labelColor,
                         ),
                       ),
                     ),

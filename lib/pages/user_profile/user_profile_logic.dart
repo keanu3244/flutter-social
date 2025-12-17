@@ -18,6 +18,9 @@ import '../../data/repository/user_profile_repository.dart';
 import '../../features/call/service/call_service.dart';
 import '../../i18n/index.dart';
 import '../../routes/app_routes.dart';
+import '../../services/event_bus_service.dart';
+import '../../services/events/call_events.dart';
+import '../../services/events/payment_events.dart';
 import '../../services/online_status_repository.dart';
 import '../../services/robot_call_timer_service.dart';
 import '../../services/user_service.dart';
@@ -39,6 +42,8 @@ class UserProfileLogic extends GetxController {
   final OnlineStatusRepository _onlineStatusRepository = const OnlineStatusRepository();
   StreamSubscription<osm.OnlineStatusData?>? _statusSubscription;
   final UserProfileRepository _profileRepository = UserProfileRepository();
+  StreamSubscription<CallEndedEvent>? _callEndedSubscription;
+  StreamSubscription<IapPaymentSuccessEvent>? _iapSuccessSubscription;
 
   CancelToken? _userCancelToken;
   CancelToken? _albumCancelToken;
@@ -52,7 +57,8 @@ class UserProfileLogic extends GetxController {
     _fetchAlbums();
     _subscribeOnlineStatus();
     _checkBlockStatus();
-    _checkRobotStatus();
+    _loadAnchorTypeInfo();
+    _subscribeAnchorTypeRefresh();
     // 通知机器人定时器服务当前主播页的 uid
     _notifyRobotTimerService();
   }
@@ -256,6 +262,8 @@ class UserProfileLogic extends GetxController {
   @override
   void onClose() {
     _statusSubscription?.cancel();
+    _callEndedSubscription?.cancel();
+    _iapSuccessSubscription?.cancel();
     try {
       _userCancelToken?.cancel('dispose');
       _albumCancelToken?.cancel('dispose');
@@ -284,22 +292,44 @@ class UserProfileLogic extends GetxController {
     }
   }
 
-  /// 查询是否为机器人主播
-  Future<void> _checkRobotStatus() async {
+  /// 查询主播类型信息（是否免费/是否机器人），以 H5 逻辑为准。
+  Future<void> _loadAnchorTypeInfo() async {
     final int targetUid = args.uid.toInt();
     try {
       final res = await AnchorRequest.getFreeAnchorList(
         anchorList: [targetUid],
+        uid: UserService.to.uid,
       );
       final freeInfo = res.freeVideoAnchorMap[targetUid.toString()];
       state.isRobot.value = freeInfo?.robot ?? false;
+      state.isFree.value = freeInfo?.free ?? false;
     } catch (e, s) {
       appLogger.logger.e(
-        'checkRobotStatus failed: $e',
+        'loadAnchorTypeInfo failed: $e',
         error: e,
         stackTrace: s,
       );
+      state.isRobot.value = false;
+      state.isFree.value = false;
     }
+  }
+
+  /// 监听支付/通话结束事件，刷新主播免费/机器人状态（对齐 H5 行为）。
+  void _subscribeAnchorTypeRefresh() {
+    _callEndedSubscription?.cancel();
+    _callEndedSubscription = EventBusService.to.listen<CallEndedEvent>((event) {
+      final int? peerUid = event.peerUid;
+      final int targetUid = args.uid.toInt();
+      if (peerUid == null || peerUid != targetUid) {
+        return;
+      }
+      unawaited(_loadAnchorTypeInfo());
+    });
+
+    _iapSuccessSubscription?.cancel();
+    _iapSuccessSubscription = EventBusService.to.listen<IapPaymentSuccessEvent>((_) {
+      unawaited(_loadAnchorTypeInfo());
+    });
   }
 
   /// 切换拉黑/取消拉黑

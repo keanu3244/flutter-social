@@ -7,8 +7,6 @@ import '../features/call/domain/call_state.dart';
 import '../features/call/service/call_service.dart';
 import '../routes/app_routes.dart';
 import 'app_config_service.dart';
-import 'event_bus_service.dart';
-import 'events/call_events.dart';
 import 'route_visibility_service.dart';
 import 'user_service.dart';
 
@@ -47,15 +45,11 @@ class RobotCallTimerService extends GetxService {
   /// 登录状态监听
   Worker? _loginWorker;
 
-  /// 通话结束事件监听
-  StreamSubscription<CallEndedEvent>? _callEndedSubscription;
-
   @override
   void onInit() {
     super.onInit();
     _subscribeRouteChanges();
     _subscribeLoginState();
-    _subscribeCallEnded();
   }
 
   @override
@@ -63,7 +57,6 @@ class RobotCallTimerService extends GetxService {
     stop();
     _routeSubscription?.cancel();
     _loginWorker?.dispose();
-    _callEndedSubscription?.cancel();
     super.onClose();
   }
 
@@ -92,16 +85,6 @@ class RobotCallTimerService extends GetxService {
         }
       });
     }
-  }
-
-  /// 订阅通话结束事件
-  void _subscribeCallEnded() {
-    _callEndedSubscription?.cancel();
-    _callEndedSubscription = EventBusService.to.on<CallEndedEvent>().listen((event) {
-      // 通话结束后重置计时器（与 H5 行为一致）
-      appLogger.logger.d('[RobotCallTimer] Call ended, resetting timers');
-      reset();
-    });
   }
 
   /// 订阅路由变化，用于追踪页面停留时间
@@ -182,10 +165,8 @@ class RobotCallTimerService extends GetxService {
     final int? uid = UserService.to.uid;
     if (uid == null || uid <= 0) return false;
 
-    // 必须未处于通话状态
+    // 依赖 CallService（用于后续触发机器人呼入/读取通话状态）
     if (!Get.isRegistered<CallService>()) return false;
-    final CallService callService = CallService.to;
-    if (callService.state != CallState.idle) return false;
 
     return true;
   }
@@ -213,18 +194,18 @@ class RobotCallTimerService extends GetxService {
     final int? uid = UserService.to.uid;
     if (uid == null || uid <= 0) return false;
 
-    // 必须未处于通话状态
+    // 依赖 CallService；计时可在通话中继续，但触发会在 CallService 内部被拦截
     if (!Get.isRegistered<CallService>()) return false;
-    final CallService callService = CallService.to;
-    if (callService.state != CallState.idle) return false;
 
     return true;
   }
 
   /// 检查 APP 停留触发条件
-  /// 被动触发只发生在主播个人页和聊天页，首页通过点击呼叫按钮主动触发
-  /// - 主播个人页: location=1, peerId=当前主播uid
-  /// - 聊天页: location=2, peerId=当前聊天对象uid
+  /// 与 H5 保持一致：按 `appStayDuration` 周期触发，location 根据当前页面决定
+  /// - 主播个人页: location=1, peerId=当前主播 uid
+  /// - 聊天页: location=2, peerId=当前聊天对象 uid
+  /// - 首页: location=3, peerId 不传
+  /// - 其他页面: location=0, peerId 不传
   void _checkAppStayTrigger() {
     final int? appStayDuration = AppConfigService.to.appConfig?.appStayDuration;
     if (appStayDuration == null || appStayDuration <= 0) return;
@@ -233,14 +214,6 @@ class RobotCallTimerService extends GetxService {
     if (appRunningSeconds.value > 0 && appRunningSeconds.value % appStayDuration == 0) {
       // 根据当前页面确定 location 和 peerId
       final (int location, int? peerId) = _getLocationForCurrentRoute();
-
-      // peer_id 是必传参数，首页不触发被动机器人呼入
-      if (peerId == null) {
-        appLogger.logger.d(
-          '[RobotCallTimer] APP stay trigger skipped: peerId is null, route=$_lastRoute',
-        );
-        return;
-      }
 
       appLogger.logger.i(
         '[RobotCallTimer] APP stay trigger: ${appRunningSeconds.value}s (every ${appStayDuration}s), '
@@ -259,9 +232,12 @@ class RobotCallTimerService extends GetxService {
     } else if (_lastRoute == AppRoute.chat.path && _currentChatPeerUid != null) {
       // 聊天页
       return (2, _currentChatPeerUid);
-    } else {
-      // 首页或其他页面
+    } else if (_lastRoute == AppRoute.home.path) {
+      // 首页
       return (3, null);
+    } else {
+      // 其他页面
+      return (0, null);
     }
   }
 

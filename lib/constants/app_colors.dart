@@ -22,6 +22,11 @@ enum AppColor {
     Color(0xFFFFB377),
   ), // ----button-color-primary-btn-light-1
 
+  // 免费视频通话按钮渐变（对齐 H5：userHome `.free-vido`）
+  freeCallGradientStart(Color(0xFFFCF916)), // free-call-gradient-start
+  freeCallGradientEnd(Color(0xFF79F6D8)), // free-call-gradient-end
+  freeCallTextColor(Color(0xFF0E1A0B)), // free-call-text-color
+
   // 文本色
   textColorPrimary(Color(0xFF1A1A1A)), // ----text_color_primary
   textColorText10(Color(0xFF1A1A1A)), // ----text-color-text-10
@@ -128,7 +133,8 @@ enum AppColor {
   loginBgStart(Color(0xFF332301)), // ----login-bg-start
   loginBgEnd(Color(0xFF201609)), // ----login-bg-end
   loginSubText(Color(0xFFBFA684)), // ----login-sub-text
-  loginDivider(Color(0xFF6E6253)); // ----login-divider
+  loginDivider(Color(0xFF6E6253))
+  ; // ----login-divider
 
   const AppColor(this.color);
 

@@ -155,6 +155,7 @@ const Map<String, String> de = {
   TranslationKeys.call: 'Anrufen',
   TranslationKeys.chat: 'Chat',
   TranslationKeys.video: 'Video',
+  TranslationKeys.freeCall: 'Kostenloser Anruf',
   TranslationKeys.personalSignature: 'Persönliche Signatur',
   TranslationKeys.online: 'Online',
 
@@ -197,7 +198,7 @@ const Map<String, String> de = {
   TranslationKeys.callHangupConfirm: 'Sind Sie sicher, dass Sie auflegen möchten?',
   TranslationKeys.callContinue: 'Anruf fortsetzen',
   TranslationKeys.callFreeRetentionTitle: 'Warte, geh noch nicht! Du hast noch @seconds s @freeText Videoanrufzeit übrig.',
-  TranslationKeys.callFreeText: 'KOSTENLOS',
+  TranslationKeys.callFreeText: 'Kostenlos',
   TranslationKeys.callAccept: 'Annehmen',
   TranslationKeys.callCamera: 'Kamera',
   TranslationKeys.callCameraOffHint: 'Sie haben die Kamera ausgeschaltet',
@@ -206,6 +207,7 @@ const Map<String, String> de = {
   TranslationKeys.callEnded: 'Der Anruf ist beendet',
   TranslationKeys.callBusyNoOperation: 'Videoanruf läuft, keine Operationen',
   TranslationKeys.callNoAnswer: 'Keine Antwort',
+  TranslationKeys.cannotCallRobot: 'Wählvorgang nicht möglich, der andere Teilnehmer ist offline',
   TranslationKeys.recharge: 'Aufladen',
 
   // Gender
@@ -245,7 +247,8 @@ const Map<String, String> de = {
 
   // Block confirm dialog
   TranslationKeys.blockConfirmTitle: 'Hinweis',
-  TranslationKeys.blockConfirmMessage: 'Nach dem Hinzufügen zur Sperrliste erhalten Sie keine Nachrichten mehr von dieser Person. Sie können die Person unter Mein-Einstellungen-Sperrliste entfernen. Möchten Sie diese Person blockieren?',
+  TranslationKeys.blockConfirmMessage:
+      'Nach dem Hinzufügen zur Sperrliste erhalten Sie keine Nachrichten mehr von dieser Person. Sie können die Person unter Mein-Einstellungen-Sperrliste entfernen. Möchten Sie diese Person blockieren?',
   TranslationKeys.blockConfirmSure: 'Bestätigen',
   TranslationKeys.blockConfirmClosed: 'Schließen',
 };

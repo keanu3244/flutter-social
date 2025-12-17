@@ -155,6 +155,7 @@ const Map<String, String> ar = {
   TranslationKeys.call: 'اتصال',
   TranslationKeys.chat: 'دردشة',
   TranslationKeys.video: 'فيديو',
+  TranslationKeys.freeCall: 'مكالمة مجانية',
   TranslationKeys.personalSignature: 'التوقيع الشخصي',
   TranslationKeys.online: 'متصل',
 
@@ -206,6 +207,7 @@ const Map<String, String> ar = {
   TranslationKeys.callEnded: 'تم إنهاء المكالمة',
   TranslationKeys.callBusyNoOperation: 'مكالمة فيديو قيد التقدم، لا يمكن تنفيذ عمليات',
   TranslationKeys.callNoAnswer: 'لا إجابة',
+  TranslationKeys.cannotCallRobot: 'غير قادر على الاتصال، الطرف الآخر غير متصل بالإنترنت',
   TranslationKeys.recharge: 'إعادة الشحن',
 
   // الجنس

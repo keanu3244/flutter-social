@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:inke_1v1_demo/core/logger/app_logger.dart';
+import 'package:inke_1v1_demo/core/utils/track.dart';
 import 'package:inke_1v1_demo/core/utils/toast_util.dart';
 import 'package:inke_1v1_demo/data/models/im_models.dart' as im;
 import 'package:inke_1v1_demo/pages/call/call_incall_logic.dart';
@@ -955,8 +956,7 @@ class CallService extends GetxService {
       // 确保之前的播放状态被重置
       await _ringPlayer.stop();
       // 使用解密后的本地文件作为音频源
-      final ringFile = EncryptedAssetLoader.instance
-          .getCachedFile(Assets.audio.bgmMediaCallWaiting);
+      final ringFile = EncryptedAssetLoader.instance.getCachedFile(Assets.audio.bgmMediaCallWaiting);
       await _ringPlayer.setFilePath(ringFile.path);
       // 单曲循环播放，直到状态机显式停止
       await _ringPlayer.setLoopMode(LoopMode.one);
@@ -1031,9 +1031,7 @@ class CallService extends GetxService {
       final CallSession session = CallSession(
         liveId: fakeLiveId,
         peerUid: peerUid,
-        peerNickname: info?.nick.trim().isNotEmpty == true
-            ? info!.nick.trim()
-            : peerUid.toString(),
+        peerNickname: info?.nick.trim().isNotEmpty == true ? info!.nick.trim() : peerUid.toString(),
         peerAvatar: info?.portrait.trim() ?? '',
         role: CallRole.caller,
         mediaType: mediaType,
@@ -1135,13 +1133,6 @@ class CallService extends GetxService {
     _robotCallProcessing = true;
 
     try {
-      // 申请权限
-      final bool granted = await PermissionManager.ensureCallPermissions();
-      if (!granted) {
-        _robotCallProcessing = false;
-        return;
-      }
-
       SmartDialog.showLoading();
 
       // 调用 fixVideo 接口获取机器人视频信息
@@ -1155,13 +1146,13 @@ class CallService extends GetxService {
         '[CallService] Robot fixVideo response: uid=${data.uid} recordId=${data.recordId} paid=${data.paid}',
       );
 
+      SmartDialog.dismiss(status: SmartStatus.loading);
+
       // 检查是否有有效的 recordId
       if (data.recordId <= 0) {
-        SmartDialog.dismiss(status: SmartStatus.loading);
-        _robotCallProcessing = false;
         if (data.paid) {
-          // 已付费用户：提示对方已离线
-          ToastUtil.show(TranslationKeys.callNoAnswer.tr);
+          // 已付费用户：提示对方已离线（与 H5 文案一致）
+          ToastUtil.show(TranslationKeys.cannotCallRobot.tr);
         } else {
           // 未付费用户：弹出充值引导
           final from = _robotRechargeFrom(location);
@@ -1169,6 +1160,10 @@ class CallService extends GetxService {
         }
         return;
       }
+
+      // 与 H5 保持一致：先拿到 recordId，再申请相机+麦克风权限
+      final bool granted = await PermissionManager.ensureCallPermissions();
+      if (!granted) return;
 
       // 有 recordId，进入呼出状态
       _isRobotCall = true;
@@ -1188,7 +1183,6 @@ class CallService extends GetxService {
       );
 
       _enterRinging(session, outgoing: true);
-      SmartDialog.dismiss(status: SmartStatus.loading);
 
       // 响铃阶段预加载视频（利用 5 秒等待时间初始化，接听后直接播放）
       final streamUrl = data.streamUrl;
@@ -1474,7 +1468,7 @@ class CallService extends GetxService {
       // 检查是否有首充资格
       if (!Get.isRegistered<GoodsService>()) {
         // GoodsService 未注册，直接弹普通支付弹窗
-        await CoinStoreBottomSheet.show(from: RechargeFrom.robotVideoIncoming);
+        await CoinStoreBottomSheet.show(from: RechargeFrom.videoRobotBefore);
         return;
       }
 
@@ -1491,14 +1485,14 @@ class CallService extends GetxService {
         // 如果首充资格还在，说明用户未购买，继续弹普通支付弹窗
         if (firstChargeFeature.isAvailable) {
           appLogger.logger.i('[CallService] Robot free count exhausted: first charge not purchased, showing coin store');
-          await CoinStoreBottomSheet.show(from: RechargeFrom.robotVideoIncoming);
+          await CoinStoreBottomSheet.show(from: RechargeFrom.videoRobotBefore);
         } else {
           appLogger.logger.i('[CallService] Robot free count exhausted: first charge purchased, skip coin store');
         }
       } else {
         // 无首充资格，直接弹普通支付弹窗
         appLogger.logger.i('[CallService] Robot free count exhausted: no first charge, showing coin store');
-        await CoinStoreBottomSheet.show(from: RechargeFrom.robotVideoIncoming);
+        await CoinStoreBottomSheet.show(from: RechargeFrom.videoRobotBefore);
       }
     } catch (e, st) {
       appLogger.logger.e('[CallService] Robot free count exhausted recharge dialog failed: $e', error: e, stackTrace: st);
@@ -1667,14 +1661,23 @@ class CallService extends GetxService {
 
     final value = _robotVideoController!.value;
     // 检测视频是否播放结束：position >= duration 且非循环模式
-    if (value.isInitialized &&
-        value.position >= value.duration &&
-        value.duration > Duration.zero &&
-        !value.isLooping) {
+    if (value.isInitialized && value.position >= value.duration && value.duration > Duration.zero && !value.isLooping) {
       _robotVideoHasTriggeredEnd = true;
       appLogger.logger.i(
         '[CallService] robot video ended, triggering auto hangup',
       );
+      // 机器人视频完播埋点（与 H5 行为一致：在视频结束时上报）
+      try {
+        final CallSession? s = _current.value;
+        if (s != null && s.isRobotCall) {
+          Track.robotVideoEnd(<String, dynamic>{
+            'uid': UserService.to.uid ?? 0,
+            'create_time': DateTime.now().millisecondsSinceEpoch ~/ 1000,
+            'robot_id': s.peerUid,
+            'video_url': s.robotStreamUrl ?? '',
+          });
+        }
+      } catch (_) {}
       // 视频播放结束，自动挂断机器人通话
       // 使用 addPostFrameCallback 确保在当前帧结束后执行
       WidgetsBinding.instance.addPostFrameCallback((_) {

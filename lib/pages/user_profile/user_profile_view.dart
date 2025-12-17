@@ -200,10 +200,12 @@ class _UserProfileViewState extends State<UserProfileView> {
               // 加白模式下禁用呼叫按钮
               final bool isJiaBai = AppConfigService.to.hasJiaBai;
               final bool callEnabled = !isJiaBai && isIdle && s == ClientShowStatus.online;
+              final bool isFreeCall = _logic.state.isFree.value;
               return UserProfileActionsBar(
                 onChatPressed: _handleChatPressed,
                 onCallPressed: _handleCallPressed,
                 callEnabled: callEnabled,
+                isFreeCall: isFreeCall,
               );
             }),
     );

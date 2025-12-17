@@ -155,6 +155,7 @@ const Map<String, String> fr = {
   TranslationKeys.call: 'Appeler',
   TranslationKeys.chat: 'Discussion',
   TranslationKeys.video: 'Vidéo',
+  TranslationKeys.freeCall: 'Appel gratuit',
   TranslationKeys.personalSignature: 'Signature personnelle',
   TranslationKeys.online: 'En ligne',
 
@@ -197,7 +198,7 @@ const Map<String, String> fr = {
   TranslationKeys.callHangupConfirm: 'Êtes-vous sûr de vouloir raccrocher ?',
   TranslationKeys.callContinue: 'Continuer l\'appel',
   TranslationKeys.callFreeRetentionTitle: 'Attendez, ne partez pas encore ! Il vous reste @seconds s de @freeText pour l\'appel vidéo.',
-  TranslationKeys.callFreeText: 'GRATUIT',
+  TranslationKeys.callFreeText: 'Gratuit',
   TranslationKeys.callAccept: 'Accepter',
   TranslationKeys.callCamera: 'Caméra',
   TranslationKeys.callCameraOffHint: 'Vous avez désactivé la caméra',
@@ -206,6 +207,7 @@ const Map<String, String> fr = {
   TranslationKeys.callEnded: 'L\'appel est terminé',
   TranslationKeys.callBusyNoOperation: 'Appel vidéo en cours, aucune opération',
   TranslationKeys.callNoAnswer: 'Pas de réponse',
+  TranslationKeys.cannotCallRobot: 'Impossible de composer le numéro, l\'autre partie est hors ligne',
   TranslationKeys.recharge: 'Recharger',
 
   // Gender
@@ -245,7 +247,8 @@ const Map<String, String> fr = {
 
   // Block confirm dialog
   TranslationKeys.blockConfirmTitle: 'Conseil',
-  TranslationKeys.blockConfirmMessage: 'Après l\'ajout à la liste noire, vous ne recevrez plus de messages de cette personne. Vous pouvez la supprimer dans Mon-Paramètres-Liste noire. Voulez-vous bloquer cette personne?',
+  TranslationKeys.blockConfirmMessage:
+      'Après l\'ajout à la liste noire, vous ne recevrez plus de messages de cette personne. Vous pouvez la supprimer dans Mon-Paramètres-Liste noire. Voulez-vous bloquer cette personne?',
   TranslationKeys.blockConfirmSure: 'Confirmer',
   TranslationKeys.blockConfirmClosed: 'Fermer',
 };

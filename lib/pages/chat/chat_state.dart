@@ -62,19 +62,25 @@ class ChatState {
     if (messageKey != null && playingMessageKey.value == messageKey) {
       return true;
     }
-    if (messageUrl != null &&
-        playingMessageUrl.value != null &&
-        playingMessageUrl.value == messageUrl) {
+    if (messageUrl != null && playingMessageUrl.value != null && playingMessageUrl.value == messageUrl) {
       return true;
     }
     return false;
   }
 
-  final Rx<PeerConversationInfo?> peerConversationInfo =
-      Rx<PeerConversationInfo?>(null);
+  final Rx<PeerConversationInfo?> peerConversationInfo = Rx<PeerConversationInfo?>(null);
 
   /// 对端用户资料
   final Rxn<um.UserInfo> peerUser = Rxn<um.UserInfo>();
+
+  /// 对端是否为机器人主播（通过免费视频接口获取）。
+  final RxBool peerIsRobot = false.obs;
+
+  /// 对端是否为免费视频主播（通过免费视频接口获取）。
+  ///
+  /// 说明：
+  /// - 与 H5 的 `anchorType.free` 含义一致，用于聊天页「视频通话」入口角标展示。
+  final RxBool peerIsFree = false.obs;
 
   /// 对端用户相册（审核通过）
   final RxList<um.UserAlbum> peerAlbums = <um.UserAlbum>[].obs;
@@ -101,8 +107,7 @@ class ChatState {
   final RxBool autoTranslateEnabled = false.obs;
 
   /// 文本消息翻译状态，key 为消息唯一 key。
-  final RxMap<String, MessageTranslationState> translationStates =
-      <String, MessageTranslationState>{}.obs;
+  final RxMap<String, MessageTranslationState> translationStates = <String, MessageTranslationState>{}.obs;
 }
 
 /// 礼物浮窗展示数据

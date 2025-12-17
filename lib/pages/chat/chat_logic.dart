@@ -12,8 +12,10 @@ import 'package:just_audio/just_audio.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../constants/h5_web_link.dart';
+import '../../constants/app_colors.dart';
 import '../../constants/recharge_from.dart';
 import '../../core/error/app_exceptions.dart';
+import '../../core/http/request/anchor.dart';
 import '../../core/http/request/gift.dart' as gift_req;
 import '../../core/http/request/im.dart' as req;
 import '../../core/logger/app_logger.dart';
@@ -36,6 +38,7 @@ import '../../routes/app_routes.dart';
 import '../../services/app_config_service.dart';
 import '../../services/event_bus_service.dart';
 import '../../services/events/call_events.dart';
+import '../../services/events/payment_events.dart';
 import '../../services/im_facade.dart';
 import '../../services/im_service.dart';
 import '../../services/robot_call_timer_service.dart';
@@ -150,6 +153,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
   StreamSubscription<bool>? _keyboardSubscription;
   StreamSubscription<List<LocalMessage>>? _messageSubscription;
   StreamSubscription<CallEndedEvent>? _callEndedSubscription;
+  StreamSubscription<IapPaymentSuccessEvent>? _iapSuccessSubscription;
   final AppConfigService _appConfigService = AppConfigService.to;
   final TranslationService _translationService = TranslationService.to;
   late final ChatTranslationManager _translationManager = ChatTranslationManager(
@@ -388,7 +392,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
       ChatQuickAction(
         type: ChatQuickActionType.videoCall,
         titleKey: TranslationKeys.chatActionVideo,
-        iconBuilder: _assetIconBuilder(Assets.images.chatFaceTimeIco),
+        iconBuilder: _videoCallIconBuilder(Assets.images.chatFaceTimeIco),
         // 权限由 CallService.callUser 内部统一处理
         concurrencyKey: _videoCallActionKey,
         onExecute: _onTapCallAction,
@@ -507,9 +511,100 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     );
   }
 
+  /// 聊天页视频通话入口图标（对齐 H5：免费主播显示角标）。
+  ChatQuickActionIconBuilder _videoCallIconBuilder(AssetGenImage image) {
+    final ChatQuickActionIconBuilder baseBuilder = _assetIconBuilder(image);
+    return (BuildContext context, bool enabled) => Obx(() {
+      final Widget baseIcon = baseBuilder(context, enabled);
+      if (!state.peerIsFree.value) {
+        return baseIcon;
+      }
+      return Stack(
+        clipBehavior: Clip.none,
+        children: [
+          baseIcon,
+          PositionedDirectional(
+            top: -10.w,
+            end: -26.w,
+            child: _buildFreeCornerMark(),
+          ),
+        ],
+      );
+    });
+  }
+
+  Widget _buildFreeCornerMark() {
+    return Container(
+      width: 34.w,
+      height: 15.w,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            AppColor.freeCallGradientStart.color,
+            AppColor.freeCallGradientEnd.color,
+          ],
+        ),
+        // 与 H5 角标图片一致：左下角无圆角
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(999.r),
+          topRight: Radius.circular(999.r),
+          bottomRight: Radius.circular(999.r),
+          bottomLeft: Radius.zero,
+        ),
+      ),
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 4.w),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            TranslationKeys.callFreeText.tr,
+            maxLines: 1,
+            style: TextStyle(
+              fontSize: 10.sp,
+              fontWeight: FontWeight.w700,
+              color: AppColor.freeCallTextColor.color,
+              height: 1,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Future<void> _onTapCallAction() async {
     // 输入区快捷按钮触发，来源标记为 IM 聊天
+    if (state.peerIsRobot.value) {
+      await CallService.to.startRobotCall(
+        location: 2, // 2=聊天页
+        peerId: _peerUid,
+      );
+      return;
+    }
     await _callUserWithSource(link_models.CallFrom.imChat);
+  }
+
+  /// 查询当前聊天对象类型信息（是否免费/是否机器人，与 H5 行为保持一致）。
+  Future<void> _checkPeerRobotStatus() async {
+    final int peerUid = _peerUid;
+    if (peerUid <= 0) return;
+    try {
+      final res = await AnchorRequest.getFreeAnchorList(
+        anchorList: <int>[peerUid],
+        uid: UserService.to.uid,
+      );
+      final freeInfo = res.freeVideoAnchorMap[peerUid.toString()];
+      state.peerIsRobot.value = freeInfo?.robot ?? false;
+      state.peerIsFree.value = freeInfo?.free ?? false;
+    } catch (e, s) {
+      appLogger.logger.e(
+        '查询聊天对象主播类型信息失败: $e',
+        error: e,
+        stackTrace: s,
+      );
+      state.peerIsRobot.value = false;
+      state.peerIsFree.value = false;
+    }
   }
 
   /// 点击聊天消息中的视频通话提示时触发
@@ -612,6 +707,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     textFocusNode.addListener(_handleTextFocusChange);
     _subscribeMessages();
     _subscribeCallEndedEvents();
+    _subscribePaymentSuccessEvents();
     _audioMessageController.init();
     _bindAutoTranslateSetting();
     state.keyboardVisible.value = _keyboardVisibilityController.isVisible;
@@ -625,6 +721,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     });
     unawaited(_peerInfoController.loadPeerProfile());
     unawaited(_peerInfoController.loadPeerAlbums());
+    unawaited(_checkPeerRobotStatus());
     loadInitialMessages();
     // 通知机器人定时器服务当前聊天页的 peerUid
     _notifyRobotTimerService();
@@ -644,6 +741,7 @@ class ChatLogic extends GetxController implements ChatHistoryController {
     _keyboardSubscription?.cancel();
     _messageSubscription?.cancel();
     _callEndedSubscription?.cancel();
+    _iapSuccessSubscription?.cancel();
     textController.dispose();
     textFocusNode.dispose();
     scrollController.dispose();
@@ -1239,6 +1337,8 @@ class ChatLogic extends GetxController implements ChatHistoryController {
       if (peerUid == null || peerUid != _peerUid) {
         return;
       }
+      // 通话结束后刷新主播类型（免费/机器人），用于更新「免费」角标
+      unawaited(_checkPeerRobotStatus());
       if (event.reason != CallEndReason.cancelOutgoing) {
         return;
       }
@@ -1247,6 +1347,14 @@ class ChatLogic extends GetxController implements ChatHistoryController {
         return;
       }
       unawaited(_refreshLatestMessagesAfterCall());
+    });
+  }
+
+  /// 订阅支付成功事件：支付完成后刷新主播类型（对齐 H5 的 `app.purchase.success`）。
+  void _subscribePaymentSuccessEvents() {
+    _iapSuccessSubscription?.cancel();
+    _iapSuccessSubscription = EventBusService.to.listen<IapPaymentSuccessEvent>((_) {
+      unawaited(_checkPeerRobotStatus());
     });
   }
 

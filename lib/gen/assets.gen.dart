@@ -177,6 +177,9 @@ class $AssetsImagesGen {
   /// File path: assets/images/free_facetime_img.png
   AssetGenImage get freeFacetimeImg => const AssetGenImage('assets/images/free_facetime_img.png');
 
+  /// File path: assets/images/free_time_bg.png
+  AssetGenImage get freeTimeBg => const AssetGenImage('assets/images/free_time_bg.png');
+
   /// File path: assets/images/free_video_icon.png
   AssetGenImage get freeVideoIcon => const AssetGenImage('assets/images/free_video_icon.png');
 
@@ -332,6 +335,7 @@ class $AssetsImagesGen {
     facetimeVolumeOnOutline,
     femaleIco,
     freeFacetimeImg,
+    freeTimeBg,
     freeVideoIcon,
     getGiftNotificationBg,
     giftMsgBg3x,

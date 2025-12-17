@@ -155,6 +155,7 @@ const Map<String, String> pt = {
   TranslationKeys.call: 'Ligar',
   TranslationKeys.chat: 'Chat',
   TranslationKeys.video: 'Vídeo',
+  TranslationKeys.freeCall: 'Chamada grátis',
   TranslationKeys.personalSignature: 'Assinatura pessoal',
   TranslationKeys.online: 'Online',
 
@@ -197,7 +198,7 @@ const Map<String, String> pt = {
   TranslationKeys.callHangupConfirm: 'Tem certeza de que deseja desligar?',
   TranslationKeys.callContinue: 'Continuar chamada',
   TranslationKeys.callFreeRetentionTitle: 'Espere, não vá ainda! Você ainda tem @seconds s de @freeText de chamada de vídeo.',
-  TranslationKeys.callFreeText: 'GRÁTIS',
+  TranslationKeys.callFreeText: 'Grátis',
   TranslationKeys.callAccept: 'Aceitar',
   TranslationKeys.callCamera: 'Câmera',
   TranslationKeys.callCameraOffHint: 'Você desligou a câmera',
@@ -206,6 +207,7 @@ const Map<String, String> pt = {
   TranslationKeys.callEnded: 'A chamada terminou',
   TranslationKeys.callBusyNoOperation: 'Chamada de vídeo em andamento, sem operações',
   TranslationKeys.callNoAnswer: 'Sem resposta',
+  TranslationKeys.cannotCallRobot: 'Não é possível marcar, a outra parte está offline',
   TranslationKeys.recharge: 'Recarregar',
 
   // Gender

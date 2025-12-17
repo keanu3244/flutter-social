@@ -1,3 +1,4 @@
+import 'package:extended_image/extended_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -569,7 +570,7 @@ class ProfileEditView extends GetView<ProfileEditLogic> {
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(4.r),
                       image: DecorationImage(
-                        image: NetworkImage(info!.countryFlag!),
+                        image: ExtendedNetworkImageProvider(info!.countryFlag!, cache: true),
                         fit: BoxFit.cover,
                       ),
                     ),

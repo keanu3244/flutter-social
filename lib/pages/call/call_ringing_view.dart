@@ -3,19 +3,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
-import '../../i18n/index.dart';
 import '../../constants/app_colors.dart';
+import '../../data/models/user_models.dart';
+import '../../features/call/domain/call_state.dart';
+import '../../features/call/service/call_service.dart';
+import '../../features/pip/call_overlay_controller.dart';
+import '../../features/pip/pip_service.dart';
+import '../../features/pip/runtime/pip_controller.dart';
+import '../../gen/assets.gen.dart';
+import '../../i18n/index.dart';
+import '../../widgets/app_image.dart';
+import '../../widgets/encrypted_asset_image.dart';
 import '../../widgets/keep_alive_wrapper.dart';
 import '../../widgets/rtl_mirror.dart';
-import '../../features/call/service/call_service.dart';
-import '../../features/call/domain/call_state.dart';
-import '../../data/models/user_models.dart';
-import '../../gen/assets.gen.dart';
 import 'call_ringing_logic.dart';
-import '../../widgets/app_image.dart';
-import '../../features/pip/pip_service.dart';
-import '../../features/pip/call_overlay_controller.dart';
-import '../../features/pip/runtime/pip_controller.dart';
 
 class CallRingingView extends GetView<CallRingingLogic> {
   const CallRingingView({super.key});
@@ -111,12 +112,8 @@ class CallRingingView extends GetView<CallRingingLogic> {
       builder: (context, snapshot) {
         final ses = service.current;
         final user = snapshot.data ?? service.peerUser;
-        final String avatar = (user != null && user.portrait.isNotEmpty)
-            ? user.portrait
-            : (ses?.peerAvatar ?? '');
-        final String nickname = (user != null && user.nick.trim().isNotEmpty)
-            ? user.nick.trim()
-            : (ses?.peerNickname ?? '');
+        final String avatar = (user != null && user.portrait.isNotEmpty) ? user.portrait : (ses?.peerAvatar ?? '');
+        final String nickname = (user != null && user.nick.trim().isNotEmpty) ? user.nick.trim() : (ses?.peerNickname ?? '');
         final Gender? gender = user?.gender;
         final int age = (user?.age ?? 0).toInt();
 
@@ -126,9 +123,7 @@ class CallRingingView extends GetView<CallRingingLogic> {
             CircleAvatar(
               radius: 44.r,
               backgroundColor: Colors.white24,
-              backgroundImage: avatar.isNotEmpty
-                  ? ExtendedNetworkImageProvider(avatar, cache: true)
-                  : null,
+              backgroundImage: avatar.isNotEmpty ? ExtendedNetworkImageProvider(avatar, cache: true) : null,
             ),
             SizedBox(height: 12.h),
             Text(
@@ -196,9 +191,7 @@ class CallRingingView extends GetView<CallRingingLogic> {
             ),
             label: TranslationKeys.callHangup.tr,
             color: AppColor.dangerColorDanger.color,
-            onTap: (logic.isHangupLoading.value || logic.isAcceptLoading.value)
-                ? null
-                : logic.onRejectOrHangup,
+            onTap: (logic.isHangupLoading.value || logic.isAcceptLoading.value) ? null : logic.onRejectOrHangup,
             loading: logic.isHangupLoading.value,
             textColor: Colors.white,
           ),
@@ -208,21 +201,39 @@ class CallRingingView extends GetView<CallRingingLogic> {
 
       buttons.add(
         Obx(
-          () => _roundActionImage(
-            iconWidget: AppImage.asset(
-              name: Assets.images.facetimeVideoOnFilled.path,
-              width: 36.w,
-              height: 36.w,
-              fit: BoxFit.contain,
-            ),
-            label: TranslationKeys.callAccept.tr,
-            color: Colors.greenAccent.shade400,
-            onTap: (logic.isAcceptLoading.value || logic.isHangupLoading.value)
-                ? null
-                : logic.onAccept,
-            loading: logic.isAcceptLoading.value,
-            textColor: Colors.white,
-          ),
+          () {
+            final Widget action = _roundActionImage(
+              iconWidget: AppImage.asset(
+                name: Assets.images.facetimeVideoOnFilled.path,
+                width: 36.w,
+                height: 36.w,
+                fit: BoxFit.contain,
+              ),
+              label: TranslationKeys.callAccept.tr,
+              color: Colors.greenAccent.shade400,
+              onTap: (logic.isAcceptLoading.value || logic.isHangupLoading.value) ? null : logic.onAccept,
+              loading: logic.isAcceptLoading.value,
+              textColor: Colors.white,
+            );
+
+            // 机器人来电：展示剩余免费次数（与 H5 一致）
+            final ses = service.current;
+            final int remaining = ses?.robotRemainingCount ?? 0;
+            final bool showBadge = (ses?.isRobotCall == true) && remaining > 0;
+            if (!showBadge) return action;
+
+            return Stack(
+              clipBehavior: Clip.none,
+              alignment: Alignment.topCenter,
+              children: [
+                action,
+                Positioned(
+                  top: -45.w, // 与 H5 一致：-90rpx ≈ -45.w
+                  child: _buildRobotRemainingBadge(remaining),
+                ),
+              ],
+            );
+          },
         ),
       );
     } else {
@@ -265,9 +276,7 @@ class CallRingingView extends GetView<CallRingingLogic> {
                 );
           return _roundActionImage(
             iconWidget: iconWidget,
-            label: on
-                ? TranslationKeys.callCameraOn.tr
-                : TranslationKeys.callCameraOff.tr,
+            label: on ? TranslationKeys.callCameraOn.tr : TranslationKeys.callCameraOff.tr,
             color: Colors.white24,
             onTap: logic.onToggleCamera,
             textColor: Colors.white,
@@ -328,6 +337,32 @@ class CallRingingView extends GetView<CallRingingLogic> {
           style: TextStyle(fontSize: 12.sp, color: textColor ?? Colors.white),
         ),
       ],
+    );
+  }
+
+  Widget _buildRobotRemainingBadge(int remaining) {
+    // 与 Figma 设计一致：粉红色气泡背景，白色文字
+    // 尺寸：102 x 42，字体：20sp
+    return Container(
+      width: 102.w,
+      height: 42.w,
+      decoration: BoxDecoration(
+        image: DecorationImage(
+          image: EncryptedAssetImage(Assets.images.freeTimeBg.path),
+          fit: BoxFit.contain,
+        ),
+      ),
+      alignment: Alignment.topCenter,
+      padding: EdgeInsets.only(top: 6.w),
+      child: Text(
+        '${TranslationKeys.callFreeText.tr}*$remaining',
+        style: TextStyle(
+          fontSize: 20.sp,
+          fontWeight: FontWeight.w500,
+          color: Colors.white,
+          height: 1,
+        ),
+      ),
     );
   }
 

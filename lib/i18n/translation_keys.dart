@@ -158,6 +158,7 @@ class TranslationKeys {
   static const String call = 'CALL';
   static const String chat = 'CHAT';
   static const String video = 'VIDEO';
+  static const String freeCall = 'FREE_CALL';
   static const String personalSignature = 'PERSONAL_SIGNATURE';
   static const String online = 'ONLINE';
 
@@ -204,6 +205,7 @@ class TranslationKeys {
   static const String callEnded = 'CALL_ENDED';
   static const String callBusyNoOperation = 'CALL_BUSY_NO_OPERATION'; // 视频通话进行中，暂无法操作
   static const String callNoAnswer = 'CALL_NO_ANSWER'; // 对方未接听
+  static const String cannotCallRobot = 'CANNOT_CALL_ROBOT'; // 无法拨打电话，表示对方已离线
   static const String recharge = 'RECHARGE';
 
   // 性别显示
