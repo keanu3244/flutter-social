@@ -56,17 +56,12 @@ class _RemoteCanvasViewState extends State<RemoteCanvasView> {
     return Obx(() {
       overlay.state.value; // 订阅状态变化（ringing→connecting→inCall）
 
-      // 机器人通话：使用 HLS 视频播放器
+      // 机器人通话：使用 HLS 视频播放器（由 CallService 服务层管理）
       final session = CallService.to.current;
       if (session?.isRobotCall == true) {
-        final streamUrl = session?.robotStreamUrl;
-        if (streamUrl != null && streamUrl.isNotEmpty) {
-          return SizedBox.expand(
-            child: RobotVideoPlayer(streamUrl: streamUrl),
-          );
-        }
-        // 无流地址时显示占位图
-        return SizedBox.expand(child: _buildPlaceholder());
+        return const SizedBox.expand(
+          child: RobotVideoPlayer(),
+        );
       }
 
       // 普通通话：使用 ZEGO 画布

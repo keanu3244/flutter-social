@@ -17,6 +17,7 @@ import 'package:inke_1v1_demo/services/events/im_events.dart';
 import 'package:inke_1v1_demo/services/user_service.dart';
 import 'package:inke_1v1_demo/services/app_config_service.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:video_player/video_player.dart';
 
 import '../../../constants/recharge_from.dart';
 import '../../../core/error/app_exceptions.dart';
@@ -104,6 +105,20 @@ class CallService extends GetxService {
   /// 机器人通话时长（秒）
   final RxInt robotCallSeconds = 0.obs;
 
+  // ==================== 机器人视频播放器（服务层管理，避免小窗/全屏切换时重建） ====================
+
+  /// 机器人视频播放器控制器（通话期间保持活跃）
+  VideoPlayerController? _robotVideoController;
+
+  /// 机器人视频是否已初始化
+  final RxBool robotVideoInitialized = false.obs;
+
+  /// 防止视频结束事件重复触发
+  bool _robotVideoHasTriggeredEnd = false;
+
+  /// 获取机器人视频播放器（供 UI 层使用）
+  VideoPlayerController? get robotVideoController => _robotVideoController;
+
   static const Duration _robotIncomingTimeout = Duration(seconds: 30);
   static const Duration _robotAutoAnswerDelay = Duration(seconds: 5);
   static const Duration _robotMaxCallDuration = Duration(minutes: 300);
@@ -156,6 +171,8 @@ class CallService extends GetxService {
     _cancelTimeout();
     _cancelFakeCallTimeout();
     _cancelRobotTimers();
+    // 释放机器人视频播放器
+    unawaited(releaseRobotVideo());
     // 释放响铃播放器资源
     try {
       _isRinging = false;
@@ -849,6 +866,12 @@ class CallService extends GetxService {
     // 清理假呼叫定时器（如有）
     _cancelFakeCallTimeout();
     _isFakeCall = false;
+    // 清理机器人通话相关资源
+    _cancelRobotTimers();
+    _isRobotCall = false;
+    robotCallSeconds.value = 0;
+    // 释放机器人视频播放器
+    unawaited(releaseRobotVideo());
     // 结束通话时确保停止响铃
     unawaited(_stopRingtone());
     final CallState prev = _state.value;
@@ -1167,6 +1190,12 @@ class CallService extends GetxService {
       _enterRinging(session, outgoing: true);
       SmartDialog.dismiss(status: SmartStatus.loading);
 
+      // 响铃阶段预加载视频（利用 5 秒等待时间初始化，接听后直接播放）
+      final streamUrl = data.streamUrl;
+      if (streamUrl.isNotEmpty) {
+        unawaited(preloadRobotVideo(streamUrl));
+      }
+
       // 5 秒后自动接听（模拟对方接听）
       _robotAutoAnswerTimer?.cancel();
       _robotAutoAnswerTimer = Timer(_robotAutoAnswerDelay, () {
@@ -1236,6 +1265,12 @@ class CallService extends GetxService {
       );
 
       _enterRinging(session, outgoing: false);
+
+      // 响铃阶段预加载视频（利用等待接听时间初始化，接听后直接播放）
+      final streamUrl = data.streamUrl;
+      if (streamUrl.isNotEmpty) {
+        unawaited(preloadRobotVideo(streamUrl));
+      }
 
       // 启动 30 秒超时定时器
       _robotIncomingTimer?.cancel();
@@ -1310,6 +1345,12 @@ class CallService extends GetxService {
       // 进入通话中状态
       _state.value = CallState.inCall;
       robotCallSeconds.value = 0;
+
+      // 初始化机器人视频播放器（在服务层管理，避免 UI 切换时重建）
+      final streamUrl = s.robotStreamUrl;
+      if (streamUrl != null && streamUrl.isNotEmpty) {
+        unawaited(initRobotVideo(streamUrl));
+      }
 
       // 启动通话计时
       _robotCallDurationTimer = Timer.periodic(const Duration(seconds: 1), (_) {
@@ -1491,6 +1532,156 @@ class CallService extends GetxService {
       case 3:
       default:
         return RechargeFrom.robotVideoHome;
+    }
+  }
+
+  // ==================== 机器人视频播放器管理方法 ====================
+
+  /// 预加载机器人视频（在响铃阶段调用，只初始化不播放）
+  Future<void> preloadRobotVideo(String url) async {
+    if (url.isEmpty) {
+      appLogger.logger.w('[CallService] preloadRobotVideo: empty url');
+      return;
+    }
+
+    // 如果已经在加载同一个 URL，跳过
+    if (_robotVideoController != null) {
+      appLogger.logger.d('[CallService] preloadRobotVideo: already loading/loaded');
+      return;
+    }
+
+    _robotVideoHasTriggeredEnd = false;
+
+    try {
+      appLogger.logger.i('[CallService] preloadRobotVideo: $url');
+
+      _robotVideoController = VideoPlayerController.networkUrl(
+        Uri.parse(url),
+        videoPlayerOptions: VideoPlayerOptions(
+          mixWithOthers: false,
+          allowBackgroundPlayback: false,
+        ),
+      );
+
+      await _robotVideoController!.initialize();
+
+      // 监听播放状态变化（检测视频结束）
+      _robotVideoController!.addListener(_onRobotVideoStateChanged);
+
+      // 设置不循环播放
+      await _robotVideoController!.setLooping(false);
+
+      // 预加载完成，但不播放
+      robotVideoInitialized.value = true;
+
+      appLogger.logger.i('[CallService] preloadRobotVideo: initialized (not playing yet)');
+    } catch (e, st) {
+      appLogger.logger.e(
+        '[CallService] preloadRobotVideo failed: $e',
+        error: e,
+        stackTrace: st,
+      );
+      // 预加载失败不影响后续流程，接听时会重新初始化
+      await releaseRobotVideo();
+    }
+  }
+
+  /// 开始播放机器人视频（在接通时调用）
+  /// 如果已预加载则直接播放，否则完整初始化后播放
+  Future<void> initRobotVideo(String url) async {
+    if (url.isEmpty) {
+      appLogger.logger.w('[CallService] initRobotVideo: empty url');
+      return;
+    }
+
+    // 如果已经预加载完成，直接开始播放
+    if (_robotVideoController != null && robotVideoInitialized.value) {
+      try {
+        await _robotVideoController!.play();
+        appLogger.logger.i('[CallService] initRobotVideo: started playback (preloaded)');
+        return;
+      } catch (e) {
+        appLogger.logger.w('[CallService] initRobotVideo: play preloaded failed, reinitializing: $e');
+        await releaseRobotVideo();
+      }
+    }
+
+    // 未预加载或预加载失败，完整初始化
+    _robotVideoHasTriggeredEnd = false;
+
+    try {
+      appLogger.logger.i('[CallService] initRobotVideo: $url');
+
+      _robotVideoController = VideoPlayerController.networkUrl(
+        Uri.parse(url),
+        videoPlayerOptions: VideoPlayerOptions(
+          mixWithOthers: false,
+          allowBackgroundPlayback: false,
+        ),
+      );
+
+      await _robotVideoController!.initialize();
+
+      // 监听播放状态变化（检测视频结束）
+      _robotVideoController!.addListener(_onRobotVideoStateChanged);
+
+      // 不循环播放，视频结束后自动挂断（与 H5 行为一致）
+      await _robotVideoController!.setLooping(false);
+      // 开始播放
+      await _robotVideoController!.play();
+
+      robotVideoInitialized.value = true;
+
+      appLogger.logger.i('[CallService] initRobotVideo: playback started');
+    } catch (e, st) {
+      appLogger.logger.e(
+        '[CallService] initRobotVideo failed: $e',
+        error: e,
+        stackTrace: st,
+      );
+      robotVideoInitialized.value = false;
+    }
+  }
+
+  /// 释放机器人视频播放器
+  Future<void> releaseRobotVideo() async {
+    if (_robotVideoController == null) return;
+
+    try {
+      _robotVideoController!.removeListener(_onRobotVideoStateChanged);
+      await _robotVideoController!.pause();
+      await _robotVideoController!.dispose();
+      appLogger.logger.i('[CallService] releaseRobotVideo: disposed');
+    } catch (e) {
+      appLogger.logger.w('[CallService] releaseRobotVideo error: $e');
+    } finally {
+      _robotVideoController = null;
+      robotVideoInitialized.value = false;
+      _robotVideoHasTriggeredEnd = false;
+    }
+  }
+
+  /// 监听视频播放状态变化，检测播放结束
+  void _onRobotVideoStateChanged() {
+    if (_robotVideoController == null || _robotVideoHasTriggeredEnd) return;
+
+    final value = _robotVideoController!.value;
+    // 检测视频是否播放结束：position >= duration 且非循环模式
+    if (value.isInitialized &&
+        value.position >= value.duration &&
+        value.duration > Duration.zero &&
+        !value.isLooping) {
+      _robotVideoHasTriggeredEnd = true;
+      appLogger.logger.i(
+        '[CallService] robot video ended, triggering auto hangup',
+      );
+      // 视频播放结束，自动挂断机器人通话
+      // 使用 addPostFrameCallback 确保在当前帧结束后执行
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (_isRobotCall && _state.value == CallState.inCall) {
+          hangupRobotCall();
+        }
+      });
     }
   }
 }
