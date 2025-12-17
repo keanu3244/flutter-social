@@ -11,8 +11,11 @@ import 'package:flutter_screen_shot/flutter_screen_shot.dart';
 import 'package:r_forbidshot/r_forbidshot.dart';
 // 无需 rootBundle 与原始 RGBA 送帧（Flutter 3.22.1 暂未公开发送 API）
 
+import '../../constants/recharge_from.dart';
+import '../../core/error/app_exceptions.dart';
 import '../../core/permissions/permission_manager.dart';
 import '../../core/utils/toast_util.dart';
+import '../../widgets/coin_store_bottom_sheet.dart';
 import '../../i18n/index.dart';
 import '../../services/user_service.dart';
 import '../../features/call/service/call_service.dart';
@@ -441,9 +444,18 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
           GiftSelectionSheet.close();
           // 刷新金币余额
           unawaited(UserService.to.refreshWalletInfo());
-        } catch (e) {
+        } on ServerException catch (e) {
+          // 状态码 20000：余额不足 → 显示服务端文案并拉起金币商店
+          if (e.statusCode == 20000) {
+            ToastUtil.show(e.message);
+            CoinStoreBottomSheet.show(from: RechargeFrom.videoCallingGift);
+          } else {
+            ToastUtil.show(e.message);
+          }
+          appLogger.logger.e('payGiftOrder failed: ${e.message}', error: e);
+        } catch (e, st) {
           ToastUtil.show(TranslationKeys.requestFailed.tr);
-          appLogger.logger.e('payGiftOrder failed: $e');
+          appLogger.logger.e('payGiftOrder failed: $e', error: e, stackTrace: st);
         }
       },
     );
