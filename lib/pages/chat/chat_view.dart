@@ -303,6 +303,7 @@ class _ChatProfileCard extends StatelessWidget {
                                   child: Icon(
                                     Icons.chevron_right,
                                     color: AppColor.textColorText4.color,
+                                    textDirection: TextDirection.ltr,
                                   ),
                                 ),
                               ],
@@ -429,9 +430,7 @@ class _ChatInputBar extends StatelessWidget {
       List<ChatQuickAction> visibleActions = actions;
       if (isOfficial) {
         // 官方账号：隐藏视频通话和礼物
-        visibleActions = actions
-            .where((action) => action.type != ChatQuickActionType.videoCall && action.type != ChatQuickActionType.gift)
-            .toList(growable: false);
+        visibleActions = actions.where((action) => action.type != ChatQuickActionType.videoCall && action.type != ChatQuickActionType.gift).toList(growable: false);
       }
 
       return Container(
@@ -943,14 +942,12 @@ class _ChatAppBarLeading extends StatelessWidget {
               width: 26.w,
               height: 44.w,
               child: Center(
-                child: RtlMirror(
-                  child: AppImage.asset(
-                    name: Assets.images.leftArrowIco.path,
-                    width: 8.w,
-                    height: 13.w,
-                    color: AppColor.textColorText10.color,
-                    matchTextDirection: true,
-                  ),
+                child: AppImage.asset(
+                  name: Assets.images.leftArrowIco.path,
+                  width: 8.w,
+                  height: 13.w,
+                  color: AppColor.textColorText10.color,
+                  matchTextDirection: true,
                 ),
               ),
             ),
