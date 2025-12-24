@@ -26,10 +26,13 @@ class AppConstants {
 
   static String get pushAppName => 'yocall';
 
-  static String get afDevKey => 'M3PFpAtasLFwju4Gwe3bCY'; // 替换为实际的 AppsFlyer Dev Key
   static String get afAppId => ''; // 替换为实际的 AppsFlyer App ID (iOS)
   static String get afTemplateId => "e7Ws";
 
+  /// AppsFlyer OneLink 域名
+  static String get afOneLink => 'https://yocall.onelink.me';
+
+  /// AppsFlyer Deep Link Scheme
   static String get afRoute => 'afyocall://app';
 
   static AgwEnvironmentOptions get agw => AgwEnvironmentOptions(

@@ -16,9 +16,7 @@ import '../core/utils/device_info/device_info_utils.dart';
 import 'push_notification_service.dart';
 
 class AppsFlyerService extends GetxService {
-  static AppsFlyerService get to => Get.isRegistered<AppsFlyerService>()
-      ? Get.find()
-      : Get.put(AppsFlyerService());
+  static AppsFlyerService get to => Get.isRegistered<AppsFlyerService>() ? Get.find() : Get.put(AppsFlyerService());
 
   AppsflyerSdk? flyerSdk;
 
@@ -101,9 +99,10 @@ class AppsFlyerService extends GetxService {
       appLogger.logger.w("初始化AF时未获取到customerUserId");
     }
 
-    afid = await flyerSdk?.getAppsFlyerUID() ?? "";
-
-    flyerSdk?.onInstallConversionData((res) {
+    flyerSdk?.onInstallConversionData((res) async {
+      appLogger.logger.d(
+        "AF SDK触发onInstallConversionData回调 => $res",
+      );
       ClientRequest.sendLog({
         "title": "AF SDK触发onInstallConversionData回调",
         "time": DateTime.now().toIso8601String(),
@@ -112,33 +111,15 @@ class AppsFlyerService extends GetxService {
       if (res["status"] == "success" && res["payload"] != null) {
         Map<String, dynamic> payload = res["payload"];
         Map<String, dynamic> headers = {
-          "utm-source": payload["media_source"] != null
-              ? Uri.encodeComponent(payload["media_source"])
-              : "",
-          "af_adgroup_id": payload["af_adgroup_id"] != null
-              ? Uri.encodeComponent(payload["af_adgroup_id"])
-              : "",
-          "af_adset": payload["af_adset"] != null
-              ? Uri.encodeComponent(payload["af_adset"])
-              : "",
-          "af_adset_id": payload["af_adset_id"] != null
-              ? Uri.encodeComponent(payload["af_adset_id"])
-              : "",
-          "af_status": payload["af_status"] != null
-              ? Uri.encodeComponent(payload["af_status"])
-              : "",
-          "af_agency": payload["af_agency"] != null
-              ? Uri.encodeComponent(payload["af_agency"])
-              : "",
-          "af_channel": payload["af_channel"] != null
-              ? Uri.encodeComponent(payload["af_channel"])
-              : "",
-          "campaign": payload["campaign"] != null
-              ? Uri.encodeComponent(payload["campaign"])
-              : "",
-          "campaign_id": payload["campaign_id"] != null
-              ? Uri.encodeComponent(payload["campaign_id"])
-              : "",
+          "utm-source": payload["media_source"] != null ? Uri.encodeComponent(payload["media_source"]) : "",
+          "af_adgroup_id": payload["af_adgroup_id"] != null ? Uri.encodeComponent(payload["af_adgroup_id"]) : "",
+          "af_adset": payload["af_adset"] != null ? Uri.encodeComponent(payload["af_adset"]) : "",
+          "af_adset_id": payload["af_adset_id"] != null ? Uri.encodeComponent(payload["af_adset_id"]) : "",
+          "af_status": payload["af_status"] != null ? Uri.encodeComponent(payload["af_status"]) : "",
+          "af_agency": payload["af_agency"] != null ? Uri.encodeComponent(payload["af_agency"]) : "",
+          "af_channel": payload["af_channel"] != null ? Uri.encodeComponent(payload["af_channel"]) : "",
+          "campaign": payload["campaign"] != null ? Uri.encodeComponent(payload["campaign"]) : "",
+          "campaign_id": payload["campaign_id"] != null ? Uri.encodeComponent(payload["campaign_id"]) : "",
         };
         _storage.write(StorageKey.appsFlyerData, headers);
         final osVersion = _resolveOsVersionForLog();
@@ -155,11 +136,15 @@ class AppsFlyerService extends GetxService {
         }
 
         ClientRequest.sendLog({
-          "title":
-              "AF SDK触发onInstallConversionData回调后上传日志，条件是res['status'] == 'success' && res['payload'] != null",
+          "title": "AF SDK触发onInstallConversionData回调后上传日志，条件是res['status'] == 'success' && res['payload'] != null",
           "time": DateTime.now().toIso8601String(),
           "res": headers,
         });
+
+        // 确保 afid 可用
+        if (afid.isEmpty) {
+          afid = await flyerSdk?.getAppsFlyerUID() ?? "";
+        }
 
         ClientRequest.uploadLog(
           afid: afid,
@@ -178,18 +163,40 @@ class AppsFlyerService extends GetxService {
       });
     });
 
-    flyerSdk?.initSdk(
-      registerConversionDataCallback: true,
-      registerOnAppOpenAttributionCallback: true,
-      registerOnDeepLinkingCallback: true,
-    );
+    // 重要：必须等待 initSdk 完成后再调用 startSDK
+    // initSdk 会注册回调并初始化 SDK 配置
+    try {
+      final initResult = await flyerSdk?.initSdk(
+        registerConversionDataCallback: true,
+        registerOnAppOpenAttributionCallback: true,
+        registerOnDeepLinkingCallback: true,
+      );
+      appLogger.logger.i("AppsFlyer initSdk 完成: $initResult");
+      ClientRequest.sendLog({
+        "title": "AppsFlyer initSdk 完成",
+        "time": DateTime.now().toIso8601String(),
+        "result": initResult?.toString(),
+      });
+    } catch (e, s) {
+      appLogger.logger.e("AppsFlyer initSdk 异常", error: e, stackTrace: s);
+      ClientRequest.sendLog({
+        "title": "AppsFlyer initSdk 异常",
+        "time": DateTime.now().toIso8601String(),
+        "error": e.toString(),
+      });
+    }
 
+    // initSdk 完成后再启动 SDK
     flyerSdk?.startSDK(
-      onSuccess: () {
+      onSuccess: () async {
         appLogger.logger.i("AppsFlyer SDK initialized successfully.");
+        // SDK 启动成功后获取 AFID
+        afid = await flyerSdk?.getAppsFlyerUID() ?? "";
+        appLogger.logger.i("AppsFlyer UID: $afid");
         ClientRequest.sendLog({
           "title": "AppsFlyer SDK 初始化成功",
           "time": DateTime.now().toIso8601String(),
+          "afid": afid,
         });
       },
       onError: (int errorCode, String errorMessage) {
@@ -377,9 +384,7 @@ class AppsFlyerService extends GetxService {
           "error": error,
         });
         // 将 AppsFlyer SDK 返回的错误透传给上层，便于提示或重试
-        final message = error is Map
-            ? error['error']?.toString()
-            : error?.toString();
+        final message = error is Map ? error['error']?.toString() : error?.toString();
         if (!completer.isCompleted) {
           completer.completeError(
             StateError(message ?? 'AppsFlyer generateInviteLink error'),
@@ -465,11 +470,7 @@ class AppsFlyerService extends GetxService {
     if (uri == null) {
       return null;
     }
-    final candidate =
-        uri.queryParameters['invite_code'] ??
-        uri.queryParameters['inviteCode'] ??
-        uri.queryParameters['invite_uid'] ??
-        uri.queryParameters['inviteUid'];
+    final candidate = uri.queryParameters['invite_code'] ?? uri.queryParameters['inviteCode'] ?? uri.queryParameters['invite_uid'] ?? uri.queryParameters['inviteUid'];
     final trimmed = candidate?.trim();
     if (trimmed == null || trimmed.isEmpty) {
       return null;
@@ -478,8 +479,7 @@ class AppsFlyerService extends GetxService {
   }
 
   String? _buildEncodedDeepLink(String uid) {
-    final link =
-        '$_baseDeepLink?pname=invitecode&invite_code=$uid&invite_type=1';
+    final link = '$_baseDeepLink?pname=invitecode&invite_code=$uid&invite_type=1';
     return _encodeBase64(link);
   }
 
