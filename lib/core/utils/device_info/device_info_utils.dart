@@ -33,9 +33,15 @@ class DeviceInfoUtils {
     return allDeviceInfo!.platform.toLowerCase();
   }
 
+  /// 清理 udid 中的特殊字符（如 - _ 等）
+  static String _sanitizeUdid(String udid) {
+    return udid.replaceAll(RegExp(r'[-_]'), '');
+  }
+
   static Future<DeviceInfo> getAllDeviceInfo() async {
     try {
-      final udid = await FlutterUdid.udid;
+      final rawUdid = await FlutterUdid.udid;
+      final udid = _sanitizeUdid(rawUdid);
       final appInfo = await AppInfoUtils.getAppInfo();
 
       if (Platform.isAndroid) {
@@ -75,7 +81,8 @@ class DeviceInfoUtils {
 
   static Future<String> getDeviceId() async {
     try {
-      return await FlutterUdid.udid;
+      final rawUdid = await FlutterUdid.udid;
+      return _sanitizeUdid(rawUdid);
     } catch (e) {
       return '';
     }
