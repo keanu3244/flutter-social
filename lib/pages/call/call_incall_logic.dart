@@ -1,44 +1,45 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
-import '../../core/logger/app_logger.dart';
-import 'package:zego_express_engine/zego_express_engine.dart';
-import 'package:wakelock_plus/wakelock_plus.dart';
 import 'package:audio_session/audio_session.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_screen_shot/flutter_screen_shot.dart';
+import 'package:get/get.dart';
 import 'package:r_forbidshot/r_forbidshot.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
+import 'package:zego_express_engine/zego_express_engine.dart';
+
 // 无需 rootBundle 与原始 RGBA 送帧（Flutter 3.22.1 暂未公开发送 API）
 
 import '../../constants/recharge_from.dart';
 import '../../core/error/app_exceptions.dart';
+import '../../core/http/request/gift.dart';
+import '../../core/http/request/im.dart' as im_req;
+import '../../core/http/request/link.dart';
+import '../../core/logger/app_logger.dart';
 import '../../core/permissions/permission_manager.dart';
 import '../../core/utils/toast_util.dart';
-import '../../widgets/coin_store_bottom_sheet.dart';
-import '../../i18n/index.dart';
-import '../../services/user_service.dart';
-import '../../features/call/service/call_service.dart';
-import '../../features/call/domain/call_state.dart';
-import '../../core/http/request/link.dart';
-import '../../core/http/request/im.dart' as im_req;
-import '../../data/models/im_models.dart' as im;
 import '../../data/models/gift_models.dart';
-import '../../core/http/request/gift.dart';
+import '../../data/models/im_models.dart' as im;
+import '../../features/call/domain/call_state.dart';
+import '../../features/call/service/call_service.dart';
 import '../../features/gift_wall/gift_wall_controller.dart';
 import '../../features/gift_wall/gift_wall_coordinator.dart';
-import '../../widgets/gift_selection_sheet.dart';
-import '../../services/event_bus_service.dart';
-import '../../services/events/im_events.dart';
-import '../../widgets/app_confirm_dialog.dart';
-import 'widgets/free_facetime_dialog.dart';
 // 翻译与缓存逻辑已迁移至 PublicChatController
 import '../../features/public_chat/public_chat_controller.dart';
 import '../../gen/assets.gen.dart';
+import '../../i18n/index.dart';
 import '../../services/encrypted_asset_loader.dart';
+import '../../services/event_bus_service.dart';
+import '../../services/events/im_events.dart';
+import '../../services/user_service.dart';
+import '../../widgets/app_confirm_dialog.dart';
+import '../../widgets/coin_store_bottom_sheet.dart';
+import '../../widgets/gift_selection_sheet.dart';
 import '../chat/chat_state.dart' as chat;
 import '../chat/controllers/chat_gift_float_controller.dart';
 import '../chat/controllers/chat_text_float_controller.dart';
+import 'widgets/free_facetime_dialog.dart';
 
 /// 远端画布宿主位置（全屏/小窗/无）
 enum CanvasHost { none, full, pip }
@@ -46,6 +47,7 @@ enum CanvasHost { none, full, pip }
 /// 通话页逻辑（内置 ZEGO 接入，直接在本页完成加入/推拉流/清理）。
 class CallInCallLogic extends GetxController with WidgetsBindingObserver {
   final CallService _call = CallService.to;
+
   CallService get service => _call;
 
   // ZEGO 相关（由后端下发）
@@ -53,13 +55,15 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
   String? _zegoToken;
   DateTime? _tokenFetchedAt;
   Timer? _tokenRefreshTimer;
+
   // 断线自动重入房的节流与尝试计数
   DateTime? _lastRejoinAt;
   int _rejoinAttempts = 0;
 
-  String get roomID =>
-      service.current?.roomId ?? service.current?.liveId ?? 'live_unknown';
+  String get roomID => service.current?.roomId ?? service.current?.liveId ?? 'live_unknown';
+
   String get userID => (UserService.to.uid ?? 0).toString();
+
   String get publishStreamID {
     final s = service.current;
     final sid = s?.selfStreamId;
@@ -93,6 +97,7 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
   final RxInt remoteCanvasTick = 0.obs;
 
   CanvasHost get currentRemoteHost => _remoteHost;
+
   Widget? get remoteCanvasWidget => _remoteWidget;
 
   void _notifyRemoteChanged() {
@@ -104,7 +109,9 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
   int? _previewViewID2;
   Widget? _previewWidget;
   final RxInt previewCanvasTick = 0.obs;
+
   void _notifyPreviewChanged() => previewCanvasTick.value++;
+
   Widget? get previewCanvasWidget => _previewWidget;
 
   // 计时器
@@ -119,6 +126,7 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
   // 通过 setDummyCaptureImagePath 配置资源路径，enableCamera(false) 后由 SDK 推送该图片。
 
   final RxBool isHangupLoading = false.obs;
+
   // UI 控制
   final RxBool isToolBarVisible = true.obs;
   final RxBool isFullMode = true.obs; // full / small 模式
@@ -127,12 +135,15 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
   final RxBool quickBarVisible = false.obs; // 底部快捷语栏显隐
   // 真实输入弹层强制显示公屏/工具栏
   final RxBool chatPinnedByInputSheet = false.obs;
+
   // 聊天区额外底部内边距（键盘/表情面板占位时使用）
   final RxDouble chatBottomInset = 0.0.obs;
+
   // 文本输入控制
   final TextEditingController textInputController = TextEditingController();
   final FocusNode textInputFocusNode = FocusNode();
   final RxBool isSendingText = false.obs;
+
   // 公屏聊天区显隐与自动隐藏控制
   final RxBool isPublicChatVisible = true.obs; // 聊天区显隐
   Timer? _publicChatAutoHideTimer; // 5 秒无新消息自动隐藏定时器
@@ -140,6 +151,7 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
   final RxDouble previewLeft = 0.0.obs;
   final RxDouble previewTop = 0.0.obs;
   final RxBool previewDragging = false.obs;
+
   // 挽留弹窗动态剩余秒数
   final RxInt retentionSecondsLeftRx = 0.obs;
 
@@ -147,29 +159,26 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
 
   // 礼物浮窗（复用聊天页的控制器与数据结构）
   final chat.ChatState _giftState = chat.ChatState();
-  late final ChatGiftFloatController _giftFloatController =
-      ChatGiftFloatController(
-        state: _giftState,
-        maxBubbleCount: 2,
-        displayDuration: const Duration(seconds: 3),
-        exitDuration: const Duration(milliseconds: 300),
-      );
+  late final ChatGiftFloatController _giftFloatController = ChatGiftFloatController(
+    state: _giftState,
+    maxBubbleCount: 2,
+    displayDuration: const Duration(seconds: 3),
+    exitDuration: const Duration(milliseconds: 300),
+  );
   StreamSubscription<ImPeerMessageEvent>? _giftSub;
 
   // 文本消息浮窗
-  late final ChatTextFloatController _chatFloatController =
-      ChatTextFloatController(
-        state: _giftState,
-        maxBubbleCount: 3,
-        displayDuration: const Duration(seconds: 6),
-        exitDuration: const Duration(milliseconds: 220),
-      );
+  late final ChatTextFloatController _chatFloatController = ChatTextFloatController(
+    state: _giftState,
+    maxBubbleCount: 3,
+    displayDuration: const Duration(seconds: 6),
+    exitDuration: const Duration(milliseconds: 220),
+  );
   StreamSubscription<ImPeerMessageEvent>? _chatTextSub;
   StreamSubscription<ImMediaMessageEvent>? _chatMediaSub;
 
   // 对外只读访问浮层数据（RxList用于触发 Obx 监听）
-  RxList<chat.ChatTextFloatData> get chatFloatBubblesRx =>
-      _giftState.chatFloatBubbles;
+  RxList<chat.ChatTextFloatData> get chatFloatBubblesRx => _giftState.chatFloatBubbles;
 
   // 公屏控制器（管理消息与翻译）
   late final PublicChatController publicChat = Get.put(
@@ -342,9 +351,7 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
       await session.configure(
         AudioSessionConfiguration(
           avAudioSessionCategory: AVAudioSessionCategory.playAndRecord,
-          avAudioSessionCategoryOptions:
-              AVAudioSessionCategoryOptions.allowBluetooth |
-              AVAudioSessionCategoryOptions.defaultToSpeaker,
+          avAudioSessionCategoryOptions: AVAudioSessionCategoryOptions.allowBluetooth | AVAudioSessionCategoryOptions.defaultToSpeaker,
           avAudioSessionMode: AVAudioSessionMode.voiceChat,
           androidAudioAttributes: const AndroidAudioAttributes(
             contentType: AndroidAudioContentType.speech,
@@ -412,11 +419,10 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
     final BuildContext? context = Get.context;
     final s = service.current;
     if (context == null || s == null) return;
-    final GiftWallController giftController =
-        GiftWallCoordinator.ensureController(
-          tag: _giftControllerTag,
-          fromType: GiftFromType.im,
-        );
+    final GiftWallController giftController = GiftWallCoordinator.ensureController(
+      tag: _giftControllerTag,
+      fromType: GiftFromType.im,
+    );
     await GiftSelectionSheet.show(
       context,
       controller: giftController,
@@ -565,6 +571,11 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
   Future<void> onHangup() async {
     if (isHangupLoading.value) return;
     _refreshRetentionSeconds();
+    // 机器人通话不显示挽留弹窗，直接执行挂断
+    if (isRobotCall) {
+      await _executeHangup();
+      return;
+    }
     if (_shouldShowRetentionModal()) {
       await _showHangupConfirm(isRetention: true);
       return;
@@ -628,9 +639,7 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
   Future<void> _applyDummyImagePath() async {
     try {
       final String lang = (Get.locale?.languageCode ?? '').toLowerCase();
-      final String assetPath = lang == 'ar'
-          ? Assets.images.noVideoBgAr.path
-          : Assets.images.noVideoBg.path;
+      final String assetPath = lang == 'ar' ? Assets.images.noVideoBgAr.path : Assets.images.noVideoBg.path;
       // 从加密资源包获取解密后的本地文件路径
       final file = EncryptedAssetLoader.instance.getCachedFile(assetPath);
       // ZEGO SDK 要求绝对路径添加 file: 前缀
@@ -680,8 +689,7 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
             connectionStatus.value = '已断开连接';
             // 兜底：通话过程中断线，尝试拉新 token 并重登房间（限次）
             final now = DateTime.now();
-            if (_lastRejoinAt == null ||
-                now.difference(_lastRejoinAt!) > const Duration(seconds: 10)) {
+            if (_lastRejoinAt == null || now.difference(_lastRejoinAt!) > const Duration(seconds: 10)) {
               _rejoinAttempts = 0;
             }
             if (_rejoinAttempts < 3) {
@@ -750,37 +758,35 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
           );
         };
 
-    ZegoExpressEngine.onPublisherDummyCaptureImagePathError =
-        (int errorCode, String path, ZegoPublishChannel channel) {
-          appLogger.logger.w(
-            '[InCall] dummy image path error, code=$errorCode path=$path channel=$channel',
-          );
-        };
+    ZegoExpressEngine.onPublisherDummyCaptureImagePathError = (int errorCode, String path, ZegoPublishChannel channel) {
+      appLogger.logger.w(
+        '[InCall] dummy image path error, code=$errorCode path=$path channel=$channel',
+      );
+    };
 
     // 可选：SDK 支持时监听房间 token 将过期，动态续期
     try {
       // ignore: avoid_dynamic_calls
-      (ZegoExpressEngine as dynamic).onRoomTokenWillExpire =
-          (String roomID, int remainTimeInSecond) async {
+      (ZegoExpressEngine as dynamic).onRoomTokenWillExpire = (String roomID, int remainTimeInSecond) async {
+        try {
+          await _fetchTokenIfNeeded(force: true);
+          final String? tk = _zegoToken;
+          if (tk != null && tk.isNotEmpty) {
             try {
-              await _fetchTokenIfNeeded(force: true);
-              final String? tk = _zegoToken;
-              if (tk != null && tk.isNotEmpty) {
-                try {
-                  // ignore: avoid_dynamic_calls
-                  await (ZegoExpressEngine.instance as dynamic).renewToken(
-                    roomID,
-                    tk,
-                  );
-                  appLogger.logger.i('[InCall] renewToken success for room=$roomID');
-                } catch (e) {
-                  appLogger.logger.w(
-                    '[InCall] renewToken not available or failed: $e',
-                  );
-                }
-              }
-            } catch (_) {}
-          };
+              // ignore: avoid_dynamic_calls
+              await (ZegoExpressEngine.instance as dynamic).renewToken(
+                roomID,
+                tk,
+              );
+              appLogger.logger.i('[InCall] renewToken success for room=$roomID');
+            } catch (e) {
+              appLogger.logger.w(
+                '[InCall] renewToken not available or failed: $e',
+              );
+            }
+          }
+        } catch (_) {}
+      };
     } catch (_) {
       // 当前插件版本可能不支持该回调，忽略
     }
@@ -829,9 +835,7 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
 
   Future<void> _fetchTokenIfNeeded({bool force = false}) async {
     final now = DateTime.now();
-    final bool expired =
-        _tokenFetchedAt == null ||
-        now.difference(_tokenFetchedAt!).inMinutes >= 20;
+    final bool expired = _tokenFetchedAt == null || now.difference(_tokenFetchedAt!).inMinutes >= 20;
     if (!force && !expired && _zegoAppId != null && _zegoToken != null) return;
     final int selfUid = UserService.to.uid ?? 0;
     final tokenRes = await LinkRequest.getZegoToken(userId: selfUid);
@@ -1154,8 +1158,7 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
   }
 
   // 供视图读取礼物浮层列表
-  List<chat.ChatGiftFloatData> get giftFloatBubbles =>
-      _giftState.giftFloatBubbles;
+  List<chat.ChatGiftFloatData> get giftFloatBubbles => _giftState.giftFloatBubbles;
 
   int get retentionSecondsLeft => _retentionSecondsLeft();
 
@@ -1165,8 +1168,7 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
     try {
       final int peerUid = service.current?.peerUid ?? 0;
       if (peerUid <= 0) return;
-      final im.GetQuickMessageResponseData resp =
-          await im_req.ImRequest.getQuickMessage(
+      final im.GetQuickMessageResponseData resp = await im_req.ImRequest.getQuickMessage(
         peerUid: peerUid,
         pageType: im_req.QuickMessagePageType.video,
       );
@@ -1188,10 +1190,12 @@ class CallInCallLogic extends GetxController with WidgetsBindingObserver {
     };
     try {
       await im_req.ImRequest.sendVideoMessage(
-        msgType: 1, // 文本消息
+        msgType: 1,
+        // 文本消息
         content: content,
         receiverUid: s.peerUid,
-        from: 1, // 1 表示来自视频通话
+        from: 1,
+        // 1 表示来自视频通话
         liveId: s.liveId,
       );
     } catch (_) {}
