@@ -22,6 +22,7 @@ import '../services/event_bus_service.dart';
 import '../services/first_charge_video_service.dart';
 import '../services/gift_notify_service.dart';
 import '../services/goods_service.dart';
+import '../services/heartbeat_service.dart';
 import '../services/im_facade.dart';
 import '../services/im_service.dart';
 import '../services/login_notify_service.dart';
@@ -46,9 +47,9 @@ class InitialBinding extends Bindings {
     Get.put<TranslationService>(TranslationService(), permanent: true);
     Get.put<EventBusService>(EventBusService(), permanent: true);
     Get.put<UserService>(UserService(), permanent: true);
-
     // 初始化埋点服务（需在 DeviceInfoUtils 初始化之后）
     initTrackingServices();
+    Get.put<HeartbeatService>(HeartbeatService(), permanent: true);
 
     // 先注册登录事件处理与通话服务（通话服务需抢在长连前订阅事件）
     Get.put<LoginNotifyService>(LoginNotifyService(), permanent: true);
