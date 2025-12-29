@@ -1,0 +1,34 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(gh pr list:*)",
+      "Bash(flutter analyze:*)",
+      "Bash(dart --version:*)",
+      "WebFetch(domain:www.figma.com)",
+      "mcp__figma__get_screenshot",
+      "Bash(flutter doctor:*)",
+      "Bash(flutter clean:*)",
+      "Bash(flutter build:*)",
+      "Bash(adb devices:*)",
+      "Bash(adb:*)",
+      "WebFetch(domain:doc-zh.zego.im)",
+      "Bash(flutter --version:*)",
+      "WebFetch(domain:tomasrepcik.dev)",
+      "WebFetch(domain:medium.com)",
+      "mcp__figma__get_design_context",
+      "mcp__figma__get_metadata",
+      "Bash(curl:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(cat:*)",
+      "Bash(flutter pub run build_runner build:*)",
+      "Bash(grep:*)",
+      "Bash(find:*)",
+      "Bash(sips:*)",
+      "Bash(dart format:*)",
+      "WebFetch(domain:pub.dev)",
+      "WebFetch(domain:raw.githubusercontent.com)"
+    ],
+    "deny": []
+  }
+}
